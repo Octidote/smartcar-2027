@@ -1,0 +1,9 @@
+side,direction,turns,left_start,left_end,right_start,right_end,invalid_start,invalid_end,count_margin,source
+left,forward,5,,,,,,,,
+left,reverse,5,,,,,,,,
+left,forward,5,,,,,,,,
+left,reverse,5,,,,,,,,
+right,forward,5,,,,,,,,
+right,reverse,5,,,,,,,,
+right,forward,5,,,,,,,,
+right,reverse,5,,,,,,,,

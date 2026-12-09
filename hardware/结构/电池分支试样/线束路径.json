@@ -1,0 +1,631 @@
+{
+  "shell_wall_mm": 2.0,
+  "extra_radius_mm": 1,
+  "encoder_board_initial_lift_mm": 12,
+  "encoder_board_lateral_removal_mm": 32,
+  "routes": {
+    "Battery factory pigtail to XT30": {
+      "length_mm": 38.3,
+      "envelope_diameter_mm": 5.8,
+      "bend_radius_mm": 5.5,
+      "control_points_mm": [
+        [
+          -51.5,
+          7,
+          -53
+        ],
+        [
+          -57.5,
+          7,
+          -53
+        ],
+        [
+          -57.5,
+          -24,
+          -53
+        ],
+        [
+          -63.5,
+          -24,
+          -53
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 27.977
+    },
+    "Battery factory balance lead to parking point": {
+      "length_mm": 21.6,
+      "envelope_diameter_mm": 3.6,
+      "bend_radius_mm": 4.0,
+      "control_points_mm": [
+        [
+          -51.5,
+          -1,
+          -44
+        ],
+        [
+          -56.5,
+          -1,
+          -44
+        ],
+        [
+          -56.5,
+          10,
+          -44
+        ],
+        [
+          -56.5,
+          10,
+          -35
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 43.313
+    },
+    "Battery XT30 to branch junction": {
+      "length_mm": 60.9,
+      "envelope_diameter_mm": 5.8,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          -84.5,
+          -24,
+          -53
+        ],
+        [
+          -94,
+          -24,
+          -53
+        ],
+        [
+          -94,
+          17.5,
+          -44
+        ],
+        [
+          -80,
+          17.5,
+          -40
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 5.274
+    },
+    "Battery junction to motor fuse": {
+      "length_mm": 52.9,
+      "envelope_diameter_mm": 2.6,
+      "bend_radius_mm": 6.5,
+      "control_points_mm": [
+        [
+          -79,
+          13,
+          -36
+        ],
+        [
+          -87,
+          13,
+          -29
+        ],
+        [
+          -86,
+          -13,
+          -32
+        ],
+        [
+          -71.0,
+          -13.0,
+          -32
+        ],
+        [
+          -71.0,
+          -13.0,
+          -22.0
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 23.694
+    },
+    "Battery junction to logic fuse": {
+      "length_mm": 17.3,
+      "envelope_diameter_mm": 1.9,
+      "bend_radius_mm": 6.0,
+      "control_points_mm": [
+        [
+          -74,
+          20,
+          -36
+        ],
+        [
+          -71,
+          13,
+          -30
+        ],
+        [
+          -71.0,
+          13.0,
+          -22.0
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 31.362
+    },
+    "Motor fuse to PCB3 J401 positive": {
+      "length_mm": 185.0,
+      "envelope_diameter_mm": 2.6,
+      "bend_radius_mm": 9.0,
+      "control_points_mm": [
+        [
+          -71.0,
+          -13.0,
+          26.0
+        ],
+        [
+          -71,
+          -13,
+          43
+        ],
+        [
+          -48,
+          -2.5,
+          28
+        ],
+        [
+          70,
+          -2.5,
+          28
+        ],
+        [
+          70,
+          -2.5,
+          8.0
+        ],
+        [
+          48.793,
+          -2.5,
+          8.0
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 37.903
+    },
+    "Battery junction to PCB3 J401 return": {
+      "length_mm": 238.6,
+      "envelope_diameter_mm": 2.6,
+      "bend_radius_mm": 9.0,
+      "control_points_mm": [
+        [
+          -72,
+          24,
+          -36
+        ],
+        [
+          -69,
+          26,
+          -23
+        ],
+        [
+          -69,
+          26,
+          -11
+        ],
+        [
+          -59,
+          26,
+          0
+        ],
+        [
+          -59,
+          2.5,
+          11
+        ],
+        [
+          -59,
+          2.5,
+          28
+        ],
+        [
+          70,
+          2.5,
+          28
+        ],
+        [
+          70,
+          2.5,
+          8.0
+        ],
+        [
+          48.793,
+          2.5,
+          8.0
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 31.7
+    },
+    "Logic fuse to PCB1 J1 positive": {
+      "length_mm": 81.3,
+      "envelope_diameter_mm": 1.9,
+      "bend_radius_mm": 6.0,
+      "control_points_mm": [
+        [
+          -71.0,
+          13.0,
+          26.0
+        ],
+        [
+          -71,
+          13,
+          37
+        ],
+        [
+          -48,
+          13,
+          30
+        ],
+        [
+          -40.761,
+          14.361,
+          15
+        ],
+        [
+          -40.761,
+          14.361,
+          -19.897
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 37.832
+    },
+    "Battery junction to PCB1 J1 return": {
+      "length_mm": 88.9,
+      "envelope_diameter_mm": 1.9,
+      "bend_radius_mm": 6.0,
+      "control_points_mm": [
+        [
+          -67,
+          21,
+          -36
+        ],
+        [
+          -56,
+          28,
+          -27
+        ],
+        [
+          -56,
+          28,
+          4
+        ],
+        [
+          -43.26,
+          28,
+          4
+        ],
+        [
+          -43.26,
+          14.361,
+          4
+        ],
+        [
+          -43.26,
+          14.361,
+          -19.897
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 37.145
+    },
+    "PCB1 J104 to PCB3 J403": {
+      "length_mm": 96.9,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 6.0,
+      "control_points_mm": [
+        [
+          12.14,
+          -11.24,
+          -19.897
+        ],
+        [
+          12.14,
+          -11.24,
+          -13
+        ],
+        [
+          22,
+          -12.3,
+          -9.6
+        ],
+        [
+          21.4,
+          -22,
+          -7.8
+        ],
+        [
+          21.4,
+          -36,
+          -7.8
+        ],
+        [
+          52,
+          -38,
+          -7
+        ],
+        [
+          52,
+          -30,
+          -17.0
+        ],
+        [
+          52,
+          -21.0,
+          -17.0
+        ],
+        [
+          37.593,
+          -21.0,
+          -17.0
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 51.378
+    },
+    "PCB3 J404 to left motor": {
+      "length_mm": 207.6,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 8.0,
+      "control_points_mm": [
+        [
+          44.293,
+          -16.5,
+          7.5
+        ],
+        [
+          61,
+          -16.5,
+          7.5
+        ],
+        [
+          61,
+          -16.5,
+          41
+        ],
+        [
+          61,
+          58,
+          41
+        ],
+        [
+          48,
+          84,
+          11
+        ],
+        [
+          31.787,
+          98,
+          2
+        ],
+        [
+          31.787,
+          99.967,
+          -24.411
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 7.098
+    },
+    "PCB3 J405 to right motor": {
+      "length_mm": 200.1,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 8.0,
+      "control_points_mm": [
+        [
+          44.293,
+          16.5,
+          7.5
+        ],
+        [
+          66,
+          16.5,
+          7.5
+        ],
+        [
+          66,
+          16.5,
+          -40
+        ],
+        [
+          65,
+          -61,
+          -40
+        ],
+        [
+          57,
+          -85,
+          -22
+        ],
+        [
+          43.787,
+          -96,
+          -24.411
+        ],
+        [
+          31.787,
+          -99.967,
+          -24.411
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 6.621
+    },
+    "Left encoder to J501": {
+      "length_mm": 137.5,
+      "envelope_diameter_mm": 4.0,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          24.187,
+          99.967,
+          -24.411
+        ],
+        [
+          16.187,
+          100,
+          2
+        ],
+        [
+          6,
+          78,
+          7
+        ],
+        [
+          6,
+          34,
+          21
+        ],
+        [
+          -8,
+          25,
+          23
+        ],
+        [
+          -8,
+          10,
+          23
+        ],
+        [
+          -8,
+          10,
+          10.1
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 9.291
+    },
+    "Right encoder to J502": {
+      "length_mm": 137.5,
+      "envelope_diameter_mm": 4.0,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          24.187,
+          -99.967,
+          -24.411
+        ],
+        [
+          16.187,
+          -100,
+          2
+        ],
+        [
+          6,
+          -78,
+          7
+        ],
+        [
+          6,
+          -34,
+          21
+        ],
+        [
+          -8,
+          -25,
+          23
+        ],
+        [
+          -8,
+          -10,
+          23
+        ],
+        [
+          -8,
+          -10,
+          10.1
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 9.291
+    },
+    "PCB3 J402 control to core allowance": {
+      "length_mm": 165.6,
+      "envelope_diameter_mm": 4.2,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          37.593,
+          0.0,
+          -17.0
+        ],
+        [
+          50,
+          0,
+          -17.0
+        ],
+        [
+          51,
+          -16,
+          -4
+        ],
+        [
+          51,
+          -32,
+          -4
+        ],
+        [
+          50,
+          -32,
+          17
+        ],
+        [
+          20.35,
+          -32,
+          17
+        ],
+        [
+          20.35,
+          -0.7,
+          17
+        ],
+        [
+          20.35,
+          -0.7,
+          -11.8
+        ],
+        [
+          -3,
+          -0.7,
+          -11.8
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 54.305
+    },
+    "PCB4 J503 feedback to core allowance": {
+      "length_mm": 77.0,
+      "envelope_diameter_mm": 5.8,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          0,
+          0,
+          8.3
+        ],
+        [
+          0,
+          0,
+          18.8
+        ],
+        [
+          19.3,
+          7.1,
+          18.8
+        ],
+        [
+          19.3,
+          7.1,
+          8
+        ],
+        [
+          21.5,
+          7.1,
+          -1
+        ],
+        [
+          21.5,
+          7.1,
+          -11.4
+        ],
+        [
+          -3,
+          7.1,
+          -11.4
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 89.131
+    }
+  }
+}

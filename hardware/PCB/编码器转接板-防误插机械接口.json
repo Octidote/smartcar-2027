@@ -1,0 +1,47 @@
+{
+  "pcb": "a0a1eb862ee8e4f8",
+  "size_mm": [
+    34,
+    29
+  ],
+  "connectors": {
+    "J501": [
+      -8,
+      10,
+      0
+    ],
+    "J502": [
+      -8,
+      -10,
+      0
+    ],
+    "J503": [
+      0,
+      0,
+      0
+    ]
+  },
+  "connector_pitch_mm": {
+    "J501": 2.5,
+    "J502": 2.5,
+    "J503": 2
+  },
+  "mounting_npth_mm": {
+    "MH1": [
+      -14,
+      4,
+      2.2
+    ],
+    "MH2": [
+      14,
+      4,
+      2.2
+    ]
+  },
+  "components": 25,
+  "vias": 33,
+  "copper_layers": 2,
+  "schematic_drc": 0,
+  "pcb_drc": 0,
+  "checked_pcbs": 4
+}

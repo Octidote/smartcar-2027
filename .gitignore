@@ -8,6 +8,8 @@ desktop.ini
 
 # 文档生成工具的中间产物（可再生成，不必入库）
 output/
+/tmp/
+/hardware/PCB/*_backup/
 __pycache__/
 *.pyc
 

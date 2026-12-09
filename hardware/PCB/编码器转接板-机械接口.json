@@ -1,0 +1,42 @@
+{
+  "pcb": "7e3a5e412277185a",
+  "size_mm": [
+    34,
+    29
+  ],
+  "connectors": {
+    "J501": [
+      -8,
+      10,
+      0
+    ],
+    "J502": [
+      -8,
+      -10,
+      0
+    ],
+    "J503": [
+      0,
+      0,
+      0
+    ]
+  },
+  "mounting_npth_mm": {
+    "MH1": [
+      -14,
+      4,
+      2.2
+    ],
+    "MH2": [
+      14,
+      4,
+      2.2
+    ]
+  },
+  "components": 25,
+  "vias": 34,
+  "copper_layers": 2,
+  "schematic_drc": 0,
+  "pcb_drc": 0,
+  "checked_pcbs": 4
+}

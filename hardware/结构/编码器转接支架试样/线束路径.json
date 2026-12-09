@@ -1,0 +1,299 @@
+{
+  "shell_wall_mm": 2.0,
+  "extra_radius_mm": 1,
+  "encoder_board_initial_lift_mm": 12,
+  "encoder_board_lateral_removal_mm": 32,
+  "routes": {
+    "PCB3 J401 to battery split": {
+      "length_mm": 224.6,
+      "envelope_diameter_mm": 6.0,
+      "bend_radius_mm": 9.0,
+      "control_points_mm": [
+        [
+          48.793,
+          0.0,
+          8.0
+        ],
+        [
+          70,
+          0,
+          8.0
+        ],
+        [
+          70,
+          0,
+          28
+        ],
+        [
+          -62,
+          0,
+          28
+        ],
+        [
+          -62,
+          0,
+          -35
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 41.116
+    },
+    "PCB1 J1 to battery split": {
+      "length_mm": 74.9,
+      "envelope_diameter_mm": 3.8,
+      "bend_radius_mm": 6.0,
+      "control_points_mm": [
+        [
+          -42.01,
+          14.36,
+          -19.897
+        ],
+        [
+          -42.01,
+          14.36,
+          2
+        ],
+        [
+          -62,
+          14.36,
+          2
+        ],
+        [
+          -62,
+          8,
+          -14
+        ],
+        [
+          -62,
+          8,
+          -35
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 43.455
+    },
+    "PCB1 J104 to PCB3 J403": {
+      "length_mm": 96.9,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 6.0,
+      "control_points_mm": [
+        [
+          12.14,
+          -11.24,
+          -19.897
+        ],
+        [
+          12.14,
+          -11.24,
+          -13
+        ],
+        [
+          22,
+          -12.3,
+          -9.6
+        ],
+        [
+          21.4,
+          -22,
+          -7.8
+        ],
+        [
+          21.4,
+          -36,
+          -7.8
+        ],
+        [
+          52,
+          -38,
+          -7
+        ],
+        [
+          52,
+          -30,
+          -17.0
+        ],
+        [
+          52,
+          -21.0,
+          -17.0
+        ],
+        [
+          37.593,
+          -21.0,
+          -17.0
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 51.378
+    },
+    "PCB3 J404 to left motor": {
+      "length_mm": 207.6,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 8.0,
+      "control_points_mm": [
+        [
+          44.293,
+          -16.5,
+          7.5
+        ],
+        [
+          61,
+          -16.5,
+          7.5
+        ],
+        [
+          61,
+          -16.5,
+          41
+        ],
+        [
+          61,
+          58,
+          41
+        ],
+        [
+          48,
+          84,
+          11
+        ],
+        [
+          31.787,
+          98,
+          2
+        ],
+        [
+          31.787,
+          99.967,
+          -24.411
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 7.098
+    },
+    "PCB3 J405 to right motor": {
+      "length_mm": 200.1,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 8.0,
+      "control_points_mm": [
+        [
+          44.293,
+          16.5,
+          7.5
+        ],
+        [
+          66,
+          16.5,
+          7.5
+        ],
+        [
+          66,
+          16.5,
+          -40
+        ],
+        [
+          65,
+          -61,
+          -40
+        ],
+        [
+          57,
+          -85,
+          -22
+        ],
+        [
+          43.787,
+          -96,
+          -24.411
+        ],
+        [
+          31.787,
+          -99.967,
+          -24.411
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 6.621
+    },
+    "Left encoder to J501": {
+      "length_mm": 137.5,
+      "envelope_diameter_mm": 4.0,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          24.187,
+          99.967,
+          -24.411
+        ],
+        [
+          16.187,
+          100,
+          2
+        ],
+        [
+          6,
+          78,
+          7
+        ],
+        [
+          6,
+          34,
+          21
+        ],
+        [
+          -8,
+          25,
+          23
+        ],
+        [
+          -8,
+          10,
+          23
+        ],
+        [
+          -8,
+          10,
+          10.1
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 9.291
+    },
+    "Right encoder to J502": {
+      "length_mm": 137.5,
+      "envelope_diameter_mm": 4.0,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          24.187,
+          -99.967,
+          -24.411
+        ],
+        [
+          16.187,
+          -100,
+          2
+        ],
+        [
+          6,
+          -78,
+          7
+        ],
+        [
+          6,
+          -34,
+          21
+        ],
+        [
+          -8,
+          -25,
+          23
+        ],
+        [
+          -8,
+          -10,
+          23
+        ],
+        [
+          -8,
+          -10,
+          10.1
+        ]
+      ],
+      "shell_clearance_with_extra_radius_mm": 9.291
+    }
+  }
+}
