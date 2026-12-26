@@ -125,8 +125,13 @@ static float interior_steering_bias(const BodyNavigation *nav, const BodyInputs 
     const float inward_y = inward_weight(pose->y_m - y_margin) -
                            inward_weight(field->length_m - pose->y_m - y_margin);
     /* Steer away from traveling along the edge. Keep a perpendicular approach to the lamp. */
-    const float adjusted_x = x + 0.40f * inward_x * fabsf(y) * fmaxf(0.0f, 1.0f - inward_x * x);
-    const float adjusted_y = y + 0.40f * inward_y * fabsf(x) * fmaxf(0.0f, 1.0f - inward_y * y);
+#ifdef BODY_INTERIOR_ARC_FACTOR
+    const float factor = BODY_INTERIOR_ARC_FACTOR;
+#else
+    const float factor = 0.40f;
+#endif
+    const float adjusted_x = x + factor * inward_x * fabsf(y) * fmaxf(0.0f, 1.0f - inward_x * x);
+    const float adjusted_y = y + factor * inward_y * fabsf(x) * fmaxf(0.0f, 1.0f - inward_y * y);
     return remainderf(atan2f(adjusted_y, adjusted_x) - bearing, TWO_PI_F);
 }
 

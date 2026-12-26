@@ -79,6 +79,29 @@ def longest_false_lock_streak(frames, max_age_ms):
     return longest
 
 
+def light_on_metrics(frames, missing, expected, margin, max_age_ms):
+    errors = []
+    streak = longest_unusable = delivered_streak = longest_delivered = 0
+    for locked, bearing, age, gap in frames:
+        streak += gap
+        if locked and age < max_age_ms:
+            errors.append((bearing - expected + 180) % 360 - 180)
+            longest_unusable = max(longest_unusable, streak)
+            streak = delivered_streak = 0
+        else:
+            streak += 1
+            delivered_streak += 1
+            longest_unusable = max(longest_unusable, streak)
+            longest_delivered = max(longest_delivered, delivered_streak)
+    absolute = [min(180.0, abs(error) + margin) for error in errors]
+    return dict(usable_fraction=len(errors) / (len(frames) + missing),
+                longest_unusable_delivered_streak=longest_delivered,
+                longest_unusable_windows=longest_unusable, reference_margin_deg=margin,
+                signed_error_median_deg=percentile(errors, .5) if errors else None,
+                absolute_error_p95_deg=percentile(absolute, .95) if errors else None,
+                absolute_error_worst_deg=max(absolute, default=None))
+
+
 def evaluate(args):
     conditions = {}
     files_used = set()
@@ -121,7 +144,6 @@ def evaluate(args):
             frames, missing, longest_gap = capture_frames(path)
             if len(frames) < args.min_frames:
                 raise ValueError(f"{path.name} needs at least {args.min_frames} delivered frames")
-            usable = [bearing for locked, bearing, age, _ in frames if locked and age < args.max_age_ms]
             total = len(frames) + missing
             label = f"{condition}/{path.name}"
             row = {"condition": condition, "expected_deg": expected, "capture": str(path),
@@ -138,33 +160,17 @@ def evaluate(args):
                 if false / len(frames) > args.max_false:
                     issues.append(f"{label}: light-off false detections exceeded the limit")
             else:
-                streak = longest_unusable = delivered_streak = longest_delivered = 0
-                for locked, _, age, gap in frames:
-                    streak += gap
-                    if locked and age < args.max_age_ms:
-                        longest_unusable = max(longest_unusable, streak)
-                        streak = delivered_streak = 0
-                    else:
-                        streak += 1
-                        delivered_streak += 1
-                        longest_unusable = max(longest_unusable, streak)
-                        longest_delivered = max(longest_delivered, delivered_streak)
-                errors = [(bearing - expected + 180) % 360 - 180 for bearing in usable]
-                absolute = [min(180.0, abs(error) + margin) for error in errors]
-                fraction = len(usable) / total
-                p95 = percentile(absolute, .95) if errors else None
-                row.update(usable_fraction=fraction, longest_unusable_delivered_streak=longest_delivered,
-                           longest_unusable_windows=longest_unusable, reference_margin_deg=margin,
-                           signed_error_median_deg=percentile(errors, .5) if errors else None,
-                           absolute_error_p95_deg=p95,
-                           absolute_error_worst_deg=max(absolute, default=None))
-                if fraction < args.min_detection:
+                metrics = light_on_metrics(frames, missing, expected, margin, args.max_age_ms)
+                row.update(metrics)
+                if row["usable_fraction"] < args.min_detection:
                     issues.append(f"{label}: usable detections fell below the required fraction")
+                p95 = row["absolute_error_p95_deg"]
                 if p95 is not None and p95 > args.max_p95_deg:
                     issues.append(f"{label}: 95th percentile angle error exceeded the limit")
-                if absolute and max(absolute) > args.max_error_deg:
+                worst = row["absolute_error_worst_deg"]
+                if worst is not None and worst > args.max_error_deg:
                     issues.append(f"{label}: largest angle error exceeded the limit")
-                if args.max_unusable_windows is not None and longest_unusable > args.max_unusable_windows:
+                if args.max_unusable_windows is not None and row["longest_unusable_windows"] > args.max_unusable_windows:
                     issues.append(f"{label}: consecutive missing or unusable windows exceeded the limit")
             results.append(row)
     return {"conditions": results, "issues": issues}

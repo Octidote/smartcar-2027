@@ -97,10 +97,12 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
              with_encoder_carrier=False, with_controller_harness=False, with_battery_harness=False,
              ballast_position='center', check_power_probes=False, check_ballast_ties=False,
              core_screen=None, rear_caster_shim_mm=None, motor_screen=None, short_balance_lead=False,
-             seat_diameter_mm=GEOMETRY['seatDiameter'], insert_diameter_mm=GEOMETRY['insertDiameter'], pulley_fit=None):
+             seat_diameter_mm=GEOMETRY['seatDiameter'], insert_diameter_mm=GEOMETRY['insertDiameter'],
+             pulley_fit=None, marking_tabs=False):
     if core_screen is not None and not all((with_power_board, with_harness, with_encoder_adapter,
                                             with_encoder_carrier, with_controller_harness, with_battery_harness)):
         raise ValueError('Core screening requires the complete four-board assembly and its wiring')
+    marking_tabs = marking_tabs or core_screen is not None
     motor = motor_screen or MotorEnvelope()
     assembly = side_belt_assembly(fit_ballast(trial_assembly(spec)[0], ballast_position), spec,
                                   motor.body_mm, motor.tail_mm, motor.diameter_mm, pulley_fit=pulley_fit)
@@ -149,7 +151,7 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
     service_gaps = {}
     harness_lengths = {}
     if with_power_board:
-        dimensions, pcb_parts, solder, service = pcb3_mount_geometry(marking_tabs=core_screen is not None)
+        dimensions, pcb_parts, solder, service = pcb3_mount_geometry(marking_tabs=marking_tabs)
         obstacles.pop(pcb_keepout.name)
         obstacles.update({part.name: pack_mesh(part) for part in (*pcb_parts, *solder)})
         request.update({'power_board': dimensions, 'services': {part.name: pack_mesh(part) for part in service}})
@@ -158,7 +160,7 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
         if with_harness:
             pcb1 = {part.name: part for part in fixed if part.name.startswith('PCB1 J')}
             adapter, adapter_services, ports, adapter_solder = (
-                encoder_adapter_geometry(host_ph=with_controller_harness, marking_tabs=core_screen is not None)
+                encoder_adapter_geometry(host_ph=with_controller_harness, marking_tabs=marking_tabs)
                 if with_encoder_adapter else ([], {}, None, [])
             )
             pcb3 = {part.name: part for part in pcb_parts}
@@ -173,7 +175,7 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
                 leads.extend(controller_harness_geometry(pcb3, dimensions['front'], ports))
             request['harness'] = {}
             request['harness_fixture'] = {p.name: pack_mesh(p) for p in [*battery_parts, *adapter]}
-            if core_screen is not None:
+            if marking_tabs and with_encoder_adapter:
                 marking_tab = next(part for part in adapter if part.name == 'PCB4 marking tab')
                 service_gaps[marking_tab.name] = round(spec.inside - max(v.length() for v in marking_tab.vertices), 3)
             request['harness_services'] = {name:pack_mesh(volume) for name,volume in adapter_services.items()}
@@ -373,6 +375,8 @@ def main():
     parser.add_argument('--with-encoder-carrier', action='store_true', help='Fit and export the retaining frame and two edge clamps')
     parser.add_argument('--with-controller-harness', action='store_true', help='Check the J402 and J503 leads to the core volume')
     parser.add_argument('--with-battery-harness', action='store_true', help='Fit XT30 battery disconnect and two inline fuse holders')
+    parser.add_argument('--marking-tabs', action='store_true',
+                        help='Check the current PCB3/PCB4 QR tabs with the complete harness installed')
     parser.add_argument('--short-balance-lead', action='store_true', help='Park the balance plug closer to the factory wire exit')
     parser.add_argument('--rear-caster-shim-mm', type=float, choices=SHIM_STACKS_MM,
                         help='Fit the printable rear caster with this shim stack')
@@ -447,28 +451,30 @@ def main():
                             args.yoke_insert_hole_mm != GEOMETRY['insertDiameter'])
     export_yokes = custom_yoke_geometry or spec.wall != 2.0
     export_holder = args.bearing_seat_mm != GEOMETRY['seatDiameter']
-    with_battery_harness = (args.with_battery_harness or args.short_balance_lead or args.check_power_probes or args.check_ballast_ties or
+    with_battery_harness = (args.with_battery_harness or args.marking_tabs or args.short_balance_lead or args.check_power_probes or args.check_ballast_ties or
                             core_screen is not None or motor_screen is not None or pulley_fit is not None)
     with_controller_harness = args.with_controller_harness or with_battery_harness
     with_encoder_carrier = args.with_encoder_carrier or with_controller_harness
     with_encoder_adapter = args.with_encoder_adapter or with_encoder_carrier
     with_harness = args.with_harness or with_encoder_adapter
     with_power_board = args.with_power_board or with_harness
+    marking_tabs = args.marking_tabs or core_screen is not None
     if args.output and (custom_yoke_geometry or export_holder or (with_power_board and export_yokes) or
                         args.rear_caster_shim_mm is not None or motor_screen or pulley_fit is not None or
-                        args.short_balance_lead) and args.output.exists():
-        parser.error('Use a new output directory for a different shell size, wheel preload, rear caster, motor or balance route')
+                        args.short_balance_lead or marking_tabs) and args.output.exists():
+        parser.error('Use a new output directory for a changed assembly or PCB marking tabs')
     assembly, result = generate(spec, args.library, with_power_board, with_harness, with_encoder_adapter,
                                 with_encoder_carrier, with_controller_harness, with_battery_harness,
                                 ballast_position=args.ballast_position, check_power_probes=args.check_power_probes,
                                 check_ballast_ties=args.check_ballast_ties, core_screen=core_screen,
                                 rear_caster_shim_mm=args.rear_caster_shim_mm, motor_screen=motor_screen,
                                 short_balance_lead=args.short_balance_lead, seat_diameter_mm=args.bearing_seat_mm,
-                                insert_diameter_mm=args.yoke_insert_hole_mm, pulley_fit=pulley_fit)
+                                insert_diameter_mm=args.yoke_insert_hole_mm, pulley_fit=pulley_fit, marking_tabs=marking_tabs)
     world = [part_from(name, data) for name, data in result['world'].items()]
     bench = [part_from(name, data) for name, data in result['bench'].items()]
     gaps = {part.name: round(spec.inside - max(vertex.length() for vertex in part.vertices), 3) for part in world}
     print(json.dumps({'nominal_shell_diameter_mm': spec.diameter, 'wall_mm': spec.wall,
+                      'pcb_marking_tabs_included': marking_tabs,
                       'wheel_preload_mm': spec.tire_preload,
                       'bearing_seat_mm': args.bearing_seat_mm, 'yoke_insert_hole_mm': args.yoke_insert_hole_mm,
                       'ballast_position': args.ballast_position,
@@ -541,12 +547,14 @@ def main():
             export_glb(assembly + world, args.output / model)
             data = {'nominal_shell_diameter_mm': spec.diameter, 'shell_wall_mm': spec.wall,
                     'wheel_preload_mm': spec.tire_preload, 'extra_radius_mm': 1,
+                    'pcb_marking_tabs_included': marking_tabs,
                     **({'pulley_plane_from_motor_face_mm': pulley_fit[0]} if pulley_fit is not None else {}),
                     'ballast_position': args.ballast_position,
                     **({'short_balance_lead': True} if args.short_balance_lead else {}),
                     **({'motor_envelope_mm': vars(motor_screen)} if motor_screen is not None else {}),
                     **({'encoder_board_initial_lift_mm': ENCODER_INSERTION_TRAVEL_MM,
-                        'encoder_board_lateral_removal_mm': ENCODER_LATERAL_TRAVEL_MM} if with_encoder_carrier else {}),
+                        'encoder_board_lateral_removal_mm': ENCODER_LATERAL_TRAVEL_MM}
+                       if with_encoder_carrier and not marking_tabs else {}),
                     'routes': {name: {**lead, 'shell_clearance_with_extra_radius_mm': result['service_shell_gaps_mm'][name]}
                                for name, lead in result['harness'].items()}}
             (args.output / '线束路径.json').write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')

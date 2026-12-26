@@ -1,0 +1,13 @@
+﻿pose,shell,distance_mm,pitch_deg,bearing_deg,reference_margin_deg,observation,diagnostic,pcb_rise_mm
+stock-front,no_shell,220.0,0,0,0.5,PCB2升高对照_示例-captures/stock-front-no_shell-obs.csv,PCB2升高对照_示例-captures/stock-front-no_shell-adc.csv,0
+stock-front,intact,220.0,0,0,0.5,PCB2升高对照_示例-captures/stock-front-intact-obs.csv,PCB2升高对照_示例-captures/stock-front-intact-adc.csv,0
+stock-front,seam,220.0,0,0,0.5,PCB2升高对照_示例-captures/stock-front-seam-obs.csv,PCB2升高对照_示例-captures/stock-front-seam-adc.csv,0
+stock-between,no_shell,220.0,0,22.5,0.5,PCB2升高对照_示例-captures/stock-between-no_shell-obs.csv,PCB2升高对照_示例-captures/stock-between-no_shell-adc.csv,0
+stock-between,intact,220.0,0,22.5,0.5,PCB2升高对照_示例-captures/stock-between-intact-obs.csv,PCB2升高对照_示例-captures/stock-between-intact-adc.csv,0
+stock-between,seam,220.0,0,22.5,0.5,PCB2升高对照_示例-captures/stock-between-seam-obs.csv,PCB2升高对照_示例-captures/stock-between-seam-adc.csv,0
+raised-front,no_shell,220.0,0,0,0.5,PCB2升高对照_示例-captures/raised-front-no_shell-obs.csv,PCB2升高对照_示例-captures/raised-front-no_shell-adc.csv,4.0
+raised-front,intact,220.0,0,0,0.5,PCB2升高对照_示例-captures/raised-front-intact-obs.csv,PCB2升高对照_示例-captures/raised-front-intact-adc.csv,4.0
+raised-front,seam,220.0,0,0,0.5,PCB2升高对照_示例-captures/raised-front-seam-obs.csv,PCB2升高对照_示例-captures/raised-front-seam-adc.csv,4.0
+raised-between,no_shell,220.0,0,22.5,0.5,PCB2升高对照_示例-captures/raised-between-no_shell-obs.csv,PCB2升高对照_示例-captures/raised-between-no_shell-adc.csv,4.0
+raised-between,intact,220.0,0,22.5,0.5,PCB2升高对照_示例-captures/raised-between-intact-obs.csv,PCB2升高对照_示例-captures/raised-between-intact-adc.csv,4.0
+raised-between,seam,220.0,0,22.5,0.5,PCB2升高对照_示例-captures/raised-between-seam-obs.csv,PCB2升高对照_示例-captures/raised-between-seam-adc.csv,4.0

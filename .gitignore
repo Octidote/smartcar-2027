@@ -37,6 +37,9 @@ firmware/**/Listings/
 
 # 大型附件
 *.zip
+!hardware/PCB/光窗对照试样/wide-review.zip
+!hardware/PCB/光窗对照试样/extra-review.zip
+!/hardware/PCB/PCB2-单路透光打样/PCB2.zip
 *.7z
 *.rar
 *.mp4
@@ -45,3 +48,13 @@ firmware/**/Listings/
 # 本地与密钥
 *.local
 secrets.*
+/hardware/PCB/PCB2-单路透光打样/*嘉立创核价记录.md
+/hardware/PCB/PCB2-单路透光打样/*.eprj2
+/hardware/PCB/PCB2-单路透光打样/PCB2-*.json
+/hardware/PCB/PCB2-单路透光打样/PCB2-*.csv
+
+!/hardware/结构/PCB2倾角试样/thin.stl
+!/hardware/结构/PCB2倾角试样/thick.stl
+!/hardware/结构/PCB2倾角试样/flat.stl
+!/hardware/结构/PCB2台架供电夹具/J201-guide.stl
+!/hardware/结构/PCB2台架供电夹具/J201-fit.glb

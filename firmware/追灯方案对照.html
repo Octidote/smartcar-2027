@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>追灯方案对照 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f6f1;--ink:#16312e;--muted:#526762;--surface:#fff;--line:#dce3dd;--track:#e5ede9;--fixed:#27747f;--active:#935115;--better:#107654;--same:#7d8d8d;--longer:#ae4131}
+@media(prefers-color-scheme:dark){:root{--paper:#111d1b;--ink:#e3ede8;--muted:#b1c8bf;--surface:#192b28;--line:#39534b;--track:#324540;--fixed:#66c5cf;--active:#f3b579;--better:#73d8b1;--same:#7e9793;--longer:#ff9685}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:950px;margin:auto;padding:clamp(16px,4vw,44px)}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.025em;line-height:1.3;margin:8px 0}h2{font-size:19px}small,.note,label,footer,summary{font-size:14px;color:var(--muted)}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}header small{letter-spacing:.08em;font-weight:600}section{margin-block:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row label{flex:1 1 150px}label:first-child{flex:2 1 210px}select{font:inherit;font-size:16px;min-height:45px;width:100%;max-width:100%;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px;margin-top:6px}
+.note{margin-top:10px}#result{border:1px solid var(--line);border-radius:15px;padding:clamp(14px,3.8vw,29px);background:var(--surface)}
+.key{display:flex;flex-wrap:wrap;gap:22px;font-weight:600;margin:8px 0 14px}.fixed{color:var(--fixed)}.active{color:var(--active)}.fixed,.active,.same,.good,.bad{display:inline-flex;align-items:center;gap:7px}
+.fixed:before,.active:before,.same:before,.good:before,.bad:before{content:"";display:inline-block;background:currentColor;width:10px;height:10px;border-radius:3px}.active:before{border-radius:50%}
+.item{display:grid;grid-template-columns: minmax(150px,1fr) minmax(0,2.4fr);gap:10px 20px;padding:15px 0;border-top:1px solid var(--line);align-items:center}
+.item h3{font-size:16px;margin:0}.item small{display:block}.bars{display:grid;gap:6px;min-width:0}.line{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:9px;align-items:center}
+.track{height:12px;background:var(--track);border-radius:6px;overflow:hidden}.bar{height:100%;border-radius:6px;background:var(--fixed)}.line:nth-child(2) .bar{background:var(--active)}
+.number{text-align:right;font-weight:600}.line:first-child .number{color:var(--fixed)}.line:nth-child(2) .number{color:var(--active)}.caption{font-size:14px;color:var(--muted);margin-top:6px}
+#paired{padding-top:8px}#pairbar{height:18px;display:flex;border-radius:6px;overflow:hidden;gap:0;background:var(--track);margin:14px 0 8px}
+.good{color:var(--better)}.bad{color:var(--longer)}.same:before{background:var(--same)}#pairbar i:nth-child(1){background:var(--better)}#pairbar i:nth-child(2){background:var(--same)}#pairbar i:nth-child(3){background:var(--longer)}
+#key2{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:15px}details{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}summary{font-weight:600;min-height:28px;cursor:pointer}#cases{font-size:14px;line-height:1.9;padding-left:19px}
+footer{border-top:1px solid var(--line);padding:16px 0}footer p{margin-bottom:9px}a{color:var(--fixed);text-underline-offset:.18em}
+@media(max-width:570px){.item{grid-template-columns:1fr;gap:8px}.item small{display:inline}label{min-width:0}.row label{flex-basis:100%}.key{gap:12px}.line{grid-template-columns:minmax(0,1fr) 96px}.row{gap:6px}}
+@media print{body{background:white;color:black}main{padding:0}.item,#paired{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header><small>硅基彼岸　/　珠走玉盘　·　电脑仿真</small>
+<h1>给光电头加云台，能少丢灯吗？</h1>
+<p>先保留固定头。按同一板型、板心高度、灯序和采样起点，比较两种装法。</p>
+</header>
+<section aria-label="条件选择">
+<div class="row">
+<label>选择实验<select id="experiment"><option value="all">扩窗试样 · 全部灯序</option><option value="confirm">原板与扩窗 · 持续偏角</option><option value="bench">固定采样 · 穿壳强弱</option></select></label>
+<label id="boardLabel" hidden>板型<select id="board"><option value="stock">PCB2 原板</option><option value="wide-cut">3.746 mm 扩窗试样</option></select></label>
+<label id="tiltLabel" hidden>底座平均姿态<select id="tilt"><option value="0">无持续偏角</option><option value="6">后仰 6°</option><option value="-6">低头 6°</option></select></label>
+<label id="radiusLabel">触发半径<select id="radius"><option value="40">40 mm</option><option value="50">50 mm</option></select></label>
+<label id="timeLabel">调平响应<select id="response"><option value="servo60">时间常数 60 ms</option><option value="ideal">理想即时</option></select></label>
+<label id="angleLabel" hidden>固定板安装<select id="offset"><option value="flat">水平固定</option><option value="fixed3">固定前倾 3°</option><option value="fixed6">固定前倾 6°（仅仿真）</option></select></label>
+<label id="signalLabel" hidden>穿壳幅度保留<select id="signal"><option value="0.025">2.5%</option><option value="0.1">10%</option></select></label>
+</div><p id="config" class="note"></p></section>
+<noscript>请启用本地脚本查看交互对照，或打开同目录的《云台与固定头对照.md》。</noscript>
+<section id="result" aria-live="polite" aria-atomic="true">
+<h2 id="headline"></h2><div class="key"><span class="fixed" id="fixedName"></span><span class="active" id="activeName"></span></div>
+<div id="metrics"></div><p id="pairedTime" class="caption"></p></section>
+<section id="paired">
+<h2>两边都跑完时，每局最长一次丢灯怎么变？</h2>
+<p id="summary" class="caption"></p>
+<div id="pairbar" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="key2"><span class="good" id="shorter"></span><span class="same" id="same"></span><span class="bad" id="longer"></span></div>
+<p id="both" class="note"></p>
+<details id="examples"><summary>查看完成情况不同的灯序样本</summary><ul id="cases"></ul></details>
+</section>
+<footer>
+<p>所有对照都用 240 mm 球壳，板心垫高 4 mm，底座以 2 Hz 上下摆动 ±5°。压灯半径、穿壳信号和摆动都是假设。单轴每 5 ms 更新，常规时间常数为 60 ms，此时模拟板面稳态摆幅约 ±2.9°，板心还会前后移动约 ±13 mm。未模拟执行器重量、回差、磁座脱落或电源干扰。</p>
+<p>各指标仅在同一行共用刻度。最长漏检按每局最大连续漏检时长取中位数，包含超时局。近灯超角按 300 mm 内允许驱动的控制周期统计，误差超过 22.5° 计入。分母随轨迹变化。配对时差只比较共同完成的局。共同完成很少时，单看时差容易误判。</p>
+<p>借夹具做固定对照可从 0 元起。单轴台架估计多花 15–40 元，带独立姿态测量的自动调平合计约 40–80 元。以约 13 元的执行器为例，两种方案分别约 23–38 元、48–78 元。具体批次是否无 MCU 还需核实。</p>
+<p><a href="云台与固定头对照.md">试验说明</a>　<a href="../hardware/结构/PCB2倾角试样/侧拍取点.html">练习量角</a>　<a href="../hardware/结构/PCB2倾角试样/手机测后仰.md">手机侧拍步骤</a>　<a id="source" href="../test/sweep-level-all.csv">当前原始数据</a></p>
+</footer></main>
+<script id="scores" type="application/json">{"sources":{"all":"565b5a2e7d63285f98119de8c22c5f81107037b947f505122537550a37dfefcb","confirm":"09ff1dcd87a1c01fc1eb1d085daca103cbceba3a17be6e986cae46ee375e131c","160":"6af78da6dd81bf766030b8628771fd684180999de6a34bfa6d9bc887e46b7af1"},"scenarios":{"all/40/servo60":{"fixed":{"runs":1920,"completed":1919,"lost_ms":68.0,"wrong":1042,"driven":1394450,"finish_ms":68860},"active":{"runs":1920,"completed":1919,"lost_ms":76.0,"wrong":1584,"driven":1374065,"finish_ms":68430},"pairs":{"gained":1,"lost":1,"both":1918,"shorter":681,"same":135,"longer":1102,"median_delta_ms":4.0,"time_ms":-190.0,"examples":[["D","31542",0,4,5],["D","31425",3,5,3]]}},"all/40/ideal":{"fixed":{"runs":1920,"completed":1919,"lost_ms":68.0,"wrong":1042,"driven":1394450,"finish_ms":68860},"active":{"runs":1920,"completed":1918,"lost_ms":80.0,"wrong":1533,"driven":1384725,"finish_ms":68070.0},"pairs":{"gained":1,"lost":2,"both":1917,"shorter":507,"same":130,"longer":1280,"median_delta_ms":12,"time_ms":-380,"examples":[["D","31542",0,4,5],["D","21534",1,5,2],["D","21543",1,5,2]]}},"all/50/servo60":{"fixed":{"runs":1920,"completed":1920,"lost_ms":36.0,"wrong":812,"driven":1351263,"finish_ms":68742.5},"active":{"runs":1920,"completed":1920,"lost_ms":40.0,"wrong":982,"driven":1333587,"finish_ms":68282.5},"pairs":{"gained":0,"lost":0,"both":1920,"shorter":729,"same":150,"longer":1041,"median_delta_ms":4.0,"time_ms":-180.0,"examples":[]}},"all/50/ideal":{"fixed":{"runs":1920,"completed":1920,"lost_ms":36.0,"wrong":812,"driven":1351263,"finish_ms":68742.5},"active":{"runs":1920,"completed":1920,"lost_ms":48.0,"wrong":1257,"driven":1347449,"finish_ms":67967.5},"pairs":{"gained":0,"lost":0,"both":1920,"shorter":553,"same":150,"longer":1217,"median_delta_ms":8.0,"time_ms":-365.0,"examples":[]}},"confirm/stock/0/flat":{"fixed":{"runs":420,"completed":393,"lost_ms":172.0,"wrong":35488,"driven":942789,"finish_ms":74890},"active":{"runs":420,"completed":411,"lost_ms":204.0,"wrong":27308,"driven":857563,"finish_ms":73760},"pairs":{"gained":26,"lost":8,"both":385,"shorter":165,"same":5,"longer":215,"median_delta_ms":20,"time_ms":-1265,"examples":[["C","14235",2,2,5],["C","14253",2,2,5],["C","25134",2,2,5],["D","15432",2,5,4],["D","43125",2,5,3],["E","13452",2,5,4]]}},"confirm/stock/0/fixed3":{"fixed":{"runs":420,"completed":395,"lost_ms":220.0,"wrong":26939,"driven":865324,"finish_ms":73290},"active":{"runs":420,"completed":411,"lost_ms":204.0,"wrong":27308,"driven":857563,"finish_ms":73760},"pairs":{"gained":25,"lost":9,"both":386,"shorter":191,"same":5,"longer":190,"median_delta_ms":0.0,"time_ms":-145.0,"examples":[["C","14235",2,2,5],["C","14253",2,2,5],["C","31245",2,1,5],["D","15432",2,5,4],["D","43125",2,5,3],["D","43152",2,5,4]]}},"confirm/stock/0/fixed6":{"fixed":{"runs":420,"completed":319,"lost_ms":386.0,"wrong":41836,"driven":707796,"finish_ms":72000},"active":{"runs":420,"completed":411,"lost_ms":204.0,"wrong":27308,"driven":857563,"finish_ms":73760},"pairs":{"gained":100,"lost":8,"both":311,"shorter":199,"same":2,"longer":110,"median_delta_ms":-64,"time_ms":510,"examples":[["C","14235",2,1,5],["C","14253",2,1,5],["C","14325",2,1,5],["D","15432",2,5,4],["D","43125",2,5,3],["D","43152",2,5,4]]}},"bench/stock/0/0.025":{"fixed":{"runs":60,"completed":4,"lost_ms":97484.0,"wrong":458,"driven":5243,"finish_ms":56060.0},"active":{"runs":60,"completed":12,"lost_ms":82280.0,"wrong":621,"driven":7297,"finish_ms":59900.0},"pairs":{"gained":11,"lost":3,"both":1,"shorter":1,"same":0,"longer":0,"median_delta_ms":-92,"time_ms":-790,"examples":[["C","13524",1,0,5],["C","32541",1,0,5],["C","35412",1,0,5],["C","45321",1,5,1],["F","15324",1,5,2],["F","32541",1,5,0]]}},"bench/stock/0/0.1":{"fixed":{"runs":60,"completed":59,"lost_ms":174.0,"wrong":2861,"driven":43054,"finish_ms":68850},"active":{"runs":60,"completed":55,"lost_ms":180.0,"wrong":3352,"driven":46047,"finish_ms":67160},"pairs":{"gained":1,"lost":5,"both":54,"shorter":23,"same":5,"longer":26,"median_delta_ms":0.0,"time_ms":-442.5,"examples":[["D","51243",1,2,5],["D","32541",1,5,2],["D","35412",1,5,4],["D","41253",1,5,3]]}},"confirm/stock/6/flat":{"fixed":{"runs":420,"completed":338,"lost_ms":268.0,"wrong":45300,"driven":743746,"finish_ms":73282.5},"active":{"runs":420,"completed":404,"lost_ms":184.0,"wrong":28149,"driven":938373,"finish_ms":73807.5},"pairs":{"gained":82,"lost":16,"both":322,"shorter":212,"same":1,"longer":109,"median_delta_ms":-52.0,"time_ms":415.0,"examples":[["C","13254",2,3,5],["C","21453",2,4,5],["C","25413",2,4,5],["C","14253",2,5,4],["C","32154",2,5,4],["D","14352",2,5,4]]}},"confirm/stock/6/fixed3":{"fixed":{"runs":420,"completed":384,"lost_ms":200.0,"wrong":27726,"driven":902713,"finish_ms":75125.0},"active":{"runs":420,"completed":404,"lost_ms":184.0,"wrong":28149,"driven":938373,"finish_ms":73807.5},"pairs":{"gained":34,"lost":14,"both":370,"shorter":191,"same":6,"longer":173,"median_delta_ms":-8.0,"time_ms":-475.0,"examples":[["C","14523",2,3,5],["C","15342",2,3,5],["C","25143",2,4,5],["C","14253",2,5,4],["C","32154",2,5,4],["D","34512",2,5,4]]}},"confirm/stock/6/fixed6":{"fixed":{"runs":420,"completed":405,"lost_ms":188.0,"wrong":34070,"driven":1074764,"finish_ms":75440},"active":{"runs":420,"completed":404,"lost_ms":184.0,"wrong":28149,"driven":938373,"finish_ms":73807.5},"pairs":{"gained":14,"lost":15,"both":390,"shorter":191,"same":7,"longer":192,"median_delta_ms":0.0,"time_ms":-1135.0,"examples":[["C","12435",2,3,5],["C","42351",2,3,5],["C","43251",2,4,5],["C","14253",2,5,4],["C","32154",2,5,4],["D","34512",2,5,4]]}},"bench/stock/6/0.025":{"fixed":{"runs":60,"completed":2,"lost_ms":103160.0,"wrong":127,"driven":2816,"finish_ms":71797.5},"active":{"runs":60,"completed":7,"lost_ms":108004.0,"wrong":184,"driven":1845,"finish_ms":65205},"pairs":{"gained":7,"lost":2,"both":0,"shorter":0,"same":0,"longer":0,"median_delta_ms":null,"time_ms":null,"examples":[["C","15324",1,3,5],["C","51243",1,1,5],["C","54321",1,1,5],["F","15324",1,5,0],["F","25314",1,5,0]]}},"bench/stock/6/0.1":{"fixed":{"runs":60,"completed":54,"lost_ms":236.0,"wrong":4647,"driven":47809,"finish_ms":68845.0},"active":{"runs":60,"completed":56,"lost_ms":140.0,"wrong":3215,"driven":49835,"finish_ms":69180.0},"pairs":{"gained":5,"lost":3,"both":51,"shorter":36,"same":1,"longer":14,"median_delta_ms":-88,"time_ms":-1060,"examples":[["D","12453",1,3,5],["D","43521",1,3,5],["D","51243",1,2,5],["C","45321",1,5,3],["E","35412",1,5,4],["F","23154",1,5,4]]}},"confirm/stock/-6/flat":{"fixed":{"runs":420,"completed":374,"lost_ms":378.0,"wrong":21853,"driven":737506,"finish_ms":73022.5},"active":{"runs":420,"completed":375,"lost_ms":244.0,"wrong":40337,"driven":662214,"finish_ms":70930},"pairs":{"gained":41,"lost":40,"both":334,"shorter":198,"same":4,"longer":132,"median_delta_ms":-60.0,"time_ms":-1550.0,"examples":[["C","12543",2,3,5],["C","21345",2,2,5],["C","21354",2,2,5],["C","14523",2,5,2],["C","14532",2,5,2],["C","15234",2,5,4]]}},"confirm/stock/-6/fixed3":{"fixed":{"runs":420,"completed":322,"lost_ms":592.0,"wrong":29775,"driven":676486,"finish_ms":71912.5},"active":{"runs":420,"completed":375,"lost_ms":244.0,"wrong":40337,"driven":662214,"finish_ms":70930},"pairs":{"gained":87,"lost":34,"both":288,"shorter":174,"same":1,"longer":113,"median_delta_ms":-110.0,"time_ms":-740.0,"examples":[["C","12345",2,4,5],["C","12435",2,4,5],["C","23415",2,2,5],["C","14523",2,5,2],["C","14532",2,5,2],["C","15234",2,5,4]]}},"confirm/stock/-6/fixed6":{"fixed":{"runs":420,"completed":392,"lost_ms":996.0,"wrong":43140,"driven":591481,"finish_ms":71352.5},"active":{"runs":420,"completed":375,"lost_ms":244.0,"wrong":40337,"driven":662214,"finish_ms":70930},"pairs":{"gained":20,"lost":37,"both":355,"shorter":304,"same":1,"longer":50,"median_delta_ms":-664,"time_ms":720,"examples":[["C","23145",2,4,5],["C","31245",2,4,5],["C","42315",2,3,5],["C","14532",2,5,2],["C","15234",2,5,4],["C","31542",2,5,4]]}},"bench/stock/-6/0.025":{"fixed":{"runs":60,"completed":39,"lost_ms":700.0,"wrong":552,"driven":14150,"finish_ms":63595},"active":{"runs":60,"completed":8,"lost_ms":93292.0,"wrong":1043,"driven":9846,"finish_ms":68215.0},"pairs":{"gained":4,"lost":35,"both":4,"shorter":2,"same":0,"longer":2,"median_delta_ms":8.0,"time_ms":180.0,"examples":[["F","12453",1,2,5],["F","25314",1,3,5],["F","51243",1,4,5],["C","12453",1,5,2],["C","15324",1,5,4],["C","21534",1,5,0]]}},"bench/stock/-6/0.1":{"fixed":{"runs":60,"completed":58,"lost_ms":128.0,"wrong":1862,"driven":43300,"finish_ms":67677.5},"active":{"runs":60,"completed":53,"lost_ms":238.0,"wrong":3538,"driven":41669,"finish_ms":67575},"pairs":{"gained":1,"lost":6,"both":52,"shorter":6,"same":0,"longer":46,"median_delta_ms":96.0,"time_ms":82.5,"examples":[["D","52413",1,1,5],["D","15324",1,5,3],["D","45321",1,5,3],["D","51243",1,5,2]]}},"confirm/wide-cut/0/flat":{"fixed":{"runs":420,"completed":415,"lost_ms":92.0,"wrong":210,"driven":289594,"finish_ms":68395},"active":{"runs":420,"completed":419,"lost_ms":100.0,"wrong":278,"driven":291394,"finish_ms":67735},"pairs":{"gained":5,"lost":1,"both":414,"shorter":129,"same":28,"longer":257,"median_delta_ms":8.0,"time_ms":-280.0,"examples":[["D","35142",2,4,5],["D","41325",2,4,5],["D","42315",2,4,5],["D","34125",2,5,4]]}},"confirm/wide-cut/0/fixed3":{"fixed":{"runs":420,"completed":419,"lost_ms":56.0,"wrong":414,"driven":305001,"finish_ms":69355},"active":{"runs":420,"completed":419,"lost_ms":100.0,"wrong":278,"driven":291394,"finish_ms":67735},"pairs":{"gained":1,"lost":1,"both":418,"shorter":12,"same":2,"longer":404,"median_delta_ms":48.0,"time_ms":-982.5,"examples":[["D","34215",2,4,5],["D","34125",2,5,4]]}},"confirm/wide-cut/0/fixed6":{"fixed":{"runs":420,"completed":420,"lost_ms":16.0,"wrong":942,"driven":313471,"finish_ms":69495.0},"active":{"runs":420,"completed":419,"lost_ms":100.0,"wrong":278,"driven":291394,"finish_ms":67735},"pairs":{"gained":0,"lost":1,"both":419,"shorter":15,"same":0,"longer":404,"median_delta_ms":84,"time_ms":-1085,"examples":[["D","34125",2,5,4]]}},"bench/wide-cut/0/0.025":{"fixed":{"runs":60,"completed":41,"lost_ms":792.0,"wrong":18,"driven":9378,"finish_ms":66750},"active":{"runs":60,"completed":34,"lost_ms":764.0,"wrong":14,"driven":8624,"finish_ms":69700.0},"pairs":{"gained":7,"lost":14,"both":27,"shorter":14,"same":0,"longer":13,"median_delta_ms":-4,"time_ms":-205,"examples":[["D","15324",1,3,5],["D","23154",1,3,5],["D","54123",1,3,5],["C","32541",1,5,2],["C","41253",1,5,1],["C","43521",1,5,3]]}},"bench/wide-cut/0/0.1":{"fixed":{"runs":60,"completed":56,"lost_ms":170.0,"wrong":596,"driven":43701,"finish_ms":69285.0},"active":{"runs":60,"completed":60,"lost_ms":166.0,"wrong":486,"driven":44122,"finish_ms":68737.5},"pairs":{"gained":4,"lost":0,"both":56,"shorter":19,"same":3,"longer":34,"median_delta_ms":14.0,"time_ms":-640.0,"examples":[["D","32541",1,4,5],["D","35412",1,3,5],["D","51243",1,2,5]]}},"confirm/wide-cut/6/flat":{"fixed":{"runs":420,"completed":411,"lost_ms":132.0,"wrong":931,"driven":276830,"finish_ms":68155},"active":{"runs":420,"completed":420,"lost_ms":52.0,"wrong":166,"driven":299922,"finish_ms":69475.0},"pairs":{"gained":9,"lost":0,"both":411,"shorter":408,"same":0,"longer":3,"median_delta_ms":-80,"time_ms":435,"examples":[["C","14352",2,4,5],["D","13425",2,4,5],["D","21345",2,4,5]]}},"confirm/wide-cut/6/fixed3":{"fixed":{"runs":420,"completed":420,"lost_ms":88.0,"wrong":158,"driven":286248,"finish_ms":68905.0},"active":{"runs":420,"completed":420,"lost_ms":52.0,"wrong":166,"driven":299922,"finish_ms":69475.0},"pairs":{"gained":0,"lost":0,"both":420,"shorter":411,"same":1,"longer":8,"median_delta_ms":-40.0,"time_ms":165.0,"examples":[]}},"confirm/wide-cut/6/fixed6":{"fixed":{"runs":420,"completed":419,"lost_ms":52.0,"wrong":450,"driven":301825,"finish_ms":69765},"active":{"runs":420,"completed":420,"lost_ms":52.0,"wrong":166,"driven":299922,"finish_ms":69475.0},"pairs":{"gained":1,"lost":0,"both":419,"shorter":178,"same":40,"longer":201,"median_delta_ms":0,"time_ms":-60,"examples":[["D","51423",2,3,5]]}},"bench/wide-cut/6/0.025":{"fixed":{"runs":60,"completed":29,"lost_ms":51606.0,"wrong":8,"driven":4546,"finish_ms":64485},"active":{"runs":60,"completed":32,"lost_ms":1172.0,"wrong":0,"driven":3722,"finish_ms":63522.5},"pairs":{"gained":9,"lost":6,"both":23,"shorter":7,"same":1,"longer":15,"median_delta_ms":40,"time_ms":-490,"examples":[["C","12453",1,1,5],["C","13524",1,1,5],["C","52413",1,1,5],["C","21534",1,5,0],["C","23154",1,5,0],["C","32541",1,5,2]]}},"bench/wide-cut/6/0.1":{"fixed":{"runs":60,"completed":56,"lost_ms":216.0,"wrong":570,"driven":36686,"finish_ms":70492.5},"active":{"runs":60,"completed":60,"lost_ms":136.0,"wrong":301,"driven":49740,"finish_ms":69640.0},"pairs":{"gained":4,"lost":0,"both":56,"shorter":40,"same":0,"longer":16,"median_delta_ms":-68.0,"time_ms":-152.5,"examples":[["C","13524",1,3,5],["C","21534",1,2,5],["D","43521",1,4,5]]}},"confirm/wide-cut/-6/flat":{"fixed":{"runs":420,"completed":420,"lost_ms":60.0,"wrong":297,"driven":303722,"finish_ms":67845.0},"active":{"runs":420,"completed":411,"lost_ms":160.0,"wrong":1857,"driven":271257,"finish_ms":66520},"pairs":{"gained":0,"lost":9,"both":411,"shorter":5,"same":0,"longer":406,"median_delta_ms":100,"time_ms":-720,"examples":[["D","13254",2,5,3],["D","13425",2,5,3],["D","14325",2,5,3]]}},"confirm/wide-cut/-6/fixed3":{"fixed":{"runs":420,"completed":420,"lost_ms":24.0,"wrong":873,"driven":324102,"finish_ms":68742.5},"active":{"runs":420,"completed":411,"lost_ms":160.0,"wrong":1857,"driven":271257,"finish_ms":66520},"pairs":{"gained":0,"lost":9,"both":411,"shorter":21,"same":0,"longer":390,"median_delta_ms":136,"time_ms":-1575,"examples":[["D","13254",2,5,3],["D","13425",2,5,3],["D","14325",2,5,3]]}},"confirm/wide-cut/-6/fixed6":{"fixed":{"runs":420,"completed":420,"lost_ms":4.0,"wrong":2717,"driven":330756,"finish_ms":69097.5},"active":{"runs":420,"completed":411,"lost_ms":160.0,"wrong":1857,"driven":271257,"finish_ms":66520},"pairs":{"gained":0,"lost":9,"both":411,"shorter":23,"same":2,"longer":386,"median_delta_ms":152,"time_ms":-1865,"examples":[["D","13254",2,5,3],["D","13425",2,5,3],["D","14325",2,5,3]]}},"bench/wide-cut/-6/0.025":{"fixed":{"runs":60,"completed":40,"lost_ms":642.0,"wrong":22,"driven":13157,"finish_ms":64517.5},"active":{"runs":60,"completed":42,"lost_ms":616.0,"wrong":106,"driven":14172,"finish_ms":63972.5},"pairs":{"gained":13,"lost":11,"both":29,"shorter":17,"same":4,"longer":8,"median_delta_ms":-4,"time_ms":155,"examples":[["C","21534",1,0,5],["C","23154",1,0,5],["C","25314",1,0,5],["C","43521",1,5,4],["D","21534",1,5,1],["D","45321",1,5,4]]}},"bench/wide-cut/-6/0.1":{"fixed":{"runs":60,"completed":59,"lost_ms":132.0,"wrong":284,"driven":41732,"finish_ms":67945},"active":{"runs":60,"completed":56,"lost_ms":222.0,"wrong":966,"driven":39067,"finish_ms":69840.0},"pairs":{"gained":1,"lost":4,"both":55,"shorter":8,"same":0,"longer":47,"median_delta_ms":76,"time_ms":405,"examples":[["D","52413",1,1,5],["C","15324",1,5,4],["D","21534",1,5,2],["E","32541",1,5,4]]}}}}</script>
+<script>
+(()=>{
+"use strict"
+const get=id=>document.getElementById(id)
+const data=JSON.parse(get("scores").textContent).scenarios
+const ids=["experiment","board","tilt","radius","response","offset","signal"]
+const write=(id,msg)=>{get(id).textContent=msg}
+const num=x=>x.toLocaleString("zh-CN",{maximumFractionDigits:2})
+const change=(x,a,b)=>x===0?"持平":(x>0?a:b)+num(Math.abs(x))
+function draw(){
+  const [mode,board,tilt,radius,response,offset,signal]=ids.map(id=>get(id).value)
+  const all=mode==="all", confirm=mode==="confirm"
+  for(const [name,on] of Object.entries({radius:all,time:all,board:!all,tilt:!all,angle:confirm,signal:mode==="bench"}))get(name+"Label").hidden=!on
+  const key=all?[mode,radius,response]:[mode,board,tilt,confirm?offset:signal]
+  const {fixed:f,active:a,pairs:p}=data[key.join("/")]
+  const common=all?"120 种灯序 × 4 场 × 4 个采样起点。两边均前倾 2°，无持续偏角。":confirm?"105 种另选灯序 × 4 场，采样起点 2 ms，触发半径 40 mm。":"15 种灯序 × 4 场，采样起点 1 ms，触发半径 40 mm。固定采样只复现检测参数。"
+  write("config",common+(mode==="bench"?"160 kS/s，检出门限 12 码。":"三角变间隔采样，穿壳幅度保留 2.5%。")+(all?"":(tilt==="0"?"":"现有直柱会限制调平行程。"))+(confirm&&offset==="fixed6"?"6° 在原孔内余量不足，只能用独立夹具复测。":""))
+  get("source").href="../test/sweep-level-"+(all?"all":confirm?"confirm":"160")+".csv"
+  write("fixedName",all?"固定前倾 2°":confirm?get("offset").selectedOptions[0].text:"水平固定")
+  write("activeName",all?(response==="ideal"?"理想调平后前倾 2°":"单轴调平后前倾 2°"):"单轴调平至水平")
+  write("headline",a.completed===f.completed?"两种装法各完成 "+num(a.completed)+" / "+num(f.runs)+" 局":"单轴调平"+change(a.completed-f.completed,"多完成 ","少完成 ")+" 局")
+  const rows=get("metrics")
+  rows.replaceChildren()
+  function el(parent,tag,css,text){
+    const item=document.createElement(tag)
+    if(css)item.className=css
+    if(text!==undefined)item.textContent=text
+    parent.appendChild(item)
+    return item
+  }
+  function measure(label,note,field,format,maximum){
+    const section=el(rows,"div","item"),title=el(section,"div")
+    el(title,"h3",null,label)
+    el(title,"small",null,note)
+    const bars=el(section,"div","bars")
+    const cap=maximum||Math.max(field(a),field(f),1e-9)
+    for(const item of [f,a]){
+      const line=el(bars,"div","line"),track=el(line,"div","track"),bar=el(track,"div","bar")
+      bar.style.width=(100*field(item)/cap)+"%"
+      const text=format(item)
+      el(line,"span","number",text)
+      line.setAttribute("aria-label",(item===f?"固定板 ":"调平台 ")+label+" "+text)
+    }
+  }
+  measure("跑完五盏灯","每组 "+num(f.runs)+" 局",x=>x.completed,x=>num(x.completed)+" 局",f.runs)
+  measure("最长漏检","中位数，越低越好",x=>x.lost_ms,x=>num(x.lost_ms)+" ms")
+  measure("近灯超角比例","越低越好",x=>x.driven?x.wrong/x.driven:0,x=>x.driven?(100*x.wrong/x.driven).toFixed(3)+"%":"无驱动")
+  write("pairedTime","超角周期占比的分子和分母分别为　固定 "+num(f.wrong)+" / "+num(f.driven)+"，调平 "+num(a.wrong)+" / "+num(a.driven)+"。")
+  write("summary","换成单轴，新增完成 "+num(p.gained)+" 局，同时有 "+num(p.lost)+" 局从完成变成未完成。")
+  const values=[p.shorter,p.same,p.longer]
+  Array.from(get("pairbar").children).forEach((bar,i)=>bar.style.width=(100*values[i]/(p.both||1))+"%")
+  write("shorter","缩短 "+num(p.shorter)+" 局")
+  write("same","不变 "+num(p.same)+" 局")
+  write("longer","延长 "+num(p.longer)+" 局")
+  const delta=(n,plus,minus)=>n===0?"持平":change(n,plus,minus)+" ms"
+  write("both",p.both?"共同完成 "+num(p.both)+" 局。配对后，最长漏检的差值中位数"+delta(p.median_delta_ms,"增加 ","减少 ")+"，完赛用时差值中位数"+delta(p.time_ms,"增加 ","减少 ")+"。":"没有共同完成的灯序，无法比较时长。")
+  get("examples").hidden=p.examples.length===0
+  const list=get("cases")
+  list.replaceChildren()
+  for(const [layout,order,phase,before,after] of p.examples)el(list,"li",null,layout+" 场 · "+order+" · 起点 "+phase+" ms　固定 "+before+" 灯，调平 "+after+" 灯")
+}
+for(const id of ids)get(id).addEventListener("change",draw)
+draw()
+})()
+</script>
+</body>
+</html>

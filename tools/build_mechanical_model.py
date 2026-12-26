@@ -6,7 +6,7 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from itertools import product
 import json
-from math import asin, atan2, cos, degrees, hypot, pi, radians, sin, sqrt, tan
+from math import asin, atan2, ceil, cos, degrees, hypot, isfinite, pi, radians, sin, sqrt, tan
 from pathlib import Path
 from struct import pack
 import sys
@@ -24,6 +24,9 @@ from head_mount_geometry import (
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / 'hardware' / '结构' / '珠走玉盘-机械布局_v7.glb'
 NOMINAL_SHELL_DIAMETERS_MM = (240.0, 250.0)
+# Task IV.1, 2026-12-17. Tolerances are for inspection, not new supported shells.
+SHELL_DIAMETER_LIMIT_MM = 290.0
+ASSEMBLED_HEIGHT_LIMIT_MM = 370.0
 BODY_INTERFACE = ROOT / 'hardware' / 'PCB' / '壳内主板-机械接口.json'
 HEAD_INTERFACE = ROOT / 'hardware' / 'PCB' / '头部采样板-机械接口.json'
 TRAY_NAME = 'Lower battery tray'
@@ -685,6 +688,11 @@ def shaft(name, group, material, start, end, radius, mass=0.0):
     return cylinder(name, group, material, (start + end) * 0.5, delta, radius, delta.length(), mass)
 
 
+def pcb2_optical_spacer():
+    # Fit the existing 5 mm standoff seat, with print clearance for the M2.5 screw.
+    return cylinder('PCB2 optical spacer 4 mm', 'Outer head', 'shell_parts', Vec(0, 0, 2), Z, 2.5, 4, bore=1.4)
+
+
 def ball(name, group, material, origin, radius, mass=0.0):
     steps = 20
     profile = [(radius * sin(pi - i * pi / steps), radius * cos(pi - i * pi / steps))
@@ -937,6 +945,42 @@ def check_head_optical_edge(interface, elevation):
                 'FR-4 edge shadows the ray', ref, elevation, heading)
 
 
+def head_shell_optical_limit(interface, spec, lens_plane_z):
+    """Find the steepest outward ray that avoids crossing the spherical shell."""
+    limits = {}
+    for ref, x, y, angle, height in interface['windows']:
+        # Reuse the PCB optical edge check's placement envelope and sector samples.
+        phi = radians(angle)
+        radial, transverse = Vec(cos(phi), sin(phi), 0), Vec(-sin(phi), cos(phi), 0)
+        limit = 90.0
+        for offset, side, lift, heading in product((-.15, 0, .15), (-.28, 0, .28),
+                                                   (-.15, 0, .15), (-22.5, -11.25, 0, 11.25, 22.5)):
+            origin = Vec(x, y, lens_plane_z + height + lift) + radial * offset + transverse * side
+            yaw = radians(angle + heading)
+            outward = origin.x * cos(yaw) + origin.y * sin(yaw)
+            # At tangency, the forward projection is minus the distance from the origin to the tangent point.
+            tangent = sqrt(origin.dot(origin) - spec.outside ** 2)
+            angle_limit = atan2(outward, origin.z) + asin(tangent / hypot(outward, origin.z))
+            limit = min(limit, degrees(angle_limit))
+        limits[ref] = round(limit, 2)
+    return limits
+
+
+def head_shell_distance_screen(interface, spec, pcb_top, emitter_height):
+    """Screen horizontal range from the optical window along the sampled rays."""
+    if not isfinite(emitter_height) or not 0 <= emitter_height < spec.outside:
+        raise ValueError('Emitter height must be finite, nonnegative and below the sphere centre.')
+    rows = []
+    for rise in (0, 4):
+        limits = head_shell_optical_limit(interface, spec, pcb_top + rise)
+        # Enclose the lower tangent and higher window from the placement envelope.
+        window_to_emitter = spec.outside + pcb_top + rise + max(window[4] for window in interface['windows']) + .15 - emitter_height
+        low_angle = min(limits.values()) - .005  # Avoid rounding the angle bound upward.
+        rows.append({'pcb_rise_mm': rise, 'minimum_tangent_angle_deg': round(low_angle, 3),
+                     'screening_distance_from_window_mm': ceil(100 * window_to_emitter / tan(radians(low_angle))) / 100})
+    return rows
+
+
 def check_head_mount(parts, s, bar_mount_y=None):
     interface = head_interface()
     _, _, slots = head_deck_blanks(s.outside, s.head_roller_pitch, interface['mounts'])
@@ -965,6 +1009,7 @@ def check_head_mount(parts, s, bar_mount_y=None):
     for elevation in elevations:
         check_head_optical_edge(interface, elevation)
     field_elevation = degrees(atan2(s.outside + lens.mass_center.z, 250))
+    shell_limits = head_shell_optical_limit(interface, s, pcb.bounds()[2][1])
     head_vertices = [v for part in parts if part.group == 'Outer head' for v in part.vertices]
     lowest_z = min(v.z for v in head_vertices)
     # This design treats the head as a compact top-mounted assembly. Check every outer-head part.
@@ -982,6 +1027,8 @@ def check_head_mount(parts, s, bar_mount_y=None):
         'pcb_optical_edge_tested_deg_down_from_horizontal': elevations,
         'pcb_optical_edge_tested_yaw_deg': [-22.5, -11.25, 0, 11.25, 22.5],
         'floor_elevation_at_250_mm_deg': round(field_elevation, 1),
+        'shell_tangent_elevation_by_window_deg': shell_limits,
+        'shell_ray_margin_at_250_mm_deg': round(min(shell_limits.values()) - field_elevation, 1),
         'outer_head_lowest_above_equator_mm': round(lowest_z, 2),
         'outer_head_max_polar_angle_deg': round(polar_extent, 2),
         'outer_head_overall_height_mm': round(s.outside + max(v.z for v in head_vertices), 2),
@@ -1090,8 +1137,7 @@ def check_assembly(parts, s, contact_points, belt_distance):
 
     outer_height = s.outside + max(v.z for part in head for v in part.vertices)
     height_all_tilts_bound = s.outside + max(v.length() for part in head for v in part.vertices)
-    # The 2026-12-07 task rules allow 270 mm diameter and 350 mm + 20 mm height.
-    assert s.diameter <= 270 and height_all_tilts_bound <= 370
+    assert s.diameter <= SHELL_DIAMETER_LIMIT_MM and height_all_tilts_bound <= ASSEMBLED_HEIGHT_LIMIT_MM
 
     internal_mass, internal_com = center_of_mass(internal)
     head_mass, head_com = center_of_mass(head)
@@ -1252,6 +1298,8 @@ def main():
     parser.add_argument('--head-deck-stl', type=Path, help='Export the head deck with PCB and caster slots.')
     parser.add_argument('--head-caster-wedge-stl', type=Path, help='Export the lower caster wedge flat-side down.')
     parser.add_argument('--head-caster-seat-stl', type=Path, help='Export the upper caster nut seat flat-side down.')
+    parser.add_argument('--pcb2-optical-spacer-stl', type=Path, help='Export one 4 mm ring for the PCB2 height comparison.')
+    parser.add_argument('--emitter-height-mm', type=float, help='Screen original and raised head with this measured emitter height.')
     parser.add_argument('--head-magnet-holder-stl', type=Path, help='Export one outer magnet cartridge, entries up.')
     parser.add_argument('--head-magnet-shim-stl', type=Path, help='Export one 0.4 mm magnet mount shim.')
     parser.add_argument('--inner-magnet-holder-stl', type=Path, help='Export one shell-side cartridge, entries up.')
@@ -1266,6 +1314,13 @@ def main():
     spec = Spec(diameter=args.diameter_mm, wall=args.wall_mm)
     assembly, contacts, belt_distance = make_assembly(spec)
     result = check_assembly(assembly, spec, contacts, belt_distance)
+    if args.emitter_height_mm is not None:
+        pcb = next(part for part in assembly if part.name == 'Head PCB2 actual drilling')
+        try:
+            result['head_shell_distance_screen'] = head_shell_distance_screen(
+                head_interface(), spec, pcb.bounds()[2][1], args.emitter_height_mm)
+        except ValueError as error:
+            parser.error(str(error))
     if not args.check_only:
         export_glb(assembly, args.output or DEFAULT_OUTPUT)
     if args.tray_stl:
@@ -1287,6 +1342,8 @@ def main():
     if args.head_magnet_holder_stl:
         seat = HeadMagnetSeat(spec.outside, spec.magnet_radius, spec.magnet_thickness)
         export_stl(head_magnet_holder(seat, 1, face_down=True), args.head_magnet_holder_stl)
+    if args.pcb2_optical_spacer_stl:
+        export_stl(pcb2_optical_spacer(), args.pcb2_optical_spacer_stl)
     if args.head_magnet_shim_stl:
         export_stl(magnet_shim(), args.head_magnet_shim_stl)
     if args.inner_magnet_holder_stl:

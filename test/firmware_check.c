@@ -1,4 +1,13 @@
 #include "beacon.h"
+#ifdef TEST_WEAK_GUARD
+#include "weak_bearing_guard.h"
+#endif
+#ifdef TEST_WINDOW_EDGE
+#include "optical_edge.h"
+#endif
+#ifdef TEST_STREAM_STAGGER
+#include "stagger_150k.h"
+#endif
 #include "drive_control.h"
 #include "field_limit.h"
 #include "head_battery.h"
@@ -17,12 +26,32 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef TEST_FINISH_BATCH
+static const char *trace_layout;
+static unsigned trace_order;
+#endif
 #define PI 3.14159265358979323846
 #define SESSION 0x78123456u
+
+/* Legacy sweeps used matching 0.25 rad on both sides. Preserve those
+ * traces unless the physical and programmed yaw are supplied as a pair. */
+#ifdef TEST_MOUNT_DEG
+#define HEAD_MOUNT_RAD (TEST_MOUNT_DEG * PI / 180.0)
+#define HEAD_CONFIG_RAD ((float)(TEST_CALIBRATED_DEG * PI / 180.0))
+#else
+#define HEAD_MOUNT_RAD 0.25
+#define HEAD_CONFIG_RAD 0.25f
+#endif
+#ifndef TEST_EMITTER_M
+#define TEST_EMITTER_M 0.015
+#endif
+
+void check_si24_link(void);
 
 static BeaconCalibration calibration;
 static uint16_t samples[BEACON_CHANNELS][BEACON_SAMPLES];
 static uint32_t noise_state = 12345;
+static double course_background = 18.0;
 
 static void prepare_calibration(void)
 {
@@ -36,8 +65,9 @@ static void prepare_calibration(void)
 }
 
 /* Synthetic, broad photodiode patterns with interleaved ADC phase offsets. */
-static void synthesize(double direction, double frequency, double amplitude,
-                       double phase, double background, bool diffuse)
+static void synthesize_channels(double direction, double frequency, double amplitude,
+                                double phase, double background, bool diffuse, unsigned shell_mask,
+                                const double *response)
 {
     double carrier[BEACON_SAMPLES];
     double interference[BEACON_SAMPLES];
@@ -47,8 +77,15 @@ static void synthesize(double direction, double frequency, double amplitude,
         interference[i] = cos(step * 10000.0 * i) * background;
     }
     for (unsigned channel = 0; channel < BEACON_CHANNELS; ++channel) {
-        const double alignment = cos(direction - calibration.channels[channel].azimuth_rad);
-        const double magnitude = amplitude * (diffuse ? 1.0 : fmax(0.0, alignment));
+        const double alignment = response ? response[channel] : cos(direction - calibration.channels[channel].azimuth_rad);
+        double magnitude = amplitude * (diffuse ? 1.0 : fmax(0.0, alignment));
+#ifdef TEST_SWEEP_SHELL_RETENTION
+        if (shell_mask & (1u << channel)) {
+            magnitude *= TEST_SWEEP_SHELL_RETENTION;
+        }
+#else
+        (void)shell_mask;
+#endif
         for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
             noise_state = 1664525u * noise_state + 1013904223u;
             const double noise = (double)((noise_state >> 24) & 15u) - 7.0;
@@ -59,11 +96,86 @@ static void synthesize(double direction, double frequency, double amplitude,
     }
 }
 
+static void synthesize(double direction, double frequency, double amplitude,
+                       double phase, double background, bool diffuse)
+{
+    synthesize_channels(direction, frequency, amplitude, phase, background, diffuse, 0u, NULL);
+}
+
+#ifdef TEST_SWEEP_SHELL_RETENTION
+static unsigned shell_crossing_mask(double lamp_x_m, double lamp_y_m, double pitch, double correction,
+                                    double *response)
+{
+    static const double windows[][3] = TEST_SWEEP_HEAD_WINDOWS;
+    _Static_assert(sizeof windows / sizeof windows[0] == BEACON_CHANNELS, "Missing optical window geometry");
+    const double c = cos(pitch + correction), s = sin(pitch + correction);
+    const double pivot = TEST_SWEEP_PIVOT_M;
+    const double tx = pivot * (s - sin(pitch)), tz = pivot * (cos(pitch) - c);
+    const double radius = TEST_SWEEP_SHELL_RADIUS_M;
+    const double lamp_z = TEST_EMITTER_M - radius;
+    unsigned mask = 0u;
+    for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+        /* The pivot follows the magnetic base. Only the board counter-rotates. */
+        const double x = c * windows[ch][0] - s * windows[ch][2] + tx;
+        const double y = windows[ch][1];
+        const double z = s * windows[ch][0] + c * windows[ch][2] + tz;
+        const double dx = lamp_x_m - x, dy = lamp_y_m - y, dz = lamp_z - z;
+        const double squared_length = dx * dx + dy * dy + dz * dz;
+#ifdef TEST_SWEEP_HALF_ANGLE
+        const double az = calibration.channels[ch].azimuth_rad;
+        const double projected = (dx * c + dz * s) * cos(az) + dy * sin(az);
+        const double exponent = log(0.5) / log(cos(TEST_SWEEP_HALF_ANGLE * PI / 180.0));
+        response[ch] = pow(fmax(0.0, fmin(1.0, projected / sqrt(squared_length))), exponent);
+#ifdef TEST_WINDOW_EDGE
+        if (projected > 0 && board_shadow(ch,1000*(dx*c+dz*s),1000*dy,1000*(dz*c-dx*s)))
+            response[ch] *= TEST_SHADOW_RETAINED;
+#endif
+#else
+        (void)response;
+#endif
+        const double u = fmax(0.0, fmin(1.0, -(x * dx + y * dy + z * dz) / squared_length));
+        const double closest_x = x + u * dx, closest_y = y + u * dy, closest_z = z + u * dz;
+        if (closest_x * closest_x + closest_y * closest_y + closest_z * closest_z < radius * radius) {
+            mask |= 1u << ch;
+        }
+    }
+    return mask;
+}
+#endif
+
 static BeaconObservation observe(void)
 {
     const uint16_t (*input)[BEACON_SAMPLES] = (const uint16_t (*)[BEACON_SAMPLES])samples;
     return beacon_observe(input, &calibration);
 }
+
+#ifdef TEST_WEAK_CARRIER
+BeaconObservation weak_carrier(const uint16_t input[BEACON_CHANNELS][BEACON_SAMPLES],
+                               const BeaconCalibration *settings, BeaconObservation primary);
+#endif
+
+#ifdef TEST_RATE150
+static uint16_t optical150[600*8];
+#ifdef TEST_STREAM_REASONS
+extern const char *stream150_reason;
+static double model_peak, model_neighbor;
+#endif
+BeaconObservation stream150(const uint16_t *samples, const BeaconCalibration *cal);
+static BeaconObservation optical_observe(void)
+{
+    return stream150(optical150, &calibration);
+}
+#elif defined(TEST_SWEEP_UART_PHASE) || defined(TEST_WEAK_CARRIER)
+static BeaconObservation optical_observe(void)
+{
+    const BeaconObservation primary = observe();
+#ifdef TEST_WEAK_CARRIER
+    return weak_carrier((const uint16_t (*)[BEACON_SAMPLES])samples, &calibration, primary);
+#else
+    return primary;
+#endif
+}
+#endif
 
 #ifdef TEST_SWEEP_SWITCH_SPLICE
 static BeaconObservation observe_lamp_switch(double prior_bearing, double prior_amplitude, double phase)
@@ -353,6 +465,136 @@ static void check_bearing_consistency(void)
            stable, rejected);
 }
 
+#ifdef TEST_WEAK_CARRIER
+static void check_weak_carrier(void)
+{
+    const uint32_t saved_noise = noise_state;
+    const BeaconCalibration saved = calibration;
+    calibration.check_carrier_phase = true;
+    unsigned tracked = 0, absent = 0, pulses = 0, aliases = 0;
+    uint16_t prior[BEACON_CHANNELS][BEACON_SAMPLES];
+    for (unsigned p = 0; p < 32; ++p) {
+        const double a = p * PI / 16.0;
+        for (int offset = -250; offset <= 250; offset += 250) {
+            synthesize(a, 40000.0 + offset, 7.0, a, 18.0, false);
+            assert(!observe().detected);
+            const BeaconObservation result = optical_observe();
+            assert(result.detected && fabs(remainder(result.bearing_rad - a, 2.0 * PI)) <= PI / 8.0);
+            ++tracked;
+        }
+        synthesize(a, 40000.0, 80.0, a, 18.0, false);
+        const BeaconObservation original = observe(), preserved = optical_observe();
+        assert(original.detected && preserved.detected && original.bearing_rad == preserved.bearing_rad &&
+               original.directionality == preserved.directionality && original.peak_counts == preserved.peak_counts);
+        synthesize(a, 40000.0, 7.0, a, 18.0, false);
+        samples[7][100] = 4095;
+        assert(!optical_observe().detected);
+        synthesize(a, 40000.0, 7.0, a, 18.0, true);
+        assert(!optical_observe().detected);
+        synthesize(0.0, 40000.0, 7.0, a, 18.0, false);
+        for (unsigned ch = 1; ch < BEACON_CHANNELS; ++ch) {
+            for (unsigned i = 0; i < BEACON_SAMPLES; ++i) samples[ch][i] = 2048;
+        }
+        assert(!optical_observe().detected);
+        for (unsigned width = 1; width < 16; ++width) {
+            for (unsigned height = 8; height <= 1024; height *= 2) {
+                synthesize(0, 40000, 0, 0, 0, false);
+                for (unsigned ch = 0; ch < 3; ++ch) {
+                    for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
+                        if ((i + ch + p) % 16 < width) samples[ch][i] += (uint16_t)height;
+                    }
+                }
+                assert(!optical_observe().detected);
+                ++pulses;
+            }
+        }
+        for (unsigned n = 0; n < 128; ++n) {
+            synthesize(a, 40000, 0, a, n, false);
+            assert(!optical_observe().detected);
+            ++absent;
+        }
+        const double other[] = {20000, 30000, 39500, 40500, 50000, 80000};
+        for (unsigned i = 0; i < sizeof other / sizeof other[0]; ++i) {
+            synthesize(a, other[i], 9.0, a, 18, false);
+            assert(!optical_observe().detected);
+        }
+        /* An out-of-band source can land in the exact same sampled bin. */
+        for (unsigned f = 120000; f <= 200000; f += 80000) {
+            synthesize(a, f, 7.0, a, 18, false);
+            aliases += optical_observe().detected;
+        }
+        for (unsigned split = 1; split < BEACON_BLOCKS; ++split) {
+            synthesize(a, 40000.0, 7.0, a, 18.0, false);
+            memcpy(prior, samples, sizeof prior);
+            synthesize(a + PI, 40000.0, 7.0, a, 18.0, false);
+            for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+                memcpy(samples[ch], prior[ch], split * BEACON_BLOCK_SAMPLES * sizeof samples[ch][0]);
+            }
+            assert(!optical_observe().detected);
+        }
+    }
+    printf("Weak carrier: %u tracked, %u dark and %u PWM rejected, %u/64 aliases detected\n",
+           tracked, absent, pulses, aliases);
+    noise_state = saved_noise;
+    calibration = saved;
+}
+#endif
+
+#if defined(HEAD_BENCH_REJECT_10K)
+static void check_trigger_rejection(void)
+{
+    const uint32_t state = noise_state;
+    const BeaconCalibration saved = calibration;
+    calibration.check_carrier_phase = true;
+    unsigned dark = 0, tracked = 0;
+    for (unsigned phase = 0; phase < 16; ++phase) {
+        for (unsigned width = 0; width < 16; ++width) {
+            /* An isolated detector can give maximum directionality. Model a
+             * sinusoid and all nonconstant pulse widths of the trigger. */
+            synthesize(0.0, 40000.0, 0.0, 0.0, 0.0, false);
+            for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
+                const unsigned p = (i + phase) % 16u;
+                const double counts = width == 0u ? 950.0 * sin(PI * p / 8.0) :
+                                      (p < width ? 950.0 : -950.0);
+                samples[0][i] = (uint16_t)lround(samples[0][i] + counts);
+            }
+            assert(!observe().detected && !acquire_window(0u, NULL).detected);
+            ++dark;
+        }
+        for (int offset = -250; offset <= 250; offset += 250) {
+            synthesize(0.0, 40000.0 + offset, 18.0, phase * PI / 8.0, 0.0, false);
+            for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+                for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
+                    const double trigger = 18.0 * sin(PI * (i + phase + ch) / 8.0);
+                    samples[ch][i] = (uint16_t)lround(samples[ch][i] + trigger);
+                }
+            }
+            BeaconDiagnostics diagnostics;
+            const BeaconObservation batch = observe();
+            const BeaconObservation dma = acquire_window(UINT32_MAX - 8u, &diagnostics);
+            assert(batch.detected && dma.detected && dma.bearing_rad == batch.bearing_rad);
+            assert(diagnostics.channels[0].tone_permille < 540u);
+            ++tracked;
+        }
+    }
+    /* A rejected adjacent frequency must not benefit from removing
+     * unrelated energy. Preserve the raw threshold on other noise. */
+    synthesize(0.0, 40000.0, 18.0, 0.0, 0.0, false);
+    for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+        for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
+            samples[ch][i] = (uint16_t)lround(samples[ch][i] + 30.0 * cos(PI * i / 4.0));
+        }
+    }
+    assert(!observe().detected && !acquire_window(0u, NULL).detected);
+    synthesize(0.0, 40000.0, 6.0, 0.0, 18.0, false);
+    assert(!observe().detected && !acquire_window(0u, NULL).detected);
+    calibration = saved;
+    noise_state = state;
+    printf("Trigger rejection: %u trigger-only windows rejected, %u weak carriers recovered by DMA and batch\n",
+           dark, tracked);
+}
+#endif
+
 static void check_carrier_phase(void)
 {
     const uint32_t saved_noise = noise_state;
@@ -392,6 +634,35 @@ static void check_carrier_phase(void)
         }
         calibration.check_carrier_phase = true;
         assert(acquire_window(0u, NULL).detected);
+        calibration.check_carrier_phase = false;
+    }
+    for (int angle_deg = -180; angle_deg < 180; angle_deg += 45) {
+        const double angle = angle_deg * PI / 180.0;
+        const unsigned front = (unsigned)((angle_deg + 360) % 360 / 45);
+        const unsigned rear = (front + 4u) % BEACON_CHANNELS;
+        synthesize(angle, 40000.0, 260.0, 0.3, 10.0, false);
+        calibration.check_carrier_phase = true;
+        const BeaconObservation baseline = observe();
+        assert(baseline.detected);
+        for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
+            const double tone = 2048.0 + 3000.0 * cos(2.0 * PI * 40390.0 * i / BEACON_SAMPLE_HZ);
+            samples[rear][i] = (uint16_t)lround(fmin(4095.0, fmax(0.0, tone)));
+        }
+        const BeaconObservation with_rear_clip = acquire_window(0u, NULL);
+        assert(with_rear_clip.detected && fabsf(with_rear_clip.bearing_rad - baseline.bearing_rad) < 0.002f);
+        calibration.check_carrier_phase = false;
+        assert(!observe().detected);
+
+        for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
+            samples[front][i] = samples[rear][i];
+            samples[rear][i] = 2048u;
+        }
+        calibration.check_carrier_phase = true;
+        assert(!observe().detected && !acquire_window(0u, NULL).detected);
+        for (unsigned i = 0; i < BEACON_SAMPLES; ++i) {
+            samples[rear][i] = i % 4u == 0u ? 4095u : i % 4u == 2u ? 0u : 2048u;
+        }
+        assert(!observe().detected);
         calibration.check_carrier_phase = false;
     }
     /* Exactly aliased carriers remain indistinguishable at the ADC pins. */
@@ -793,6 +1064,33 @@ static void check_approach_limits(void)
     assert(command.speed_mps == inputs.speed_ceiling_mps && command.speed_mps > limits.crossing_mps);
     inputs.stop_requested = true;
     assert(body_mission_tick(&mission, &inputs, now += 5).mode == BODY_STOPPED);
+
+    body_mission_init(&mission, SESSION, 0);
+    assert(body_mission_set_approach(&mission, &limits));
+    inputs = healthy_inputs();
+    assert(body_mission_tick(&mission, &inputs, 0).mode == BODY_WAIT_START);
+    inputs.start_permitted = true;
+    assert(body_mission_tick(&mission, &inputs, 5).mode == BODY_WAIT_BEACON);
+    now = 5;
+    for (uint16_t seq = 1; seq <= HEAD_LOCK_FRAMES; ++seq) {
+        now += 5;
+        assert(send_range_frame(&mission, now, SESSION, seq, true, 6000, 0, 170));
+        command = body_mission_tick(&mission, &inputs, now);
+    }
+    assert(command.mode == BODY_ALIGN && command.speed_mps == 0.0f);
+    inputs.head_sample_to_body_now_rad = -1.0f;
+    assert(send_frame(&mission, now += 5, SESSION, HEAD_LOCK_FRAMES + 1, true, 6000, 0));
+    command = body_mission_tick(&mission, &inputs, now);
+    assert(command.mode == BODY_APPROACH && !command.ranged_approach);
+    assert(command.approach_cap_mps == limits.crossing_mps);
+    assert(send_frame(&mission, now += 5, SESSION, HEAD_LOCK_FRAMES + 2, false, 0, 0));
+    assert(!body_mission_tick(&mission, &inputs, now).drive_enabled);
+    for (uint16_t seq = 1; seq <= HEAD_LOCK_FRAMES; ++seq) {
+        now += 5;
+        assert(send_frame(&mission, now, SESSION, HEAD_LOCK_FRAMES + 2 + seq, true, 6000, 0));
+        command = body_mission_tick(&mission, &inputs, now);
+    }
+    assert(command.mode == BODY_APPROACH && command.approach_cap_mps == limits.no_range_mps);
     puts("Approach: measured range, expiring same-lock bound, fresh-range recovery, relock and stop");
 }
 
@@ -1028,6 +1326,57 @@ static void check_capture_recovery(void)
         assert(!mission.received.detected && mission.received.sequence == 0x1014u);
     }
     puts("Head capture recovery: loss frame, dropped loss frame, sequence wrap, three fresh frames and bounded retry");
+}
+
+static void check_head_reboot_quiet(void)
+{
+    BodyMission mission;
+    BodyInputs inputs = healthy_inputs();
+    uint32_t now = 0;
+    body_mission_init(&mission, SESSION, now);
+    assert(body_mission_set_head_transport(&mission, 15u));
+    assert(body_mission_tick(&mission, &inputs, now).mode == BODY_WAIT_START);
+    inputs.start_permitted = true;
+    assert(body_mission_tick(&mission, &inputs, now += 5u).mode == BODY_WAIT_BEACON);
+    for (unsigned i = 0; i < HEAD_LOCK_FRAMES; ++i) {
+        assert(send_frame(&mission, now += 5u, SESSION, (uint16_t)(65533u + i), true, 0, 2u));
+        assert(body_mission_tick(&mission, &inputs, now).drive_enabled == (i + 1u == HEAD_LOCK_FRAMES));
+    }
+
+    /* A quick restart at the sequence wrap is otherwise indistinguishable
+     * from one missing frame and can inherit the previous lock. */
+    BodyMission quick_restart = mission;
+    assert(send_frame(&quick_restart, now + 35u, SESSION, 1u, true, 0, 2u));
+    assert(quick_restart.lock_frames == HEAD_LOCK_FRAMES);
+
+    const uint32_t restarted_at = now + HEAD_BOOT_QUIET_MS;
+    const uint32_t last_rx = now;
+    for (; now < restarted_at; now += 5u) {
+        const BodyCommand command = body_mission_tick(&mission, &inputs, now);
+        assert(command.drive_enabled == (now - last_rx < HEAD_LINK_TIMEOUT_MS));
+    }
+    for (uint16_t seq = 1; seq <= HEAD_LOCK_FRAMES; ++seq, now += 5u) {
+        assert(send_frame(&mission, now, SESSION, seq, true, 0, 2u));
+        assert(body_mission_tick(&mission, &inputs, now).drive_enabled == (seq == HEAD_LOCK_FRAMES));
+        assert(mission.lock_frames == seq);
+    }
+
+    /* A restart from a non-wrapped sequence is rejected in the old session.
+     * Re-preparation clears that anchor with the drive disabled. */
+    assert(send_frame(&mission, now, SESSION, 4000u, true, 0, 2u));
+    const uint32_t previous_rx = now;
+    for (; now - previous_rx <= HEAD_BOOT_QUIET_MS; now += 5u) {
+        if (now - previous_rx >= HEAD_BOOT_QUIET_MS) {
+            assert(!send_frame(&mission, now, SESSION, 1u, true, 0, 2u));
+        }
+        assert(!body_mission_tick(&mission, &inputs, now).drive_enabled);
+    }
+    assert(mission.received.sequence == 4000u && !mission.recent_frame);
+    now += HEAD_LINK_TIMEOUT_MS;
+    body_mission_init(&mission, SESSION + 1u, now);
+    assert(!send_frame(&mission, now, SESSION, 1u, true, 0, 2u));
+    assert(send_frame(&mission, now, SESSION + 1u, 1u, true, 0, 2u));
+    puts("Head reboot: sequence wrap cannot inherit an old lock after boot silence; new session clears the old sequence");
 }
 
 static void check_alignment_after_optical_loss(void)
@@ -1379,37 +1728,48 @@ static void check_fixture_wheel_loop(void)
 static void check_low_speed_encoder_progress(void)
 {
     WheelDriveConfig config = wheel_config;
-    config.calibration[WHEEL_LEFT].meters_per_count = 0.002f;
-    config.calibration[WHEEL_RIGHT].meters_per_count = 0.002f;
     const WheelFault faults[] = {WHEEL_FAULT_LEFT_STALL, WHEEL_FAULT_RIGHT_STALL};
     for (unsigned lost = 0; lost < WHEEL_COUNT; ++lost) {
-        WheelPlant plant;
-        uint32_t now = UINT32_MAX - 100u;
-        plant_init(&plant, &config, now, SESSION);
-        plant_gate(&plant, true);
-        WheelEncoders sample = {.valid = true, .counts = {UINT32_MAX - 3u, 3u}};
-        for (unsigned tick = 0; tick < 600; ++tick) {
-            sample.time_ms = now += 5u;
-            for (unsigned side = 0; side < WHEEL_COUNT; ++side) {
-                /* A healthy 0.02 m/s wheel with coarse counts moves just once per 100 ms.
-                 * After setup, disconnected feedback can retain valid fresh timestamps. */
-                if (tick % 20u == 19u && (tick < 60u || side != lost)) {
+        for (unsigned jitter = 0; jitter <= 1u; ++jitter) {
+            WheelPlant plant;
+            uint32_t now = UINT32_MAX - 100u;
+            config.calibration[WHEEL_LEFT].meters_per_count = jitter ? 0.0002f : 0.002f;
+            config.calibration[WHEEL_RIGHT].meters_per_count = config.calibration[WHEEL_LEFT].meters_per_count;
+            plant_init(&plant, &config, now, SESSION);
+            plant_gate(&plant, true);
+            WheelEncoders sample = {.valid = true, .counts = {UINT32_MAX - 3u, 3u}};
+            for (unsigned tick = 0; tick < 600; ++tick) {
+                sample.time_ms = now += 5u;
+                for (unsigned side = 0; side < WHEEL_COUNT; ++side) {
                     const int sign = side == WHEEL_LEFT ? 1 : -1;
-                    sample.counts[side] += (uint32_t)(sign * config.calibration[side].encoder_polarity);
+                    int step_sign = 0;
+                    if (tick < 60u || side != lost) {
+                        /* At 0.02 m/s, either one coarse count per 100 ms or
+                         * one fine count per 10 ms. */
+                        const unsigned count_ticks = jitter ? 2u : 20u;
+                        step_sign = (tick + 1u) % count_ticks == 0u;
+                    } else if (jitter && (tick + 1u) % 20u == 0u) {
+                        step_sign = (tick + 1u) % 40u == 0u ? -1 : 1;
+                    }
+                    sample.counts[side] += (uint32_t)(step_sign * sign * config.calibration[side].encoder_polarity);
+                }
+                if (!wheel_drive_track(&plant.control, &sample, 0.02f, -0.02f, now)) {
+                    if (jitter) {
+                        assert(tick >= 109u && tick <= 131u);
+                    } else {
+                        assert(tick >= 219u && tick <= 223u);
+                    }
+                    break;
                 }
             }
-            if (!wheel_drive_track(&plant.control, &sample, 0.02f, -0.02f, now)) {
-                assert(tick >= 219u && tick <= 223u);
-                break;
-            }
+            assert(plant.control.fault == faults[lost] && !plant.gate);
+            assert(plant.effort[WHEEL_LEFT] == 0.0f && plant.effort[WHEEL_RIGHT] == 0.0f);
+            sample.time_ms = now += 5u;
+            sample.counts[lost] += 1u;
+            assert(!wheel_drive_track(&plant.control, &sample, 0.02f, -0.02f, now) && !plant.gate);
         }
-        assert(plant.control.fault == faults[lost] && !plant.gate);
-        assert(plant.effort[WHEEL_LEFT] == 0.0f && plant.effort[WHEEL_RIGHT] == 0.0f);
-        sample.time_ms = now += 5u;
-        sample.counts[lost] += 1u;
-        assert(!wheel_drive_track(&plant.control, &sample, 0.02f, -0.02f, now) && !plant.gate);
     }
-    puts("Wheel fixture: sparse valid low-speed counts, frozen left/right feedback and latched cutoff");
+    puts("Wheel fixture: sparse valid low-speed counts, stationary/jittering feedback on either side and latched cutoff");
 }
 
 static void check_wheel_wrong_direction(void)
@@ -2383,8 +2743,21 @@ typedef enum {
 } CourseModel;
 typedef enum { COURSE_FINISHED, COURSE_POSITION_LIMIT, COURSE_FIELD_HOLD, COURSE_TIMEOUT,
                COURSE_CLEARANCE_BREACH, COURSE_WHEEL_FAULT } CourseOutcome;
+#ifdef TEST_SWEEP_UART_PHASE
+typedef struct {
+    unsigned windows, dropped, delivered, double_ticks, max_gap, max_age;
+    unsigned crossings, stale_bearings, first_drive_ms;
+#ifdef TEST_MOUNT_DEG
+    unsigned near_drive, near_wrong, near_reverse;
+    double near_abs_deg, near_peak_deg;
+#endif
+} OpticalStats;
+#endif
 typedef struct {
     uint32_t time_ms;
+#ifdef TEST_SWEEP_UART_PHASE
+    OpticalStats optical;
+#endif
     size_t triggers;
     CourseOutcome outcome;
     BodyMode final_mode;
@@ -2401,7 +2774,11 @@ typedef struct {
     double x_min_reserve_m, x_max_reserve_m, y_min_reserve_m, y_max_reserve_m;
     double final_x_m, final_y_m, estimated_x_m, estimated_y_m;
     double x_error_m, y_error_m, closest_target_distance_m;
+    unsigned target_observations, target_unusable_observations, target_max_inside_ticks;
+    unsigned target_required_inside_ticks, last_head_lock_frames, last_head_quality;
+    bool last_head_fresh, last_head_detected, last_head_reference_valid;
     unsigned mixed_windows, mixed_false_detections;
+    unsigned shell_windows, shell_no_detection, shell_bad_bearing, max_missed_frames;
 } CourseResult;
 
 typedef struct {
@@ -2468,6 +2845,273 @@ static bool beacon_crossed(double distance_m, double radius_m, unsigned required
     return true;
 }
 
+#ifdef TEST_SWEEP_UART_PHASE
+#ifndef TEST_SWEEP_UART_MS
+#define TEST_SWEEP_UART_MS 2
+#endif
+_Static_assert(TEST_SWEEP_UART_MS > TEST_SWEEP_UART_JITTER &&
+               TEST_SWEEP_UART_MS + TEST_SWEEP_UART_JITTER <= 4,
+               "One pending frame permits 1..4 ms transport");
+/* Use actual acquisition blocks. A switch can split the window between
+ * two lamps or between light and darkness. A pending byte stream is
+ * committed at its final byte, before any control tick at that time. */
+_Static_assert(BEACON_SAMPLE_HZ == 160000 && BEACON_BLOCK_SAMPLES == 160 && BEACON_BLOCKS == 4,
+               "UART timing assumes four 1 ms blocks");
+typedef struct {
+    HeadByteStream stream;
+    OpticalStats stats;
+    uint8_t bytes[HEAD_FRAME_SIZE];
+    unsigned block;
+    uint32_t arrival, last_rx;
+#ifdef TEST_FINISH_BATCH
+    uint32_t window_end, delivered_end;
+    bool delivered_transition, queued_transition;
+#endif
+    size_t first_lamp;
+    bool transition, through_shell;
+    double previous_head_yaw;
+    double background[16];
+} OpticalClock;
+
+static void optical_arrival(OpticalClock *clock, BodyMission *mission, uint32_t ms,
+                            uint32_t outage_start, uint32_t outage_end, unsigned *relock)
+{
+    if (clock->arrival != ms) return;
+    clock->arrival = 0;
+    if (ms >= outage_start && ms < outage_end) {
+        ++clock->stats.dropped;
+        return;
+    }
+    const uint8_t *frame = NULL;
+    for (unsigned i = 0; i < HEAD_FRAME_SIZE; ++i) {
+        frame = head_stream_push(&clock->stream, clock->bytes[i]);
+        assert((frame != NULL) == (i + 1 == HEAD_FRAME_SIZE));
+    }
+    assert(body_mission_receive(mission, frame, HEAD_FRAME_SIZE, ms));
+    if (clock->last_rx) {
+        const uint32_t gap = ms - clock->last_rx;
+        assert(gap >= HEAD_LOCK_MIN_INTERVAL_MS);
+        if (gap > clock->stats.max_gap) clock->stats.max_gap = gap;
+    }
+#ifdef TEST_FINISH_BATCH
+    clock->delivered_end = clock->window_end;
+    clock->delivered_transition = clock->queued_transition;
+#endif
+    clock->last_rx = ms;
+    ++clock->stats.delivered;
+    if (ms >= outage_end) {
+        if (!mission->received.detected || mission->received.quality < HEAD_MIN_QUALITY) *relock = 0;
+        else if (*relock < HEAD_LOCK_FRAMES) ++*relock;
+    }
+}
+
+static void optical_block(OpticalClock *clock, size_t lamp, double bearing, double amplitude,
+                          unsigned mask, const double *response)
+{
+    if (clock->block == 0) {
+        clock->first_lamp = lamp;
+        clock->transition = clock->through_shell = false;
+    }
+    clock->transition |= lamp != clock->first_lamp;
+#ifdef TEST_STREAM_REASONS
+    double signal[8] = {0};
+    model_peak = model_neighbor = 0;
+#endif
+    /* Both model frequencies complete whole cycles in 1 ms. Use a fixed
+     * carrier phase per emitter, including the existing channel offsets. */
+#if defined(TEST_SCAN_STEP_NS) || defined(TEST_BENCH160_STEP_NS)
+    /* One trigger starts eight conversions. Both optical waveforms are
+     * sampled at the same channel instant. Cache the five emitter phases. */
+#ifdef TEST_BENCH160_STEP_NS
+    _Static_assert(BEACON_SAMPLE_HZ == 160000 && BEACON_BLOCK_SAMPLES == 160, "Check 160k timing");
+    enum { period = 16 };
+#elif defined(TEST_STREAM_STAGGER)
+    enum { period = 600 };
+#else
+    enum { period = 15 };
+#endif
+    static double carrier[5][8][period], background[8][period];
+    static bool initialized;
+    if (!initialized) {
+        for (unsigned c = 0; c < 8; ++c) {
+            for (unsigned j = 0; j < period; ++j) {
+#ifdef TEST_BENCH160_STEP_NS
+                double t = j / 160000.0 + c * TEST_BENCH160_STEP_NS * 1e-9;
+#else
+                double t = j / 150000.0 + c * TEST_SCAN_STEP_NS * 1e-9;
+#endif
+#ifdef TEST_STREAM_STAGGER
+                t += scan_shift(j)/12000000.0;
+#endif
+                background[c][j] = cos(2*PI*10000*t);
+                for (unsigned k = 0; k < 5; ++k)
+                    carrier[k][c][j] = cos(k*.813 + 2*PI*40000*t);
+            }
+        }
+        initialized = true;
+    }
+    assert(lamp == SIZE_MAX || lamp < 5);
+    const size_t emitter = lamp == SIZE_MAX ? 0 : lamp;
+#else
+    const double phase = lamp == SIZE_MAX ? 0.0 : (double)lamp * 0.813;
+#ifdef TEST_RATE150
+    double carrier[15], background[15];
+    for (unsigned j = 0; j < 15; ++j) {
+        carrier[j] = cos(phase + 8*PI*j/15);
+        background[j] = course_background * cos(2*PI*j/15);
+    }
+#else
+    const double c = cos(phase), s = sin(phase);
+    const double carrier[4] = {c, -s, -c, s};
+#endif
+#endif
+    for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+        const double gain = response ? response[ch] : fmax(0.0, cos(bearing - calibration.channels[ch].azimuth_rad));
+        double magnitude = amplitude * gain;
+#ifdef TEST_SWEEP_SHELL_RETENTION
+        if (mask & (1u << ch)) {
+            clock->through_shell |= gain > 0.000001;
+            magnitude *= TEST_SWEEP_SHELL_RETENTION;
+        }
+#else
+        (void)mask;
+#endif
+#ifdef TEST_RATE150
+#ifdef TEST_STREAM_REASONS
+        signal[ch] = magnitude;
+        model_peak = fmax(model_peak, magnitude);
+#endif
+        for (unsigned i = 0; i < 150; ++i) {
+            noise_state = 1664525u * noise_state + 1013904223u;
+            const double noise = (double)((noise_state >> 24) & 15u) - 7.0;
+#ifdef TEST_SCAN_STEP_NS
+            const size_t index_t = (clock->block*150 + i) % period;
+            const double adc = 2048.0 + magnitude * carrier[emitter][ch][index_t] +
+                               course_background * background[ch][index_t] + noise;
+#else
+            const double adc = 2048.0 + magnitude * carrier[(i + ch) % 15u] + background[i % 15u] + noise;
+#endif
+            optical150[(clock->block*150 + i)*8 + ch] =
+                adc <= 0 ? 0 : adc >= 4095.0 ? 4095 : (uint16_t)(adc + 0.5);
+        }
+#else
+        uint16_t *output = &samples[ch][clock->block * BEACON_BLOCK_SAMPLES];
+        for (unsigned i = 0; i < BEACON_BLOCK_SAMPLES; ++i) {
+            noise_state = 1664525u * noise_state + 1013904223u;
+            const double noise = (double)((noise_state >> 24) & 15u) - 7.0;
+#ifdef TEST_BENCH160_STEP_NS
+            const double adc = 2048.0 + magnitude * carrier[emitter][ch][i%period] +
+                               course_background * background[ch][i%period] + noise;
+#else
+            const double adc = 2048.0 + magnitude * carrier[(i + ch) % 4u] + clock->background[i % 16u] + noise;
+#endif
+            output[i] = adc <= 0 ? 0 : adc >= 4095.0 ? 4095 : (uint16_t)(adc + 0.5);
+        }
+#endif
+    }
+#ifdef TEST_STREAM_REASONS
+    for (unsigned ch = 0; ch < 8; ++ch)
+        model_neighbor = fmax(model_neighbor, fmin(signal[ch],signal[(ch+1u)%8u]));
+#endif
+    ++clock->block;
+}
+
+#ifdef TEST_SWEEP_SHELL_RETENTION
+static double base_pitch(double ms)
+{
+    return (TEST_SWEEP_HEAD_PITCH_DEG + TEST_SWEEP_WAVE_DEG *
+            sin(2.0 * PI * TEST_SWEEP_WAVE_HZ * ms / 1000.0)) * PI / 180.0;
+}
+
+static double level_step(double previous, unsigned ms)
+{
+#ifdef TEST_SWEEP_LEVEL_MS
+    const double tau = TEST_SWEEP_LEVEL_MS;
+    const double gain = tau > 0.0 ? -expm1(-5.0 / tau) : 1.0;
+#ifdef TEST_SWEEP_WEDGE_DEG
+    /* A wedge sits above the joint. Keep its static pitch when leveling. */
+    const double target = TEST_SWEEP_WEDGE_DEG * PI / 180.0 - base_pitch(ms);
+    return previous + gain * (target - previous);
+#else
+    return previous + gain * (-base_pitch(ms) - previous);
+#endif
+#else
+    (void)ms;
+    return previous;
+#endif
+}
+#endif
+
+#ifdef TEST_FIXED_POSES
+/* Replay the same head motion at each pose without closing the drive loop.
+ * Allow 2 s for settling, then collect 1 s (two cycles at 2 Hz). */
+static void fixed_pose_grid(void)
+{
+#ifdef TEST_RATE150
+    /* For the below_threshold diagnostic only. Detector uses its own gates. */
+    calibration.min_amplitude_counts = 73.0f/32.0f;
+#endif
+    static const unsigned ranges[] = {50, 75, 100, 125, 150, 175, 200, 225, 250, 275,
+                                      300, 325, 350, 375, 400, 450, 500, 600, 800, 1000};
+    puts("distance_mm,bearing_deg,windows,no_direct,below_threshold,missed,wrong,accurate,max_miss_ms,max_unusable_ms");
+    for (size_t j = 0; j < sizeof ranges / sizeof ranges[0]; ++j) {
+        const double distance = ranges[j] / 1000.0;
+        const double amplitude = 350.0 / (1.0 + 0.25 * distance);
+        for (unsigned a = 0; a < 32; ++a) {
+            const double bearing = a * PI / 16.0;
+            OpticalClock clock = {0};
+            for (unsigned i = 0; i < 16; ++i) clock.background[i] = course_background * cos(PI * i / 8.0);
+            noise_state = 67891u + (uint32_t)j * 32u + a;
+            unsigned dark = 0, weak = 0, missed = 0, wrong = 0, accurate = 0;
+            unsigned gap = 0, longest = 0, unusable = 0, worst = 0;
+#ifdef TEST_SWEEP_WEDGE_DEG
+            double correction = TEST_SWEEP_WEDGE_DEG * PI / 180.0;
+#else
+            double correction = 0.0;
+#endif
+            bool direct = false, enough = false;
+            for (unsigned t = 5; t <= 3000; t += 5) {
+                const double last = correction;
+                correction = level_step(last, t);
+                if (t <= 2000) continue;
+                for (unsigned k = 0; k < 5; ++k) {
+                    const double pitch = base_pitch(t - 4.5 + k);
+                    double response[BEACON_CHANNELS];
+                    const unsigned mask = shell_crossing_mask(distance * cos(bearing), distance * sin(bearing),
+                        pitch, last + (k + 0.5) / 5.0 * (correction - last), response);
+                    for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+                        const bool crosses = (mask & (1u << ch)) != 0;
+                        direct |= !crosses && response[ch] > 0.0;
+                        enough |= amplitude * response[ch] * (crosses ? TEST_SWEEP_SHELL_RETENTION : 1.0)
+                                  >= calibration.min_amplitude_counts;
+                    }
+                    optical_block(&clock, a % 5u, bearing, amplitude, mask, response);
+                    if (clock.block != BEACON_BLOCKS) continue;
+                    clock.block = 0;
+                    dark += !direct;
+                    weak += !enough;
+                    direct = enough = false;
+                    const BeaconObservation obs = optical_observe();
+                    const bool seen = obs.detected && lroundf(obs.directionality * 100.0f) >= HEAD_MIN_QUALITY;
+                    const bool valid = seen && fabs(remainder(obs.bearing_rad - bearing, 2.0 * PI)) <= PI / 8.0;
+                    missed += !seen;
+                    wrong += seen && !valid;
+                    accurate += valid;
+                    gap = seen ? 0 : gap + 4;
+                    unusable = valid ? 0 : unusable + 4;
+                    if (gap > longest) longest = gap;
+                    if (unusable > worst) worst = unusable;
+                }
+            }
+            assert(missed + wrong + accurate == 250);
+            printf("%u,%.2f,250,%u,%u,%u,%u,%u,%u,%u\n", ranges[j], a * 11.25,
+                   dark, weak, missed, wrong, accurate, longest, worst);
+        }
+    }
+}
+#endif
+#endif
+
 static CourseResult run_course_with_head_error(const Point *beacons, size_t count, double heading,
                                                CourseModel model, double peak_head_deg,
                                                const CourseConditions *conditions, const FieldLimit *field,
@@ -2493,10 +3137,14 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
     if (with_navigation) {
         const WheelBoard board = {&plant, plant_gate, plant_effort, plant_heartbeat};
         NavigationConfig config = {.field = *field, .odometry = test_odometry,
-            .head_timing = {.use_history = true, .head_to_body_yaw_rad = 0.25f,
+            .head_timing = {.use_history = true, .head_to_body_yaw_rad = HEAD_CONFIG_RAD,
                 .transport_ms = 10u, .transport_uncertainty_ms = 5u},
             .approach = {.no_range_mps = pursuit_mps, .crossing_mps = BODY_CROSSING_SPEED_MPS},
             .interior_arc = conditions->interior_arc};
+#ifdef TEST_SWEEP_UART_PHASE
+        config.head_timing.transport_ms = TEST_SWEEP_UART_MS;
+        config.head_timing.transport_uncertainty_ms = TEST_SWEEP_UART_JITTER;
+#endif
 #ifdef TEST_SWEEP_PRESERVE_LOCK_ON_OVERSPEED
         config.preserve_lock_on_overspeed = true;
 #endif
@@ -2564,13 +3212,31 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
     uint32_t handover_gate_off = UINT32_MAX, handover_resume = UINT32_MAX;
     unsigned additional_hold_ticks = 0;
     unsigned mixed_windows = 0, mixed_false_detections = 0;
+    unsigned shell_windows = 0, shell_no_detection = 0, shell_bad_bearing = 0, max_missed_frames = 0;
+    unsigned target_observations = 0, target_unusable_observations = 0, target_max_inside_ticks = 0;
+#ifdef TEST_SWEEP_UART_PHASE
+    OpticalClock optical = {.previous_head_yaw = heading + HEAD_MOUNT_RAD};
+#ifdef TEST_WEAK_GUARD
+    WeakHistory history={0};
+#endif
+    for (unsigned i = 0; i < 16; ++i) optical.background[i] = course_background * cos(PI * i / 8.0);
+#else
     uint32_t deliver_at = 0;
     uint8_t pending[HEAD_FRAME_SIZE];
+#endif
     double previous_yaw = 0.0;
     double relative_head_rad = 0.0;
     const double head_limit = fmax(peak_head_deg, conditions->head_swing_deg) * (PI / 180.0);
+#ifdef TEST_CROSSING_M
+    const double trigger_radius = TEST_CROSSING_M;
+#else
     const double trigger_radius = conditions->trigger_radius_m > 0.0 ? conditions->trigger_radius_m : 0.08;
+#endif
+#ifdef TEST_DWELL_TICKS
+    const unsigned trigger_ticks = TEST_DWELL_TICKS;
+#else
     const unsigned trigger_ticks = conditions->trigger_ticks > 0 ? conditions->trigger_ticks : 1u;
+#endif
     unsigned moving_ticks = 0;
     uint32_t uncertainty_stop = 0;
     size_t triggers_before_stop = 0;
@@ -2585,8 +3251,30 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
     uint32_t mixed_switch_ms = UINT32_MAX;
 #endif
     BodyCommand command = {0};
+#ifdef TEST_SWEEP_SHELL_RETENTION
+    unsigned consecutive_misses = 0u;
+#ifdef TEST_SWEEP_WEDGE_DEG
+    double correction = TEST_SWEEP_WEDGE_DEG * PI / 180.0;
+#else
+    double correction = 0.0;
+#endif
+#endif
     for (uint32_t t = 5; t < 125000 || (check_coast && (completion != 0 || wheel_fault_at != 0) && t < 145000u);
          t += 5) {
+#ifdef TEST_SWEEP_SHELL_RETENTION
+#if defined(TEST_SWEEP_UART_PHASE)
+        const double previous_correction = correction;
+        correction = level_step(previous_correction, t);
+#else
+        const double pitch = (TEST_SWEEP_HEAD_PITCH_DEG +
+                              TEST_SWEEP_WAVE_DEG * sin(2.0 * PI * TEST_SWEEP_WAVE_HZ * t / 1000.0)) * PI / 180.0;
+#ifdef TEST_SWEEP_LEVEL_MS
+        const double tau_ms = TEST_SWEEP_LEVEL_MS;
+        const double gain = tau_ms > 0.0 ? -expm1(-5.0 / tau_ms) : 1.0;
+        correction += gain * (-pitch - correction);
+#endif
+#endif
+#endif
         const Point last_ball = ball;
         const bool last_gate = plant.gate;
         WheelEncoders sample = {0};
@@ -2631,14 +3319,121 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
             min_clearance_m = fmin(min_clearance_m, clearance);
             if (min_clearance_m <= required_clearance_m) {
                 return (CourseResult){.time_ms = t, .triggers = active, .outcome = COURSE_CLEARANCE_BREACH,
+#ifdef TEST_SWEEP_UART_PHASE
+                    .optical = optical.stats,
+#endif
                     .final_mode = command.mode, .min_clearance_m = min_clearance_m,
                     .outage_travel_m = outage_travel_m, .finish_travel_m = finish_travel_m,
                     .handover_blackout_start_ms = outage_start, .handover_gate_off_delay_ms = handover_gate_off,
                     .handover_resume_delay_ms = handover_resume,
                     .wheel_fault = nav.wheels.fault, .mixed_windows = mixed_windows,
-                    .mixed_false_detections = mixed_false_detections};
+                    .mixed_false_detections = mixed_false_detections,
+                        .shell_windows = shell_windows, .shell_no_detection = shell_no_detection,
+                        .shell_bad_bearing = shell_bad_bearing, .max_missed_frames = max_missed_frames};
             }
         }
+#ifdef TEST_SWEEP_UART_PHASE
+        const unsigned seam_phase = moving_ticks % 400u;
+        const double seam = moving_ticks >= 400u && seam_phase < 16u ? 1.0 - (double)seam_phase / 16.0 : 0.0;
+        const double head_yaw = heading + HEAD_MOUNT_RAD + relative_head_rad * (1.0 - seam) +
+                                (moving_ticks / 400u % 2u ? -1.0 : 1.0) * seam * head_limit;
+        const unsigned before = optical.stats.delivered;
+        for (uint32_t ms = t - 4u; ms <= t; ++ms) {
+            optical_arrival(&optical, &control->mission, ms, outage_start, outage_end, &relock_frames);
+            if (ms <= HEAD_BOOT_QUIET_MS + TEST_SWEEP_UART_PHASE) continue;
+            const double fraction = ((double)(ms - (t - 5u)) - 0.5) / 5.0;
+            const bool lit = ms > lamp_visible_ms && active < count;
+            double bearing = 0.0, amplitude = 0.0;
+            unsigned mask = 0;
+#ifdef TEST_SWEEP_HALF_ANGLE
+            double response[BEACON_CHANNELS] = {0};
+#else
+            double *response = NULL;
+#endif
+            if (lit) {
+                const double dx = beacons[active].x - (last_ball.x + fraction * (ball.x - last_ball.x));
+                const double dy = beacons[active].y - (last_ball.y + fraction * (ball.y - last_ball.y));
+                const double distance = hypot(dx, dy);
+                bearing = atan2(dy, dx) - (optical.previous_head_yaw + fraction * (head_yaw - optical.previous_head_yaw));
+                amplitude = 350.0 / (1.0 + 0.25 * distance);
+#ifdef TEST_SWEEP_SHELL_RETENTION
+                const double block_pitch = base_pitch((double)ms - 0.5);
+                const double block_correction = previous_correction + fraction * (correction - previous_correction);
+                mask = shell_crossing_mask(distance * cos(bearing), distance * sin(bearing),
+                                           block_pitch, block_correction, response);
+#endif
+            }
+            optical_block(&optical, lit ? active : SIZE_MAX, bearing, amplitude, mask, response);
+            if (optical.block != BEACON_BLOCKS) continue;
+            optical.block = 0;
+#ifdef TEST_WEAK_GUARD
+            const BeaconObservation target = weak_guard(&history,optical_observe(),TEST_WEAK_GUARD);
+#else
+            const BeaconObservation target = optical_observe();
+#endif
+            const bool usable = target.detected && lroundf(target.directionality * 100.0f) >= HEAD_MIN_QUALITY;
+            const bool wrong = usable && (!lit || fabs(remainder((double)target.bearing_rad - bearing, 2.0 * PI)) > PI / 8.0);
+#ifdef TEST_STREAM_REASONS
+            if (lit) {
+                const double dx = beacons[active].x - (last_ball.x + fraction * (ball.x - last_ball.x));
+                const double dy = beacons[active].y - (last_ball.y + fraction * (ball.y - last_ball.y));
+                if (hypot(dx,dy) <= .3)
+                    fprintf(stderr, "%.0f,%.0f,%u,%zu,%.3f,%.3f,%.3f,%.3f,%.3f,%s,%u,%u,%u\n",
+                            (double)field->width_m, (double)field->length_m, ms, active, 1000*hypot(dx,dy),
+                            remainder(bearing,2*PI)*180/PI, base_pitch((double)ms-.5)*180/PI,
+                            model_peak, model_neighbor, stream150_reason, (unsigned)wrong,
+                            (unsigned)optical.transition, (unsigned)command.drive_enabled);
+            }
+#endif
+#ifdef TEST_BEARING_ERRORS
+            if (wrong) {
+                const double dx = lit ? beacons[active].x - (last_ball.x + fraction * (ball.x - last_ball.x)) : 0;
+                const double dy = lit ? beacons[active].y - (last_ball.y + fraction * (ball.y - last_ball.y)) : 0;
+                fprintf(stderr, "error,%.2f,%.2f,%u,%zu,%u,%u,%u,%.4f,%.2f,%.2f,%.2f,%.3f,%.5f\n",
+                        (double)field->width_m, (double)field->length_m, ms, active, (unsigned)lit, (unsigned)optical.transition,
+                        (unsigned)command.drive_enabled, lit ? hypot(dx, dy) : -1.0,
+                        remainder(bearing, 2.0 * PI) * 180.0 / PI, target.bearing_rad * 180.0 / PI,
+                        (double)target.peak_counts, (double)target.directionality, hypot(ball.x - last_ball.x,
+                        ball.y - last_ball.y) / .005);
+            }
+#endif
+            if (optical.transition) {
+                ++optical.stats.crossings;
+                optical.stats.stale_bearings += wrong ? 1u : 0u;
+            }
+            if (lit) {
+                ++target_observations;
+                if (!usable) ++target_unusable_observations;
+            }
+#ifdef TEST_SWEEP_SHELL_RETENTION
+            consecutive_misses = lit && !usable ? consecutive_misses + 1u : 0u;
+            if (consecutive_misses > max_missed_frames) max_missed_frames = consecutive_misses;
+            if (lit && optical.through_shell) {
+                ++shell_windows;
+                if (!usable) ++shell_no_detection;
+                else if (wrong) ++shell_bad_bearing;
+            }
+#endif
+            assert(optical.arrival == 0);
+            assert(observation_encode(&target, SESSION, ++sequence, 2u, optical.bytes));
+            const unsigned offsets[] = {0u, 1u, 2u, 1u};
+#ifdef TEST_FINISH_BATCH
+            optical.window_end = ms;
+            optical.queued_transition = optical.transition;
+#endif
+            optical.arrival = ms + TEST_SWEEP_UART_MS;
+            if (TEST_SWEEP_UART_JITTER) optical.arrival = optical.arrival - 1u + offsets[optical.stats.windows % 4u];
+            ++optical.stats.windows;
+        }
+        optical.previous_head_yaw = head_yaw;
+        assert(optical.stats.delivered - before <= 2u);
+        if (optical.stats.delivered - before == 2u) ++optical.stats.double_ticks;
+        assert(optical.stats.windows == optical.stats.delivered + optical.stats.dropped +
+               (optical.arrival != 0 ? 1u : 0u));
+#else
+#ifdef TEST_SWEEP_SHELL_RETENTION
+        if (outage || t < lamp_visible_ms || active >= count) consecutive_misses = 0u;
+#endif
         if (t % 20 == 0 && outage && conditions->handover_switch) {
             /* The head continues sampling while the radio drops its frames. */
             ++sequence;
@@ -2649,17 +3444,52 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
                 ? 1.0 - (double)seam_phase / 16.0 : 0.0;
             const double head_error = relative_head_rad * (1.0 - seam) +
                                       (moving_ticks / 400u % 2u ? -1.0 : 1.0) * seam * head_limit;
-            const double head_yaw = heading + 0.25 + head_error;
+            const double head_yaw = heading + HEAD_MOUNT_RAD + head_error;
             double bearing = 0.0;
             double amplitude = 0.0;
+            unsigned shell_mask = 0u;
+#ifdef TEST_SWEEP_HALF_ANGLE
+            double response[BEACON_CHANNELS] = {0};
+#else
+            double *response = NULL;
+#endif
             if (t >= lamp_visible_ms && active < count) {
                 const double dx = beacons[active].x - ball.x;
                 const double dy = beacons[active].y - ball.y;
+                const double distance = hypot(dx, dy);
                 bearing = atan2(dy, dx) - head_yaw;
-                amplitude = 350.0 / (1.0 + 0.25 * hypot(dx, dy));
+                amplitude = 350.0 / (1.0 + 0.25 * distance);
+#ifdef TEST_SWEEP_SHELL_RETENTION
+                shell_mask = shell_crossing_mask(distance * cos(bearing), distance * sin(bearing),
+                                                 pitch, correction, response);
+#endif
             }
-            synthesize(bearing, 40000.0, amplitude, (double)t * 0.813, 18.0, false);
+            synthesize_channels(bearing, 40000.0, amplitude, (double)t * 0.813, course_background, false,
+                                shell_mask, response);
             BeaconObservation target = observe();
+#ifdef TEST_SWEEP_SHELL_RETENTION
+            const bool missed = !target.detected || lroundf(target.directionality * 100.0f) < HEAD_MIN_QUALITY;
+            consecutive_misses = missed && t >= lamp_visible_ms && active < count ? consecutive_misses + 1u : 0u;
+            if (consecutive_misses > max_missed_frames) max_missed_frames = consecutive_misses;
+            /* Count only sightlines used by a front-facing channel in the synthetic pattern. */
+            bool attenuated = false;
+            for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+#ifdef TEST_SWEEP_HALF_ANGLE
+                const double strength = response[ch];
+#else
+                const double strength = cos(bearing - calibration.channels[ch].azimuth_rad);
+#endif
+                attenuated |= (shell_mask & (1u << ch)) != 0u && strength > 0.000001;
+            }
+            if (attenuated) {
+                ++shell_windows;
+                if (missed) {
+                    ++shell_no_detection;
+                } else if (fabs(remainder((double)target.bearing_rad - bearing, 2.0 * PI)) > PI / 8.0) {
+                    ++shell_bad_bearing;
+                }
+            }
+#endif
 #ifdef TEST_SWEEP_SWITCH_SPLICE
             /* Substitute a straddling window at the first eligible optical
              * update; the 5 ms plant step cannot resolve fractional overlap. */
@@ -2677,6 +3507,12 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
                 }
             }
 #endif
+            if (t >= lamp_visible_ms && active < count) {
+                ++target_observations;
+                if (!target.detected || lroundf(target.directionality * 100.0f) < HEAD_MIN_QUALITY) {
+                    ++target_unusable_observations;
+                }
+            }
             assert(!deliver_at);
             assert(observation_encode(&target, SESSION, ++sequence, with_navigation ? 0u : 4u, pending));
             if (with_navigation) {
@@ -2688,10 +3524,16 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
         if (deliver_at == t) {
             assert(body_mission_receive(&control->mission, pending, sizeof pending, t));
             deliver_at = 0;
-            if (t >= outage_end && relock_frames < HEAD_LOCK_FRAMES) {
-                ++relock_frames;
+            if (t >= outage_end) {
+                const HeadFrame *rx = &control->mission.received;
+                if (!rx->detected || rx->quality < HEAD_MIN_QUALITY) {
+                    relock_frames = 0;
+                } else if (relock_frames < HEAD_LOCK_FRAMES) {
+                    ++relock_frames;
+                }
             }
         }
+#endif
         inputs.start_permitted = t >= 30;
         if (with_navigation) {
             const TimedImu imu = test_imu(t, (float)(yaw * conditions->gyro_scale + conditions->gyro_bias_rad_s));
@@ -2706,6 +3548,9 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
                 if (completion == 0 && t - uncertainty_stop >= 500u && (!check_coast || wheels_stopped)) {
                     assert((conditions->handover_switch || outage_hold_ticks >= 30u) && triggers_before_stop < count);
                     return (CourseResult){.time_ms = uncertainty_stop, .triggers = triggers_before_stop,
+#ifdef TEST_SWEEP_UART_PHASE
+                        .optical = optical.stats,
+#endif
                         .outcome = COURSE_POSITION_LIMIT, .final_mode = command.mode,
                         .field_cap_mps = nav.safe_speed_mps,
                         .position_error_m = nav.odometry.pose.position_error_m, .yaw_rate_rad_s = command.yaw_rate_rad_s,
@@ -2713,6 +3558,8 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
                         .handover_blackout_start_ms = outage_start, .handover_gate_off_delay_ms = handover_gate_off,
                         .handover_resume_delay_ms = handover_resume,
                         .mixed_windows = mixed_windows, .mixed_false_detections = mixed_false_detections,
+                            .shell_windows = shell_windows, .shell_no_detection = shell_no_detection,
+                            .shell_bad_bearing = shell_bad_bearing, .max_missed_frames = max_missed_frames,
                         .min_clearance_m = min_clearance_m, .outage_travel_m = outage_travel_m};
                 }
             } else if (!inputs.stop_requested && command.mode != BODY_FAULT) {
@@ -2728,7 +3575,7 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
                 assert(fabs(nav.odometry.pose.y_m - ball.y) < nav.odometry.y_error_m);
             }
         } else {
-            inputs.head_sample_to_body_now_rad = 0.25f;
+            inputs.head_sample_to_body_now_rad = HEAD_CONFIG_RAD;
             inputs.speed_ceiling_mps = field_speed_limit(field, (float)ball.x, (float)ball.y);
             command = with_wheels ? wheel_drive_tick(&plant.control, &inputs, &sample, t)
                                   : drive_control_tick(control, &inputs, t);
@@ -2739,16 +3586,52 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
             if (wheel_fault_at == 0u) wheel_fault_at = t;
             if (!wheels_stopped) continue;
             return (CourseResult){.time_ms = wheel_fault_at, .triggers = active, .outcome = COURSE_WHEEL_FAULT,
+#ifdef TEST_SWEEP_UART_PHASE
+                .optical = optical.stats,
+#endif
                 .final_mode = command.mode, .position_error_m = nav.odometry.pose.position_error_m,
                 .min_clearance_m = min_clearance_m, .outage_travel_m = outage_travel_m,
                 .handover_blackout_start_ms = outage_start, .handover_gate_off_delay_ms = handover_gate_off,
                 .handover_resume_delay_ms = handover_resume,
                 .mixed_windows = mixed_windows, .mixed_false_detections = mixed_false_detections,
+                    .shell_windows = shell_windows, .shell_no_detection = shell_no_detection,
+                    .shell_bad_bearing = shell_bad_bearing, .max_missed_frames = max_missed_frames,
                 .finish_travel_m = finish_travel_m, .wheel_fault = nav.wheels.fault,
                 .target_distance_m = active < count ? hypot(ball.x - beacons[active].x, ball.y - beacons[active].y) : 0.0};
         }
         assert(command.mode != BODY_FAULT && wheel_fault_at == 0u);
         assert((with_wheels ? plant.gate : drive.gate) == command.drive_enabled);
+#ifdef TEST_FINISH_BATCH
+        if (completion && t - completion <= 60u) {
+            const BodyMission *m = &control->mission;
+            fprintf(stderr, "%s,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.8f\n",
+                    trace_layout, trace_order, completion, t-completion, optical.delivered_end,
+                    m->received_ms, (unsigned)optical.delivered_transition, (unsigned)m->received.detected,
+                    (unsigned)m->received.quality, (unsigned)m->lock_frames,
+                    (unsigned)command.drive_enabled, (unsigned)plant.gate, finish_travel_m);
+        }
+#endif
+#ifdef TEST_FINISH_TRACE
+        if (completion && t - completion <= 60u) {
+            const BodyMission *m = &control->mission;
+            fprintf(stderr, "%.0f,%.0f,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%.8f\n",
+                    (double)field->width_m, (double)field->length_m, completion, t-completion,
+                    optical.stats.stale_bearings, (unsigned)m->received.sequence, m->received_ms,
+                    (unsigned)m->received.detected, (unsigned)m->lock_frames, (unsigned)command.drive_enabled,
+                    (unsigned)plant.gate, (unsigned)command.mode, finish_travel_m);
+        }
+#endif
+#ifdef TEST_SWEEP_UART_PHASE
+        if (command.drive_enabled) {
+            const BodyMission *tracking = &control->mission;
+            assert(body_mission_head_current(tracking, t) && tracking->lock_frames == HEAD_LOCK_FRAMES);
+            assert(tracking->received.detected && tracking->received.quality >= HEAD_MIN_QUALITY);
+            const uint32_t age = t - tracking->received_ms + tracking->received.sample_age_ms +
+                                 tracking->head_transport_bound_ms;
+            if (age > optical.stats.max_age) optical.stats.max_age = age;
+            if (!optical.stats.first_drive_ms) optical.stats.first_drive_ms = t;
+        }
+#endif
         if (t < 1000) {
             assert(!command.drive_enabled);
         }
@@ -2765,9 +3648,13 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
             assert(!with_navigation || (plant.effort[WHEEL_LEFT] == 0.0f && plant.effort[WHEEL_RIGHT] == 0.0f));
             ++outage_hold_ticks;
         }
-        if (with_navigation && t >= outage_end && t - outage_end <= 85u) {
+        if (with_navigation && t >= outage_end) {
             assert(!command.drive_enabled || relock_frames == HEAD_LOCK_FRAMES);
-            if (conditions == &nominal_course && relock_frames == HEAD_LOCK_FRAMES) assert(command.drive_enabled);
+            assert(!command.drive_enabled || control->mission.lock_frames == HEAD_LOCK_FRAMES);
+            /* Packet delivery alone does not restore an optical lock. Field
+             * limits and a bearing discontinuity can also require a hold. */
+            if (conditions == &nominal_course && t - outage_end <= 85u &&
+                control->mission.lock_frames == HEAD_LOCK_FRAMES) assert(command.drive_enabled);
         }
         if (t >= outage_end && t - outage_end > 85u && active < count && command.mode == BODY_HOLD) {
             ++additional_hold_ticks;
@@ -2791,6 +3678,35 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
                ball.y > required_clearance_m && ball.y < (double)field->length_m - required_clearance_m);
         if ((!check_coast || uncertainty_stop == 0) && active < count && t >= lamp_visible_ms) {
             const double distance_m = hypot(ball.x - beacons[active].x, ball.y - beacons[active].y);
+#if defined(TEST_APPROACH_TRACE) || defined(TEST_MOUNT_DEG)
+            if (distance_m <= .3 && with_navigation) {
+                const BodyMission *m = &control->mission;
+                const double true_error = remainder(atan2(beacons[active].y - ball.y, beacons[active].x - ball.x)
+                                                    - heading, 2.0*PI);
+                const double measured = remainder(m->received.bearing_cdeg * PI / 18000.0 +
+                                                  nav.head_to_body_now_rad, 2.0*PI);
+#ifdef TEST_MOUNT_DEG
+                /* Scoring only. The controller never receives the ground truth. */
+                if (command.drive_enabled) {
+                    const double delta = fabs(remainder(measured - true_error, 2.0*PI)) * 180.0 / PI;
+                    assert(delta >= 0.0 && delta <= 180.000001);
+                    ++optical.stats.near_drive;
+                    optical.stats.near_wrong += delta > 22.5;
+                    optical.stats.near_reverse += delta > 90;
+                    optical.stats.near_abs_deg += delta;
+                    optical.stats.near_peak_deg = fmax(optical.stats.near_peak_deg, delta);
+                }
+#endif
+#ifdef TEST_APPROACH_TRACE
+                fprintf(stderr, "%.2f,%.2f,%zu,%u,%.7f,%.5f,%.5f,%.3f,%.3f,%.3f,%u,%u,%u,%u,%u,%u,%.5f,%.5f,%.5f\n",
+                        (double)field->width_m, (double)field->length_m, active, t, distance_m, speed, yaw,
+                        true_error*180/PI, measured*180/PI, nav.steering_bias_rad*180.0/PI,
+                        (unsigned)m->received.detected, (unsigned)m->lock_frames, (unsigned)nav.head_reference_valid,
+                        (unsigned)nav.field_overspeed, (unsigned)command.mode, (unsigned)command.drive_enabled,
+                        (double)nav.safe_speed_mps, (double)command.speed_mps, (double)command.yaw_rate_rad_s);
+#endif
+            }
+#endif
             closest_target_distance_m = fmin(closest_target_distance_m, distance_m);
             if (beacon_crossed(distance_m, trigger_radius, trigger_ticks, &inside_ticks)) {
                 ++active;
@@ -2799,12 +3715,20 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
                 } else {
                     lamp_extinguished_ms = t;
                     lamp_visible_ms = t + conditions->lamp_gap_ms[active - 1u];
+#ifdef TEST_SWEEP_SHELL_RETENTION
+                    consecutive_misses = 0u;
+#endif
                     if (active == conditions->handover_switch) {
                         outage_start = t + 5u;
                         outage_end = outage_start + conditions->handover_outage_ms;
                     }
-                    closest_target_distance_m = hypot(ball.x - beacons[active].x, ball.y - beacons[active].y);
+                    closest_target_distance_m = INFINITY;
+                    target_observations = 0;
+                    target_unusable_observations = 0;
+                    target_max_inside_ticks = 0;
                 }
+            } else if (inside_ticks > target_max_inside_ticks) {
+                target_max_inside_ticks = inside_ticks;
             }
         }
         if (completion != 0 && t >= completion + (with_navigation ? 60u : 40u)) {
@@ -2822,18 +3746,27 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
             if (check_coast && !wheels_stopped) continue;
             assert(conditions->handover_switch || outage_hold_ticks >= 30u);
             return (CourseResult){.time_ms = completion, .triggers = active, .outcome = COURSE_FINISHED,
+#ifdef TEST_SWEEP_UART_PHASE
+                .optical = optical.stats,
+#endif
                 .final_mode = command.mode, .position_error_m = with_navigation ? nav.odometry.pose.position_error_m : 0.0f,
                 .additional_hold_ticks = additional_hold_ticks, .min_clearance_m = min_clearance_m,
                 .outage_travel_m = outage_travel_m, .finish_travel_m = finish_travel_m,
                 .finish_settle_ms = t - completion, .handover_blackout_start_ms = outage_start,
                 .handover_gate_off_delay_ms = handover_gate_off, .handover_resume_delay_ms = handover_resume,
-                .mixed_windows = mixed_windows, .mixed_false_detections = mixed_false_detections};
+                .mixed_windows = mixed_windows, .mixed_false_detections = mixed_false_detections,
+                    .shell_windows = shell_windows, .shell_no_detection = shell_no_detection,
+                    .shell_bad_bearing = shell_bad_bearing, .max_missed_frames = max_missed_frames};
         }
     }
     const bool field_hold = with_navigation && command.mode == BODY_HOLD && nav.head_reference_valid &&
                             nav.odometry.status == ODOM_VALID && !nav.field_overspeed && nav.safe_speed_mps == 0.0f;
     const FieldPose *pose = &nav.odometry.pose;
+    const BodyMission *mission = &control->mission;
     return (CourseResult){.time_ms = 125000, .triggers = active,
+#ifdef TEST_SWEEP_UART_PHASE
+        .optical = optical.stats,
+#endif
         .outcome = field_hold ? COURSE_FIELD_HOLD : COURSE_TIMEOUT,
         .final_mode = command.mode, .field_cap_mps = with_navigation ? nav.safe_speed_mps : 0.0f,
         .position_error_m = with_navigation ? nav.odometry.pose.position_error_m : 0.0f,
@@ -2843,6 +3776,8 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
         .handover_blackout_start_ms = outage_start, .handover_gate_off_delay_ms = handover_gate_off,
         .handover_resume_delay_ms = handover_resume,
         .mixed_windows = mixed_windows, .mixed_false_detections = mixed_false_detections,
+            .shell_windows = shell_windows, .shell_no_detection = shell_no_detection,
+            .shell_bad_bearing = shell_bad_bearing, .max_missed_frames = max_missed_frames,
         .target_distance_m = active < count ? hypot(ball.x - beacons[active].x, ball.y - beacons[active].y) : 0.0,
         .has_field_diagnostics = with_navigation && nav.odometry.status == ODOM_VALID,
         .x_min_reserve_m = with_navigation ? (double)pose->x_m - nav.odometry.x_error_m - required_clearance_m : 0.0,
@@ -2853,7 +3788,12 @@ static CourseResult run_course_with_head_error(const Point *beacons, size_t coun
         .estimated_x_m = with_navigation ? pose->x_m : 0.0, .estimated_y_m = with_navigation ? pose->y_m : 0.0,
         .x_error_m = with_navigation ? nav.odometry.x_error_m : 0.0,
         .y_error_m = with_navigation ? nav.odometry.y_error_m : 0.0,
-        .closest_target_distance_m = closest_target_distance_m};
+        .closest_target_distance_m = closest_target_distance_m,
+        .target_observations = target_observations, .target_unusable_observations = target_unusable_observations,
+        .target_max_inside_ticks = target_max_inside_ticks, .target_required_inside_ticks = trigger_ticks,
+        .last_head_fresh = mission->recent_frame, .last_head_detected = mission->received.detected,
+        .last_head_quality = mission->received.quality, .last_head_lock_frames = mission->lock_frames,
+        .last_head_reference_valid = with_navigation && nav.head_reference_valid};
 }
 
 static CourseResult run_virtual_course(const Point *beacons, size_t count, double heading, CourseModel model)
@@ -2900,6 +3840,11 @@ static void sweep_orders(const Point *lamps, double heading, const char *layout,
         }
         Point course[5];
         for (unsigned i = 0; i < 5; ++i) course[i] = lamps[order[i]];
+#ifdef TEST_FINISH_BATCH
+        trace_layout = layout;
+        trace_order = 0;
+        for (unsigned i = 0; i < 5; ++i) trace_order = 10u*trace_order + order[i]+1u;
+#endif
         noise_state = conditions->seed;
         const CourseResult result = run_course_with_head_error(course, 5u, heading, model, 0.0, conditions, field,
                                                                pursuit_mps);
@@ -2916,12 +3861,17 @@ static void sweep_orders(const Point *lamps, double heading, const char *layout,
         }
         if (field_diagnostics) {
             if (result.has_field_diagnostics) {
-                printf(",%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f",
+                printf(",%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,",
                        result.x_min_reserve_m, result.x_max_reserve_m, result.y_min_reserve_m, result.y_max_reserve_m,
                        result.final_x_m, result.final_y_m, result.estimated_x_m, result.estimated_y_m,
-                       result.x_error_m, result.y_error_m, result.closest_target_distance_m);
+                       result.x_error_m, result.y_error_m);
+                if (result.closest_target_distance_m < INFINITY) printf("%.5f", result.closest_target_distance_m);
+                printf(",%u,%u,%u,%u,%u,%u,%u,%u,%u", result.target_observations, result.target_unusable_observations,
+                       result.target_max_inside_ticks, result.target_required_inside_ticks,
+                       (unsigned)result.last_head_fresh, (unsigned)result.last_head_detected, result.last_head_quality,
+                       result.last_head_lock_frames, (unsigned)result.last_head_reference_valid);
             } else {
-                fputs(",,,,,,,,,,,", stdout);
+                for (unsigned i = 0; i < 20u; ++i) putchar(',');
             }
         }
         if (conditions->handover_switch) {
@@ -2934,6 +3884,20 @@ static void sweep_orders(const Point *lamps, double heading, const char *layout,
         }
 #ifdef TEST_SWEEP_SWITCH_SPLICE
         printf(",%u,%u", result.mixed_windows, result.mixed_false_detections);
+#endif
+#ifdef TEST_SWEEP_SHELL_RETENTION
+        printf(",%u,%u,%u,%u", result.shell_windows, result.shell_no_detection, result.shell_bad_bearing,
+               result.max_missed_frames);
+#endif
+#ifdef TEST_SWEEP_UART_PHASE
+        const OpticalStats timing = result.optical;
+        printf(",4,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u", (unsigned)TEST_SWEEP_UART_PHASE,
+               (unsigned)TEST_SWEEP_UART_JITTER, timing.windows, timing.dropped, timing.delivered, timing.double_ticks,
+               timing.max_gap, timing.max_age, timing.crossings, timing.stale_bearings, timing.first_drive_ms);
+#ifdef TEST_MOUNT_DEG
+        printf(",%u,%u,%u,%.6f,%.6f", timing.near_drive, timing.near_wrong, timing.near_reverse,
+               timing.near_abs_deg, timing.near_peak_deg);
+#endif
 #endif
         putchar('\n');
         return;
@@ -3005,6 +3969,14 @@ int main(int argc, char **argv)
     const Point course_a[] = {{1.1, 4.9}, {4.7, 5.2}, {3.1, 2.3}, {0.9, 1.1}, {4.7, 0.9}};
     const Point course_b[] = {{4.7, 5.4}, {4.0, 1.4}, {1.6, 1.7}, {1.4, 5.2}, {3.2, 4.0}};
     if (argc >= 2 && strcmp(argv[1], "--sweep-courses") == 0) {
+#ifdef TEST_BENCH160_STEP_NS
+        for (unsigned ch = 5; ch < 8; ++ch)
+            calibration.channels[ch].azimuth_rad = (float)(2.0 * PI * ((double)ch-8.0) / 8.0);
+        beacon_prepare_axes(&calibration);
+#endif
+#ifdef HEAD_BENCH_REJECT_10K
+        calibration.check_carrier_phase = true;
+#endif
 #ifdef TEST_SWEEP_BEARING_CHECK
         calibration.check_bearing_consistency = true;
 #endif
@@ -3179,19 +4151,64 @@ int main(int argc, char **argv)
             conditions = &blackout_conditions;
         }
         unsigned order[5];
+#ifdef TEST_SWEEP_HEAD_MIN_AMPLITUDE
+        calibration.min_amplitude_counts = TEST_SWEEP_HEAD_MIN_AMPLITUDE;
+#endif
+#ifdef TEST_SWEEP_HEAD_BACKGROUND
+        course_background = TEST_SWEEP_HEAD_BACKGROUND;
+#endif
+#ifdef TEST_FINISH_BATCH
+        fputs("layout,order,completion_ms,after_ms,end_ms,rx_ms,transition,detected,quality,lock,drive,gate,travel_m\n", stderr);
+#endif
+#ifdef TEST_FINISH_TRACE
+        fputs("width_m,length_m,completion_ms,after_ms,stale_windows,sequence,received_ms,detected,"
+              "lock,drive,gate,body_mode,travel_m\n", stderr);
+#endif
+#ifdef TEST_BEARING_ERRORS
+        fputs("event,width_m,length_m,ms,active_index,lit,transition,previous_drive_enabled,distance_m,"
+              "true_deg,observed_deg,peak_counts,directionality,speed_mps\n", stderr);
+#endif
+#ifdef TEST_STREAM_REASONS
+        fputs("width_m,length_m,ms,active_index,distance_mm,bearing_deg,pitch_deg,last_peak,last_neighbor,"
+              "reason,wrong,transition,previous_drive\n", stderr);
+#endif
+#ifdef TEST_APPROACH_TRACE
+        fputs("width_m,length_m,active_index,ms,distance_m,speed_mps,yaw_rad_s,true_deg,received_deg,bias_deg,"
+              "detected,lock,reference,overspeed,mode,drive,field_cap_mps,request_mps,request_yaw_rad_s\n", stderr);
+#endif
+#ifdef TEST_SWEEP_HEAD_MIN_TONE_FRACTION
+        calibration.min_tone_fraction = TEST_SWEEP_HEAD_MIN_TONE_FRACTION;
+        calibration.check_carrier_phase = true;
+#endif
+#ifdef TEST_FIXED_POSES
+        fixed_pose_grid();
+        return 0;
+#endif
         fputs("layout,order,outcome,time_ms,triggers,final_mode,field_cap_mps,position_error_m,yaw_rate_rad_s,target_distance_m", stdout);
         if (conditions->wheel_coast_mps2 > 0.0) {
             fputs(",min_clearance_m,outage_travel_m,finish_travel_m,finish_settle_ms,wheel_fault", stdout);
         }
         if (field_diagnostics) {
             fputs(",x_min_reserve_m,x_max_reserve_m,y_min_reserve_m,y_max_reserve_m"
-                  ",sim_x_m,sim_y_m,estimated_x_m,estimated_y_m,x_error_m,y_error_m,closest_target_distance_m", stdout);
+                  ",sim_x_m,sim_y_m,estimated_x_m,estimated_y_m,x_error_m,y_error_m,closest_target_distance_m"
+                  ",target_observations,target_unusable_observations,target_max_inside_ticks,target_required_inside_ticks"
+                  ",last_head_fresh,last_head_detected,last_head_quality,last_head_lock_frames,last_head_reference_valid", stdout);
         }
         if (conditions->handover_switch) {
             fputs(",handover_blackout_start_ms,handover_gate_off_delay_ms,handover_resume_delay_ms", stdout);
         }
 #ifdef TEST_SWEEP_SWITCH_SPLICE
         fputs(",mixed_windows,mixed_false_detections", stdout);
+#endif
+#ifdef TEST_SWEEP_SHELL_RETENTION
+        fputs(",shell_windows,shell_no_detection,shell_bad_bearing,max_missed_frames", stdout);
+#endif
+#ifdef TEST_SWEEP_UART_PHASE
+        fputs(",frame_ms,capture_phase_ms,jitter_ms,windows,dropped,delivered,two_rx_ticks,max_rx_gap_ms,"
+              "drive_max_age_bound_ms,transition_windows,transition_bad_bearings,first_drive_ms", stdout);
+#ifdef TEST_MOUNT_DEG
+        fputs(",near_drive_ticks,near_wrong_ticks,near_reverse_ticks,near_abs_deg_sum,near_peak_deg", stdout);
+#endif
 #endif
         putchar('\n');
         if (use_survey) {
@@ -3230,14 +4247,22 @@ int main(int argc, char **argv)
         return 0;
     }
     check_optical_detection();
+#ifdef HEAD_BENCH_REJECT_10K
+    check_trigger_rejection();
+#endif
+#ifdef TEST_WEAK_CARRIER
+    check_weak_carrier();
+#endif
     check_optical_aliases();
     check_carrier_phase();
     check_bearing_consistency();
     check_packets();
     check_stream_recovery();
+    check_si24_link();
     check_imu();
     check_mission_failures();
     check_capture_recovery();
+    check_head_reboot_quiet();
     check_alignment_after_optical_loss();
     check_approach_limits();
     check_validated_crossing_cap();

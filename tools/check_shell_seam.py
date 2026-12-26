@@ -7,13 +7,12 @@ from math import hypot, isfinite
 from pathlib import Path
 
 from build_bar_magnet_mount import inspect_trial
-from build_mechanical_model import NOMINAL_SHELL_DIAMETERS_MM, Spec
+from build_mechanical_model import NOMINAL_SHELL_DIAMETERS_MM, SHELL_DIAMETER_LIMIT_MM, Spec
 from rear_caster_geometry import SHIM_STACKS_MM, rear_caster_clearance, rear_caster_parts
 
 
 RADIUS_MEASUREMENTS = {"inner": "smooth_inner_radius", "outer": "smooth_outer_radius"}
 FIT_MEASUREMENTS = {"tire_diameter", "wall_thickness", "shell_span"}
-ARCHIVED_SHELL_DIAMETER_LIMIT_MM = 270.0  # Task details, 2026-12-07 11:58:37 CST.
 
 
 def read_fit_measurements(path, *, radius_points=None):
@@ -106,9 +105,24 @@ def read_measurements(path):
     return readings
 
 
+def check_rear_caster(spec, shim, inner_low, inner_high):
+    gaps, reach = rear_caster_clearance(spec, rear_caster_parts(spec, shim))
+    closest_part = min(gaps, key=gaps.get)
+    hard_gap = gaps[closest_part] + inner_low
+    min_overlap = reach - inner_high
+    return {
+        "shim_stack_mm": shim,
+        "closest_hard_part": closest_part,
+        "remaining_hard_part_gap_mm": round(hard_gap, 3),
+        "ball_geometric_overlap_mm": [round(min_overlap, 3), round(reach - inner_low, 3)],
+        "hard_clearance_pass": hard_gap > 0.05,
+        "static_contact_through_seam": min_overlap >= 0,
+    }
+
+
 def check(readings, spec, shims, uncertainty, max_overlap=None, *,
           inner_baseline=(0.0, 0.0), outer_baseline=0.0, wheel_radius_delta=(0.0, 0.0),
-          rear_caster_shim_mm=None, include_smooth_surface=False):
+          rear_caster_shim_mm=None, compare_rear_shims=False):
     _, geometry = inspect_trial(spec, shims)
     head_casing = geometry["caster_envelope_to_shell_mm"]
     inside_budget = geometry["inner_shell_clearance_mm"]
@@ -116,16 +130,11 @@ def check(readings, spec, shims, uncertainty, max_overlap=None, *,
     outer_step = max(outer for outer, _, _ in readings.values())
     inner_step_low = min(inner for _, inner, _ in readings.values())
     inner_step_high = max(inner for _, _, inner in readings.values())
-    outer_delta = outer_step + uncertainty
-    inner_delta_low = inner_step_low - uncertainty
-    inner_delta_high = inner_step_high + uncertainty
-    if include_smooth_surface:
-        outer_delta = max(outer_delta, 0.0)
-        inner_delta_low = min(inner_delta_low, 0.0)
-        inner_delta_high = max(inner_delta_high, 0.0)
-    outer_high = outer_baseline + outer_delta
-    inner_low = inner_baseline[0] + inner_delta_low
-    inner_high = inner_baseline[1] + inner_delta_high
+    # The seam deviations are relative to the smooth surface. Include both
+    # when the relief at the seam is more favorable than the smooth wall.
+    outer_high = outer_baseline + max(outer_step + uncertainty, 0.0)
+    inner_low = inner_baseline[0] + min(inner_step_low - uncertainty, 0.0)
+    inner_high = inner_baseline[1] + max(inner_step_high + uncertainty, 0.0)
     inner_clearance = inside_budget + inner_low
     outer_clearance = outside_budget - outer_high
     min_contact = spec.tire_preload + wheel_radius_delta[0] - inner_high
@@ -146,15 +155,6 @@ def check(readings, spec, shims, uncertainty, max_overlap=None, *,
         "highest_inner_seam_point_deg": max(readings, key=lambda angle: readings[angle][2]),
         "static_fit_screen_pass": min(inner_clearance, outer_clearance, min_contact) > 0.05,
     }
-    if rear_caster_shim_mm is not None:
-        gaps, reach = rear_caster_clearance(spec, rear_caster_parts(spec, rear_caster_shim_mm))
-        hard_clearance = min(gaps.values()) + inner_low
-        report["rear_caster"] = {
-            "shim_stack_mm": rear_caster_shim_mm,
-            "remaining_hard_part_gap_mm": round(hard_clearance, 3),
-            "ball_geometric_overlap_mm": [round(reach - inner_high, 3), round(reach - inner_low, 3)],
-        }
-        report["static_fit_screen_pass"] &= hard_clearance > 0.05
     if max_overlap is not None:
         contact_threshold = inner_high - wheel_radius_delta[0] + 0.05
         low = max(0.0, contact_threshold)
@@ -165,6 +165,20 @@ def check(readings, spec, shims, uncertainty, max_overlap=None, *,
             "trial": trial,
             "current_within_band": low <= spec.tire_preload <= high and contact_threshold < spec.tire_preload,
         }
+        report["static_fit_screen_pass"] &= report["common_preload_mm"]["current_within_band"]
+    if rear_caster_shim_mm is not None or compare_rear_shims:
+        stacks = SHIM_STACKS_MM if compare_rear_shims else (rear_caster_shim_mm,)
+        results = {shim: check_rear_caster(spec, shim, inner_low, inner_high) for shim in stacks}
+        if compare_rear_shims:
+            candidates = [shim for shim, result in results.items()
+                          if result["hard_clearance_pass"] and result["static_contact_through_seam"]]
+            report["rear_caster_shim_comparison"] = {
+                "first_unpowered_trial_mm": candidates[0] if candidates and report["static_fit_screen_pass"] else None,
+                "stacks": list(results.values()),
+            }
+        if rear_caster_shim_mm is not None:
+            report["rear_caster"] = results[rear_caster_shim_mm]
+            report["static_fit_screen_pass"] &= report["rear_caster"]["hard_clearance_pass"]
     return report
 
 
@@ -176,6 +190,8 @@ def main():
     parser.add_argument("--outer-shims", type=int, choices=(0, 1), default=0)
     parser.add_argument("--rear-caster-shim-mm", type=float, choices=SHIM_STACKS_MM,
                         help="Include the rear caster's hard clearance and ball reach for this shim stack")
+    parser.add_argument("--compare-rear-shims", action="store_true",
+                        help="Compare all rear caster shim stacks for the first unpowered trial")
     parser.add_argument("--uncertainty-mm", type=float, required=True)
     parser.add_argument("--max-wheel-overlap-mm", type=float, help="Measured maximum acceptable wheel compression")
     parser.add_argument("--wheel-preload-mm", type=float, default=Spec.tire_preload,
@@ -229,26 +245,26 @@ def main():
         report = check(read_measurements(args.file), spec, args.outer_shims, args.uncertainty_mm,
                        args.max_wheel_overlap_mm, inner_baseline=inner_baseline, outer_baseline=outer_baseline,
                        wheel_radius_delta=wheel_radius_delta, rear_caster_shim_mm=args.rear_caster_shim_mm,
-                       include_smooth_surface=measured_fit is not None)
+                       compare_rear_shims=args.compare_rear_shims)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     span_screen_pass = True
     if measured_fit is not None:
         span_upper = measured_fit["shell_span"][1]
-        span_screen_pass = span_upper <= ARCHIVED_SHELL_DIAMETER_LIMIT_MM
+        span_screen_pass = span_upper <= SHELL_DIAMETER_LIMIT_MM
         report["measured_fit"] = {
             "radius_source": "sampled_coordinates" if args.radius_points is not None else "measured_bounds",
             "dimension_bounds_with_uncertainty_mm": {name: [round(value, 3) for value in bounds]
                                                      for name, bounds in measured_fit.items()},
-            "archived_shell_diameter_limit_mm": ARCHIVED_SHELL_DIAMETER_LIMIT_MM,
+            "archived_shell_diameter_limit_mm": SHELL_DIAMETER_LIMIT_MM,
+            "shell_limit_revision_cst": "2026-12-17 08:21:39",
+            "shell_span_margin_mm": round(SHELL_DIAMETER_LIMIT_MM - span_upper, 6),
             "measured_shell_span_screen_pass": span_screen_pass,
         }
         if radius_details is not None:
             report["measured_fit"]["radius_points"] = radius_details
     print(json.dumps(report, indent=2))
-    preload = report.get("common_preload_mm")
-    return int(not span_screen_pass or not report["static_fit_screen_pass"] or
-               (preload is not None and not preload["current_within_band"]))
+    return int(not span_screen_pass or not report["static_fit_screen_pass"])
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ from check_body_power import read_trace
 
 LOGIC = 'logic_3v3_v'
 POWER = 'driver_v'
+DUAL_VM = ('driver_left_v', 'driver_right_v')
 ENABLES = ('sleep_left_v', 'sleep_right_v')
 SIGNALS = (LOGIC, POWER, *ENABLES)
 LATCH_SIGNALS = ('fault_n_v', 'armed_q_v', 'run_req_v')
@@ -19,6 +20,27 @@ ARM_CLOCK_SCREEN_V = .55  # Below 0.35 × 1.65 V, the lowest specified clock low
 
 def first_after(values, offset, predicate):
     return next((index for index in range(offset, len(values)) if predicate(values[index])), None)
+
+
+def logic_off_interval(times, data, args, start, stop):
+    """Find the longest sampled discharge interval with both driver inputs low."""
+    signals = {LOGIC: args.off_max_v, **dict.fromkeys(ENABLES, args.sleep_low_v)}
+    if args.fault_reference:
+        signals.update(fault_n_v=.8, armed_q_v=.8)
+    first = None
+    best = None
+    for index in range(start, stop):
+        if any(abs(data[name][index]) + args.voltage_error_v > limit for name, limit in signals.items()):
+            first = None
+            continue
+        if first is None:
+            first = index
+        span = times[index] - times[first]
+        if best is None or span > best[0]:
+            best = (span, times[first], times[index])
+    return {'off_max_v': args.off_max_v, 'required_ms': args.off_hold_ms,
+            'observed_ms': 0.0 if best is None else 1000 * best[0],
+            'interval_s': None if best is None else [best[1], best[2]]}
 
 
 def assess(times, data, args):
@@ -35,8 +57,13 @@ def assess(times, data, args):
     recovered = first_after(logic, shutdown + 1, lambda value: value - error >= args.recovered_v)
 
     issues = []
-    if min(data[POWER]) - error < args.driver_min_v:
-        issues.append('Driver supply fell below its test floor, so it did not stay powered through the test')
+    driver_channels = DUAL_VM if args.dual_vm else (POWER,)
+    driver_bounds = {name: [min(data[name]) - error, max(data[name]) + error] for name in driver_channels}
+    for name, (lower, upper) in driver_bounds.items():
+        if lower < args.driver_min_v:
+            issues.append(f'{name} fell below its test floor, so it did not stay powered through the test')
+        if upper > 37:
+            issues.append(f'{name} exceeded the DRV8874 37 V recommended supply ceiling')
     if recovered is None:
         issues.append('Capture does not show the logic rail recovering')
     hold_ms = (times[-1] - times[recovered]) * 1000 if recovered is not None else None
@@ -77,7 +104,7 @@ def assess(times, data, args):
         released = first_after(fault, recovered, lambda value: value - error >= 2.0) if recovered is not None else None
         release_hold = (times[-1] - times[released]) * 1000 if released is not None else None
         if released is not None:
-            request_windows.append((released, len(times)))
+            request_windows.append((recovered if args.off_max_v is not None else released, len(times)))
         if any(min(request[start:end]) - error < 2.0 for start, end in request_windows):
             issues.append('RUN_REQ was not held high before the fault and after its release')
         if released is None or release_hold + 1e-8 < args.hold_ms:
@@ -112,8 +139,15 @@ def assess(times, data, args):
                 issues.append(f'{key} left the guaranteed low region after cutoff')
         enables[key] = {'cutoff_upper_ms': delay,
                         'max_voltage_after_cutoff_v': max(trace[off:]) + error if off is not None else None}
+    discharge = None
+    if args.off_max_v is not None:
+        discharge = logic_off_interval(times, data, args, shutdown, recovered if recovered is not None else len(times))
+        if discharge['observed_ms'] + 1e-8 < args.off_hold_ms:
+            issues.append('Capture did not show a sustained logic discharge with the monitored outputs low')
     return {'samples': len(times), 'max_sample_interval_us': max_sample_us, 'logic_min_v': min(logic),
-            'driver_lower_v': min(data[POWER]) - error, 'observed_after_recovery_ms': hold_ms,
+            'driver_lower_v': min(bounds[0] for bounds in driver_bounds.values()),
+            'driver_voltage_bounds_v': driver_bounds, 'observed_after_recovery_ms': hold_ms,
+            **({'logic_discharge': discharge} if discharge is not None else {}),
             **({'fault_reference': latch} if latch is not None else {}),
             'enables': enables, 'issues': issues}
 
@@ -124,6 +158,7 @@ def main():
     parser.add_argument('--trip-v', type=float, default=3.07, help='Target logic-rail crossing for the timing measurement')
     parser.add_argument('--recovered-v', type=float, default=3.2)
     parser.add_argument('--driver-min-v', type=float, required=True)
+    parser.add_argument('--dual-vm', action='store_true', help='Measure VM at both DRV8874 chips')
     parser.add_argument('--sleep-low-v', type=float, default=0.8)
     parser.add_argument('--voltage-error-v', type=float, required=True)
     parser.add_argument('--limit-ms', type=float, default=1.)
@@ -132,15 +167,22 @@ def main():
     parser.add_argument('--fault-reference', action='store_true', help='Time from FAULT_N and verify powered latch recovery')
     parser.add_argument('--require-arm-clock', action='store_true',
                         help='Require arm_clk_v to show no preparation edge throughout a fault-reference test')
+    parser.add_argument('--off-max-v', type=float, help='Prove a sustained logic discharge below this voltage')
+    parser.add_argument('--off-hold-ms', type=float, default=5., help='Minimum discharge plateau with the outputs low')
     args = parser.parse_args()
     if args.require_arm_clock and not args.fault_reference:
         parser.error('--require-arm-clock needs --fault-reference')
     if (not all(isfinite(value) and value > 0 for name, value in vars(args).items()
-                if name not in ('capture', 'fault_reference', 'require_arm_clock')) or
+                if name not in ('capture', 'fault_reference', 'require_arm_clock', 'dual_vm', 'off_max_v')) or
             not 0 < args.trip_v < args.recovered_v or not 5 <= args.driver_min_v <= 37 or args.sleep_low_v > .8):
         parser.error('Use positive finite limits, an ordered logic recovery level and a 5–37 V driver floor')
+    if args.off_max_v is not None and (not args.voltage_error_v < args.off_max_v <= .3 or
+                                       args.off_hold_ms * 1000 <= args.max_sample_us):
+        parser.error('Use a discharge threshold above measurement error and at most 0.30 V, with a resolvable hold')
     try:
-        channels = SIGNALS + LATCH_SIGNALS if args.fault_reference else SIGNALS
+        channels = (LOGIC, *DUAL_VM, *ENABLES) if args.dual_vm else SIGNALS
+        if args.fault_reference:
+            channels = (*channels, *LATCH_SIGNALS)
         if args.require_arm_clock:
             channels = (*channels, ARM_CLOCK)
         data, times = read_trace(args.capture, channels, with_timestamps=True)

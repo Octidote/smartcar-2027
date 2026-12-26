@@ -7,6 +7,7 @@ from datetime import date
 import difflib
 from hashlib import sha256
 import io
+from itertools import combinations
 import json
 import math
 from pathlib import Path
@@ -32,6 +33,13 @@ OUTLINE = "Gerber_BoardOutlineLayer.GKO"
 THROUGH = "Drill_PTH_Through.DRL"
 VIAS = "Drill_PTH_Through_Via.DRL"
 MOUNTS = "Drill_NPTH_Through.DRL"
+READ_ME = "PCB下单必读.txt"
+GERBER_MEMBERS = {
+    COPPER, MASK, SILK, OUTLINE, THROUGH, VIAS, MOUNTS, READ_ME, "FlyingProbeTesting.json",
+    "Gerber_BottomLayer.GBL", "Gerber_BottomSilkscreenLayer.GBO", "Gerber_BottomSolderMaskLayer.GBS",
+    "Gerber_TopPasteMaskLayer.GTP", "Gerber_BottomPasteMaskLayer.GBP", "Gerber_DocumentLayer.GDL",
+    "Gerber_InnerLayer1.G1", "Gerber_InnerLayer2.G2", "Gerber_DrillDrawingLayer.GDD",
+}
 # Approved envelope, date reserve and non-plated mounting holes of the current export.
 BOARD_MECHANICS = {
     "PCB1": ((62, 39), (11, 2.4), 0.0, ()),
@@ -52,6 +60,14 @@ TRIAL_DATE = "20981231"
 TRIAL_URLS = {
     "https://example.org/design/pcb1/trial", "https://ex.org/f/pcb2",
     "https://example.org/design/pcb3/trial", "https://e.io/4",
+}
+# EasyEDA Pro's default 49 mil date font, measured from native exports.
+# For each digit, store the points per pen stroke and the first point's
+# X offset in hundredths of a mil from the glyph's left edge.
+DATE_DIGITS = {
+    "0": ((17,), 80), "1": ((4,), 0), "2": ((14,), 13), "3": ((15,), 27),
+    "4": ((3, 2), 134), "5": ((17,), 161), "6": ((23,), 161),
+    "7": ((2, 2), 188), "8": ((29,), 67), "9": ((23,), 174),
 }
 
 
@@ -97,8 +113,13 @@ def read_plan(path, test_export, boards=BOARDS):
 
 def read_gerbers(data):
     with ZipFile(io.BytesIO(data)) as archive:
-        names = [name for name in archive.namelist() if name.startswith(("Gerber_", "Drill_"))
-                 or name == "FlyingProbeTesting.json"]
+        members = archive.namelist()
+        unexpected = sorted(set(members) - GERBER_MEMBERS)
+        if unexpected:
+            raise ValueError(f"Unexpected file in native Gerber ZIP: {', '.join(unexpected)}")
+        if len(members) != len(set(members)):
+            raise ValueError("Repeated file name in native Gerber ZIP")
+        names = [name for name in members if name != READ_ME]
         if len(names) != len(set(names)) or not {COPPER, MASK, SILK, "FlyingProbeTesting.json"} <= set(names):
             raise ValueError("Expected native Gerbers, drill files and flying-probe data")
         return {name: archive.read(name) for name in names}
@@ -167,6 +188,23 @@ def point_to_segment(point, start, end):
     return math.hypot(x - t * dx, y - t * dy)
 
 
+def inspect_hole_spacing(holes, outline):
+    edge_min = math.inf
+    for point, diameter in holes.items():
+        clearance = min(point_to_segment(point, *segment) for segment in outline) - diameter / 2
+        if not inside_outline(point, outline) or clearance <= 0:
+            raise ValueError(f"Hole at {point} touches or crosses the outline")
+        edge_min = min(edge_min, clearance)
+    spacing, first, second = min(
+        (math.dist(a, b) - (da + db) / 2, a, b)
+        for (a, da), (b, db) in combinations(holes.items(), 2)
+    )
+    if spacing <= 0:
+        raise ValueError(f"Drilled holes at {first} and {second} touch or overlap")
+    return {"min_hole_to_outline_mm": round(edge_min, 3),
+            "min_hole_to_hole_mm": round(spacing, 3), "closest_pair_centers_mm": [first, second]}
+
+
 def mark_clearance(center, size, outline, holes):
     x, y = center
     rx, ry = size[0] / 2, size[1] / 2
@@ -200,8 +238,58 @@ def mark_clearance(center, size, outline, holes):
     return {"size_mm": size, "nearest_outline_mm": round(edge, 3), "nearest_drill_mm": round(drill, 3)}
 
 
-def inspect_baseline_board(board, data):
-    files = read_gerbers(data)
+def inspect_flying_probe(board, data, assembly_bom, plated, vias):
+    def table(document, name, columns):
+        section = document[name]
+        fields = section["fields"]
+        rows = section["rows"]
+        if (len(fields) != len(set(fields)) or not set(columns) <= set(fields) or not rows or
+                any(len(row) != len(fields) for row in rows)):
+            raise ValueError(f"Unexpected flying-probe {name} table")
+        indices = [fields.index(key) for key in columns]
+        return [tuple(row[index] for index in indices) for row in rows]
+
+    document = json.loads(data)
+    if document["lengthUnit"] != "mil":
+        raise ValueError("Flying-probe data must use mil coordinates")
+    expected = {row["位号"]: {"顶面": "T", "背面": "B"}[row["板面"]]
+                for row in assembly_bom.values() if row["板号"] == board}
+    if not expected:
+        raise ValueError("Assembly BOM has no positions for this board")
+    assembly_positions = len(expected)
+    if board == "PCB1":
+        expected["TPJLC"] = "T"
+    components = table(document, "components", ("COMPONENT_NAME", "LAYER"))
+    if len(components) != len(expected) or dict(components) != expected:
+        raise ValueError("Flying-probe component positions or sides differ from the assembly BOM")
+
+    pins = table(document, "pins", ("PIN_NAME", "PIN_X", "PIN_Y", "LAYER", "PIN_TYPE", "NET_NAME", "HOLE_SIZE"))
+    covered, hole_by_pad, pad_by_hole = set(), {}, {}
+    through_components = plated.keys() - vias.keys()
+    for name, x, y, layer, kind, net, hole_size in pins:
+        ref, _, pad = name.rpartition("_")
+        if not pad or ref not in expected or layer != expected[ref] or not isinstance(net, str) or not net.strip():
+            raise ValueError(f"Flying-probe pad {name} needs a known component, correct side and net")
+        if (not all(math.isfinite(value) for value in (x, y, hole_size)) or kind not in {"DIP", "SMD", "TP"} or
+                (hole_size <= 0 if kind == "DIP" else hole_size != 0)):
+            raise ValueError(f"Invalid flying-probe pad type or dimensions for {name}")
+        covered.add(ref)
+        if kind == "DIP":
+            point = (x * 0.0254, y * 0.0254)
+            matches = [hole for hole in through_components if math.dist(point, hole) <= 0.001 and
+                       abs(hole_size * 0.0254 - plated[hole]) <= 0.001]
+            if len(matches) != 1:
+                raise ValueError(f"Flying-probe pad {name} has no unique matching plated component drill")
+            hole = matches[0]
+            if hole_by_pad.setdefault(name, hole) != hole or pad_by_hole.setdefault(hole, name) != name:
+                raise ValueError(f"Conflicting flying-probe pad name or drill assignment for {name}")
+    if covered != expected.keys() or pad_by_hole.keys() != through_components:
+        raise ValueError("Flying-probe records do not cover every BOM position and plated component drill")
+    return {"assembly_positions": assembly_positions, "pad_records": len(pins),
+            "matched_plated_component_holes": len(pad_by_hole)}
+
+
+def inspect_baseline_board(board, files, assembly_bom):
     copper = {COPPER, "Gerber_BottomLayer.GBL"}
     if board != "PCB4":
         copper.update(("Gerber_InnerLayer1.G1", "Gerber_InnerLayer2.G2"))
@@ -229,18 +317,17 @@ def inspect_baseline_board(board, data):
     if max(abs(actual - expected) for actual, expected in zip((width, height), dimensions, strict=True)) > 0.001:
         raise ValueError("Outline dimensions differ from the approved design")
     holes = plated | mounts
-    for point, diameter in holes.items():
-        if not inside_outline(point, outline) or min(point_to_segment(point, *segment) for segment in outline) < diameter / 2:
-            raise ValueError(f"Hole at {point} crosses the outline")
     _, qr, date_center, _ = BOARDS[board]
     return {"envelope_mm": [round(width, 3), round(height, 3)], "copper_layers": len(copper),
             "plated_holes_including_vias": len(plated), "via_subset": len(vias),
+            "flying_probe": inspect_flying_probe(board, files["FlyingProbeTesting.json"], assembly_bom, plated, vias),
             "non_plated_mount_holes": [{"center_mm": point, "diameter_mm": value} for point, value in mounts.items()],
+            "drill_spacing": inspect_hole_spacing(holes, outline),
             "qr_reservation": mark_clearance(qr, (10, 10), outline, holes),
             "date_reservation": mark_clearance(date_center, date_size, outline, holes)}
 
 
-def verify_assembly(baseline, documents):
+def read_assembly_bom(baseline):
     with io.StringIO(baseline.decode("utf-8-sig"), newline="") as stream:
         rows = csv.reader(stream)
         if tuple(next(rows, [])) != DETAIL_COLUMNS:
@@ -249,7 +336,12 @@ def verify_assembly(baseline, documents):
         for row in rows:
             if len(row) != len(DETAIL_COLUMNS) or row[0] not in BOARDS or tuple(row[:2]) in expected:
                 raise ValueError("Invalid or repeated position in the baseline assembly BOM")
-            expected[tuple(row[:2])] = tuple(row)
+            expected[tuple(row[:2])] = dict(zip(DETAIL_COLUMNS, row, strict=True))
+    return expected
+
+
+def verify_assembly(assembly_bom, documents):
+    expected = {key: tuple(row[column] for column in DETAIL_COLUMNS) for key, row in assembly_bom.items()}
     actual = {row[:2]: row for row in assembly_rows(documents)}
     if expected != actual:
         differences = [f"{board} {ref}" for board, ref in sorted(expected.keys() | actual.keys())
@@ -388,6 +480,37 @@ def date_geometry(before, after, center, angle, allow_exclusion):
     return added
 
 
+def verify_date_digits(commands, expected_date, angle):
+    strokes = []
+    for line in commands[1:]:
+        x, y = map(int, re.search(COORD, line).groups())
+        if line.endswith("D02*"):
+            strokes.append([])
+        if not strokes:
+            raise ValueError("Date drawing must start with a pen move")
+        strokes[-1].append((y, -x) if angle else (x, y))
+    glyphs = []
+    previous_right = None
+    for stroke in strokes:
+        left = min(x for x, _ in stroke)
+        right = max(x for x, _ in stroke)
+        if previous_right is None or left - previous_right > 28000:  # 0.28 mm inter-digit gap
+            glyphs.append([])
+            previous_right = right
+        glyphs[-1].append(stroke)
+        previous_right = max(previous_right, right)
+    if len(glyphs) != len(expected_date):
+        raise ValueError("Gerber date does not contain eight separate digits")
+    for index, (glyph, digit) in enumerate(zip(glyphs, expected_date, strict=True), 1):
+        stroke_lengths, first_x = DATE_DIGITS[digit]
+        left = min(x for stroke in glyph for x, _ in stroke)
+        height = max(y for stroke in glyph for _, y in stroke) - min(y for stroke in glyph for _, y in stroke)
+        # The 0.01 mil rounding of relative offsets can differ by one grid unit.
+        if (tuple(map(len, glyph)) != stroke_lengths or abs(height - 71628) > 254 or
+                abs((glyph[0][0][0] - left) / 254 - first_x) > 1):
+            raise ValueError(f"Gerber date digit {index} does not match the expected production date")
+
+
 def verify_qr(before, after, center, expected_url):
     base, final = canonical(before), canonical(after)
     start, end = section(final, "Image")
@@ -458,7 +581,7 @@ def baseline_payloads(path, names):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-bundle", type=Path, required=True, help="Unmarked first-bringup bundle")
-    parser.add_argument("--baseline-only", action="store_true", help="Inspect the unmarked baseline's physical Gerber geometry")
+    parser.add_argument("--baseline-only", action="store_true", help="Inspect baseline geometry, assembly positions and flying-probe data")
     parser.add_argument("--source", type=Path, help="Portable .epro2 from the marked project")
     parser.add_argument("--inputs", type=Path, help="JSON with date, url and gerber for each selected PCB")
     parser.add_argument("--board", action="append", choices=BOARDS,
@@ -475,11 +598,12 @@ def main():
     gerbers = {board: f"hardware/PCB/Gerber核对/{board}.zip" for board in boards}
     if args.baseline_only:
         try:
-            baseline = baseline_payloads(args.baseline_bundle, gerbers.values())
+            baseline = baseline_payloads(args.baseline_bundle, (ASSEMBLY_BOM, *gerbers.values()))
+            assembly_bom = read_assembly_bom(baseline[ASSEMBLY_BOM])
             report = {}
             for board, name in gerbers.items():
                 try:
-                    report[board] = inspect_baseline_board(board, baseline[name])
+                    report[board] = inspect_baseline_board(board, read_gerbers(baseline[name]), assembly_bom)
                 except (BadZipFile, KeyError, TypeError, ValueError) as error:
                     raise ValueError(f"{board}: {error}") from error
         except (BadZipFile, KeyError, OSError, TypeError, ValueError) as error:
@@ -491,7 +615,8 @@ def main():
         docs = load_documents(args.source, board_records=BOARD_LAYOUT, footprint_records=FOOTPRINT_LAYOUT)
         result = {}
         baseline = baseline_payloads(args.baseline_bundle, (ASSEMBLY_BOM, LAYOUT_BASELINE, *gerbers.values()))
-        position_counts = verify_assembly(baseline[ASSEMBLY_BOM], docs)
+        assembly_bom = read_assembly_bom(baseline[ASSEMBLY_BOM])
+        position_counts = verify_assembly(assembly_bom, docs)
         layouts = json.loads(baseline[LAYOUT_BASELINE])
         for board in boards:
             uuid, qr, center, angle = BOARDS[board]
@@ -501,6 +626,7 @@ def main():
                 if sha256(actual_bytes).hexdigest() != digest:
                     raise ValueError("Gerber ZIP changed during verification")
                 base = read_gerbers(baseline[gerbers[board]])
+                baseline_checks = inspect_baseline_board(board, base, assembly_bom)
                 final = read_gerbers(actual_bytes)
                 verify_source(docs["PCB", uuid], day, center, angle)
                 verify_layout(layouts, docs, board, uuid, day)
@@ -513,9 +639,12 @@ def main():
                 copper_date = date_geometry(base[COPPER], final[COPPER], center, angle, board == "PCB4")
                 if copper_date != date_geometry(base[MASK], final[MASK], center, angle, False):
                     raise ValueError("Date geometry differs between copper and mask")
+                verify_date_digits(copper_date, day, angle)
                 verify_qr(base[SILK], final[SILK], qr, url)
                 result[board] = {"source_date": day, "qr_matches_input": True, "source_layout_matches_baseline": True,
                                  "assembly_positions_match_baseline": position_counts[board],
+                                 "gerber_date_matches_source": True,
+                                 "flying_probe": baseline_checks["flying_probe"],
                                  "gerber_sha256": digest}
             except (BadZipFile, KeyError, OSError, TypeError, ValueError) as error:
                 raise ValueError(f"{board}: {error}") from error

@@ -7,6 +7,8 @@
 #if defined(HEAD_BENCH_ALIAS_DIAGNOSTIC)
 /* 40 kHz is exactly two carrier cycles per five samples at this bench rate. */
 enum { BEACON_SAMPLE_HZ = 100000, BEACON_BLOCK_SAMPLES = 160 };
+#elif defined(HEAD_BENCH_150K)
+enum { BEACON_SAMPLE_HZ = 150000, BEACON_BLOCK_SAMPLES = 150 };
 #else
 enum { BEACON_SAMPLE_HZ = 160000, BEACON_BLOCK_SAMPLES = 160 };
 #endif
@@ -34,6 +36,11 @@ typedef struct {
     bool check_bearing_consistency;
 } BeaconCalibration;
 
+#ifdef HEAD_BENCH_QUEUED
+/* Call once before starting the isolated UART bench. Axes remain immutable. */
+void beacon_prepare_axes(const BeaconCalibration *settings);
+#endif
+
 typedef struct {
     float bearing_rad;
     float peak_counts;
@@ -57,7 +64,11 @@ enum {
     BEACON_ADC_FIRST_COMMAND = 1,
     BEACON_ADC_LAST_COMMAND = 2,
     BEACON_ADC_LAST_CHANNEL = 9,
+#ifdef HEAD_BENCH_150K
+    BEACON_DMA_SCANS = 30,
+#else
     BEACON_DMA_SCANS = 32,
+#endif
     BEACON_DMA_WORDS = BEACON_DMA_SCANS * BEACON_CHANNELS,
 };
 
@@ -73,6 +84,10 @@ typedef struct {
     float block_tones[BEACON_BLOCKS];
     float block_i[BEACON_BLOCKS];
     float block_q[BEACON_BLOCKS];
+#if defined(HEAD_BENCH_REJECT_10K)
+    int32_t trigger_phase[16];
+    unsigned trigger_index;
+#endif
 #if defined(HEAD_BENCH_ALIAS_DIAGNOSTIC)
     uint16_t partial_cycle[4];
 #endif
@@ -80,7 +95,17 @@ typedef struct {
 
 /* Zero-initialize before the first DMA chunk or after restarting the ADC. */
 typedef struct {
+#ifdef HEAD_BENCH_150K
+    int32_t bins[BEACON_CHANNELS][15];
+    int32_t iq[BEACON_CHANNELS][BEACON_BLOCKS][2];
+#ifdef TEST_STREAM_COHERENT
+    int32_t harmonics[BEACON_CHANNELS][6];
+#endif
+    bool clipped;
+    bool trigger;
+#else
     BeaconChannelAccumulator channels[BEACON_CHANNELS];
+#endif
     uint32_t next_chunk;
     unsigned scans;
     bool have_chunk;

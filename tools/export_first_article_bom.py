@@ -27,6 +27,10 @@ BASE_BOARDS = {"PCB1", "PCB2", "PCB3"}
 ENCODER_BOARD = "PCB4"
 ENCODER_PHASE = "PCB4编码器转接"
 BODY_BENCH_PHASES = ("PCB1台架", "PCB3台架")
+# Dedicated IMU pins, pull-ups and decoupling, verified on PCB1's flying-probe
+# nets. Keep U3 and all parts used by the shared 3.3 V rail in the interlock build.
+PCB1_IMU_ONLY = frozenset(("U2", "C9", "C10", "R6", "R7", "J106"))
+PCB1_SHOPPING_COLUMNS = ("立创料号", "厂商型号", "值", "单板最低数量", "位号", "料号查询")
 PHASE_COLUMNS = (
     "PCB2单路", "PCB1台架", "PCB3台架", "PCB2其余七路", "PCB2电池供电", "PCB2无线预留", "按需空焊",
 )
@@ -158,8 +162,12 @@ def d1_analog_rows(detail):
         yield (supplier, model, value, quantity, "、".join(refs_by_supplier[supplier]), url)
 
 
-def pcb1_shopping_rows(detail):
+def pcb1_shopping_rows(detail, *, interlock_only=False):
     selected = [row for row in detail if row[0] == "PCB1" and row[3] == "PCB1台架"]
+    if interlock_only:
+        if not PCB1_IMU_ONLY <= {row[1] for row in selected}:
+            raise ValueError("Review the PCB1 interlock-only assembly against the changed design")
+        selected = [row for row in selected if row[1] not in PCB1_IMU_ONLY]
     references = defaultdict(list)
     for row in selected:
         references[row[4]].append(row[1])
@@ -178,6 +186,8 @@ def main():
                        help="Export the PCB1 interlock and PCB3 motor bench BOM, with per-board quantities")
     scope.add_argument("--pcb1-shopping", action="store_true",
                        help="Export only PCB1 quantities and designators for first-round shopping")
+    scope.add_argument("--pcb1-interlock-only", action="store_true",
+                       help="Export PCB1 power and hardware interlock without the six IMU-only positions")
     args = parser.parse_args()
     try:
         detail = assembly_rows(load_documents(args.export))
@@ -195,10 +205,11 @@ def main():
                                                  "合计", "料号查询"), rows)
             print(f"{len(selected)} positions, {len(rows)} supplier IDs")
             return
-        if args.pcb1_shopping:
-            rows = list(pcb1_shopping_rows(detail))
+        if args.pcb1_shopping or args.pcb1_interlock_only:
+            rows = list(pcb1_shopping_rows(detail, interlock_only=args.pcb1_interlock_only))
             args.out.mkdir(parents=True, exist_ok=True)
-            save_csv(args.out / "PCB1首批采购.csv", ("立创料号", "厂商型号", "值", "单板最低数量", "位号", "料号查询"), rows)
+            filename = "PCB1无IMU联锁采购.csv" if args.pcb1_interlock_only else "PCB1首批采购.csv"
+            save_csv(args.out / filename, PCB1_SHOPPING_COLUMNS, rows)
             print(f"{sum(row[3] for row in rows)} positions, {len(rows)} supplier IDs")
             return
         four_boards = any(row[0] == ENCODER_BOARD for row in detail)

@@ -245,10 +245,9 @@ def read_energy_tracks(profile):
     return tracks
 
 
-def screen_motor_bench(path, targets, bus_range, current_limit, margins, bus_margin=0.0,
-                       coverage_limit=None, coverage_edge=None):
+def read_motor_bench(path, points, margins, bus_margin):
     rpm_margin, force_margin, radius_margin, current_margin = margins
-    trials = {point: [] for point in targets}
+    trials = {point: [] for point in points}
     seen = set()
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -256,7 +255,7 @@ def screen_motor_bench(path, targets, bus_range, current_limit, margins, bus_mar
             raise ValueError("Motor CSV requires: " + ", ".join(MOTOR_BENCH_COLUMNS))
         for row in reader:
             trial, point = row["trial"], row["point"]
-            if None in row or not trial or trial in seen or point not in targets:
+            if None in row or not trial or trial in seen or point not in trials:
                 raise ValueError(f"Motor CSV line {reader.line_num}: need a unique trial and known point")
             seen.add(trial)
             try:
@@ -272,23 +271,34 @@ def screen_motor_bench(path, targets, bus_range, current_limit, margins, bus_mar
             lower_torque = max(0., tight - slack - 2 * force_margin) * (radius - radius_margin) / 1000
             upper_current = current + current_margin
             lower_rpm = max(0., rpm - rpm_margin)
-            bus_low, bus_high = bus - bus_margin, bus + bus_margin
-            checks = {
-                "supply_in_band": bus_range[0] <= bus_low <= bus_high <= bus_range[1],
-                "speed": lower_rpm >= targets[point]["rpm"],
-                "torque": lower_torque >= targets[point]["torque_nm"],
-                "current": upper_current <= current_limit,
-            }
             trials[point].append({
-                "trial": trial, "bus_v": bus, "rpm_lower": round(lower_rpm, 2),
-                "bus_range_v": [bus_low, bus_high],
-                "torque_lower_nm": round(lower_torque, 5), "current_upper_a": round(upper_current, 3),
-                "checks": checks,
+                "trial": trial, "bus_v": bus, "rpm_lower": lower_rpm,
+                "bus_range_v": [bus - bus_margin, bus + bus_margin],
+                "torque_lower_nm": lower_torque, "current_upper_a": upper_current,
             })
     if any(len(rows) < 3 for rows in trials.values()):
         raise ValueError("Motor CSV needs at least three repeats at both crossing and cruise")
-    result = {"required_bus_range_v": bus_range, "trials": trials}
-    passed = all(all(row["checks"].values()) for rows in trials.values() for row in rows)
+    return trials
+
+
+def screen_motor_bench(trials, targets, bus_range, current_limit, coverage_limit=None, coverage_edge=None):
+    checked_trials = {point: [] for point in trials}
+    for point, rows in trials.items():
+        for row in rows:
+            bus_low, bus_high = row["bus_range_v"]
+            rpm, torque, current = row["rpm_lower"], row["torque_lower_nm"], row["current_upper_a"]
+            checks = {
+                "supply_in_band": bus_range[0] <= bus_low <= bus_high <= bus_range[1],
+                "speed": rpm >= targets[point]["rpm"],
+                "torque": torque >= targets[point]["torque_nm"],
+                "current": current <= current_limit,
+            }
+            checked_trials[point].append({
+                **row, "rpm_lower": round(rpm, 2), "torque_lower_nm": round(torque, 5),
+                "current_upper_a": round(current, 3), "checks": checks,
+            })
+    result = {"required_bus_range_v": bus_range, "trials": checked_trials}
+    passed = all(all(row["checks"].values()) for rows in checked_trials.values() for row in rows)
     if coverage_limit is not None:
         coverage = {}
         for point, rows in trials.items():
@@ -301,6 +311,22 @@ def screen_motor_bench(path, targets, bus_range, current_limit, margins, bus_mar
                                            "required_repeats_per_point": 3, "points": coverage}
         passed = passed and all(row["pass"] for row in coverage.values())
     result["meets_all_bench_targets"] = passed
+    return result
+
+
+def screen_motor_bench_case(args, estimate, low_trials, high_trials):
+    targets = estimate["motor_output_targets"]
+    result = screen_motor_bench(
+        low_trials, targets, args.motor_bench_bus_range_v, args.motor_bench_current_max_a,
+        args.motor_bench_low_cover_v, "low",
+    )
+    if high_trials is not None:
+        high_voltage = screen_motor_bench(
+            high_trials, targets, args.motor_bench_high_bus_range_v, args.motor_bench_current_max_a,
+            args.motor_bench_high_cover_v, "high",
+        )
+        result["high_voltage"] = high_voltage
+        result["meets_all_bench_targets"] &= high_voltage["meets_all_bench_targets"]
     return result
 
 
@@ -657,9 +683,8 @@ def main():
                      args.motor_bench_current_max_a, args.motor_bench_margins)
     high_bench_options = (args.motor_bench_high_voltage, args.motor_bench_high_bus_range_v)
     if any(option is not None for option in bench_options):
-        if (any(option is None for option in bench_options) or len(args.wall_mm) != 1
-                or args.compare_ballast_stations or args.speed_mps <= 0):
-            parser.error("Motor screening needs all bench options, one shell, one station and positive speed")
+        if any(option is None for option in bench_options) or args.speed_mps <= 0:
+            parser.error("Motor screening needs all bench options and positive speed")
         low, high = args.motor_bench_bus_range_v
         if (not all(isfinite(v) and v >= 0 for v in args.motor_bench_margins)
                 or not 0 < low < high < float("inf") or args.motor_bench_current_max_a <= 0
@@ -714,7 +739,7 @@ def main():
                 assembly_parts, solids = generate(
                     spec, LIBRARY, with_power_board=True, with_harness=True, with_encoder_adapter=True,
                     with_encoder_carrier=True, with_controller_harness=True, with_battery_harness=True,
-                    ballast_position=position,
+                    ballast_position=position, marking_tabs=True,
                 )
                 if solids['overlaps'] or solids['harness_overlaps']:
                     parser.error(f"Full assembly has collisions at {wall:g} mm / {position}")
@@ -732,23 +757,30 @@ def main():
         report["rolling_drag"] = rolling_drag
     if args.motor_bench is not None:
         try:
-            targets = estimates[0]["motor_output_targets"]
-            report["motor_bench"] = screen_motor_bench(
-                args.motor_bench, targets, args.motor_bench_bus_range_v,
-                args.motor_bench_current_max_a, args.motor_bench_margins, args.motor_bench_bus_margin_v,
-                args.motor_bench_low_cover_v, "low",
-            )
+            points = estimates[0]["motor_output_targets"].keys()
+            low_trials = read_motor_bench(args.motor_bench, points, args.motor_bench_margins,
+                                          args.motor_bench_bus_margin_v)
+            high_trials = None
             if args.motor_bench_high_voltage is not None:
                 if args.motor_bench.samefile(args.motor_bench_high_voltage):
                     raise ValueError("Use a separate high-voltage capture")
-                high_voltage = screen_motor_bench(
-                    args.motor_bench_high_voltage, targets, args.motor_bench_high_bus_range_v,
-                    args.motor_bench_current_max_a, args.motor_bench_margins, args.motor_bench_bus_margin_v,
-                    args.motor_bench_high_cover_v, "high",
-                )
-                report["motor_bench"]["high_voltage"] = high_voltage
-                report["motor_bench"]["meets_all_bench_targets"] &= high_voltage["meets_all_bench_targets"]
+                high_trials = read_motor_bench(args.motor_bench_high_voltage, points, args.motor_bench_margins,
+                                               args.motor_bench_bus_margin_v)
                 report["assumptions"]["motor_bench_high_voltage"] = str(args.motor_bench_high_voltage)
+            if len(estimates) == 1:
+                report["motor_bench"] = screen_motor_bench_case(args, estimates[0], low_trials, high_trials)
+            else:
+                cases = [
+                    {"wall_mm": model["wall_mm"],
+                     "ballast_position": model.get("ballast_position", args.ballast_position),
+                     "motor_output_targets": model["motor_output_targets"],
+                     **screen_motor_bench_case(args, model, low_trials, high_trials)}
+                    for model in estimates
+                ]
+                report["motor_bench"] = {
+                    "cases": cases,
+                    "meets_all_bench_targets": all(case["meets_all_bench_targets"] for case in cases),
+                }
         except (OSError, ValueError, csv.Error) as error:
             parser.error(str(error))
         report["assumptions"]["motor_bench"] = str(args.motor_bench)

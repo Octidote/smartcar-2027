@@ -71,7 +71,7 @@ def check(samples, queued=False):
     }
 
 
-def check_wireless(samples, outcome, arrivals, anchors, error_ms, clock_ms):
+def check_wireless(samples, outcome, arrivals, anchors, error_ms, clock_ms, *, accepted_frames, transport_bound):
     if samples[0]["session"] != 1 or not set(REJECTION_COLUMNS) <= samples[0].keys():
         raise ValueError("Use a session 1 mode-3 trace in format 5 or later")
     issues = []
@@ -130,11 +130,30 @@ def check_wireless(samples, outcome, arrivals, anchors, error_ms, clock_ms):
     if (restart_rx is None or restart_rx < relock_rx or restart_time[0] < restart_rx + error_ms or
             resuming["head_sequence"] not in outcome["timely_lock_sequences"]):
         issues.append("The restarting trace sequence does not match a confirmed timely UART arrival")
+    observation_issues = []
+    for row in span:
+        sequence = row["head_sequence"]
+        receive_age = row["head_rx_age_ms"]
+        observation = accepted_frames.get(sequence)
+        if observation is None or receive_age is None:
+            observation_issues.append({"index": row["index"], "sequence": sequence, "reason": "no accepted UART observation"})
+            continue
+        expected_age = min(65535, observation["sample_age_ms"] + receive_age + transport_bound)
+        if (row["detected"], row["bearing_cdeg"], row["head_quality"], row["head_age_ms"]) != (
+                observation["detected"], observation["bearing_cdeg"], observation["quality"], expected_age):
+            observation_issues.append({"index": row["index"], "sequence": sequence, "reason": "optical payload or age differs"})
+        inferred_rx = controller_time(row["elapsed_ms"] - receive_age, anchors)
+        if inferred_rx is None:
+            observation_issues.append({"index": row["index"], "sequence": sequence, "reason": "clock anchors do not bracket reception"})
+        elif not inferred_rx[0] - timing_margin <= observation["rx_ms"] <= inferred_rx[1] + timing_margin:
+            observation_issues.append({"index": row["index"], "sequence": sequence, "reason": "receive time does not match"})
+    if observation_issues:
+        issues.append("Trace observations do not match the UART payload and receive time throughout the outage")
     return {"passed": not issues, "outage": gap, "cutoff_index": cutoff["index"],
             "cutoff_capture_ms": cutoff_time, "cutoff_acceptance_ms": cutoff_window,
             "restart_index": resuming["index"], "restart_capture_ms": restart_time,
             "restart_sequence": resuming["head_sequence"], "restart_after_relock_ms": restart_after_relock,
-            "issues": issues}
+            "observation_mismatches": observation_issues, "issues": issues}
 
 
 def main():
@@ -165,8 +184,11 @@ def main():
                 raise ValueError("Invalid head-link timing profile")
             anchors = anchor_intervals(samples, read_csv(args.anchors, ANCHORS))
             arrivals = {}
-            outcome = inspect_outage(args.wireless, args.error_ms, sum(profile.values()), arrivals)
-            report = check_wireless(samples, outcome, arrivals, anchors, args.error_ms, args.receive_clock_ms)
+            transport_bound = sum(profile.values())
+            accepted_frames = {}
+            outcome = inspect_outage(args.wireless, args.error_ms, transport_bound, arrivals, accepted_frames=accepted_frames)
+            report = check_wireless(samples, outcome, arrivals, anchors, args.error_ms, args.receive_clock_ms,
+                                    accepted_frames=accepted_frames, transport_bound=transport_bound)
         else:
             report = check(samples, queued=args.queued)
     except (OSError, KeyError, TypeError, ValueError) as error:

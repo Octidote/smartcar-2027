@@ -1,4 +1,7 @@
 #include "beacon.h"
+#ifdef HEAD_BENCH_PROFILE
+#include "snapshot_profile.h"
+#endif
 
 #include <math.h>
 
@@ -15,10 +18,41 @@ _Static_assert(BEACON_BLOCK_SAMPLES % 5 == 0, "Alias diagnostic needs whole five
 #define ADC_FIFO_LOOP_SHIFT 20u
 #define ADC_FIFO_TAGS (ADC_FIFO_VALID | UINT32_C(0x07f38000))
 
+#if defined(HEAD_BENCH_REJECT_10K)
+_Static_assert(BEACON_SAMPLE_HZ == 160000 && BEACON_BLOCK_SAMPLES == 160,
+               "10 kHz projection needs ten complete 16-sample cycles");
+
+/* Estimate only the trigger fundamental. Opposite bins cancel DC exactly.
+ * Ten 12-bit samples per bin, eight differences per axis, Q10 weights. */
+static float trigger_energy(BeaconChannelAccumulator *accumulator)
+{
+    static const int32_t cosine[8] = {1024, 946, 724, 392, 0, -392, -724, -946};
+    static const int32_t sine[8] = {0, 392, 724, 946, 1024, 946, 724, 392};
+    int32_t x = 0, y = 0;
+    for (unsigned i = 0; i < 8; ++i) {
+        const int32_t delta = accumulator->trigger_phase[i] - accumulator->trigger_phase[i + 8];
+        x += delta * cosine[i];
+        y += delta * sine[i];
+        accumulator->trigger_phase[i] = accumulator->trigger_phase[i + 8] = 0;
+    }
+    const float scale = 1.0f / (1024.0f * BEACON_BLOCK_SAMPLES);
+    const float re = (float)x * scale, im = (float)y * scale;
+    return 2.0f * (re * re + im * im);
+}
+#endif
+
 #if !defined(HEAD_BENCH_ALIAS_DIAGNOSTIC)
 static inline void accumulate_cycle(BeaconChannelAccumulator *accumulator,
                                     uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
+#if defined(HEAD_BENCH_REJECT_10K)
+    const unsigned bin = accumulator->trigger_index;
+    accumulator->trigger_phase[bin] += (int32_t)a;
+    accumulator->trigger_phase[bin + 1] += (int32_t)b;
+    accumulator->trigger_phase[bin + 2] += (int32_t)c;
+    accumulator->trigger_phase[bin + 3] += (int32_t)d;
+    accumulator->trigger_index = (bin + 4u) & 15u;
+#endif
     accumulator->rail_hits += (unsigned)(a == 0 || a >= BEACON_ADC_MAX)
                              + (unsigned)(b == 0 || b >= BEACON_ADC_MAX)
                              + (unsigned)(c == 0 || c >= BEACON_ADC_MAX)
@@ -63,7 +97,13 @@ static void finish_block(BeaconChannelAccumulator *accumulator, const BeaconCali
                             - (uint64_t)accumulator->sample_sum * accumulator->sample_sum;
     const float signal_energy = (float)variance / (block_size * block_size);
     accumulator->signal_energy += signal_energy;
-    accumulator->block_tones[block] = signal_energy > 0.0f && carrier_energy >= calibration->min_tone_fraction * signal_energy
+    /* Keep raw diagnostic energy comparable between images. Bound the
+     * discount so a large interferer cannot hide its own harmonics. */
+    float decision_energy = signal_energy;
+#if defined(HEAD_BENCH_REJECT_10K)
+    decision_energy -= fminf(0.75f * signal_energy, trigger_energy(accumulator));
+#endif
+    accumulator->block_tones[block] = decision_energy > 0.0f && carrier_energy >= calibration->min_tone_fraction * decision_energy
                                     ? carrier_energy : 0.0f;
     if (calibration->check_carrier_phase) {
         accumulator->block_i[block] = i_mean;
@@ -141,6 +181,39 @@ static bool bearing_supported(const BeaconChannelAccumulator channels[BEACON_CHA
     return supported >= 3u;
 }
 
+#ifdef HEAD_BENCH_QUEUED
+static float axis_x[BEACON_CHANNELS], axis_y[BEACON_CHANNELS];
+static const BeaconCalibration *prepared;
+
+void beacon_prepare_axes(const BeaconCalibration *settings)
+{
+    for (unsigned i = 0; i < BEACON_CHANNELS; ++i) {
+        axis_x[i] = cosf(settings->channels[i].azimuth_rad);
+        axis_y[i] = sinf(settings->channels[i].azimuth_rad);
+    }
+    prepared = settings;
+}
+
+/* All stored energies are finite nonnegative binary32, including +0 for
+ * rejected blocks. Their unsigned bit patterns preserve the sort order. */
+static float persistent_energy(const float tone[4])
+{
+    _Static_assert(sizeof(float) == sizeof(uint32_t), "Expected binary32");
+    uint32_t a[4];
+    __builtin_memcpy(a, tone, sizeof a);
+    uint32_t lo = a[0] < a[1] ? a[0] : a[1], hi = a[0] < a[1] ? a[1] : a[0];
+    for (unsigned i = 2; i < 4; ++i) {
+        if (a[i] < hi) {
+            hi = a[i] < lo ? lo : a[i];
+            if (a[i] < lo) lo = a[i];
+        }
+    }
+    float result;
+    __builtin_memcpy(&result, &hi, sizeof result);
+    return result;
+}
+#endif
+
 static BeaconObservation finish_window(const BeaconChannelAccumulator channels[BEACON_CHANNELS],
                                        const BeaconCalibration *calibration)
 {
@@ -165,10 +238,14 @@ static BeaconObservation finish_window(const BeaconChannelAccumulator channels[B
         const float *tone = accumulator->block_tones;
         /* The second-lowest energy is supported by at least three blocks.
          * A brief burst cannot dominate a channel's weight in the bearing. */
+#ifdef HEAD_BENCH_QUEUED
+        const float second_lowest = persistent_energy(tone);
+#else
         const float low_first = fminf(tone[0], tone[1]);
         const float low_last = fminf(tone[2], tone[3]);
         const float second_lowest = fminf(fmaxf(low_first, low_last),
             fminf(fmaxf(tone[0], tone[1]), fmaxf(tone[2], tone[3])));
+#endif
         if (second_lowest <= 0.0f) {
             continue;
         }
@@ -176,15 +253,24 @@ static BeaconObservation finish_window(const BeaconChannelAccumulator channels[B
         if (!isfinite(axis->azimuth_rad) || !isfinite(strength) || strength < calibration->min_amplitude_counts) {
             continue;
         }
+        if (calibration->check_carrier_phase && !carrier_phase_supported(accumulator)) {
+            /* The clipped bit still protects bearings in this blind sector. */
+            continue;
+        }
         if (saturated) {
             /* Removing a clipped carrier can leave a strong but biased vector. */
             return (BeaconObservation){0};
         }
-        if (calibration->check_carrier_phase && !carrier_phase_supported(accumulator)) {
-            continue;
+#ifdef HEAD_BENCH_QUEUED
+        if (calibration == prepared) {
+            x += strength * axis_x[channel];
+            y += strength * axis_y[channel];
+        } else
+#endif
+        {
+            x += strength * cosf(axis->azimuth_rad);
+            y += strength * sinf(axis->azimuth_rad);
         }
-        x += strength * cosf(axis->azimuth_rad);
-        y += strength * sinf(axis->azimuth_rad);
         total += strength;
         contributing |= 1u << channel;
         result.peak_counts = fmaxf(result.peak_counts, strength);
@@ -238,6 +324,26 @@ BeaconObservation beacon_observe(const uint16_t samples[BEACON_CHANNELS][BEACON_
     }
     return finish_window(channels, calibration);
 }
+
+#ifdef HEAD_BENCH_PROFILE
+/* Reuse the production block and window reductions without transposing
+ * the 10 KiB first segment or allocating another ADC frame. */
+BeaconObservation observe_scans(const uint16_t *adc, const BeaconCalibration *settings)
+{
+    BeaconChannelAccumulator channels[BEACON_CHANNELS] = {0};
+    for (unsigned ch = 0; ch < BEACON_CHANNELS; ++ch) {
+        for (unsigned b = 0; b < BEACON_BLOCKS; ++b) {
+            for (unsigned i = 0; i < BEACON_BLOCK_SAMPLES; i += 4) {
+                const uint16_t *p = adc + (b * BEACON_BLOCK_SAMPLES + i) * BEACON_CHANNELS + ch;
+                accumulate_cycle(&channels[ch], p[0], p[BEACON_CHANNELS],
+                                 p[2 * BEACON_CHANNELS], p[3 * BEACON_CHANNELS]);
+            }
+            finish_block(&channels[ch], settings, b);
+        }
+    }
+    return finish_window(channels, settings);
+}
+#endif
 
 static uint32_t expected_adc_tag(unsigned channel)
 {

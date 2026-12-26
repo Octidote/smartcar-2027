@@ -38,8 +38,8 @@ def command(sample):
             "yaw_rate_rad_s": yaw, "field_cap_mps": cap}
 
 
-def compare(reference, candidate, max_position_gap, max_heading_gap, max_lamp_gap):
-    if len(reference) != len(candidate):
+def compare(reference, candidate, max_position_gap, max_heading_gap, max_lamp_gap, *, arc_reference=False):
+    if not reference or len(reference) != len(candidate):
         raise ValueError("Mark the same numbered checkpoints in both videos")
     results = []
     for number, ((direct, p), (arc, q)) in enumerate(zip(reference, candidate, strict=True), 1):
@@ -58,14 +58,19 @@ def compare(reference, candidate, max_position_gap, max_heading_gap, max_lamp_ga
             yaw_change = after["yaw_rate_rad_s"] - before["yaw_rate_rad_s"]
             if lamp_gap > max_lamp_gap:
                 issues.append("lamp_bearing_mismatch")
-            if abs(before["steering_bias_deg"]) > 0.0001:
+            if not arc_reference and abs(before["steering_bias_deg"]) > 0.0001:
                 issues.append("reference_has_steering_bias")
         results.append({"checkpoint": number, "reference_index": direct["index"], "arc_index": arc["index"],
                         "position_gap_upper_m": distance, "heading_gap_upper_deg": degrees(heading),
                         "lamp_bearing_gap_deg": lamp_gap, "yaw_command_change_rad_s": yaw_change,
                         "reference": before, "arc": after, "issues": issues})
     comparable = [row for row in results if not row["issues"]]
-    return {"reference_session": reference[0][0]["session"], "arc_session": candidate[0][0]["session"],
+    changed = [r for r in comparable if abs(r["reference"]["steering_bias_deg"] - r["arc"]["steering_bias_deg"]) > 0.0001]
+    matched_arc = sum(abs(r["reference"]["steering_bias_deg"]) > 0.0001 and
+                      abs(r["arc"]["steering_bias_deg"]) > 0.0001 for r in changed)
+    return {"matched_changed_arc_checkpoints": matched_arc, "reference_arc": arc_reference, "changed_bias_checkpoints": len(changed),
+            "reference_bias_checkpoints": sum(abs(r["reference"]["steering_bias_deg"]) > 0.0001 for r in comparable),
+            "reference_session": reference[0][0]["session"], "arc_session": candidate[0][0]["session"],
             "comparable_checkpoints": len(comparable),
             "arc_bias_checkpoints": sum(abs(row["arc"]["steering_bias_deg"]) > 0.0001 for row in comparable),
             "checkpoints": results}
@@ -73,6 +78,8 @@ def compare(reference, candidate, max_position_gap, max_heading_gap, max_lamp_ga
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--arc-reference", action="store_true",
+                        help="Compare two arc settings. Require active reference bias and a changed bias.")
     parser.add_argument("reference_bin", type=Path)
     parser.add_argument("reference_video_csv", type=Path, help="Matched measurements from align_odometry_video.py")
     parser.add_argument("arc_bin", type=Path)
@@ -91,10 +98,12 @@ def main():
             raise ValueError("Use independent captures for the two builds")
         reference = checkpoints(args.reference_bin, reference_data, args.reference_video_csv)
         arc = checkpoints(args.arc_bin, arc_data, args.arc_video_csv)
-        report = compare(reference, arc, gaps[0], radians(gaps[1]), gaps[2])
+        report = compare(reference, arc, gaps[0], radians(gaps[1]), gaps[2], arc_reference=args.arc_reference)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2, allow_nan=False))
+    if args.arc_reference and not report["matched_changed_arc_checkpoints"]:
+        return 1
     return int(report["comparable_checkpoints"] != len(report["checkpoints"]) or not report["arc_bias_checkpoints"])
 
 

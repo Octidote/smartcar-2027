@@ -1,0 +1,159 @@
+{
+  "bundle_stock_sha256": "3546ba2c65a70acb576afc82f7749635e22f9adc5d179a9337652e6c2909b84e",
+  "PCB2-wide.eprj2": "a6b6795a77f20be70512ffb18c4d172966467160f3751a0a92b70edffaf03f60",
+  "wide-review.zip": "3c16315a6f326250d14f4de9214f2fc9b9fae78d1d046f8c8b87de7ce6c18364",
+  "PCB2-extra.eprj2": "9f6915cca9f3ed86bbda96ed5a54d826bd6fd36cdfaa758371500b7a795208cc",
+  "extra-review.zip": "22675a778d4b527088cc03cd46b7f8d225c97f8fecc1fa0be1390eb324990bde",
+  "edit2": {
+    "pcbId": "2c80224f17b3390c",
+    "parts": 129,
+    "pads": 389,
+    "points": 512,
+    "planes": [
+      2,
+      15
+    ],
+    "drc": 0
+  },
+  "edit-wide": {
+    "pcbId": "2c80224f17b3390c",
+    "variant": "wide",
+    "parts": 129,
+    "pads": 389,
+    "points": 512,
+    "planes": [
+      2,
+      15
+    ],
+    "drc": 0
+  },
+  "export-extra": {
+    "id": "2c80224f17b3390c",
+    "drc": 0,
+    "parts": 129,
+    "layers": [
+      2,
+      15
+    ],
+    "shape": [
+      5493.307,
+      3909.225,
+      "L",
+      5490.224,
+      3867.952,
+      5486.001,
+      3826.78,
+      5480.641
+    ],
+    "size": 277123
+  },
+  "verified-wide": {
+    "id": "2c80224f17b3390c",
+    "drc": 0,
+    "parts": 129,
+    "layers": [
+      2,
+      15
+    ],
+    "shape": [
+      5494.245,
+      3926.262,
+      "L",
+      5491.523,
+      3883.539,
+      5487.58,
+      3840.911,
+      5482.419
+    ],
+    "size": 277127
+  },
+  "screens": [
+    {
+      "variant": "stock",
+      "sha256": "f3bed0e61bcca0af2375c322e4ee8306e3ebe6ef0664de4a481475bd6c60a1ea",
+      "vertex_error_mm": 0.0,
+      "pad_gap_mm": 0.3219,
+      "probe_drills_and_nonpour_match": true,
+      "layers": {
+        "Gerber_TopLayer.GTL": {
+          "screened_gap_mm": 0.3219,
+          "closest": "rectangle",
+          "segments": 4905
+        },
+        "Gerber_BottomLayer.GBL": {
+          "screened_gap_mm": 0.25623,
+          "closest": "arc",
+          "segments": 33005
+        },
+        "Gerber_InnerLayer1.G1": {
+          "screened_gap_mm": 0.25623,
+          "closest": "arc",
+          "segments": 42955
+        },
+        "Gerber_InnerLayer2.G2": {
+          "screened_gap_mm": 1.0,
+          "closest": "at_least_1mm",
+          "segments": 461
+        }
+      }
+    },
+    {
+      "variant": "wide",
+      "sha256": "3c16315a6f326250d14f4de9214f2fc9b9fae78d1d046f8c8b87de7ce6c18364",
+      "vertex_error_mm": 1.95e-05,
+      "pad_gap_mm": 0.3219,
+      "probe_drills_and_nonpour_match": true,
+      "layers": {
+        "Gerber_TopLayer.GTL": {
+          "screened_gap_mm": 0.3219,
+          "closest": "rectangle",
+          "segments": 4905
+        },
+        "Gerber_BottomLayer.GBL": {
+          "screened_gap_mm": 0.25623,
+          "closest": "arc",
+          "segments": 32956
+        },
+        "Gerber_InnerLayer1.G1": {
+          "screened_gap_mm": 0.25623,
+          "closest": "arc",
+          "segments": 42906
+        },
+        "Gerber_InnerLayer2.G2": {
+          "screened_gap_mm": 1.0,
+          "closest": "at_least_1mm",
+          "segments": 461
+        }
+      }
+    },
+    {
+      "variant": "extra",
+      "sha256": "22675a778d4b527088cc03cd46b7f8d225c97f8fecc1fa0be1390eb324990bde",
+      "vertex_error_mm": 2.11e-05,
+      "pad_gap_mm": 0.3219,
+      "probe_drills_and_nonpour_match": true,
+      "layers": {
+        "Gerber_TopLayer.GTL": {
+          "screened_gap_mm": 0.3219,
+          "closest": "rectangle",
+          "segments": 4905
+        },
+        "Gerber_BottomLayer.GBL": {
+          "screened_gap_mm": 0.25623,
+          "closest": "arc",
+          "segments": 32931
+        },
+        "Gerber_InnerLayer1.G1": {
+          "screened_gap_mm": 0.25623,
+          "closest": "arc",
+          "segments": 42881
+        },
+        "Gerber_InnerLayer2.G2": {
+          "screened_gap_mm": 1.0,
+          "closest": "at_least_1mm",
+          "segments": 461
+        }
+      }
+    }
+  ]
+}

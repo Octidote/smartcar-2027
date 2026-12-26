@@ -17,12 +17,15 @@ CHANNEL_COLUMNS = ("window", "channel", "mean_counts", "carrier_peak_counts", "t
 OBSERVATION_COLUMNS = ("sequence", "detected", "bearing_deg", "quality", "sample_age_ms")
 
 
-def observation_rows(packet):
+COHERENT_SESSION = int.from_bytes(b"WCH1", "little")
+
+
+def observation_rows(packet, *, coherent=False):
     status, quality, session, sequence, age, bearing, distance, _ = FRAME.unpack(packet)
     valid_observation = (status == 0x10 and quality == bearing == 0) or (
         status == 0x11 and 1 <= quality <= 100 and -18000 <= bearing <= 18000
     )
-    if valid_observation and session == 1 and distance == 0:
+    if valid_observation and session == (COHERENT_SESSION if coherent else 1) and distance == 0:
         return [(sequence, int(status == 0x11), bearing / 100, quality, age)]
     return []
 
@@ -45,9 +48,14 @@ def diagnostic_rows(packet):
     return rows
 
 
-def indexed_frames(chunks, channels=False):
+def indexed_frames(chunks, channels=False, *, coherent=False):
     """Yield the byte offset, checked packet, and decoded rows for each frame."""
     minimum_size, unpack = (DIAGNOSTICS_V1.size, diagnostic_rows) if channels else (FRAME.size, observation_rows)
+    if coherent:
+        if channels:
+            raise ValueError("Coherent observations are not diagnostic frames")
+        def unpack(packet):
+            return observation_rows(packet, coherent=True)
     pending = bytearray()
     offset = 0
     for chunk in chunks:
@@ -70,9 +78,15 @@ def indexed_frames(chunks, channels=False):
         offset += consumed
 
 
-def frames(chunks, channels=False):
-    for _, _, rows in indexed_frames(chunks, channels):
+def frames(chunks, channels=False, *, coherent=False):
+    for _, _, rows in indexed_frames(chunks, channels, coherent=coherent):
         yield from rows
+
+
+def record_bytes(chunks, output):
+    for chunk in chunks:
+        output.write(chunk)
+        yield chunk
 
 
 def serial_chunks(stream, seconds=None):
@@ -87,9 +101,14 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--input", type=Path, help="Raw UART capture")
     source.add_argument("--port", help="Serial port, for example COM7 (requires pyserial)")
-    parser.add_argument("--channels", action="store_true", help="Decode the eight-channel calibration image's UART format")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--coherent-150k", action="store_true", help="Accept only isolated WCH1 UART frames")
+    mode.add_argument("--channels", action="store_true", help="Decode the eight-channel calibration image's UART format")
+    parser.add_argument("--save-raw", type=Path, help="Also save exact UART bytes to a new file (live port only)")
     parser.add_argument("--seconds", type=float, help="Stop live capture after this many seconds")
     args = parser.parse_args()
+    if args.save_raw and not args.port:
+        parser.error("--save-raw requires a live port")
     if args.seconds is not None and (not args.port or not isfinite(args.seconds) or args.seconds <= 0):
         parser.error("--seconds requires a live port and a finite positive duration")
 
@@ -110,7 +129,11 @@ def main():
     try:
         with stream:
             chunks = serial_chunks(stream, args.seconds) if args.port else iter(lambda: stream.read(64), b"")
-            writer.writerows(frames(chunks, args.channels))
+            if args.save_raw:
+                with args.save_raw.open("xb") as output:
+                    writer.writerows(frames(record_bytes(chunks, output), args.channels, coherent=args.coherent_150k))
+            else:
+                writer.writerows(frames(chunks, args.channels, coherent=args.coherent_150k))
     except KeyboardInterrupt:
         pass
 

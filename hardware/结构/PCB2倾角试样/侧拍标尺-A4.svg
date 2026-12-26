@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-labelledby="title desc">
+<title id="title">硅基彼岸 · PCB2 侧拍标尺</title>
+<desc id="desc">A4 原尺寸输出，矩形四角依次为左下 A、右下 B、右上 C、左上 D。E、F 是独立检查点。下方为角度校验和等距标记条。</desc>
+<defs>
+  <g id="mark">
+    <circle r="3.15" fill="white" stroke="#142632" stroke-width=".42"/>
+    <path d="M-2.85 0a2.85 2.85 0 0 0 2.85 2.85V0h2.85A2.85 2.85 0 0 0 0-2.85V0Z" fill="#142632"/>
+    <path d="M-4.5 0H4.5M0-4.5V4.5" stroke="#142632" stroke-width=".18"/>
+  </g>
+  <g id="strip">
+    <path d="M-22 0H22" stroke="#23394a" stroke-width=".2"/>
+    <use href="#mark" x="-22"/><use href="#mark" x="22"/>
+  </g>
+</defs>
+<rect width="210" height="297" fill="white"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#142632">
+<text x="15" y="17" font-size="4.1" fill="#245564">温州大学　硅基彼岸　/　珠走玉盘　　　　　　　　　　　PCB2　·　侧拍标尺　01</text>
+<text x="15" y="28" font-size="7" font-weight="700">侧拍标定与角度核对</text>
+<text x="15" y="36" font-size="3.55">A4 竖向，100% 原尺寸。点选圆心交叉处。D1 朝画面右方，图面与标记运动平面重合。</text>
+<g fill="none" stroke="#708791" stroke-width=".22">
+  <path d="M25 48H185V148H25Z"/>
+  <path stroke-dasharray="1.5 2" d="M65 48V148 M145 48V148 M25 78H185 M25 118H185"/>
+  <path d="M25 155v5m0-2.5H185m0-2.5v5 M17 48h4m-2 0V148m-2 0h4"/>
+</g>
+<g font-size="3.8">
+  <g id="A" transform="translate(25 148)"><use href="#mark"/><text x="5" y="-4.5">A　0, 0</text></g>
+  <g id="B" transform="translate(185 148)"><use href="#mark"/><text x="-5" y="-4.5" text-anchor="end">B　160, 0</text></g>
+  <g id="C" transform="translate(185 48)"><use href="#mark"/><text x="-5" y="7" text-anchor="end">C　160, 100</text></g>
+  <g id="D" transform="translate(25 48)"><use href="#mark"/><text x="5" y="7">D　0, 100</text></g>
+  <g id="E" transform="translate(65 118)"><use href="#mark"/><text x="5" y="-4.5">E　40, 30</text></g>
+  <g id="F" transform="translate(145 78)"><use href="#mark"/><text x="-5" y="-4.5" text-anchor="end">F　120, 70</text></g>
+</g>
+<g font-size="3.65" text-anchor="middle">
+  <text x="105" y="163">160 mm</text>
+  <text x="14" y="98" transform="rotate(-90 14 98)">100 mm</text>
+  <text x="105" y="96">按 A → B → C → D → E → F 标记</text>
+  <text x="105" y="103" fill="#435e69">左下角为原点，向右为 x 正向，向上为 y 正向，单位 mm</text>
+</g>
+<g font-size="3.6">
+  <text x="15" y="174" font-weight="700">先用直尺量 A 到 B、A 到 D，再核对 E、F 的位置。纸张拉伸、缩放或歪斜时请重印。</text>
+  <text x="15" y="181">下方三组可剪下后放回标定框内核对方向。保持卡片上沿水平，设置安装角 0°，标记跨距 44 mm。</text>
+</g>
+<g fill="none" stroke="#65808b" stroke-width=".22" stroke-dasharray="1.1 1">
+  <rect x="15" y="188" width="58" height="26"/><rect x="76" y="188" width="58" height="26"/><rect x="137" y="188" width="58" height="26"/>
+  <rect x="15" y="231" width="58" height="16"/>
+</g>
+<g text-anchor="middle" font-size="3.6">
+  <text x="44" y="193">D1 抬起　+6°</text><text x="105" y="193">水平　0°</text><text x="166" y="193">D1 放低　−6°</text>
+  <use href="#strip" transform="translate(44 203) rotate(-6)"/>
+  <use href="#strip" transform="translate(105 203)"/>
+  <use href="#strip" transform="translate(166 203) rotate(6)"/>
+</g>
+<text x="15" y="225" font-size="4.4" font-weight="700">假板练习条</text>
+<use href="#strip" transform="translate(44 239)"/>
+<g font-size="3.6">
+  <text x="44" y="237" text-anchor="middle" font-size="3.3">中心距 44 mm</text>
+  <text x="44" y="244.5" text-anchor="middle" font-size="3.3">D5 后　　　D1 前</text>
+  <text x="81" y="235">这条只贴在平卡或假块上练习。</text>
+  <text x="81" y="241">实物按量得的标记间距计算，避免挡住光窗。</text>
+  <text x="81" y="247">保持相机不动。移走标尺后，标记仍在原平面。</text>
+  <text x="15" y="259">记录日期　　　　　　　　　　镜头与帧率　　　　　　　　　　实际间距　　　　　mm</text>
+  <text x="15" y="268">实测 AB　　　　　mm　　　　实测 AD　　　　　mm　　　　　安装角　　　　　　°</text>
+</g>
+<path d="M15 277H65M15 274v6m50-6v6" fill="none" stroke="#142632" stroke-width=".35"/>
+<text x="40" y="285" font-size="3.6" text-anchor="middle">50 mm</text>
+<text x="195" y="281" font-size="3.6" text-anchor="end" fill="#245564">仅供侧拍与断电夹具试验　/　请勿按纸样加工 PCB</text>
+</g></svg>

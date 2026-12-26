@@ -15,7 +15,11 @@ FIELDS = ("cause", "target_mm_s", "attempt", "source", "speed_low_mm_s", "speed_
 PER_CELL = 10
 MOTIONS = ("straight", "left", "right")
 DIRECTION_FIELDS = ("motion", "peak_deviation_deg", "deviation_margin_deg")
-CAPTURE_REFERENCE = re.compile(r"video-sha256=([0-9a-f]{64}) events-sha256=([0-9a-f]{64})(?: \| .+)?", re.IGNORECASE)
+CAPTURE_REFERENCE = re.compile(
+    r"video-sha256=([0-9a-f]{64}) events-sha256=([0-9a-f]{64})"
+    r"(?: waveform-sha256=([0-9a-f]{64})(?: sustained-link-report-sha256=([0-9a-f]{64})"
+    r" uart-capture-sha256=([0-9a-f]{64}))?)?(?: \| .+)?",
+    re.IGNORECASE)
 
 
 def prepare(path, speeds=SPEEDS, directional=False):
@@ -54,8 +58,15 @@ def read_trials(path, speeds=SPEEDS, directional=False):
                     raise ValueError("Invalid generated capture reference")
                 # Keep each actual recording separate across all groups, not
                 # just within the odd/even split of one speed and stop cause.
-                references = (("video", match[1].lower()), ("events", match[2].lower())) if match else (
-                    ("source", " ".join(source.casefold().split())),)
+                if match:
+                    video, events, waveform, link_report, uart_capture = match.groups()
+                    # A link-report import records only the stationary timestamp in its event sheet.
+                    references = tuple((label, digest.lower()) for label, digest in
+                                       (("video", video), ("events", None if link_report else events),
+                                        ("waveform", waveform), ("sustained link report", link_report),
+                                        ("UART capture", uart_capture)) if digest)
+                else:
+                    references = (("source", " ".join(source.casefold().split())),)
                 for reference in references:
                     if reference in seen_references:
                         raise ValueError(f"Repeated {reference[0]} capture from row {seen_references[reference]}")
@@ -92,11 +103,20 @@ def calibrate(groups, directional=False):
     brake = 0.8 * min(speed ** 2 / (2 * distance) for speed, _, distance, _ in fit)
     deviation_bound = 1.15 * max(deviation for _, _, _, deviation in fit) + 2
     failures = []
+    coverage = []
     for (cause, target, motion), group in groups.items():
+        longest_delay = longest_distance = largest_quadratic_ratio = 0.0
+        maximum_deviation = 0.0
         for i, (speed, delay, distance, deviation) in group.items():
             if i % 2 != 0:
                 continue
-            distance_limit = speed * latency + speed ** 2 / (2 * brake)
+            # Validate the same full-path bound used in fitting. Using the
+            # latency distance here would mask weak braking at low speed.
+            distance_limit = speed ** 2 / (2 * brake)
+            longest_delay = max(longest_delay, delay)
+            longest_distance = max(longest_distance, distance)
+            largest_quadratic_ratio = max(largest_quadratic_ratio, distance / distance_limit)
+            maximum_deviation = max(maximum_deviation, deviation)
             deviation_over = max(0, deviation - deviation_bound) if directional and deviation_bound < 90 else 0.0
             if delay > latency or distance > distance_limit or deviation_over:
                 failure = {"cause": cause, "target_mm_s": target, "attempt": i,
@@ -104,6 +124,11 @@ def calibrate(groups, directional=False):
                 if directional:
                     failure.update(motion=motion, deviation_over_deg=deviation_over)
                 failures.append(failure)
+        cell = {"cause": cause, "target_mm_s": target, "longest_delay_s": longest_delay,
+                "longest_path_m": longest_distance, "max_path_to_quadratic_bound_ratio": largest_quadratic_ratio}
+        if directional:
+            cell.update(motion=motion, max_deviation_deg=maximum_deviation)
+        coverage.append(cell)
     # The lowest confirmed speed in the highest measured band caps the profile.
     highest = max(target for _, target, _ in groups)
     max_speed = min(speed for (_, target, _), group in groups.items() if target == highest
@@ -114,7 +139,7 @@ def calibrate(groups, directional=False):
     if directional and deviation_bound < 90:
         profile["stop_direction_deviation_rad"] = radians(deviation_bound)
     return {"test_bands_mm_s": sorted({target for _, target, _ in groups}),
-            "holdout_failures": failures, "profile": None if failures else profile}
+            "holdout_coverage": coverage, "holdout_failures": failures, "profile": None if failures else profile}
 
 
 def main():

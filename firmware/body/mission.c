@@ -7,6 +7,9 @@
 #define PI_F 3.14159265358979323846f
 #define CENTIDEG_TO_RAD (PI_F / 18000.0f)
 
+_Static_assert(HEAD_BOOT_QUIET_MS > (unsigned)HEAD_MAX_SAMPLE_AGE_MS,
+               "Head boot quiet time must exceed the complete observation age budget");
+
 bool body_mission_head_current(const BodyMission *mission, uint32_t now_ms)
 {
     const uint32_t elapsed_ms = now_ms - mission->received_ms;
@@ -198,13 +201,9 @@ BodyCommand body_mission_tick(BodyMission *mission, const BodyInputs *inputs,
     mission->ever_tracked = true;
     const float alignment_limit = mission->mode == BODY_ALIGN
         ? BODY_ALIGNMENT_RESUME_RAD : BODY_ALIGNMENT_LIMIT_RAD;
-    if (fabsf(error) >= alignment_limit) {
-        mission->speed_mps = 0.0f;
-        mission->mode = BODY_ALIGN;
-        return (BodyCommand){.mode = BODY_ALIGN, .drive_enabled = true,
-                             .yaw_rate_rad_s = yaw_rate};
-    }
 
+    /* A range received while turning still belongs to this lock when
+     * translation resumes, even if the next observation is bearing-only. */
     const bool direct_range = mission->received.range_mm != 0;
     const bool local_range = !direct_range && inputs->local_range_valid;
     const bool ranged = direct_range || local_range;
@@ -243,6 +242,12 @@ BodyCommand body_mission_tick(BodyMission *mission, const BodyInputs *inputs,
         speed_cap = fminf(speed_cap, approach_cap(&mission->approach, range_lower));
         speed_cap = fminf(speed_cap, mission->last_ranged_cap_mps);
         mission->last_ranged_cap_mps = speed_cap;
+    }
+    if (fabsf(error) >= alignment_limit) {
+        mission->speed_mps = 0.0f;
+        mission->mode = BODY_ALIGN;
+        return (BodyCommand){.mode = BODY_ALIGN, .drive_enabled = true,
+                             .yaw_rate_rad_s = yaw_rate};
     }
     const float target = fminf(inputs->speed_ceiling_mps, speed_cap) * cosf(error);
     const float next_speed = mission->speed_mps + mission->approach.accel_mps2 * ((float)tick_ms * 0.001f);

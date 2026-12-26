@@ -86,6 +86,7 @@ static void clear_request(WheelLoop *wheel)
     wheel->integral = 0.0f;
     wheel->stall_ms = 0;
     clear_progress_timer(wheel);
+    wheel->travel_behind_furthest_m = 0.0f;
     wheel->coasting_to_lower_target = false;
 }
 
@@ -239,6 +240,7 @@ static bool track_targets(WheelDrive *drive, float left_mps, float right_mps)
             wheel->integral = fminf(wheel->integral, 0.0f);
             wheel->stall_ms = 0;
             clear_progress_timer(wheel);
+            wheel->travel_behind_furthest_m = 0.0f;
             wheel->coasting_to_lower_target = overspeed[i];
         }
         const float zero[WHEEL_COUNT] = {0.0f, 0.0f};
@@ -271,14 +273,21 @@ static bool track_targets(WheelDrive *drive, float left_mps, float right_mps)
         } else {
             wheel->stall_ms = 0;
         }
-        /* Count unchanged but freshly timestamped samples while driving. At
-         * low speed the expected travel must exceed several encoder counts. */
-        if (effort[i] != 0.0f && direction(effort[i]) == wheel->last_direction &&
-            (float)direction(effort[i]) * wheel->sample_travel_m <= 0.0f) {
-            wheel->no_progress_ms += drive->elapsed_ms;
-            wheel->requested_travel_without_progress_m += speed_target * dt;
+        /* A return to a previous position can be an encoder jitter pair.
+         * Reset the timer only when deliberate effort reaches a new position. */
+        const int effort_sign = direction(effort[i]);
+        if (effort_sign != 0 && effort_sign == wheel->last_direction) {
+            const float remaining = wheel->travel_behind_furthest_m - (float)effort_sign * wheel->sample_travel_m;
+            wheel->travel_behind_furthest_m = fmaxf(remaining, 0.0f);
+            if (remaining < -0.5f * c->calibration[i].meters_per_count) {
+                clear_progress_timer(wheel);
+            } else {
+                wheel->no_progress_ms += drive->elapsed_ms;
+                wheel->requested_travel_without_progress_m += speed_target * dt;
+            }
         } else {
             clear_progress_timer(wheel);
+            wheel->travel_behind_furthest_m = 0.0f;
         }
         if (wheel->stall_ms >= WHEEL_STALL_TIMEOUT_MS ||
             (wheel->no_progress_ms >= WHEEL_STALL_TIMEOUT_MS &&

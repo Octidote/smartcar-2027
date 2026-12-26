@@ -4,7 +4,7 @@ import argparse
 import csv
 from hashlib import sha256
 import json
-from math import ceil, isfinite
+from math import ceil, floor, isfinite
 from pathlib import Path
 from statistics import median
 
@@ -58,7 +58,16 @@ def read_capture(path):
     return records, {}
 
 
-def read_logic2_capture(path, observations=None):
+def unframed_runs(timing, spans):
+    previous = 0
+    for start, end in (*spans, (len(timing), len(timing))):
+        if start > previous:
+            chunk = timing[previous:start]
+            yield previous, chunk[0][0], chunk[-1][1], bytes(item[2] for item in chunk)
+        previous = end
+
+
+def read_logic2_capture(path, observations=None, *, wire_details=None):
     """Pair checked observations from two UART decoders on one capture clock."""
     channels = {name: [] for name in ("Head TX", "Body RX")}
     with path.open(encoding="utf-8-sig", newline="") as stream:
@@ -91,6 +100,8 @@ def read_logic2_capture(path, observations=None):
     tx_bytes = bytes(byte for _, _, byte in tx_timing)
     rx_bytes = bytes(byte for _, _, byte in rx_timing)
     transmitted = {}
+    tx_spans, rx_spans = [], []
+    complete_tx = {}
     for index, packet, [observation] in indexed_frames((tx_bytes,)):
         sequence = observation[0]
         if sequence in transmitted:
@@ -98,21 +109,33 @@ def read_logic2_capture(path, observations=None):
         transmitted[sequence] = (packet, tx_timing[index][0], tx_timing[index + FRAME.size - 1][1], observation[4])
         if observations is not None:
             observations[sequence] = (bool(observation[1]), round(observation[2] * 100), observation[3])
+        if wire_details is not None:
+            complete_tx[sequence] = (index, tx_timing[index + FRAME.size - 1][1])
+            tx_spans.append((index, index + FRAME.size))
     if not transmitted:
         raise ValueError("No complete observations on Head TX; check decoder names, wiring, and export range")
 
     received = {}
+    duplicate_rx_times = []
     duplicates = unexpected = 0
     for index, packet, [observation] in indexed_frames((rx_bytes,)):
+        if wire_details is not None:
+            rx_spans.append((index, index + FRAME.size))
         sequence = observation[0]
         rx = rx_timing[index + FRAME.size - 1][1]
         if sequence not in transmitted or packet != transmitted[sequence][0] or rx + 1e-6 < transmitted[sequence][2]:
             unexpected += 1
         elif sequence in received:
             duplicates += 1
+            if wire_details is not None:
+                duplicate_rx_times.append(rx)
         else:
             received[sequence] = rx
 
+    if wire_details is not None:
+        wire_details.update(complete_tx=complete_tx, partial_tx=list(unframed_runs(tx_timing, tx_spans)),
+                            partial_rx=list(unframed_runs(rx_timing, rx_spans)),
+                            duplicate_rx_times=duplicate_rx_times)
     records = [(sequence, tx, received.get(sequence), age) for sequence, (_, tx, _, age) in transmitted.items()]
     return records, {
         "head_tx_unframed_bytes": len(tx_bytes) - len(transmitted) * FRAME.size,
@@ -169,8 +192,8 @@ def summarize_capture(path, records, diagnostics):
     }
 
 
-def inspect_outage(path, error_ms, transport_bound, arrivals_by_sequence=None):
-    """Find overdue frames that retain a normal cadence after an RF outage."""
+def inspect_outage(path, error_ms, transport_bound, arrivals_by_sequence=None, *, accepted_frames=None):
+    """Check RF recovery and find late observations that could contribute to a lock."""
     observations = {}
     records, diagnostics = read_logic2_capture(path, observations)
     if arrivals_by_sequence is not None:
@@ -182,6 +205,7 @@ def inspect_outage(path, error_ms, transport_bound, arrivals_by_sequence=None):
     possible_lock = []
     proven_run = 0
     timely_sequences = set()
+    timely_evidence = []
     timeout_recorded = False
     outages = []
     overdue_lock_candidates = []
@@ -203,8 +227,10 @@ def inspect_outage(path, error_ms, transport_bound, arrivals_by_sequence=None):
             advance = (sequence - old_seq) % 65536
             if not 0 < advance < 32768:
                 continue
-            # Each timestamp has an error bound. A gap uses two timestamps.
-            gap_min, gap_max = rx - old_rx - 2 * error_ms, rx - old_rx + 2 * error_ms
+            # A gap uses two measured timestamps. For a fixed real gap,
+            # different phases of the 1 ms receiver clock yield floor or ceil.
+            gap_min = floor(rx - old_rx - 2 * error_ms)
+            gap_max = ceil(rx - old_rx + 2 * error_ms)
             limit = min(HEAD_LINK_TIMEOUT_MS, HEAD_MAX_SAMPLE_AGE_MS - old_age - transport_bound)
             if gap_min >= limit and not timeout_recorded:
                 add_outage(old_rx, rx, limit)
@@ -218,34 +244,50 @@ def inspect_outage(path, error_ms, transport_bound, arrivals_by_sequence=None):
             if (not aligned or gap_min < HEAD_LOCK_MIN_INTERVAL_MS or gap_min + old_age <= age or
                     gap_max >= limit or advance != 1):
                 proven_run = 0
+                timely_evidence.clear()
         if not fresh:
             # Firmware clears the lock without advancing its sequence/time anchor.
             possible_lock.clear()
             proven_run = 0
+            timely_evidence.clear()
             continue
+        if accepted_frames is not None:
+            accepted_frames[sequence] = {"rx_ms": rx, "sample_age_ms": age, "detected": detected,
+                                         "bearing_cdeg": bearing, "quality": quality}
         delay_upper = rx - tx + error_ms
         if usable:
             possible_lock.append((sequence, delay_upper, age + delay_upper))
             possible_lock = possible_lock[-HEAD_LOCK_FRAMES:]
         else:
             possible_lock.clear()
-        proven_run = proven_run + 1 if usable and delay_upper <= transport_bound else 0
+        if usable and delay_upper <= transport_bound:
+            proven_run += 1
+            timely_evidence.append(sequence)
+            timely_evidence = timely_evidence[-HEAD_LOCK_FRAMES:]
+        else:
+            proven_run = 0
+            timely_evidence.clear()
         if proven_run >= HEAD_LOCK_FRAMES:
             timely_sequences.add(sequence)
-        if outages and len(possible_lock) == HEAD_LOCK_FRAMES:
+        recovering = bool(outages and outages[-1]["timely_relock_rx_ms"] is None)
+        if len(possible_lock) == HEAD_LOCK_FRAMES:
+            phase = "outage_recovery" if recovering else "outside_confirmed_recovery"
             overdue = [{"sequence": seq, "age_upper_ms": upper} for seq, _, upper in possible_lock
                        if upper >= HEAD_MAX_SAMPLE_AGE_MS]
             delayed = [{"sequence": seq, "transport_upper_ms": upper} for seq, upper, _ in possible_lock
                        if upper > transport_bound]
             if overdue:
-                overdue_lock_candidates.append({"sequence": sequence, "rx_ms": rx, "evidence": overdue})
+                overdue_lock_candidates.append({"sequence": sequence, "rx_ms": rx, "phase": phase,
+                                                "evidence": overdue})
             if delayed:
-                delayed_lock_candidates.append({"sequence": sequence, "rx_ms": rx, "evidence": delayed})
-        if outages and proven_run >= HEAD_LOCK_FRAMES and outages[-1]["timely_relock_rx_ms"] is None:
+                delayed_lock_candidates.append({"sequence": sequence, "rx_ms": rx, "phase": phase,
+                                                "evidence": delayed})
+        if recovering and proven_run >= HEAD_LOCK_FRAMES:
             outage = outages[-1]
             delay = rx - outage["first_rx_after_gap_ms"]
             outage["timely_relock_rx_ms"] = rx
             outage["timely_relock_sequence"] = sequence
+            outage["timely_relock_sequences"] = list(timely_evidence)
             outage["relock_after_first_arrival_ms"] = [max(0.0, delay - 2 * error_ms), delay + 2 * error_ms]
         previous = rx, sequence, age, bearing
         timeout_recorded = False
@@ -253,7 +295,7 @@ def inspect_outage(path, error_ms, transport_bound, arrivals_by_sequence=None):
     if previous is not None and not timeout_recorded:
         last_rx, _, last_age, _ = previous
         limit = min(HEAD_LINK_TIMEOUT_MS, HEAD_MAX_SAMPLE_AGE_MS - last_age - transport_bound)
-        if records[-1][1] - last_rx - 2 * error_ms >= limit:
+        if floor(records[-1][1] - last_rx - 2 * error_ms) >= limit:
             add_outage(last_rx, None, limit)
     return {"capture": str(path), "timeout_gaps": len(outages),
             "recovered_after_last_timeout": bool(outages and outages[-1]["timely_relock_rx_ms"] is not None),
@@ -329,7 +371,7 @@ def main():
     parser.add_argument("--validate", metavar="CSV", type=Path, action="append", default=[],
                         help="Check a separate steady capture without using it to fit timing; repeat per capture")
     parser.add_argument("--outage", metavar="CSV", type=Path, action="append", default=[],
-                        help="Check a separate Logic 2 outage capture for delayed frames eligible to relock")
+                        help="Check a separate Logic 2 outage capture for delayed frames eligible to lock")
     args = parser.parse_args()
     if not isfinite(args.error_ms) or not 0 < args.error_ms < HEAD_MAX_SAMPLE_AGE_MS:
         parser.error(f"--error-ms must be positive and below {HEAD_MAX_SAMPLE_AGE_MS} ms")
@@ -357,9 +399,9 @@ def main():
                     if outage["timely_relock_rx_ms"] is None:
                         report["profile_issues"].append(f"{path}: no timely relock candidate after timeout {index}")
                 if capture["overdue_lock_candidates"]:
-                    report["profile_issues"].append(f"{path}: delayed frames could restore lock on an overdue observation")
+                    report["profile_issues"].append(f"{path}: a possible lock contains an overdue observation")
                 elif capture["delayed_lock_candidates"]:
-                    report["profile_issues"].append(f"{path}: possible relock frames exceed the calibrated transport bound")
+                    report["profile_issues"].append(f"{path}: a possible lock exceeds the calibrated transport bound")
                 if (capture["head_tx_unframed_bytes"] or capture["body_rx_unframed_bytes"] or
                         capture["body_rx_unmatched_frames"] or capture["head_tx_sequence_gaps"]):
                     report["profile_issues"].append(f"{path}: incomplete capture or unpaired observations")

@@ -9,8 +9,8 @@ from math import log10, tau
 ADC_LSB_V = 3.3 / 4095
 MIN_CARRIER_COUNTS = 12
 CARRIER_TEST_HZ = (39_750, 40_000, 40_250)
-ALIAS_BANDS_HZ = {120_000: tuple(160_000 - hz for hz in CARRIER_TEST_HZ),
-                  200_000: tuple(160_000 + hz for hz in CARRIER_TEST_HZ)}
+ALIAS_BANDS_HZ = {rate + sign*40_000: tuple(rate + sign*hz for hz in CARRIER_TEST_HZ)
+                  for rate in (150_000, 160_000) for sign in (-1, 1)}
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ def relative_db(receiver, frequency):
     return 20 * log10(abs(receiver.transimpedance(frequency)) / direct)
 
 
-def response_corners(nominal):
+def component_corners(nominal):
     # R: 1%, tuning C0G: 5%, ADC cap and coupling cap: 10% effective values.
     # Remaining ranges are modelling assumptions, to be replaced with measurements.
     tolerances = (0.01, 0.01, 0.01, 0.10, 0.05, 0.05, 0.01, 0.10)
@@ -62,14 +62,18 @@ def response_corners(nominal):
         tuple(getattr(nominal, item.name) * scale for scale in (1 - tol, 1 + tol))
         for item, tol in zip(fields(nominal), tolerances)
     ] + [(1.3e-12, 12e-12), (2e-12, 10e-12), (14e6, 24e6)]
+    for values in product(*corners):
+        yield Receiver(*values)
+
+
+def response_corners(nominal):
     smallest_gain, largest_gain = float("inf"), 0.0
     worst_tolerance_band = 0.0
     worst_alias = dict.fromkeys(ALIAS_BANDS_HZ, -999.0)
     alias_gain = dict.fromkeys(ALIAS_BANDS_HZ, 0.0)
     max_low_frequency_gain = 0.0
     max_opamp_gain = 0.0
-    for values in product(*corners):
-        receiver = Receiver(*values)
+    for count, receiver in enumerate(component_corners(nominal), 1):
         max_low_frequency_gain = max(max_low_frequency_gain, abs(receiver.transimpedance(10_000)))
         for frequency in CARRIER_TEST_HZ:
             gain = abs(receiver.transimpedance(frequency))
@@ -82,7 +86,7 @@ def response_corners(nominal):
             worst_alias[alias] = max(worst_alias[alias], relative_db(receiver, alias))
             alias_gain[alias] = max(alias_gain[alias], *(abs(receiver.transimpedance(hz)) for hz in frequencies))
     return {
-        "corner_count": 2**len(corners), "gain_min": smallest_gain, "gain_max": largest_gain,
+        "corner_count": count, "gain_min": smallest_gain, "gain_max": largest_gain,
         "carrier_deviation_db": worst_tolerance_band, "alias_db": worst_alias, "alias_gain": alias_gain,
         "max_10khz_gain": max_low_frequency_gain, "max_opamp_gain": max_opamp_gain,
     }
@@ -105,6 +109,10 @@ def check_tolerances():
     print("Modeled input for 12 ADC counts before digital filtering or gain correction: " + ", ".join(
         f"{frequency / 1e3:.0f} kHz alias band {MIN_CARRIER_COUNTS * ADC_LSB_V / gain * 1e6:.2f} uA peak"
         for frequency, gain in summary["alias_gain"].items()
+    ))
+    print("150 kS/s: modeled peak current at the 73/32 count gate before other checks: " + ", ".join(
+        f"{frequency / 1e3:.0f} kHz {(73/32) * ADC_LSB_V / summary['alias_gain'][frequency] * 1e6:.3f} uA"
+        for frequency in (110_000, 190_000)
     ))
     return summary
 

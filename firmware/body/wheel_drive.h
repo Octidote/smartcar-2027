@@ -65,6 +65,7 @@ typedef struct {
     float integral;
     float sample_travel_m;
     float requested_travel_without_progress_m;
+    float travel_behind_furthest_m;
     uint32_t stall_ms;
     uint32_t no_progress_ms;
     uint32_t wrong_direction_ms;

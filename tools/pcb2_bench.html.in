@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PCB2 首件助手 · 硅基彼岸</title>
+<style>
+:root{--ink:#142f32;--muted:#506968;--paper:#f2f5f1;--line:#d8e2dc;--teal:#056759;--blue:#254e9b;--green:#e1f4e9;--amber:#985307;--warm:#fff4dc;--coral:#ab433b;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main,header,footer,nav{width:min(1160px,94%);margin:auto}
+header{padding:30px 0 20px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}h1,h2,h3,h4,p,figure{margin:0}h1{font-size:clamp(25px,4vw,39px);letter-spacing:-1px;line-height:1.5}h2{font-size:23px;line-height:1.5}h3{font-size:17px;margin-bottom:9px}p+p{margin-top:6px}h4{font-size:16px}.eyebrow{font:700 12px/1.7 "Segoe UI",sans-serif;letter-spacing:2px;color:var(--teal)}small,.sub,figcaption{color:var(--muted);font-size:13px}b,strong{font-weight:700}a{color:var(--teal);text-underline-offset:3px}nav, .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{border-top:1px solid var(--line);padding:12px 0;gap:24px;font-weight:700}nav a{text-decoration:none}
+section{margin-bottom:22px;padding:clamp(15px,2.4vw,28px);background:white;border-radius:var(--radius);border:1px solid var(--line);break-inside:avoid}.title{display:flex;gap:14px;align-items:center;margin-bottom:19px}.num{font-weight:700;letter-spacing:1px;border-radius:50%;background:#143f3a;color:white;display:grid;place-items:center;width:43px;height:43px;flex:none}
+.cols,.pair,.checks{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:22px}.pair,.checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.box{padding:15px 17px;border-radius:14px;border:1px solid var(--line);background:#fbfcfa}.good,.notice,.danger{background:var(--green);color:#165346;padding:12px 15px;border-radius:10px;font-size:14px}.notice{background:var(--warm);color:#784407}.danger{background:#fce8e4;color:#892e29}.mt{margin-top:14px}.pad{margin-top:7px}.mono,code,.result b{font-family:Consolas,"Microsoft YaHei",monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}code{font-size:13px}
+button,.button,select,input,textarea{font:inherit;border:1px solid #b8cbc3;color:var(--ink);background:white;border-radius:9px;max-width:100%;padding:8px 12px;min-height:40px;line-height:1.45}
+button,.button{cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;transition:background .14s}button:hover,.button:hover{border-color:var(--teal);background:#e9f6ee}button[aria-pressed=true],button.primary,.button.primary{border-color:var(--teal);background:var(--teal);color:white}.primary:hover{background:#075448}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #df8f38;outline-offset:2px}
+button:disabled,input:disabled,select:disabled{background:#eee;color:#526765;cursor:default}
+label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbox]),label select,textarea{display:block;width:100%;margin-top:4px;font-weight:400}input[type=checkbox]{width:19px;height:19px;min-height:0;accent-color:var(--teal);margin:0;flex:none}.tick{display:flex;gap:9px;align-items:flex-start;line-height:1.55;font-weight:400}.tick input{margin-top:2px}.checks{gap:12px 22px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+[hidden]{display:none!important}.mapbox{border-radius:14px;background:#eff5f2;overflow:hidden;border:1px solid var(--line)}svg{display:block;width:100%;height:auto;overflow:hidden}#board{aspect-ratio:1.23;max-height:475px}#ray{aspect-ratio:1.68}figcaption{padding:9px 12px;background:#f5f8f6}.btns{display:flex;flex-wrap:wrap;gap:7px}.btns button{font-size:13px;padding:6px 12px;min-height:35px}.part{display:flex;justify-content:space-between;align-items:center;gap:5px;background:#f6f9f6;border-radius:9px;margin-top:6px;padding:5px 7px}.part.selected{background:#dff3e8}.part button{display:flex;align-items:center;flex-wrap:wrap;gap:9px;background:transparent;border:0;padding:4px 6px;flex:1;text-align:left;min-height:31px}.part button strong{display:inline-block;color:var(--teal);min-width:42px;font-size:16px}.part button span{font-size:13px;color:var(--muted);font-weight:400}.part input{margin-right:7px}
+.pins{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.pins button{font:600 12px/1.5 Consolas,monospace;min-height:30px;padding:4px 8px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:1px;margin-right:5px}.spread{justify-content:space-between}.divider{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}details{margin-top:12px}summary{cursor:pointer;color:var(--teal);font-weight:600}ol,ul{margin:8px 0 4px;padding-left:21px}li+li{margin-top:6px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th,td{padding:7px;border-bottom:1px solid var(--line)}th{background:#f1f6f4}td input{width:100%;min-width:76px;font:15px/1.4 Consolas,monospace;padding:7px}th:first-child{white-space:nowrap}.call{color:var(--teal);font-weight:700}.status{min-height:20px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.answer{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.answer>div{border-radius:12px;padding:12px 15px;flex:1;min-width:170px;background:#e4f3eb}.answer strong{display:block;font-size:26px;color:var(--teal)}.answer .warn{background:var(--warm)}.answer .warn strong{color:var(--amber)}
+#fileInfo{overflow-wrap:anywhere}.result{margin:7px 0;font-size:14px}.result span{padding-right:14px}.frozen{font-size:13px;color:var(--amber)}.badge{border:1px solid #c3d8cf;padding:3px 10px;display:inline-flex;align-items:center;gap:5px;border-radius:18px;font-size:13px;color:var(--teal)}.badge:before{content:"";height:7px;width:7px;border-radius:50%;background:#15946b}footer{padding-bottom:34px}.ph{color:var(--blue)}
+@media(max-width:840px){.cols,.pair,.checks{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}header{gap:12px}nav{gap:10px 18px}h2{font-size:20px}.title{align-items:flex-start;gap:10px}.num{width:35px;height:35px}#board{max-height:435px}button{min-height:42px}.sub{font-size:13px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.box{padding:12px}th,td{padding:5px}}
+@media(max-width:640px){table,tbody,tr{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;padding:10px;background:#f2f6f3;border-radius:10px}td,th{border:none;padding:2px}td:before{content:attr(data-label);font-size:13px;display:block;color:var(--muted)}tbody th{grid-column:1/-1}.btns{gap:6px}.btns button{padding:6px 9px}main,header,footer,nav{width:95%}h2{font-size:19px}.num{font-size:13px}.part button span{max-width:100%}}
+@media print{@page{size:A4;margin:13mm}body{font-size:10pt;background:#fff}main,header,footer{width:100%}header{padding:0 0 10px}nav,.noprint,button.primary,.button{display:none!important}section{border:0;margin:0;padding:7px 0;break-inside:auto}#light,#captures{break-before:page}#assembly{break-after:page}.part{padding:0}.part button{min-height:auto}h1{font-size:23px}input,select{border:0!important;padding:3px;min-height:24px}.cols,.pair,.checks{grid-template-columns:1fr 1fr;gap:10px}#board{max-height:310px}svg{print-color-adjust:exact}td input{min-width:0}th,td{padding:2px}button,select,input{color:var(--ink)!important}button[aria-pressed=true]{background:#e1f4e9}.notice,.danger,.good,.box{padding:8px}details:not([open]){display:none}h2{font-size:18px}p,.sub,figcaption,.result,.tick,label{font-size:10pt}.fields{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">温州大学　/　硅基彼岸　·　PCB2</div><h1>从第一颗 D1 开始</h1><p class="sub">原版光电接收板　·　先焊一片，先测一路　·　仅供台架验证</p></div>
+<div class="row noprint"><a class="button" href="PCB2首件卡.pdf">打印焊接卡 ↗</a><button id="open">读取记录</button><button id="export" class="primary">保存进度</button><input id="load" type="file" accept=".json,application/json" hidden></div>
+</header>
+<noscript>请在本地浏览器启用 JavaScript，或直接打开同目录的 PCB2首件卡.pdf。</noscript>
+<nav><a href="#assembly">01　找焊盘</a><a href="#power">02　上电前</a><a href="#light">03　摆光路</a><a href="#captures">04　记数据</a><span class="badge">离线可用</span></nav>
+<main>
+<div id="saveInfo" class="status" role="status">数据只在本页内存中。离开前点“保存进度”，下次可从 JSON 恢复。</div>
+<section id="assembly">
+<div class="title"><span class="num">01</span><div><h2>先找方向，再找焊盘</h2><p class="sub">顶面朝上，J1 竖排的方焊盘在最下端，D1 朝右。灰色位置先留空。</p></div></div>
+<div class="cols">
+<div>
+<div class="row spread"><div class="btns"><button id="full" aria-pressed="true">整板</button><button id="zoom" aria-pressed="false">放大选中处</button></div><span class="sub">顶视图 · 单位 mm</span></div>
+<figure class="mapbox pad"><svg id="board" role="img" aria-label="PCB2 顶面焊盘和测点"></svg><figcaption><span class="dot" style="background:#b84327"></span>选中　<span class="dot" style="background:#007568"></span>本组　<span class="dot" style="background:#3863ae"></span>测量孔　<span class="dot" style="background:#98aaa7"></span>其余焊盘</figcaption></figure>
+<div class="row btns mt"><button data-focus="J201_1">J201 正极</button><button data-focus="J1_2">GND</button><button data-focus="R1_1">PD0</button><button data-focus="C42_1">REF165</button><button data-focus="J1_3">ADC0</button></div>
+</div>
+<div>
+<div id="stages" class="btns"><button data-stage="0">A　先焊 4 件</button><button data-stage="1">B　再加 9 件</button><button data-stage="2">C　再加 8 件</button><button data-stage="3">选装座</button></div>
+<div class="row spread mt"><b id="stageIntro"></b><span class="sub" id="progress"></span></div>
+<p id="stageNote" class="sub"></p><div id="parts"></div>
+<div class="box mt"><h3 id="focusTitle"></h3><p id="focusNote"></p><div class="pins" id="pins"></div><p class="sub pad" id="position"></p></div>
+<p class="sub mt">点位号或测点放大，焊好再勾选。各组只列新增用量。<a href="PCB2分步备料.csv">下载分步备料表</a></p>
+</div>
+</div>
+</section>
+<section id="power">
+<div class="title"><span class="num">02</span><div><h2>先断电核对</h2><p class="sub">只用 J201 一处供电。板上电池、主控、无线和开关稳压支路全部留空。</p></div></div>
+<div class="notice"><b>J201 的两个孔都是圆的。</b> 按图摆正后，左孔 2 接地，右孔 1 接限流稳压 3.3 V。先断电固定绝缘线并做应力释放。禁止接 5 V、锂电池或双路电源。</div>
+<div id="checks" class="checks mt"></div>
+<div class="pair mt">
+<div class="box"><h3>A 组　看原始光电信号</h3><p>10× 高阻、直流耦合，短地线接 J1-2，探头尖端接 R1 上端 PD0。先核对 J1-1 实际供电，再开灯。</p><p class="sub">C2、U1、U9 空焊。这里没有 1.65 V 偏置要求，J1-3 还没有有效输出。</p></div>
+<div class="box"><h3>后续　基准合格再补放大器</h3><p>B 组焊完先量 C42 左端 REF165。稳定在 1.65 V 附近再断电焊 C 组，改测 J1-3 的 ADC0。</p><p class="sub">U9 的 1 脚在左下，U1 的 1 脚在左上。C4 位于板心左下方。不要把 PD0 和 ADC0 放入同组比较。</p></div>
+</div>
+<details><summary>第一次亮灯、量不到信号或电源限流怎么办</summary>
+<ul><li>先借有遮护的 850 nm、约 40 kHz 已知光源。不要直视红外发射器。先让发光点与 D1 同高正对，无壳、低强度、固定支架，确认开关灯有变化。10 kHz 只作干扰对照。</li>
+<li>限流、发热、接线松动或异常波形时立刻关输出。等放电后再查极性、短路和地线，勿带电挪探头。万用表通断挡只在断电时使用。</li>
+<li>没有裸光信号先查光源频率、探头倍率、照射方向和遮挡。开灯但遮光仍有载波，先排查串扰。确认仪器量不到微弱信号时再考虑补焊 B、C。</li></ul></details>
+</section>
+<section id="light">
+<div class="title"><span class="num">03</span><div><h2>让光路真正穿过样壳</h2><p class="sub">先做裸光。条件具备后再测材料片或完整空壳。每个灯位、测点和样品单独保存。</p></div></div>
+<div class="fields">
+<label>测试类型<select id="kind" class="setting"><option value="bare">先测裸光</option><option value="sphere">完整空球壳</option><option value="sheet">单层材料片</option></select></label>
+<label>测点<select id="channel" class="setting"><option>PD0</option><option>ADC0</option></select></label>
+<label>板号 / 样品名<input class="setting" id="sample" maxlength="72" placeholder="例　02-A / PC 壳"></label>
+<label>实测载频 Hz<input id="frequency" class="setting" value="40000" inputmode="decimal"></label>
+</div>
+<div class="mt good" id="method"></div>
+<div id="sphere" class="cols mt" hidden>
+<div>
+<div class="row spread"><h3>侧视 · 同一桌面零线</h3><span class="sub">设计示例，可改成实测尺寸</span></div>
+<div class="grid4" id="dimensions"></div>
+<div class="row btns mt" id="presets"><button data-d="150">150</button><button data-d="200">200</button><button data-d="250">250</button><button data-d="300">300</button><span class="sub">切换水平距离 mm</span></div>
+<p class="sub mt">水平距离从球心投影量到发光点，板心偏移向灯为正。灯高填发光中心离桌高度。支架抬高球壳时同时复测球心和光窗。误差余量填对最近距离和端点间隙的保守合计误差。</p>
+</div>
+<div><figure class="mapbox"><svg id="ray" role="img" aria-label="光窗、球壳及发光点的侧视直线几何"></svg><figcaption id="spots"></figcaption></figure>
+<div class="mt" id="decision" role="status"></div></div>
+</div>
+<div class="mt" id="seamWrap" hidden><label class="tick"><input id="seam" type="checkbox" class="setting" checked>单独测接缝，保持灯和板不动，只转样壳让接缝经过标记点。</label></div>
+<details><summary>怎样放置夹具，哪些情况不能下结论</summary><p class="mt">整壳测试时，让发光点、球心和 D1 光窗共处竖直剖面，光窗朝灯，板面水平。用独立支架固定灯与板，球内清空。外壁入点和出点以球心投影为水平原点，向灯为正，高度以桌面为零。记录接缝挡住入点、出点或两者。</p><p>页面按直线估算，不计折射、散射、光源尺寸、夹具及车内遮挡。先确认灯罩和支架有实际空间。示例灯高 15 mm 只供布置，实际发光点请量取。绕壳组可查反光和固定误差，不能当作穿壳组。材料片与两层曲面需分组。</p></details>
+</section>
+<section id="captures">
+<div class="title"><span class="num">04</span><div><h2>三轮重复，留下原始数据</h2><p id="sequence" class="sub"></p></div></div>
+<div class="fields">
+<label>J1-1 实测电压 V<input id="supply" class="setting" inputmode="decimal" placeholder="实际读数"></label>
+<label>分辨下限 mV 峰值<input id="floor" class="setting" inputmode="decimal" placeholder="必须大于 0"></label>
+<label>采集方式<select id="mode" class="setting"><option value="manual">手填载波峰值</option><option value="wave">导入各段波形 CSV</option></select></label>
+</div>
+<p class="sub pad">用当前量程、相同分析窗估计可分辨的最小载波峰值，取保守值。关灯测环境，开灯后用对 850 nm 不透光的挡板截光，灯的电源与导线位置保持不变。</p>
+<div class="notice mt" id="manualInfo">统一填同一频点的正弦基波峰值，单位 mV。不要用整段峰峰值或直流读数。若仪器只给单频有效值，先乘 √2。不会读频谱时，改用 CSV 模式。</div>
+<div id="wavePanel" hidden class="box mt">
+<h3>一次导入一段稳定波形</h3>
+<p>示波器另存逗号分隔的纯数字 CSV，第一行为 <code id="headerFields"></code>。单位为秒和伏，约 1 MS/s 或更高，建议留 5 ms 以上。取开头连续 160 周期，先裁去开关瞬态。</p>
+<div class="row mt"><label>轮次<select id="trial"><option value="0">第 1 轮</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option></select></label><label>场景<select id="point"></select></label><label>选取本地波形<input id="traceFile" type="file" accept=".csv,text/csv"></label></div>
+<div class="status mt" id="fileInfo" role="status"></div><p class="sub">保存进度包含提取值和文件名。另存示波器原始文件，便于重新分析。请勿把导出的汇总 CSV 当作原波形导入。</p>
+</div>
+<div class="tablewrap mt"><table aria-label="三轮载波峰值，单位毫伏"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+<div class="row spread mt"><span class="frozen" id="lock"></span><button type="button" id="restart" class="noprint">清空本组读数，换条件</button></div>
+<div class="checks mt">
+<label class="tick"><input type="checkbox" id="measured"><span id="measureText"></span></label>
+<label class="tick"><input type="checkbox" id="checked">已固定灯与板，确认测点、载频、探头倍率及量程一致，供电稳定、无削顶，挡光有效。</label>
+</div>
+<div class="mt" id="rowResults"></div>
+<div id="output" aria-live="polite"></div>
+<label class="mt">实验备注<textarea id="memo" maxlength="2000" rows="3" placeholder="记录板号、日期、发光点高度、光源电流、量程、环境光、接缝位置和异常情况。"></textarea></label>
+<div class="row mt noprint"><button class="primary" id="save">保存进度 JSON</button><button id="csvExport">导出读数 CSV</button><button id="print">打印当前记录</button></div>
+<div class="status mt" id="resultInfo" role="status"></div>
+<details class="noprint"><summary>无法下载时，复制或粘贴备份</summary>
+<p class="sub">点“生成备份文本”，复制到记事本并保存。恢复时将完整文本粘贴到下方，再点“从文本恢复”。每次修改记录后需重新生成。</p>
+<div class="row mt"><button id="backup">生成备份文本</button><button id="restore">从文本恢复</button></div>
+<textarea rows="5" id="backupText" maxlength="1048576" spellcheck="false" aria-label="记录备份文本"></textarea>
+</details>
+<details><summary>查看计算依据和使用边界</summary>
+<p class="mt">每轮参考取裸光前后均值。相对响应等于加样后的载波峰值除以本轮参考。三轮取中位数与最小、最大值。接缝对光滑面按每轮相除再取中位数。保留超过 100% 的读数并检查聚光或偏移。</p>
+<p>若前后裸光变化超过均值的 10%，或任一次裸光不超过噪声的 5 倍，本轮暂停比较。噪声取关灯、挡光、分辨下限的最大值，导波形时另计关灯和挡光的交流有效值。样品低于门槛只记录“未分辨”。三轮极差超过中位数 15% 时建议重测。</p>
+<p>CSV 模式以实际载频同步检波，检查波形连续性、同频相位稳定性。ADC0 另查参考电压、供电和余量，裸光至少 20 mV，CSV 额外检查载波能量占比 ≥ 54%。手填模式不自动检查波形。以上均为组内排查线。结果是本台架相对响应，不能代表材料绝对透射率、比赛达标、最远距离或八路定位性能。</p>
+</details>
+</section>
+</main>
+<footer><b>硅基彼岸　/　原版 PCB2</b><p class="sub" id="revision"></p><p class="sub">本页不联网、不保存浏览器缓存。断电后再换接线，操作红外光源时按实验室防护要求执行。</p></footer>
+<script>const BOARD=@@DATA@@;</script>
+<script>@@LOGIC@@</script>
+<script>@@UI@@</script>
+</body>
+</html>

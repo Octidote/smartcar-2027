@@ -9,6 +9,7 @@ from check_body_power import read_trace
 
 
 LOGIC = 'logic_3v3_v'
+PACK = 'pack_v'
 FAULT, PERMIT, CLOCK, REQUEST, ARMED = 'fault_n_v', 'permit_v', 'arm_clk_v', 'run_req_v', 'armed_q_v'
 ENABLES = ('drive_en_left_v', 'drive_en_right_v')
 CHANNELS = (LOGIC, FAULT, PERMIT, CLOCK, REQUEST, ARMED, *ENABLES)
@@ -17,6 +18,31 @@ CHANNELS = (LOGIC, FAULT, PERMIT, CLOCK, REQUEST, ARMED, *ENABLES)
 def first_level(values, start, threshold, high):
     return next((index for index in range(start, len(values))
                  if (values[index] >= threshold if high else values[index] <= threshold)), None)
+
+
+def first_unconfirmed_low(values, times, stop, error):
+    index = next((i for i, value in enumerate(values[:stop]) if value + error > .8), None)
+    if index is None:
+        return None
+    return {'sample_s': times[index], 'voltage_v': values[index], 'voltage_upper_v': values[index] + error}
+
+
+def measure_input_rise(data, times, error, minimum_ms, issues):
+    pack = data[PACK]
+    if pack[0] + error >= 9.0 or max(pack) - error < 11.0:
+        raise ValueError('Record J1 from below 9 V until it reaches at least 11 V, including error')
+    upper_possible = first_level(pack, 1, 11.0 - error, True)
+    last_below_or_uncertain = max(index for index in range(upper_possible) if pack[index] < 9.0 + error)
+    lower_confirmed = last_below_or_uncertain + 1
+    rail_ready = first_level(data[LOGIC], 1, 3.2 + error, True)
+    if rail_ready < lower_confirmed:
+        issues.append('The logic rail was already up before J1 was confirmed above 9 V')
+    # The 9 V crossing could be as late as its confirmed sample. The 11 V
+    # crossing could be immediately after the last definitely lower sample.
+    lower_bound_ms = max(0.0, (times[upper_possible - 1] - times[lower_confirmed]) * 1000)
+    if lower_bound_ms + 1e-8 < minimum_ms:
+        issues.append('The measured J1 input rise did not verify the required 9–11 V duration')
+    return {'rise_9_to_11_v_lower_bound_ms': lower_bound_ms, 'required_minimum_ms': minimum_ms}
 
 
 def preparation_edges(data, times, args, ready, low, high):
@@ -72,15 +98,18 @@ def assess(data, times, args):
         issues.append('Sampling interval exceeds the configured limit')
     if min(data[FAULT][ready:]) < high or min(data[LOGIC][power:]) < 3.2 + error:
         issues.append('The logic rail and FAULT_N must remain healthy after release')
+    if max(data[LOGIC]) + error > 3.465:
+        issues.append('The logic rail exceeded its +5% voltage limit')
     if (min(data[CLOCK][power:ready + 1]) < high or min(data[REQUEST][power:ready + 1]) < high or
             min(data[PERMIT][power:ready + 1]) < high):
         issues.append('Held inputs must already be high before FAULT_N releases')
     if (times[min(request_low, old_prepare_released) - 1] - times[ready]) * 1000 + 1e-8 < args.hold_ms:
         issues.append('Observe the initial powered, held-input state for the full hold duration')
     request_before = max(i for i in range(request_low, request_again) if data[REQUEST][i] <= low)
-    if max(data[ARMED][:clock_before + 1]) > low:
-        issues.append('ARMED_Q left low before the new preparation edge')
-    armed_high = first_level(data[ARMED], clock_before + 1, high, True)
+    early = {ARMED: first_unconfirmed_low(data[ARMED], times, prepare_again, error)}
+    if early[ARMED] is not None:
+        issues.append('ARMED_Q was not confirmed low until the new preparation clock was high')
+    armed_high = first_level(data[ARMED], prepare_again, high, True)
     if armed_high is None or armed_high > request_before:
         issues.append('The new preparation did not arm the board before the new request')
     elif (times[armed_high] - times[clock_before]) * 1000 > args.limit_ms or min(data[ARMED][armed_high:]) < high:
@@ -92,9 +121,10 @@ def assess(data, times, args):
     delays = {}
     for name in ENABLES:
         signal = data[name]
-        if max(signal[:request_before + 1]) > low:
-            issues.append(f'{name} left low before lawful rearming and the new request')
-        enabled = first_level(signal, request_before + 1, high, True)
+        early[name] = first_unconfirmed_low(signal, times, request_again, error)
+        if early[name] is not None:
+            issues.append(f'{name} was not confirmed low until the new drive request was high')
+        enabled = first_level(signal, request_again, high, True)
         delay = None if enabled is None else 1000 * (times[enabled] - times[request_before])
         if delay is None or delay > args.limit_ms or min(signal[enabled:]) < high:
             issues.append(f'{name} did not assert in time and stay high after the new request')
@@ -102,7 +132,9 @@ def assess(data, times, args):
     return {'max_sample_interval_us': gap_us, 'initial_fault_release_s': times[ready],
             **({'prepare_with_request_high_s': times[blocked_edge]} if blocked_edge is not None else {}),
             'new_prepare_s': times[prepare_again], 'new_request_s': times[request_again],
-            'enable_delay_upper_ms': delays, 'issues': issues}
+            'enable_delay_upper_ms': delays,
+            'first_sample_not_confirmed_low': {name: sample for name, sample in early.items() if sample is not None},
+            'issues': issues}
 
 
 def main():
@@ -114,16 +146,26 @@ def main():
     parser.add_argument('--limit-ms', type=float, default=5.)
     parser.add_argument('--press-with-request-high', action='store_true',
                         help='Require an extra preparation press and release while the initial RUN_REQ is still high')
+    parser.add_argument('--min-input-rise-ms', type=float,
+                        help='Verify at least this long for the measured J1 input to rise from 9 to 11 V')
     args = parser.parse_args()
     if (not 0 < args.voltage_error_v < .3 or
             not all(isfinite(value) and value > 0 for value in (args.max_sample_us, args.hold_ms, args.limit_ms)) or
             args.limit_ms * 1000 <= args.max_sample_us):
         parser.error('Use positive finite limits and sample faster than the response deadline')
     try:
-        data, times = read_trace(args.csv, CHANNELS, with_timestamps=True)
-        if data.keys() != set(CHANNELS):
-            raise ValueError(f'Capture needs time_s, {", ".join(CHANNELS)}')
+        channels = CHANNELS
+        if args.min_input_rise_ms is not None:
+            if not isfinite(args.min_input_rise_ms) or args.min_input_rise_ms <= args.max_sample_us / 1000:
+                raise ValueError('The slow input rise duration must be finite and longer than the sampling limit')
+            channels = (*channels, PACK)
+        data, times = read_trace(args.csv, channels, with_timestamps=True)
+        if data.keys() != set(channels):
+            raise ValueError(f'Capture needs time_s, {", ".join(channels)}')
         report = assess(data, times, args)
+        if args.min_input_rise_ms is not None:
+            report['j1_input_rise'] = measure_input_rise(data, times, args.voltage_error_v,
+                                                        args.min_input_rise_ms, report['issues'])
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2, allow_nan=False))

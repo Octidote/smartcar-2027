@@ -268,6 +268,10 @@ def main():
     parser.add_argument("--cmsis", required=True, type=Path, help="CMSIS_5 checkout")
     parser.add_argument("--toolchain-bin", type=Path, help="Directory containing arm-none-eabi-gcc")
     parser.add_argument("--out", type=Path, default=ROOT / "firmware/body/build")
+    parser.add_argument("--radio-channel", type=int, choices=range(2, 81), metavar="2..80",
+                        help="Build the independent receive-only Si24R1 fixture")
+    parser.add_argument("--nrf24l01", action="store_true",
+                        help="With --radio-channel, build the separate NRF1 receive-only fixture")
     parser.add_argument("--powered-wheel", action="store_true", help="Build the separate powered wheel one-shot bench")
     parser.add_argument("--powered-navigation", action="store_true", help="Build the calibrated low-speed powered navigation trial")
     parser.add_argument("--imu-capture", action="store_true", help="Record a continuous IMU capture for stationary/turn calibration")
@@ -283,6 +287,8 @@ def main():
     parser.add_argument("--reverse-profile", type=Path, help="Measured reversal timeout and wheel speed coverage")
     parser.add_argument("--bench-reverse-trace", action="store_true",
                         help="Keep a longer navigation trace after a hold for reversal calibration")
+    parser.add_argument("--shadow-arc-percent", type=int, choices=(10,20,30,40),
+                        help="Interior steering coefficient in percent for unpowered comparison only")
     parser.add_argument("--shadow-interior-arc", action="store_true",
                         help="Observe interior-arc steering commands with the motor gate off")
     parser.add_argument("--head-link-profile", type=Path, help="Measured head transport delay and uncertainty")
@@ -292,11 +298,23 @@ def main():
     for flag, macro, help_text in APPROACH_OPTIONS:
         parser.add_argument(flag, type=float, dest=macro, help=help_text)
     args = parser.parse_args()
+    if args.nrf24l01 and not args.radio_channel:
+        parser.error("--nrf24l01 requires --radio-channel for the receive-only fixture")
+    if args.radio_channel and any((args.powered_navigation, args.powered_wheel, args.imu_capture,
+                                   args.wheel_loop_config, args.shadow_interior_arc, args.head_link_profile,
+                                   args.head_mount_yaw_rad is not None, args.odometry_profile, args.field_profile,
+                                   args.stop_profile, args.bearing_range_config, args.bench_reverse_trace,
+                                   any(getattr(args, name) is not None for _, name, _ in APPROACH_OPTIONS))):
+        parser.error("The receive-only radio fixture cannot be combined with motion or calibration options")
     definitions = []
+    if args.shadow_arc_percent is not None and not args.shadow_interior_arc:
+        parser.error("--shadow-arc-percent requires --shadow-interior-arc")
     if args.shadow_interior_arc:
         if args.powered_navigation or args.powered_wheel or args.imu_capture:
             parser.error("--shadow-interior-arc is for unpowered navigation observation")
         definitions.append("-DRT1186_SHADOW_INTERIOR_ARC")
+        if args.shadow_arc_percent is not None:
+            definitions.append(f"-DBODY_INTERIOR_ARC_FACTOR=0.{args.shadow_arc_percent}f")
     if args.reverse_profile is not None and (not args.powered_navigation or args.bench_reverse_timeout_ms is not None):
         parser.error("--reverse-profile requires powered navigation and is mutually exclusive with --bench-reverse-timeout-ms")
     if args.bench_reverse_timeout_ms is not None:
@@ -393,15 +411,17 @@ def main():
         except (OSError, OverflowError, ValueError) as error:
             parser.error(str(error))
 
-    rt1180 = args.device.resolve() / "RT1180"
+    # Keep an explicitly mapped Windows drive instead of expanding it back to
+    # a Unicode path that the Arm linker may fail to use for its libraries.
+    rt1180 = args.device.absolute() / "RT1180"
     chip = rt1180 / "MIMXRT1186"
     shared = rt1180 / "MIMXRT1189/drivers"
-    drivers = args.core.resolve() / "drivers"
-    board = args.examples.resolve() / "_boards/frdmimxrt1186"
+    drivers = args.core.absolute() / "drivers"
+    board = args.examples.absolute() / "_boards/frdmimxrt1186"
     clock = board / "common/clock"
-    debug_console = args.components.resolve() / "debug_console_lite"
-    cmsis_include = args.cmsis.resolve() / "CMSIS/Core/Include"
-    out = args.out.resolve()
+    debug_console = args.components.absolute() / "debug_console_lite"
+    cmsis_include = args.cmsis.absolute() / "CMSIS/Core/Include"
+    out = args.out.absolute()
     linker = chip / "gcc/MIMXRT1186xxxxx_cm33_ram.ld"
     application = [ROOT / "firmware/body" / name for name in (
         "rt1186_bench.c", "rt1186_encoders.c", "rt1186_head_bench.c", "rt1186_navigation_bench.c",
@@ -411,6 +431,17 @@ def main():
     application.append(ROOT / "firmware/common/head_link.c")
     driver_sources = DRIVERS.copy()
     bench_name = "rt1186-bench"
+    if args.radio_channel:
+        definitions.append(f"-DSI24_BENCH_CHANNEL={args.radio_channel}")
+        bench_name = f"rt1186-radio-rx-ch{args.radio_channel}"
+        if args.nrf24l01:
+            definitions.append("-DRADIO_NRF24L01")
+            bench_name = f"rt1186-nrf24l01-rx-ch{args.radio_channel}"
+        application = [ROOT / "firmware" / name for name in (
+            "body/rt1186_radio_bench.c", "body/mission.c", "body/si24_observation.c",
+            "common/head_link.c", "common/si24_link.c", "common/si24_bench_bus.c")]
+        for name in ("eqdc", "lpi2c", "xbar_1"):
+            driver_sources.pop(name)
     if args.imu_capture:
         bench_name = "rt1186-imu-capture"
     if args.powered_wheel:
@@ -441,7 +472,7 @@ def main():
 
     def run(tool, *arguments):
         name = f"arm-none-eabi-{tool}"
-        executable = str(args.toolchain_bin.resolve() / name) if args.toolchain_bin else name
+        executable = str(args.toolchain_bin.absolute() / name) if args.toolchain_bin else name
         subprocess.run([executable, *map(str, arguments)], check=True)
 
     common = [
@@ -461,9 +492,27 @@ def main():
             run("gcc", *common, *(warnings if source in application else ()), "-c", source, "-o", obj)
             objects.append(obj)
         elf = out / f"{bench_name}.elf"
-        run("gcc", *TARGET, "-nostartfiles", "--specs=nano.specs", "--specs=nosys.specs",
+        # Some Windows ld builds fail to open libraries when GCC supplies an
+        # absolute path containing non-ASCII characters. Use the same GCC
+        # multilib via relative search paths if the toolchain is local.
+        search = []
+        if args.toolchain_bin and not str(args.toolchain_bin.absolute()).isascii():
+            import os
+            root = args.toolchain_bin.absolute().parent
+            compiler = args.toolchain_bin.absolute() / "arm-none-eabi-gcc"
+            def query(option):
+                return subprocess.check_output([compiler,*TARGET,option],text=True).strip()
+            multilib = query("-print-multi-directory")
+            version = query("-dumpfullversion")
+            for lib in (root/"lib/gcc/arm-none-eabi"/version,root/"arm-none-eabi/lib"):
+                directory = lib/multilib
+                if directory.is_dir() and directory.drive == Path.cwd().drive:
+                    search.extend(["-L",os.path.relpath(directory)])
+        run("gcc", *TARGET, *search, "-nostartfiles", "--specs=nano.specs", "--specs=nosys.specs",
             "-Wl,--gc-sections", "-Wl,--defsym=__heap_size__=0", "-Xlinker", "-Map", "-Xlinker",
             out / f"{bench_name}.map", "-T", linker, *objects, "-lm", "-o", elf)
+        if args.nrf24l01:
+            run("objcopy", "--strip-debug", elf)
         run("size", elf)
     except (OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"FRDM-IMXRT1186 bench build failed: {error}")

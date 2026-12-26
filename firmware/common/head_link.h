@@ -5,7 +5,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum { HEAD_FRAME_SIZE = 16 };
+enum {
+    HEAD_FRAME_SIZE = 16,
+    /* Let any pre-reset observation expire before a restarted sender uses
+     * sequence 1 again. Keep this above the body's full observation budget. */
+    HEAD_BOOT_QUIET_MS = 120u,
+};
 
 typedef struct {
     uint32_t session;

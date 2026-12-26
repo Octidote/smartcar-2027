@@ -1,3 +1,7 @@
+#if defined(RT1186_SHADOW_INTERIOR_ARC) && (defined(RT1186_POWERED_WHEEL_BENCH) || defined(RT1186_POWERED_NAVIGATION) || defined(RT1186_IMU_CAPTURE))
+#error "Interior steering comparison is observation-only"
+#endif
+
 #include "imu.h"
 #include "params.h"
 #include "rt1186_encoders.h"
@@ -415,7 +419,7 @@ static void wheel_tick(uint32_t guard, bool start, uint32_t now)
         rt1186_bench.request = 0u;
     }
 }
-#elif !defined(RT1186_POWERED_NAVIGATION)
+#elif !defined(RT1186_POWERED_NAVIGATION) && !defined(RT1186_SHADOW_INTERIOR_ARC)
 static void stop_pulse(enum BenchState state, uint32_t now)
 {
     RGPIO_PinWrite(RGPIO4, RUN_REQ_PIN, 0u);
@@ -540,7 +544,10 @@ void SysTick_Handler(void)
         return;
     }
 
-#if !defined(RT1186_POWERED_NAVIGATION)
+#if defined(RT1186_SHADOW_INTERIOR_ARC)
+    /* No pulse-test path in the two steering comparison images. */
+    RGPIO_PinWrite(RGPIO4, RUN_REQ_PIN, 0u);
+#elif !defined(RT1186_POWERED_NAVIGATION)
     if (rt1186_bench.state == BENCH_PULSE_ACTIVE) {
         if (!start) {
             guard |= BENCH_PERMISSION_WITHDRAWN;
@@ -588,7 +595,7 @@ void SysTick_Handler(void)
             } else {
                 ++rt1186_bench.rejected_requests;
             }
-#if !defined(RT1186_POWERED_NAVIGATION)
+#if !defined(RT1186_POWERED_NAVIGATION) && !defined(RT1186_SHADOW_INTERIOR_ARC)
         } else if (ready && (request == 1u || (request == 2u && head_locked))) {
             require_head_link = request == 2u;
             rt1186_bench.state = BENCH_WAIT_START;

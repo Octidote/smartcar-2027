@@ -21,6 +21,8 @@ STALL_FAULT = {"left": 4, "right": 5}  # WheelFault in wheel_drive.h
 TIME_MASK = (1 << 32) - 1
 COUNT_WINDOW_MS = 250
 SAMPLE_MS = 5
+STALL_TARGET_MPS = 0.055  # Above this, firmware can also use the high-effort stall detector.
+STALL_PROGRESS_COUNTS = 8
 
 
 def decode(data):
@@ -107,7 +109,7 @@ def assess_step(rows, end_ms, guard, wheel_fault, target, motion="forward", cali
     return report
 
 
-def assess_count_windows(rows, times, side, column, sign, target, calibration, issues):
+def calibrated_counts(rows, side, column, calibration):
     scale = calibration["meters_per_count"]
     polarity = calibration["encoder_polarity"]
     counts = [0]
@@ -118,7 +120,12 @@ def assess_count_windows(rows, times, side, column, sign, target, calibration, i
         predicted = 0.75 * before[column] + 0.25 * delta * scale / (SAMPLE_MS / 1000)
         if abs(after[column] - predicted) > 1e-6:
             raise ValueError(f"{side}: raw counts, wheel profile and logged filtered speed disagree")
+    return counts
 
+
+def assess_count_windows(rows, times, side, column, sign, target, calibration, issues):
+    scale = calibration["meters_per_count"]
+    counts = calibrated_counts(rows, side, column, calibration)
     width = COUNT_WINDOW_MS // SAMPLE_MS
     if len(rows) <= width or times[-1] < 400:
         raise ValueError("Capture too short for encoder count windows")
@@ -148,7 +155,7 @@ def assess_count_windows(rows, times, side, column, sign, target, calibration, i
             "steady_in_band_fraction_bounds": [proven, possible]}
 
 
-def assess_stall(rows, end_ms, guard, wheel_fault, side, motion="forward"):
+def assess_stall(rows, end_ms, guard, wheel_fault, side, motion="forward", calibration=None):
     times = sample_times(rows)
     issues = []
     if guard != WHEEL_LOOP_FAULT_GUARD or wheel_fault != STALL_FAULT[side]:
@@ -160,6 +167,10 @@ def assess_stall(rows, end_ms, guard, wheel_fault, side, motion="forward"):
 
     wheel = 0 if side == "left" else 1
     sign = WHEEL_STEP_SIGNS[motion][wheel]
+    if calibration is not None:
+        evidence = assess_stall_progress(rows, times, side, wheel, sign, calibration, issues)
+        return {"side": side, "motion": motion, "guard": guard, "wheel_fault": wheel_fault,
+                **evidence, "issues": issues}
     count_column = 1 + wheel
     # Look only at the final uninterrupted flat section with effort on the tested wheel.
     first_flat = len(rows) - 1
@@ -177,20 +188,61 @@ def assess_stall(rows, end_ms, guard, wheel_fault, side, motion="forward"):
             "flat_counts_with_effort_ms": flat_ms, "issues": issues}
 
 
+def assess_stall_progress(rows, times, side, wheel, sign, calibration, issues):
+    counts = [sign * count for count in calibrated_counts(rows, side, 3 + wheel, calibration[side])]
+    effort_column, target_column = 7 + wheel, 5 + wheel
+    # The cutoff row stores zero effort. Use the preceding command for the
+    # last interval, and require a continuous driven section back from it.
+    start = 0
+    for index, row in enumerate(rows[:-1]):
+        if sign * row[effort_column] <= 0.0:
+            start = index + 1
+    peak = counts[start]
+    last_progress = start
+    for index in range(start + 1, len(rows)):
+        if counts[index] > peak:
+            peak = counts[index]
+            last_progress = index
+    quiet_ms = times[-1] - times[last_progress]
+    reference_travel_m = sum(sign * row[target_column] for row in rows[last_progress:-1]) * (SAMPLE_MS / 1000)
+    requested_counts = reference_travel_m / calibration[side]["meters_per_count"]
+    if last_progress == start:
+        issues.append("Need earlier motion in the commanded direction during the driven section")
+    if quiet_ms < 250:
+        issues.append("Need at least 250 ms without reaching a new count position while driving")
+    if any(sign * row[target_column] <= 0.0 for row in rows[start:-1]):
+        issues.append("Logged target did not remain in the commanded direction during the driven section")
+    if any(abs(row[target_column]) > calibration["target_mps"] + 1e-7 or
+           abs(row[effort_column]) > calibration["max_effort"] + 1e-7 for row in rows):
+        issues.append("Logged targets or effort exceed the supplied wheel-loop profile")
+    # The controller can use a newly increased target on the cutoff tick.
+    # A zeroed terminal row only lets us bound that final contribution.
+    terminal_target_increase_mps = max(0.0, calibration["target_mps"] - sign * rows[-2][target_column])
+    requested_counts_upper = requested_counts + terminal_target_increase_mps * (SAMPLE_MS / 1000) / (
+        calibration[side]["meters_per_count"])
+    if calibration["target_mps"] < STALL_TARGET_MPS and requested_counts_upper + 1e-5 < STALL_PROGRESS_COUNTS:
+        issues.append("Need at least eight requested counts without progress at this low-speed target")
+    return {"last_progress_ms_from_first_sample": times[last_progress], "no_progress_with_effort_ms": quiet_ms,
+            "final_encoder_span_counts": max(counts[last_progress:]) - min(counts[last_progress:]),
+            "requested_counts_without_progress": requested_counts}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dump", type=Path, help="RAM dump exported from rt1186_wheel_loop_log")
     parser.add_argument("csv", type=Path, help="Output CSV path")
     assessment = parser.add_mutually_exclusive_group()
     assessment.add_argument("--target-mps", type=float, help="Assess the complete step against its configured target")
-    assessment.add_argument("--wheel-loop-config", type=Path,
-                            help="Assess raw count windows with the profile used to build the wheel fixture")
     assessment.add_argument("--expect-stall", choices=STALL_FAULT,
-                            help="Assess a running wheel whose encoder stopped returning counts")
+                            help="Assess a running wheel that stopped making encoder progress")
+    parser.add_argument("--wheel-loop-config", type=Path,
+                        help="Verify raw count windows or use calibrated count progress with --expect-stall")
     parser.add_argument("--motion", choices=WHEEL_STEP_SIGNS, default="forward", help="Direction used in the wheel fixture build")
     args = parser.parse_args()
     if args.target_mps is not None and not 0.02 <= args.target_mps <= 0.15:
         parser.error("--target-mps must match a configured target of 0.02 to 0.15 m/s")
+    if args.target_mps is not None and args.wheel_loop_config is not None:
+        parser.error("Choose --target-mps or --wheel-loop-config for normal speed assessment")
     try:
         rows, end_ms, guard, wheel_fault = decode(args.dump.read_bytes())
         with args.csv.open("w", encoding="utf-8", newline="") as output:
@@ -204,11 +256,13 @@ def main():
     print(f"{len(rows)} samples, {end}, guard=0x{guard:x}, wheel_fault={wheel_fault} ({fault})")
     if args.target_mps is not None or args.wheel_loop_config is not None or args.expect_stall is not None:
         try:
-            if args.expect_stall is not None:
-                report = assess_stall(rows, end_ms, guard, wheel_fault, args.expect_stall, args.motion)
-            elif args.wheel_loop_config is not None:
+            config = None
+            if args.wheel_loop_config is not None:
                 config = json.loads(args.wheel_loop_config.read_text(encoding="utf-8"))
                 wheel_profile_definitions(config)
+            if args.expect_stall is not None:
+                report = assess_stall(rows, end_ms, guard, wheel_fault, args.expect_stall, args.motion, config)
+            elif config is not None:
                 report = assess_step(rows, end_ms, guard, wheel_fault, config["target_mps"], args.motion, config)
             else:
                 report = assess_step(rows, end_ms, guard, wheel_fault, args.target_mps, args.motion)

@@ -4,12 +4,12 @@ import argparse
 import csv
 from hashlib import sha256
 import json
-from math import isfinite
+from math import isfinite, pi
 from pathlib import Path
 
-from align_odometry_video import ANCHORS, anchor_intervals, controller_time, read_csv
+from align_odometry_video import ANCHORS, VIDEO, anchor_intervals, controller_time, read_csv
 from build_body_bench import read_field_profile
-from check_odometry_trace import ODOM_VALID, field_reserve
+from check_odometry_trace import ODOM_VALID, edge_clearances, field_intervals, field_reserve, matched_field_status, numbers
 from read_navigation_trace import read_trace
 
 
@@ -18,6 +18,9 @@ LAMPS = 5
 DEFAULT_ORDER = tuple(range(1, LAMPS + 1))
 STOP_EVENTS = ("stop_request", "drive_off", "stationary")
 PAIR_FIELDS = ("pair", "layout", "order", "baseline_csv", "candidate_csv")
+VIDEO_PAIR_FIELDS = (*PAIR_FIELDS, "field_profile", "baseline_video", "candidate_video",
+                     "baseline_footprint_m", "candidate_footprint_m", "baseline_speed_bound_mps", "candidate_speed_bound_mps")
+PASSAGE_PAIR_FIELDS = (*VIDEO_PAIR_FIELDS, "baseline_passage_video", "candidate_passage_video", "off_lag_ms")
 BODY_STOPPED = 5
 BODY_FAULT = 6
 ODOM_ERROR_LIMIT = 3
@@ -56,7 +59,7 @@ def prepare(path, order=DEFAULT_ORDER, include_stop=False):
             writer.writerows((event, "", "", "", "") for event in STOP_EVENTS)
 
 
-def read_run(path):
+def read_events(path, lamp_events, other_events):
     events = []
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -66,11 +69,11 @@ def read_run(path):
             try:
                 event = row["event"]
                 lamp = int(row["lamp"]) if row["lamp"] else None
-                if None in row or event not in ("on", "off", "abort", *STOP_EVENTS):
+                if None in row or event not in (*lamp_events, *other_events):
                     raise ValueError("unexpected event or field")
-                is_lamp_event = event in ("on", "off")
+                is_lamp_event = event in lamp_events
                 if (is_lamp_event and lamp not in DEFAULT_ORDER) or (not is_lamp_event and lamp is not None):
-                    raise ValueError("lamp IDs are 1–5 for on/off; leave lamp empty for stop or abort")
+                    raise ValueError(f"lamp IDs are 1–5 for {', '.join(lamp_events)}; leave other lamp cells empty")
                 if not any(row[key] for key in FIELDS[2:]):
                     continue
                 time, margin = float(row["time_ms"]), float(row["margin_ms"])
@@ -84,6 +87,10 @@ def read_run(path):
             except (TypeError, ValueError) as error:
                 raise ValueError(f"Row {reader.line_num}: {error}") from error
     return events
+
+
+def read_run(path):
+    return read_events(path, ("on", "off"), ("abort", *STOP_EVENTS))
 
 
 def interval(start, end):
@@ -157,6 +164,104 @@ def score(events, order=DEFAULT_ORDER, require_stop=False, stop_limits=None):
     return result
 
 
+def verify_lamp_passages(events, video_events, off_lag_ms):
+    """Match controller events to independently annotated video on the same clock."""
+    if not isfinite(off_lag_ms) or off_lag_ms < 0:
+        raise ValueError("Controller off lag must be finite and nonnegative")
+    if not video_events:
+        return {"pass": False, "status": "unrecorded", "lights": []}
+    if video_events[0][0] != "move" or any(row[0] == "move" for row in video_events[1:]):
+        raise ValueError("Passage video needs one move event followed by passage start/end pairs")
+    movement = video_events[0]
+    passages = {lamp: [] for lamp in DEFAULT_ORDER}
+    pending = {}
+    for record in video_events[1:]:
+        action, lamp = record[:2]
+        if action == "enter" and lamp not in pending:
+            pending[lamp] = record
+        elif action == "exit" and lamp in pending and record[2] > pending[lamp][2]:
+            passages[lamp].append((pending.pop(lamp), record))
+        else:
+            raise ValueError(f"Lamp {lamp} needs ordered enter/exit pairs")
+    if pending:
+        raise ValueError("Passage video ends before a recorded lamp passage exits")
+
+    start_verified = bool(events and events[0][0] == "on" and
+                          movement[2] > events[0][2] and event_bounds(movement)[0] >= event_bounds(events[0])[1])
+    lights = []
+    for index, off in enumerate(events):
+        if off[0] != "off":
+            continue
+        on = events[index - 1]
+        lamp = off[1]
+        off_low, off_high = event_bounds(off)
+        confirmed = []
+        possible = []
+        for passage_index, (enter, exit) in enumerate(passages[lamp], 1):
+            enter_low, enter_high = event_bounds(enter)
+            exit_low, exit_high = event_bounds(exit)
+            if (enter_high < exit_low and off_low >= max(event_bounds(on)[1], event_bounds(movement)[1], enter_high)
+                    and off_high <= exit_low + off_lag_ms):
+                confirmed.append(passage_index)
+            if off_high >= enter_low and off_low <= exit_high + off_lag_ms:
+                possible.append(passage_index)
+        status = "verified" if len(confirmed) == len(possible) == 1 else "inconclusive" if possible else "unmatched"
+        lights.append({"lamp": lamp, "off_time_ms": off[2], "off_bounds_ms": [off_low, off_high], "status": status,
+                       "confirmed_passages": confirmed, "possible_passages": possible,
+                       "video_passage_bounds_ms": [[event_bounds(enter), event_bounds(exit)]
+                                                   for enter, exit in passages[lamp]]})
+    return {"start_verified": start_verified, "first_movement_bounds_ms": event_bounds(movement),
+            "first_light_bounds_ms": event_bounds(events[0]) if events and events[0][0] == "on" else None,
+            "off_lag_ms": off_lag_ms, "passages_observed_by_lamp": {lamp: len(rows) for lamp, rows in passages.items()},
+            "lights": lights,
+            "pass": start_verified and len(lights) == LAMPS and all(light["status"] == "verified" for light in lights)}
+
+
+def check_course_video(events, path, field, footprint, speed_bound):
+    """Prove clearance over the controller-clock interval of a completed run."""
+    if not all(isfinite(value) and value > 0 for value in (footprint, speed_bound)):
+        raise ValueError("Video acceptance needs a positive footprint and speed bound")
+    first_light = events[0]
+    last_event = events[-1]
+    start, end = event_bounds(first_light)[0], event_bounds(last_event)[1]
+    if start < 0:
+        raise ValueError("The first lamp timing interval extends before the shared capture clock")
+    video = []
+    for index, row in enumerate(read_csv(path, VIDEO), 1):
+        time, margin, x, y, _, position_margin, heading_margin = numbers(row, *VIDEO)
+        if (margin <= 0 or position_margin < 0 or not 0 <= heading_margin <= pi or time < 0 or
+                (video and time - margin <= video[-1][0] + video[-1][1])):
+            raise ValueError(f"Video sample {index} needs ordered time intervals and valid measurement errors")
+        video.append((time, margin, x, y, position_margin))
+    first_index = next((i for i in reversed(range(len(video))) if video[i][0] + video[i][1] <= start), None)
+    last_index = next((i for i, sample in enumerate(video) if sample[0] - sample[1] >= end), None)
+    if first_index is None or last_index is None or first_index >= last_index:
+        return {"status": "incomplete_video_coverage", "pass": False, "required_controller_interval_ms": [start, end]}
+
+    observations = []
+    outside = []
+    for index in range(first_index, last_index + 1):
+        time, margin, x, y, position_margin = video[index]
+        if (start <= time - margin and time + margin <= end and
+                matched_field_status(x, y, position_margin, field, footprint)["result"] == "outside_or_touching"):
+            outside.append(index + 1)
+        # Refer every uncertain video observation to its nominal timestamp before
+        # applying the between-sample travel bound.
+        position_at_time_margin = position_margin + speed_bound * margin / 1000
+        lower = edge_clearances(x, y, position_at_time_margin, position_at_time_margin, field, footprint)
+        sample = {"index": index + 1, "elapsed_ms": time, "video_field": {"clearance_low_m": lower}}
+        observations.append((sample, x, y, position_at_time_margin))
+    clearance = field_intervals(observations, speed_bound)
+    minimum = clearance["minimum_clearance"]
+    passed = minimum["lower_m"] > 0
+    return {"status": "clear" if passed else "outside_or_touching" if outside else "unconfirmed_clearance",
+            "pass": passed, "required_controller_interval_ms": [start, end],
+            "video_samples": len(observations), "footprint_m": footprint, "speed_bound_mps": speed_bound,
+            "optically_observed_center_outside_or_touching": outside,
+            "minimum_between_sample_clearance": minimum,
+            "unconfirmed_intervals": [record for record in clearance["intervals"] if record["result"] != "clear"]}
+
+
 def saved_ms(baseline, candidate):
     if baseline is None or candidate is None:
         return None
@@ -165,15 +270,22 @@ def saved_ms(baseline, candidate):
 
 def compare(path, require_stop, stop_limits=None):
     pairs = []
-    seen_pairs, seen_captures = set(), set()
+    seen_pairs, seen_captures, seen_videos, seen_passages = set(), set(), set(), set()
     completion = {"baseline": 0, "candidate": 0}
     stop_records = {"baseline": 0, "candidate": 0}
     completion_changes = {"gained": 0, "lost": 0}
     stop_accepted = {"baseline": 0, "candidate": 0}
+    qualified_runs = {"baseline": 0, "candidate": 0}
+    verified_runs = {"baseline": 0, "candidate": 0}
     with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = csv.DictReader(stream)
-        if tuple(rows.fieldnames or ()) != PAIR_FIELDS:
-            raise ValueError(f"Use comparison columns {', '.join(PAIR_FIELDS)}")
+        fields = tuple(rows.fieldnames or ())
+        if fields not in (PAIR_FIELDS, VIDEO_PAIR_FIELDS, PASSAGE_PAIR_FIELDS):
+            raise ValueError("Use one of the documented comparison sheet headers")
+        with_passages = fields == PASSAGE_PAIR_FIELDS
+        with_video = fields != PAIR_FIELDS
+        if with_video and (not require_stop or stop_limits is None):
+            raise ValueError("Video comparison requires --with-stop and --stop-limits-ms")
         for row in rows:
             try:
                 if None in row or not all(value and value.strip() for value in row.values()):
@@ -183,6 +295,8 @@ def compare(path, require_stop, stop_limits=None):
                     raise ValueError("Comparison pair IDs must be unique")
                 seen_pairs.add(name)
                 order = lamp_order(row["order"].strip())
+                field = read_field_profile(path.parent / row["field_profile"]) if with_video else None
+                off_lag_ms = numbers(row, "off_lag_ms")[0] if with_passages else 0
                 reports = {}
                 for side in ("baseline", "candidate"):
                     capture = (path.parent / row[f"{side}_csv"]).resolve()
@@ -197,6 +311,32 @@ def compare(path, require_stop, stop_limits=None):
                     completion[side] += int(reports[side]["status"] == "complete")
                     stop_records[side] += int(reports[side].get("stop", {}).get("status") == "recorded")
                     stop_accepted[side] += int(reports[side].get("stop", {}).get("acceptance", {}).get("pass", False))
+                    if with_video:
+                        video_path = path.parent / row[f"{side}_video"]
+                        video_digest = sha256(video_path.read_bytes()).digest()
+                        if video_digest in seen_videos:
+                            raise ValueError("Each comparison entry needs its own video measurements")
+                        seen_videos.add(video_digest)
+                        footprint, speed = numbers(row, f"{side}_footprint_m", f"{side}_speed_bound_mps")
+                        report = reports[side]
+                        video_report = (check_course_video(events, video_path, field, footprint, speed)
+                                        if report["status"] == "complete" else
+                                        {"status": "incomplete_lamp_sequence", "pass": False})
+                        report["video_field_acceptance"] = video_report
+                        report["qualified_run"] = report["stop"]["acceptance"]["pass"] and video_report["pass"]
+                        qualified_runs[side] += int(report["qualified_run"])
+                        if with_passages:
+                            passage_path = path.parent / row[f"{side}_passage_video"]
+                            passage_events = read_events(passage_path, ("enter", "exit"), ("move",))
+                            digest = sha256(passage_path.read_bytes()).digest()
+                            if passage_events and digest in seen_passages:
+                                raise ValueError("Each comparison entry needs its own passage annotations")
+                            if passage_events:
+                                seen_passages.add(digest)
+                            passage_report = verify_lamp_passages(events, passage_events, off_lag_ms)
+                            report["passage_video_acceptance"] = passage_report
+                            report["verified_run"] = report["qualified_run"] and passage_report["pass"]
+                            verified_runs[side] += int(report["verified_run"])
                 baseline, candidate = reports["baseline"], reports["candidate"]
                 baseline_complete = baseline["status"] == "complete"
                 candidate_complete = candidate["status"] == "complete"
@@ -221,6 +361,14 @@ def compare(path, require_stop, stop_limits=None):
     paired_timing = [pair["saved_ms"]["lap_time_ms"] for pair in pairs if pair["saved_ms"] is not None]
     qualified_timing = [pair["saved_ms"]["lap_time_ms"] for pair in pairs if pair["saved_ms"] is not None and
                         all(pair[side]["stop"]["acceptance"]["pass"] for side in stop_accepted)] if stop_limits else []
+    field_and_stop_timing = [pair["saved_ms"]["lap_time_ms"] for pair in pairs if pair["saved_ms"] is not None and
+                             all(pair[side]["qualified_run"] for side in qualified_runs)] if with_video else []
+    lost_qualified_runs = sum(pair["baseline"]["qualified_run"] and not pair["candidate"]["qualified_run"]
+                              for pair in pairs) if with_video else 0
+    verified_timing = [pair["saved_ms"]["lap_time_ms"] for pair in pairs if pair["saved_ms"] is not None and
+                       all(pair[side]["verified_run"] for side in verified_runs)] if with_passages else []
+    lost_verified_runs = sum(pair["baseline"]["verified_run"] and not pair["candidate"]["verified_run"]
+                             for pair in pairs) if with_passages else 0
     return {"pairs_total": len(pairs), "completed": completion, "completion_changes": completion_changes,
             "stop_records": stop_records,
             "both_complete": len(paired_timing),
@@ -229,6 +377,14 @@ def compare(path, require_stop, stop_limits=None):
             **({"stop_accepted": stop_accepted, "both_stop_accepted": len(qualified_timing),
                 "faster_with_accepted_stops": sum(low > 0 for low, _ in qualified_timing),
                 "slower_with_accepted_stops": sum(high < 0 for _, high in qualified_timing)} if stop_limits else {}),
+            **({"passed_stop_and_field": qualified_runs, "both_passed_stop_and_field": len(field_and_stop_timing),
+                "qualified_runs_lost": lost_qualified_runs,
+                "faster_with_accepted_stops_and_field": sum(low > 0 for low, _ in field_and_stop_timing),
+                "slower_with_accepted_stops_and_field": sum(high < 0 for _, high in field_and_stop_timing)} if with_video else {}),
+            **({"passed_passages_stop_and_field": verified_runs, "both_fully_verified": len(verified_timing),
+                "verified_runs_lost": lost_verified_runs,
+                "faster_verified_pairs": sum(low > 0 for low, _ in verified_timing),
+                "slower_verified_pairs": sum(high < 0 for _, high in verified_timing)} if with_passages else {}),
             "pairs": pairs}
 
 
@@ -381,17 +537,33 @@ def main():
     parser.add_argument("--trace", type=Path, help="Frozen RT1186 capture for diagnose")
     parser.add_argument("--anchors", type=Path, help="Two shared events in the controller and navigation clocks")
     parser.add_argument("--field-profile", type=Path, help="Surveyed dimensions and boundary margin for diagnose")
+    parser.add_argument("--video", type=Path, help="Metric video points on the same clock as the events, for score")
+    parser.add_argument("--passage-video", type=Path, help="Independent video annotations for first motion and lamp passages")
+    parser.add_argument("--off-lag-ms", type=float, help="Verified upper bound on controller response after a passage")
+    parser.add_argument("--footprint-m", type=float, help="Maximum measured horizontal radius of the vehicle")
+    parser.add_argument("--speed-bound-mps", type=float, help="Measured upper bound on ball-centre speed between video points")
     args = parser.parse_args()
+    if args.passage_video is not None and args.action != "score":
+        parser.error("Passage video requires score")
+    if args.off_lag_ms is not None and (args.passage_video is None or not isfinite(args.off_lag_ms) or args.off_lag_ms < 0):
+        parser.error("A finite nonnegative off lag requires --passage-video")
     if args.stop_limits_ms is not None and (args.action not in ("score", "compare") or not args.with_stop or
                                           not all(isfinite(limit) and limit > 0 for limit in args.stop_limits_ms)):
         parser.error("Positive finite stop limits require score or compare with --with-stop")
     if args.action == "compare" and args.order is not None:
         parser.error("compare reads the order from every row of the comparison sheet")
+    video_bounds = (args.footprint_m, args.speed_bound_mps)
+    if args.video is not None:
+        if (args.action != "score" or args.field_profile is None or
+                not all(value is not None and isfinite(value) and value > 0 for value in video_bounds)):
+            parser.error("Video acceptance requires score, --field-profile and positive footprint and speed bounds")
+    elif any(value is not None for value in video_bounds):
+        parser.error("Video footprint and speed bounds require --video")
     if args.action == "diagnose":
         if args.trace is None or args.anchors is None or args.with_stop:
             parser.error("diagnose requires --trace and --anchors")
-    elif args.trace or args.anchors or args.field_profile:
-        parser.error("--trace, --anchors and --field-profile require diagnose")
+    elif args.trace or args.anchors or (args.field_profile and args.video is None):
+        parser.error("--trace and --anchors require diagnose; --field-profile also supports score with --video")
     order = args.order or DEFAULT_ORDER
     try:
         if args.action == "prepare":
@@ -406,14 +578,35 @@ def main():
             field = read_field_profile(args.field_profile) if args.field_profile else None
             print(json.dumps(diagnose(events, trace, anchors, field, order), indent=2, allow_nan=False))
             return 0
-        report = (compare(args.capture, args.with_stop, args.stop_limits_ms) if args.action == "compare" else
-                  score(read_run(args.capture), order, args.with_stop, args.stop_limits_ms))
+        if args.action == "compare":
+            report = compare(args.capture, args.with_stop, args.stop_limits_ms)
+        else:
+            events = read_run(args.capture)
+            report = score(events, order, args.with_stop, args.stop_limits_ms)
+            if args.passage_video is not None:
+                video_events = read_events(args.passage_video, ("enter", "exit"), ("move",))
+                report["passage_video_acceptance"] = verify_lamp_passages(events, video_events, args.off_lag_ms or 0)
+            if args.video is not None:
+                field = read_field_profile(args.field_profile)
+                report["video_field_acceptance"] = (check_course_video(events, args.video, field, *video_bounds)
+                                                     if report["status"] == "complete" else
+                                                     {"status": "incomplete_lamp_sequence", "pass": False})
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2, allow_nan=False))
     if args.action == "compare":
         confirmed = report["stop_accepted"] if args.stop_limits_ms else report["stop_records"]
+        if "passed_passages_stop_and_field" in report:
+            return int(report["verified_runs_lost"] or report["completed"] != report["passed_passages_stop_and_field"] or
+                       not report["both_fully_verified"])
+        if "passed_stop_and_field" in report:
+            return int(report["qualified_runs_lost"] or report["completed"] != report["passed_stop_and_field"] or
+                       not report["both_passed_stop_and_field"])
         return int(args.with_stop and report["completed"] != confirmed)
+    if args.video is not None and not report["video_field_acceptance"]["pass"]:
+        return 1
+    if args.passage_video is not None and not report["passage_video_acceptance"]["pass"]:
+        return 1
     if args.stop_limits_ms:
         return int(report["status"] != "complete" or not report["stop"]["acceptance"]["pass"])
     return int(report["status"] != "complete" or (args.with_stop and report["stop"]["status"] != "recorded"))

@@ -13,10 +13,14 @@ WIRING = {
     "J101-FRDM": ("PCB1 J101", 10, ("FRDM J1-7", "FRDM J2-1", "FRDM J51-4", "FRDM J51-6",
                                     "FRDM J51-2", "FRDM J51-9", "FRDM J51-11")),
     "J106-FRDM": ("PCB1 J106", 4, ("FRDM J51-1", "FRDM J51-12", "FRDM J51-10")),
+    "J202-FRDM": ("PCB2 J202", 10, (None, None, None, None, None, "FRDM J1-15", "FRDM J1-2")),
     "J104-J403": ("PCB1 J104", 4, ("PCB3 J403-1", "PCB3 J403-2", "PCB3 J403-3", "PCB3 J403-4")),
     "J402-FRDM": ("PCB3 J402", 10, ("FRDM J52-14", "FRDM J1-10", "FRDM J3-6", "FRDM J1-12", "FRDM J3-3", "FRDM J3-4")),
     "J503-FRDM": ("PCB4 J503", 10, ("FRDM J52-12", "Bench 5V +", "FRDM J52-8", "FRDM J1-3", None,
                                     "FRDM J1-1", "FRDM J3-8", None, "FRDM J3-5")),
+    "PCB1-J1-bench": ("PCB1 J1", 2, ("Bench 3S +", "Bench 3S -")),
+    "PCB2-J201-bench": ("PCB2 J201", 2, ("Bench 3.3V +", "Bench 3.3V -")),
+    "PCB2-J301-bench": ("PCB2 J301", 2, ("Bench 1S +", "Bench 1S -")),
 }
 FIELDS = ("from_pin", "to_pin", "expected", "ohms")
 BATTERY_PINS = ("Inlet XT30 +", "Inlet XT30 -", "PCB1 J1-1", "PCB1 J1-2", "PCB3 J401-2", "PCB3 J401-1")

@@ -16,7 +16,7 @@ WINDOW_CYCLES = 160
 RECOVERY_WINDOWS = 3
 GLARE_GATE = "glare_gate_v"
 INJECTION_DROP = "inject_drop_v"
-COMPARISON_BANDS_HZ = (40_000, 120_000, 200_000)
+COMPARISON_BANDS_HZ = {160: (40_000, 120_000, 200_000), 150: (40_000, 110_000, 190_000)}
 
 
 def load_capture(path, carrier_hz, columns=COLUMNS):
@@ -32,17 +32,48 @@ def load_capture(path, carrier_hz, columns=COLUMNS):
     return values, times
 
 
-def measure_tone(samples, times, carrier_hz, start, first):
-    step = 1 / (32 * carrier_hz)
-    count = WINDOW_CYCLES * 32
+def resample(samples, times, start, first, count, step):
     uniform = []
     cursor = first
     for i in range(count):
         t = start + i * step
-        while times[cursor + 1] < t:
+        while cursor + 1 < len(times) and times[cursor + 1] < t:
             cursor += 1
+        if cursor + 1 >= len(times) or times[cursor] > t:
+            raise ValueError("Scope capture does not cover the requested window")
         fraction = (t - times[cursor]) / (times[cursor + 1] - times[cursor])
         uniform.append(samples[cursor] + fraction * (samples[cursor + 1] - samples[cursor]))
+    return uniform
+
+
+def trigger_screen(values, times):
+    """Estimate fixed-bin energy at the head's nominal sample rate, independent of the scope fit."""
+    if times[-1] - times[0] < 0.004 - 1e-12:
+        raise ValueError("Trigger screening requires at least 4 ms of samples")
+    samples = resample(values["adc0_v"], times, times[0], 0, 640, 1 / 160_000)
+    blocks = []
+    for i in range(0, 640, 160):
+        window = samples[i:i + 160]
+        bias = mean(window)
+        ac = [x - bias for x in window]
+        variance = mean(x * x for x in ac)
+
+        def peak(period):
+            return 2 * hypot(sum(x * cos(tau * j / period) for j, x in enumerate(ac)),
+                             sum(x * sin(tau * j / period) for j, x in enumerate(ac))) / len(ac)
+
+        trigger, carrier = peak(16), peak(4)
+        energy = carrier * carrier / 2
+        discounted = variance - min(0.75 * variance, trigger * trigger / 2)
+        blocks.append({"trigger_10khz_peak_v": trigger, "carrier_40khz_peak_v": carrier,
+                       "raw_fraction": min(1.0, energy / variance) if variance else 0.0,
+                       "candidate_fraction": min(1.0, energy / discounted) if discounted else 0.0})
+    return blocks
+
+
+def measure_tone(samples, times, carrier_hz, start, first):
+    count = WINDOW_CYCLES * 32
+    uniform = resample(samples, times, start, first, count, 1 / (32 * carrier_hz))
 
     bias = mean(uniform)
     i_sum = q_sum = ac_energy = 0.0
@@ -75,9 +106,55 @@ def measure_window(values, times, carrier_hz, start, first, last):
     }
 
 
-def measure(path, carrier_hz):
+def alias_screen(values, times):
+    """Project the same analog trace at three virtual ADC rates and at scope rate.
+
+    One millisecond bins retain detuned tones that cancel across a full 4 ms.
+    This is a spectral comparison, not a prediction of DMA detections.
+    """
+    if times[-1] - times[0] < .004 - 1e-12 or max(b - a for a, b in zip(times, times[1:])) > 1 / 8e6 + 1e-12:
+        raise ValueError("Alias screening needs at least 4 ms at 8 MS/s or faster")
+    trace = resample(values["adc0_v"], times, times[0], 0, 32000, 1 / 8e6)
+
+    def peaks(samples, count, khz):
+        weights = [(cos(tau * khz * i / count), sin(tau * khz * i / count)) for i in range(count)]
+        result = []
+        for start in range(0, 4*count, count):
+            block = samples[start:start + count]
+            bias = mean(block)
+            x = sum((v - bias) * c for v, (c, _) in zip(block, weights, strict=True))
+            y = sum((v - bias) * s for v, (_, s) in zip(block, weights, strict=True))
+            result.append(2 * hypot(x, y) / count)
+        return result
+
+    # 1160 kHz is the first common image for the 150 and 160 kS/s pair.
+    # Fit physical frequencies on the 8 MS/s trace, before interpolation
+    # for each ADC. A rounded integer stride would detune the 150 kS/s fit.
+    limits = {rate: counts * 3.3 / 4095 for rate, counts in ((100, 3), (150, 1.5), (160, 3))}
+    bands = [k for k in range(40, 1161, 10) if any(min(k % rate, -k % rate) == 40 for rate in limits)]
+    # Every bin is an integer multiple of 10 kHz. Sum ten 100 us
+    # periods inside each millisecond before projecting onto these bins.
+    folded = [sum(trace[start+j+800*p] for p in range(10))/10
+              for start in range(0, 32000, 8000) for j in range(800)]
+    measured = {str(k): peaks(folded, 800, k//10) for k in bands}
+    images = {rate: [k for k in bands if k != 40 and min(k % rate, -k % rate) == 40
+                     and max(measured[str(k)]) >= limit] for rate, limit in limits.items()}
+    virtual = {str(rate): peaks(resample(values["adc0_v"], times, times[0], 0, 4*rate, .001/rate), rate, 40)
+               for rate in limits}
+    return {"scope_peak_v_by_khz": measured, "image_screen_peak_v": limits[160],
+            "image_screen_peak_v_by_ksps": {str(k): v for k, v in limits.items()},
+            "suspect_khz_by_ksps": {str(rate): hits for rate, hits in images.items()},
+            "adc_40khz_peak_v_by_ksps": virtual}
+
+
+def measure(path, carrier_hz, trigger=False, alias=False):
     values, times = load_capture(path, carrier_hz)
-    return measure_window(values, times, carrier_hz, times[0], 0, len(times))
+    result = measure_window(values, times, carrier_hz, times[0], 0, len(times))
+    if trigger:
+        result["trigger_screen"] = trigger_screen(values, times)
+    if alias:
+        result["alias_screen"] = alias_screen(values, times)
+    return result
 
 
 def voltage_issues(reading):
@@ -105,6 +182,14 @@ def assess(dark, lit):
     return issues
 
 
+def stable_lit_issues(reading, lit_peak):
+    issues = voltage_issues(reading)
+    if (reading["carrier_fraction"] < 0.54 or reading["carrier_peak_v"] < 0.020 or
+            not 0.8 * lit_peak <= reading["carrier_peak_v"] <= 1.2 * lit_peak):
+        issues.append("carrier has not returned to the stable-lit range")
+    return issues
+
+
 def assess_recovery(path, carrier_hz, lit, limit_ms):
     values, times = load_capture(path, carrier_hz, (*COLUMNS, GLARE_GATE))
     gate = values[GLARE_GATE]
@@ -113,7 +198,11 @@ def assess_recovery(path, carrier_hz, lit, limit_ms):
     if (not states[0] or len(transitions) != 1 or gate[0] < 2.4 or gate[-1] > 0.4):
         raise ValueError(f"{path}: glare_gate_v must show one clean 3.3 V falling edge")
     edge = transitions[0]
-    edge_before, edge_after = times[edge - 1], times[edge]
+    last_high = next(i for i in range(edge - 1, -1, -1) if gate[i] >= 2.4)
+    first_low = next(i for i in range(edge, len(gate)) if gate[i] <= 0.4)
+    if min(gate[:last_high + 1]) < 2.4 or max(gate[first_low:]) > 0.4:
+        raise ValueError(f"{path}: glare_gate_v must hold valid high and low levels around the falling edge")
+    edge_before, edge_after = times[last_high], times[first_low]
     duration = WINDOW_CYCLES / carrier_hz
     if edge_before - times[0] < duration:
         raise ValueError(f"{path}: record one full carrier window before glare removal")
@@ -122,32 +211,33 @@ def assess_recovery(path, carrier_hz, lit, limit_ms):
         raise ValueError(f"{path}: record at least {1000 * minimum_tail:.2f} ms after glare removal")
 
     glare_start = edge_before - duration
-    glare_first = bisect_right(times, glare_start, hi=edge) - 1
-    glare_reading = measure_window(values, times, carrier_hz, glare_start, glare_first, edge)
-    glare_reading["issues"] = voltage_issues(glare_reading)
-    windows = []
+    glare_first = bisect_right(times, glare_start, hi=last_high + 1) - 1
+    glare_reading = measure_window(values, times, carrier_hz, glare_start, glare_first, last_high + 1)
     lit_peak = lit["carrier_peak_v"]
+    glare_reading["issues"] = stable_lit_issues(glare_reading, lit_peak)
+    windows = []
     for index in range(int((times[-1] - edge_after + 1e-12) / duration)):
         start = edge_after + index * duration
         end = edge_after + (index + 1) * duration
-        first = bisect_right(times, start, lo=edge) - 1
-        last = bisect_left(times, end, lo=first + 1)
+        first = bisect_right(times, start, lo=first_low) - 1
+        last = bisect_right(times, end, lo=first + 1)
         reading = measure_window(values, times, carrier_hz, start, first, last)
-        issues = voltage_issues(reading)
-        if (reading["carrier_fraction"] < 0.54 or reading["carrier_peak_v"] < 0.020 or
-                not 0.8 * lit_peak <= reading["carrier_peak_v"] <= 1.2 * lit_peak):
-            issues.append("carrier has not returned to the stable-lit range")
+        issues = stable_lit_issues(reading, lit_peak)
         windows.append({"end_ms": 1000 * (end - edge_before), "issues": issues, **reading})
 
     healthy_start = max((i + 1 for i, window in enumerate(windows) if window["issues"]), default=0)
     ready = len(windows) - healthy_start >= RECOVERY_WINDOWS
-    recovered_by_ms = windows[healthy_start]["end_ms"] if ready else None
+    challenged = bool(glare_reading["issues"])
+    recovered_by_ms = windows[healthy_start]["end_ms"] if ready and challenged else None
     issues = []
-    if not ready:
+    if not challenged:
+        issues.append("recovery: no measured loss of normal D1 response before glare removal")
+    elif not ready:
         issues.append("recovery: fewer than three consecutive healthy windows at the end of the capture")
     elif recovered_by_ms > limit_ms:
         issues.append("recovery: first window in the final healthy run ends after the limit")
     return {"limit_ms": limit_ms, "recovered_by_ms": recovered_by_ms,
+            "glare_removal_interval_s": [edge_before, edge_after],
             "confirmed_windows": len(windows) - healthy_start, "glare_on": glare_reading,
             "windows": windows}, issues
 
@@ -169,6 +259,9 @@ def measure_injection(path, frequency_hz, args):
 
 def compare_filters(args):
     results, issues = {}, []
+    rate = args.compare_rate or 160
+    bands = COMPARISON_BANDS_HZ[rate]
+    required = ", ".join(str(k // 1000) for k in bands)
     captures = set()
     with args.compare_filters.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -178,9 +271,9 @@ def compare_filters(args):
             if None in row or any(not value or not value.strip() for value in row.values()):
                 raise ValueError(f"Manifest row {reader.line_num} needs a frequency and two capture files")
             frequency = float(row["frequency_hz"])
-            band = next((band for band in COMPARISON_BANDS_HZ if abs(band - frequency) <= 250), None)
+            band = next((band for band in bands if abs(band - frequency) <= 250), None)
             if band is None or band in results:
-                raise ValueError(f"Manifest row {reader.line_num} needs one distinct 40, 120 or 200 kHz band")
+                raise ValueError(f"Manifest row {reader.line_num} needs a distinct band from {required} kHz")
             pair = {}
             for trial in ("baseline", "candidate"):
                 path = (args.compare_filters.parent / row[trial].strip()).resolve()
@@ -200,9 +293,9 @@ def compare_filters(args):
             ratios_db = [20 * log10(ratio) if ratio else None for ratio in (lower, upper)]
             results[band] = {"frequency_hz": frequency, **pair, "candidate_to_baseline_bounds": [lower, upper],
                              "candidate_to_baseline_bounds_db": ratios_db}
-    if results.keys() != set(COMPARISON_BANDS_HZ):
-        raise ValueError("Filter comparison needs all three bands: 40, 120 and 200 kHz")
-    return {"comparison": list(results.values()), "issues": issues}
+    if results.keys() != set(bands):
+        raise ValueError(f"Filter comparison needs all three bands: {required} kHz")
+    return {"sample_rate_ksps": rate, "comparison": list(results.values()), "issues": issues}
 
 
 def main():
@@ -211,20 +304,27 @@ def main():
     parser.add_argument("lit", type=Path, nargs="?")
     parser.add_argument("--carrier-hz", type=float, default=40_000,
                         help="Measured LED carrier frequency from the same bench setting")
+    parser.add_argument("--trigger-screen", action="store_true",
+                        help="Report 1 ms 10/40 kHz projections without changing the raw acceptance limits")
+    parser.add_argument("--alias-screen", action="store_true",
+                        help="Compare a single 8 MS/s scope trace at virtual 100, 150 and 160 kS/s")
     parser.add_argument("--recovery", type=Path, help="Capture with beacon on and an independent glare source turned off")
     parser.add_argument("--recovery-limit-ms", type=float, default=20.0,
                         help="Bench limit for the end of the first healthy window after glare removal")
     parser.add_argument("--compare-filters", type=Path, help="Manifest of paired PCB2 sine-injection captures")
+    parser.add_argument("--compare-rate", type=int, choices=tuple(COMPARISON_BANDS_HZ),
+                        help="Filter comparison rate in kS/s, default 160")
     parser.add_argument("--injection-resistor-ohm", type=float, help="Same measured resistor for all paired captures")
     parser.add_argument("--adc-peak-error-v", type=float, help="Absolute uncertainty in the fitted ADC peak")
     parser.add_argument("--injection-peak-error-v", type=float, help="Absolute uncertainty in the fitted injection peak")
     parser.add_argument("--min-carrier-retention", type=float, help="Required candidate/baseline 40 kHz gain fraction")
-    parser.add_argument("--min-alias-reduction-db", type=float, help="Required reduction at both 120 and 200 kHz")
+    parser.add_argument("--min-alias-reduction-db", type=float, help="Required reduction at both first image frequencies")
     args = parser.parse_args()
     comparison_options = (args.injection_resistor_ohm, args.adc_peak_error_v, args.injection_peak_error_v,
                           args.min_carrier_retention, args.min_alias_reduction_db)
     if args.compare_filters:
-        if args.dark or args.lit or args.recovery or args.carrier_hz != 40_000 or args.recovery_limit_ms != 20.0:
+        if (args.dark or args.lit or args.recovery or args.trigger_screen or args.alias_screen or
+                args.carrier_hz != 40_000 or args.recovery_limit_ms != 20.0):
             parser.error("Filter comparison uses its own captures and limits")
         if not all(value is not None and isfinite(value) and value > 0 for value in comparison_options):
             parser.error("Filter comparison needs a positive resistor, both peak errors, and both comparison limits")
@@ -236,7 +336,7 @@ def main():
             parser.error(str(error))
         print(json.dumps(report, indent=2, allow_nan=False))
         return int(bool(report["issues"]))
-    if args.dark is None or args.lit is None or any(value is not None for value in comparison_options):
+    if args.dark is None or args.lit is None or args.compare_rate or any(value is not None for value in comparison_options):
         parser.error("Supply dark and lit captures, or select --compare-filters with its measurement arguments")
     if not 39_750 <= args.carrier_hz <= 40_250:
         parser.error("Use a measured carrier between 39750 and 40250 Hz for this screen")
@@ -244,9 +344,14 @@ def main():
         parser.error("The recovery limit must be finite and at least one full carrier window")
     report = {"carrier_hz": args.carrier_hz}
     try:
-        dark = measure(args.dark, args.carrier_hz)
-        lit = measure(args.lit, args.carrier_hz)
+        dark = measure(args.dark, args.carrier_hz, args.trigger_screen, args.alias_screen)
+        lit = measure(args.lit, args.carrier_hz, args.trigger_screen, args.alias_screen)
         issues = assess(dark, lit)
+        if args.alias_screen:
+            for label, reading in (("dark", dark), ("lit", lit)):
+                for rate, bands in reading["alias_screen"]["suspect_khz_by_ksps"].items():
+                    if bands:
+                        issues.append(f"{label}: {bands} kHz may alias to 40 kHz at {rate} kS/s; review before weak detection")
         report.update(dark=dark, lit=lit)
         if args.recovery is not None:
             recovery, recovery_issues = assess_recovery(args.recovery, args.carrier_hz, lit, args.recovery_limit_ms)
