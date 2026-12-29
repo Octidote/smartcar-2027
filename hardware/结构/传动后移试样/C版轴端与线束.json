@@ -1,0 +1,1513 @@
+{
+  "inputs": {
+    "四板扩边装配-240mm-2mm.glb": "aff3aac514d3ea709b26b969093b851581f1243cd94e6e803ecd03477cdfb11b",
+    "固定头横梁试样/试装网格.json": "f7abbef414f53ec24ce5e23f4f6180f59d2c6265ea10d7335bf6c98a78aa3975",
+    "小磁座试样/方片网格.json": "fc180a4f9488d6c7f185b6e0a00234b43d7f4cb51bd260e2bfc70b64142710d9",
+    "传动后移试样/后移网格.json": "3b714f77da21bd6aacc759e45f11c9ecef3a25b13e057d2231d40967257a730b",
+    "四板装配复核/联锁网格.json": "d595afb4b376d184d73aa818aa710c3f2e0fdd8576abdce967475b5e715b170a",
+    "小磁座试样/磁力与轮压估算.json": "a7aa24b84b5d9000ccc3d006f0abd895f831e72c48d79afdf39d392c1abf4bf1",
+    "小磁座试样/估重明细.json": "cf0becacb4b7431e5238c93b5ac28d0458a9e0f5b0f32b3f350a6ab1f4c9b2ee"
+  },
+  "version": "3.5.5",
+  "scope": "C 直装、方片、后档，替换 3 个支架和核心板占位。保留外头 9 g 合并占位。所有质量均为试算。",
+  "base": {
+    "rear": {
+      "grams": 597.804663,
+      "cg_mm": [
+        2.546544,
+        0.027689,
+        -41.479429
+      ],
+      "moment_g_mm": [
+        1522.335952,
+        16.552609,
+        -24796.596011
+      ]
+    },
+    "center": {
+      "grams": 597.804663,
+      "cg_mm": [
+        2.492862,
+        0.027689,
+        -41.479429
+      ],
+      "moment_g_mm": [
+        1490.244816,
+        16.552609,
+        -24796.596011
+      ]
+    },
+    "head": {
+      "grams": 80.063919,
+      "cg_mm": [
+        -1.872226,
+        -0.237769,
+        137.088831
+      ],
+      "moment_g_mm": [
+        -149.897722,
+        -19.036744,
+        10975.869054
+      ]
+    },
+    "motors": [
+      {
+        "id": 80,
+        "part": "Left NFP encoder motor envelope",
+        "head": false,
+        "basis": "moved",
+        "grams": 110,
+        "at": [
+          16.647905,
+          63.955245,
+          -34.982531
+        ],
+        "volume": null
+      },
+      {
+        "id": 87,
+        "part": "Right NFP encoder motor envelope",
+        "head": false,
+        "basis": "moved",
+        "grams": 110,
+        "at": [
+          16.647905,
+          -63.955245,
+          -34.982531
+        ],
+        "volume": null
+      }
+    ],
+    "battery": {
+      "id": 4,
+      "part": "Tattu 3S 850 mAh reference volume",
+      "head": false,
+      "basis": "original",
+      "grams": 80,
+      "at": [
+        -19,
+        0,
+        -52.8
+      ],
+      "volume": null
+    },
+    "unknownParts": 64
+  },
+  "revised": [
+    {
+      "id": 6,
+      "part": "主板托架 B",
+      "mm3": 4114.8982,
+      "at": [
+        -12.0894,
+        0,
+        -32.7325
+      ],
+      "grams": 5.2259,
+      "old": {
+        "grams": 5.253055,
+        "at": [
+          -12.164218,
+          0,
+          -32.730987
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "part": "RT1186 · 38 × 20 × 10 占位",
+      "mm3": 7599.9994,
+      "at": [
+        -14.25,
+        0.05,
+        -21.3969
+      ],
+      "grams": 12,
+      "old": {
+        "grams": 12,
+        "at": [
+          -15,
+          0.6,
+          -22.2969
+        ]
+      }
+    },
+    {
+      "id": 161,
+      "part": "功率板竖架 B",
+      "mm3": 1315.608,
+      "at": [
+        22.44991,
+        0,
+        -32.87558
+      ],
+      "grams": 1.6708,
+      "old": {
+        "grams": 1.67283,
+        "at": [
+          22.477338,
+          0,
+          -32.879634
+        ]
+      }
+    },
+    {
+      "id": 165,
+      "part": "PCB4 右压条 B",
+      "mm3": 269.3919,
+      "at": [
+        -2.63154,
+        -16.7838,
+        1.4
+      ],
+      "grams": 0.3421,
+      "old": {
+        "grams": 0.3495,
+        "at": [
+          -2.639315,
+          -16.728765,
+          1.4
+        ]
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": 138,
+      "part": "Battery XT30 to branch junction",
+      "mm3": 1580.875,
+      "at": [
+        -91.53809,
+        -1.39128,
+        -47.61203
+      ],
+      "group": "feed",
+      "count": 2
+    },
+    {
+      "id": 139,
+      "part": "Battery junction to motor fuse",
+      "mm3": 275.978,
+      "at": [
+        -81.37468,
+        -3.08436,
+        -30.5955
+      ],
+      "group": "feed",
+      "count": 1
+    },
+    {
+      "id": 141,
+      "part": "Motor fuse to PCB3 J401 positive",
+      "mm3": 960.5312,
+      "at": [
+        7.01517,
+        -3.60271,
+        26.04094
+      ],
+      "group": "feed",
+      "count": 1
+    },
+    {
+      "id": 142,
+      "part": "Battery junction to PCB3 J401 return",
+      "mm3": 1240.1141,
+      "at": [
+        -8.73923,
+        7.50743,
+        15.47172
+      ],
+      "group": "feed",
+      "count": 1
+    },
+    {
+      "id": 146,
+      "part": "PCB3 J404 to left motor",
+      "mm3": 3232.2614,
+      "at": [
+        50.00581,
+        42.64883,
+        22.31577
+      ],
+      "group": "feed",
+      "count": 2
+    },
+    {
+      "id": 147,
+      "part": "PCB3 J405 to right motor",
+      "mm3": 3165.3084,
+      "at": [
+        58.45305,
+        -31.76658,
+        -25.86485
+      ],
+      "group": "feed",
+      "count": 2
+    },
+    {
+      "id": 140,
+      "part": "Battery junction to logic fuse",
+      "mm3": 48.1814,
+      "at": [
+        -71.85927,
+        15.00496,
+        -29.80962
+      ],
+      "group": "logic",
+      "count": 1
+    },
+    {
+      "id": 143,
+      "part": "Logic fuse to PCB1 J1 positive",
+      "mm3": 226.6195,
+      "at": [
+        -49.22481,
+        13.81949,
+        15.31369
+      ],
+      "group": "logic",
+      "count": 1
+    },
+    {
+      "id": 144,
+      "part": "Battery junction to PCB1 J1 return",
+      "mm3": 247.1754,
+      "at": [
+        -51.44469,
+        23.11314,
+        -10.85374
+      ],
+      "group": "logic",
+      "count": 1
+    },
+    {
+      "id": 145,
+      "part": "PCB1 J104 to PCB3 J403",
+      "mm3": 1439.1367,
+      "at": [
+        33.62318,
+        -26.98722,
+        -11.22349
+      ],
+      "group": "logic",
+      "count": 4
+    },
+    {
+      "id": 148,
+      "part": "Left encoder to J501",
+      "mm3": 1656.6378,
+      "at": [
+        2.53832,
+        59.01701,
+        9.54625
+      ],
+      "group": "logic",
+      "count": 4
+    },
+    {
+      "id": 149,
+      "part": "Right encoder to J502",
+      "mm3": 1656.6719,
+      "at": [
+        2.53843,
+        -59.01788,
+        9.54616
+      ],
+      "group": "logic",
+      "count": 4
+    },
+    {
+      "id": 151,
+      "part": "PCB4 J503 feedback to core allowance",
+      "mm3": 1998.3929,
+      "at": [
+        11.96888,
+        5.46138,
+        3.65774
+      ],
+      "group": "logic",
+      "count": 9
+    },
+    {
+      "id": 150,
+      "part": "PCB3 J402-7 · EN_ECHO → PCB1 J101-10",
+      "mm3": 155.382,
+      "at": [
+        27.08983,
+        -11.09317,
+        1.30026
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 281,
+      "part": "PCB3 J402-1 · PGND",
+      "mm3": 116.6673,
+      "at": [
+        30.01037,
+        -17.3943,
+        3.30322
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 282,
+      "part": "PCB3 J402-2 · PWM_L",
+      "mm3": 117.3216,
+      "at": [
+        30.43109,
+        -16.30616,
+        2.91827
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 283,
+      "part": "PCB3 J402-3 · DIR_L",
+      "mm3": 118.0493,
+      "at": [
+        30.86128,
+        -15.21581,
+        2.52
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 284,
+      "part": "PCB3 J402-4 · PWM_R",
+      "mm3": 123.981,
+      "at": [
+        31.09815,
+        -16.23463,
+        3.46623
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 285,
+      "part": "PCB3 J402-5 · DIR_R",
+      "mm3": 124.7858,
+      "at": [
+        31.52777,
+        -15.08269,
+        3.10425
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 286,
+      "part": "PCB3 J402-6 · DRV_PWR_GOOD",
+      "mm3": 125.6267,
+      "at": [
+        31.96047,
+        -13.92852,
+        2.73533
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 287,
+      "part": "PCB3 J402-8 · LEFT_A",
+      "mm3": 132.72,
+      "at": [
+        32.64553,
+        -13.68023,
+        3.24914
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 288,
+      "part": "PCB3 J402-9 · RIGHT_A",
+      "mm3": 133.61,
+      "at": [
+        33.07114,
+        -12.46779,
+        2.915
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 289,
+      "part": "PCB1 J101-1 · GND",
+      "mm3": 12.8345,
+      "at": [
+        -19.70578,
+        10.87359,
+        -14.26668
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 290,
+      "part": "PCB1 J101-2 · RUN_REQ",
+      "mm3": 13.1251,
+      "at": [
+        -17.55835,
+        10.8394,
+        -14.22978
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 291,
+      "part": "PCB1 J101-3 · CTRL_HEARTBEAT",
+      "mm3": 13.4697,
+      "at": [
+        -15.4174,
+        10.79846,
+        -14.1881
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 292,
+      "part": "PCB1 J101-4 · ARMED_Q",
+      "mm3": 13.8634,
+      "at": [
+        -13.28781,
+        10.75508,
+        -14.14301
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 293,
+      "part": "PCB1 J101-5 · START_PERMIT",
+      "mm3": 14.3003,
+      "at": [
+        -11.16792,
+        10.70954,
+        -14.09588
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 294,
+      "part": "PCB1 J101-6 · FAULT_N",
+      "mm3": 14.7746,
+      "at": [
+        -9.05777,
+        10.66293,
+        -14.04785
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 295,
+      "part": "PCB1 J101-7 · SAFE_LOOP_OK",
+      "mm3": 15.2819,
+      "at": [
+        -6.95655,
+        10.61611,
+        -13.99979
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 296,
+      "part": "PCB1 J106-1 · GND",
+      "mm3": 7.222,
+      "at": [
+        -28.18439,
+        -10.35694,
+        -15.40981
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 297,
+      "part": "PCB1 J106-2 · IMU_SCL",
+      "mm3": 7.3165,
+      "at": [
+        -29.16047,
+        -10.21888,
+        -15.3735
+      ],
+      "group": "control",
+      "count": 1
+    },
+    {
+      "id": 298,
+      "part": "PCB1 J106-3 · IMU_SDA",
+      "mm3": 7.413,
+      "at": [
+        -30.13667,
+        -10.07874,
+        -15.3374
+      ],
+      "group": "control",
+      "count": 1
+    }
+  ],
+  "sides": [
+    {
+      "side": 1,
+      "axis": [
+        -0.0543,
+        0.95233,
+        0.30021
+      ],
+      "face": [
+        18.30399,
+        34.90933,
+        -44.13906
+      ],
+      "station": [
+        0.0736,
+        -0.29602,
+        0.95234
+      ],
+      "rows": [
+        {
+          "length": 10,
+          "tolerance": 0,
+          "volume_mm3": 177.9417,
+          "near": [
+            {
+              "id": 152,
+              "part": "Left motor side plate",
+              "gap_mm": 2.0851,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 85,
+              "part": "Left 6 mm belt span -1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 86,
+              "part": "Left 6 mm belt span +1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 241,
+              "part": "左后电机沉头 M3×5",
+              "gap_mm": 3.6993,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 10,
+          "tolerance": 0.2,
+          "volume_mm3": 213.7791,
+          "near": [
+            {
+              "id": 152,
+              "part": "Left motor side plate",
+              "gap_mm": 1.8845,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 85,
+              "part": "Left 6 mm belt span -1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 86,
+              "part": "Left 6 mm belt span +1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 241,
+              "part": "左后电机沉头 M3×5",
+              "gap_mm": 3.4992,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12,
+          "tolerance": 0,
+          "volume_mm3": 213.53,
+          "near": [
+            {
+              "id": 152,
+              "part": "Left motor side plate",
+              "gap_mm": 2.0851,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 85,
+              "part": "Left 6 mm belt span -1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 86,
+              "part": "Left 6 mm belt span +1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 241,
+              "part": "左后电机沉头 M3×5",
+              "gap_mm": 3.6993,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12,
+          "tolerance": 0.2,
+          "volume_mm3": 255.6965,
+          "near": [
+            {
+              "id": 152,
+              "part": "Left motor side plate",
+              "gap_mm": 1.8845,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 85,
+              "part": "Left 6 mm belt span -1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 86,
+              "part": "Left 6 mm belt span +1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 241,
+              "part": "左后电机沉头 M3×5",
+              "gap_mm": 3.4992,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12.38,
+          "tolerance": 0,
+          "volume_mm3": 220.2918,
+          "near": [
+            {
+              "id": 152,
+              "part": "Left motor side plate",
+              "gap_mm": 2.0851,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 85,
+              "part": "Left 6 mm belt span -1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 86,
+              "part": "Left 6 mm belt span +1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 241,
+              "part": "左后电机沉头 M3×5",
+              "gap_mm": 3.6993,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12.38,
+          "tolerance": 0.2,
+          "volume_mm3": 263.6609,
+          "near": [
+            {
+              "id": 152,
+              "part": "Left motor side plate",
+              "gap_mm": 1.8845,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 85,
+              "part": "Left 6 mm belt span -1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 86,
+              "part": "Left 6 mm belt span +1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 241,
+              "part": "左后电机沉头 M3×5",
+              "gap_mm": 3.4992,
+              "overlap_mm3": 0
+            }
+          ]
+        }
+      ],
+      "pilots": [
+        {
+          "error": 0,
+          "radial": 0.5888,
+          "axial": 0.37,
+          "axialWithPulleyTolerance": 0.37
+        },
+        {
+          "error": 0.05,
+          "radial": 0.5388,
+          "axial": 0.32,
+          "axialWithPulleyTolerance": 0.27
+        },
+        {
+          "error": 0.1,
+          "radial": 0.4888,
+          "axial": 0.27,
+          "axialWithPulleyTolerance": 0.17
+        }
+      ],
+      "exits": [
+        {
+          "sign": 1,
+          "plugShell": 26.111,
+          "exitShell": 31.17,
+          "nearby": [
+            {
+              "id": 148,
+              "part": "Left encoder to J501",
+              "gap_mm": 5.1589,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "sign": -1,
+          "plugShell": 9.9573,
+          "exitShell": 3.7882,
+          "nearby": []
+        }
+      ]
+    },
+    {
+      "side": -1,
+      "axis": [
+        -0.0543,
+        -0.95233,
+        0.30021
+      ],
+      "face": [
+        18.30399,
+        -34.90933,
+        -44.13906
+      ],
+      "station": [
+        0.0736,
+        0.29602,
+        0.95234
+      ],
+      "rows": [
+        {
+          "length": 10,
+          "tolerance": 0,
+          "volume_mm3": 177.9417,
+          "near": [
+            {
+              "id": 156,
+              "part": "Right motor side plate",
+              "gap_mm": 2.0851,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 92,
+              "part": "Right 6 mm belt span -1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 93,
+              "part": "Right 6 mm belt span +1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 255,
+              "part": "右后电机沉头 M3×5",
+              "gap_mm": 3.6993,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 10,
+          "tolerance": 0.2,
+          "volume_mm3": 213.7791,
+          "near": [
+            {
+              "id": 156,
+              "part": "Right motor side plate",
+              "gap_mm": 1.8845,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 92,
+              "part": "Right 6 mm belt span -1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 93,
+              "part": "Right 6 mm belt span +1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 255,
+              "part": "右后电机沉头 M3×5",
+              "gap_mm": 3.4992,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12,
+          "tolerance": 0,
+          "volume_mm3": 213.53,
+          "near": [
+            {
+              "id": 156,
+              "part": "Right motor side plate",
+              "gap_mm": 2.0851,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 92,
+              "part": "Right 6 mm belt span -1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 93,
+              "part": "Right 6 mm belt span +1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 255,
+              "part": "右后电机沉头 M3×5",
+              "gap_mm": 3.6993,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12,
+          "tolerance": 0.2,
+          "volume_mm3": 255.6965,
+          "near": [
+            {
+              "id": 156,
+              "part": "Right motor side plate",
+              "gap_mm": 1.8845,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 92,
+              "part": "Right 6 mm belt span -1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 93,
+              "part": "Right 6 mm belt span +1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 255,
+              "part": "右后电机沉头 M3×5",
+              "gap_mm": 3.4992,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12.38,
+          "tolerance": 0,
+          "volume_mm3": 220.2918,
+          "near": [
+            {
+              "id": 156,
+              "part": "Right motor side plate",
+              "gap_mm": 2.0851,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 92,
+              "part": "Right 6 mm belt span -1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 93,
+              "part": "Right 6 mm belt span +1",
+              "gap_mm": 2.3902,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 255,
+              "part": "右后电机沉头 M3×5",
+              "gap_mm": 3.6993,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "length": 12.38,
+          "tolerance": 0.2,
+          "volume_mm3": 263.6609,
+          "near": [
+            {
+              "id": 156,
+              "part": "Right motor side plate",
+              "gap_mm": 1.8845,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 92,
+              "part": "Right 6 mm belt span -1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 93,
+              "part": "Right 6 mm belt span +1",
+              "gap_mm": 2.1901,
+              "overlap_mm3": 0
+            },
+            {
+              "id": 255,
+              "part": "右后电机沉头 M3×5",
+              "gap_mm": 3.4992,
+              "overlap_mm3": 0
+            }
+          ]
+        }
+      ],
+      "pilots": [
+        {
+          "error": 0,
+          "radial": 0.5888,
+          "axial": 0.37,
+          "axialWithPulleyTolerance": 0.37
+        },
+        {
+          "error": 0.05,
+          "radial": 0.5388,
+          "axial": 0.32,
+          "axialWithPulleyTolerance": 0.27
+        },
+        {
+          "error": 0.1,
+          "radial": 0.4888,
+          "axial": 0.27,
+          "axialWithPulleyTolerance": 0.17
+        }
+      ],
+      "exits": [
+        {
+          "sign": 1,
+          "plugShell": 26.111,
+          "exitShell": 31.17,
+          "nearby": [
+            {
+              "id": 149,
+              "part": "Right encoder to J502",
+              "gap_mm": 5.1589,
+              "overlap_mm3": 0
+            }
+          ]
+        },
+        {
+          "sign": -1,
+          "plugShell": 9.9573,
+          "exitShell": 3.7882,
+          "nearby": []
+        }
+      ]
+    }
+  ],
+  "centerFull": {
+    "moves": [
+      [
+        77,
+        7
+      ],
+      [
+        78,
+        -24.2
+      ]
+    ],
+    "steel_spacer_gap_mm": 0.1,
+    "tie_gap_mm": 0,
+    "tie_overlap_mm3": 0,
+    "stock": [
+      {
+        "id": 76,
+        "part": "Adjustable ballast cradle",
+        "gap_mm": 0,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 79,
+        "part": "Ballast spacer envelope 2",
+        "gap_mm": 0.1,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 155,
+        "part": "Left drive yoke",
+        "gap_mm": 3,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 159,
+        "part": "Right drive yoke",
+        "gap_mm": 3,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 160,
+        "part": "Lower battery tray",
+        "gap_mm": 4,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 250,
+        "part": "左底1嵌件",
+        "gap_mm": 4.2892,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 264,
+        "part": "右底1嵌件",
+        "gap_mm": 4.2892,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 249,
+        "part": "左底1沉头 M3×6",
+        "gap_mm": 4.9381,
+        "overlap_mm3": 0
+      },
+      {
+        "id": 263,
+        "part": "右底1沉头 M3×6",
+        "gap_mm": 4.9381,
+        "overlap_mm3": 0
+      }
+    ],
+    "spacer": [
+      {
+        "id": 76,
+        "part": "Adjustable ballast cradle",
+        "gap_mm": 0,
+        "overlap_mm3": 0
+      }
+    ]
+  },
+  "battery": [
+    {
+      "dx": 0,
+      "nearest": [
+        {
+          "id": 160,
+          "part": "Lower battery tray",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 1.15,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 271,
+          "part": "前配重槽 M3×10",
+          "gap_mm": 1.15,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    {
+      "dx": -1,
+      "nearest": [
+        {
+          "id": 160,
+          "part": "Lower battery tray",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 1.15,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 271,
+          "part": "前配重槽 M3×10",
+          "gap_mm": 1.15,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    {
+      "dx": -2,
+      "nearest": [
+        {
+          "id": 136,
+          "part": "Battery factory pigtail to XT30",
+          "gap_mm": 0.5,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 137,
+          "part": "Battery factory balance lead to parking point",
+          "gap_mm": 0.5,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 160,
+          "part": "Lower battery tray",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    {
+      "dx": -3,
+      "nearest": [
+        {
+          "id": 136,
+          "part": "Battery factory pigtail to XT30",
+          "gap_mm": 0,
+          "overlap_mm3": 12.9916
+        },
+        {
+          "id": 137,
+          "part": "Battery factory balance lead to parking point",
+          "gap_mm": 0,
+          "overlap_mm3": 5.0054
+        },
+        {
+          "id": 160,
+          "part": "Lower battery tray",
+          "gap_mm": 0.05,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    {
+      "dx": -4,
+      "nearest": [
+        {
+          "id": 96,
+          "part": "Rear caster M3 1 head",
+          "gap_mm": 0,
+          "overlap_mm3": 4.2662
+        },
+        {
+          "id": 99,
+          "part": "Rear caster M3 2 head",
+          "gap_mm": 0,
+          "overlap_mm3": 4.2662
+        },
+        {
+          "id": 136,
+          "part": "Battery factory pigtail to XT30",
+          "gap_mm": 0,
+          "overlap_mm3": 39.1425
+        }
+      ]
+    }
+  ],
+  "ties": [
+    {
+      "id": 76,
+      "part": "Adjustable ballast cradle",
+      "gap_mm": 0.1,
+      "overlap_mm3": 0
+    },
+    {
+      "id": 160,
+      "part": "Lower battery tray",
+      "gap_mm": 1,
+      "overlap_mm3": 0
+    },
+    {
+      "id": 78,
+      "part": "Ballast spacer envelope 1",
+      "gap_mm": 1.4221,
+      "overlap_mm3": 0
+    }
+  ],
+  "fits": [
+    {
+      "name": "后档16mm钢片用试配垫.stl",
+      "h": 16,
+      "tall": 7,
+      "steel": 66.3168,
+      "grams": 2.3388,
+      "at": [
+        -18.82421,
+        0,
+        -76.2374
+      ],
+      "faces": 130,
+      "sha256": "17ca6a128ce2572fc8bf7bfb9a4e4d153e3e8d684e6d819452e7792a43e75f7d",
+      "gaps": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 78,
+          "part": "Ballast spacer envelope 1",
+          "gap_mm": 0.1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 270,
+          "part": "后配重槽捕获螺母",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 2.25,
+          "overlap_mm3": 0
+        }
+      ],
+      "capGaps": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0.45,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 270,
+          "part": "后配重槽捕获螺母",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 78,
+          "part": "Ballast spacer envelope 1",
+          "gap_mm": 2.119,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 2.25,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    {
+      "name": "后档18mm钢片用试配垫.stl",
+      "h": 18,
+      "tall": 5,
+      "steel": 74.6064,
+      "grams": 1.8002,
+      "at": [
+        -18.81317,
+        0,
+        -75.32112
+      ],
+      "faces": 130,
+      "sha256": "caa62be0a862a9cc2a95733ae4b9ed80e88b0f1d19bc65ec6dc24d4d3e18b094",
+      "gaps": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 78,
+          "part": "Ballast spacer envelope 1",
+          "gap_mm": 0.1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 270,
+          "part": "后配重槽捕获螺母",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 2.25,
+          "overlap_mm3": 0
+        }
+      ],
+      "capGaps": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0.45,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 270,
+          "part": "后配重槽捕获螺母",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 2.25,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    {
+      "name": "后档20mm钢片用试配垫.stl",
+      "h": 20,
+      "tall": 3,
+      "steel": 82.896,
+      "grams": 1.2616,
+      "at": [
+        -18.79269,
+        0,
+        -74.47632
+      ],
+      "faces": 130,
+      "sha256": "37a689101ee9b8759fd268b11e602b3e905b5ea1e9c89cc6a7f077adb71d3430",
+      "gaps": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 78,
+          "part": "Ballast spacer envelope 1",
+          "gap_mm": 0.1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 270,
+          "part": "后配重槽捕获螺母",
+          "gap_mm": 0.8,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 2.05,
+          "overlap_mm3": 0
+        }
+      ],
+      "capGaps": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0.45,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 270,
+          "part": "后配重槽捕获螺母",
+          "gap_mm": 1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 2.25,
+          "overlap_mm3": 0
+        }
+      ]
+    }
+  ],
+  "groupsAt": {
+    "rearKit": {
+      "ids": [
+        126,
+        127,
+        129,
+        130
+      ],
+      "at": [
+        -72.25,
+        -1.625,
+        -22.125
+      ]
+    },
+    "beltKit": {
+      "ids": [
+        83,
+        84,
+        85,
+        86,
+        90,
+        91,
+        92,
+        93
+      ],
+      "at": [
+        17.14485,
+        0,
+        -66.14402
+      ]
+    },
+    "plugs": {
+      "ids": [
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        580,
+        581,
+        582,
+        583
+      ],
+      "at": [
+        9.28836,
+        -1.34457,
+        -6.24264
+      ]
+    }
+  }
+}

@@ -20,7 +20,7 @@ PREVIOUS_HASH = 'c314e6a16b8cadd9fa943896287d5182625167d9042fc2130444bc9bd372dbe
 BOARD = 'hardware/PCB/PCB2-单路透光打样/'
 BOARD_HASH = '3546ba2c65a70acb576afc82f7749635e22f9adc5d179a9337652e6c2909b84e'
 GUIDE = '先看这里.html'
-FULL_NAME = '硅基彼岸-到货前联调包-1228.zip'
+FULL_NAME = '硅基彼岸-到货前联调包-1229.zip'
 LITE_NAME = '硅基彼岸-PCB2到货实测-1228.zip'
 EXTRAS = 'tools/prearrival_files.txt'
 PREVIOUS_ONLY = {f'hardware/PCB/Gerber核对/PCB{i}.zip' for i in range(1, 5)} | {
@@ -126,6 +126,7 @@ def check(archive):
 
 def write_zip(path, names, old, lite):
     edition = 'lite' if lite else 'full'
+    day = 28 if lite else 29
     guide = subprocess.check_output(['node', 'tools/build_prearrival_index.js', '--emit', edition], cwd=ROOT)
     files = {}
     destinations = names | {str(d) for f in names for d in PurePosixPath(f).parents}
@@ -133,7 +134,7 @@ def write_zip(path, names, old, lite):
         raise ValueError('Name collision')
     with ZipFile(path, 'x') as out:
         def add(name, content):
-            info = ZipInfo(name, date_time=(2026, 12, 28, 0, 0, 0))
+            info = ZipInfo(name, date_time=(2026, 12, day, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             out.writestr(info, content, compress_type=ZIP_DEFLATED, compresslevel=6)
@@ -152,7 +153,7 @@ def write_zip(path, names, old, lite):
                 check_guide(body.decode('utf-8'))
             files[name] = sha256(body).hexdigest()
             add(name, body)
-        info = {'format': 1, 'date': '2026-12-28', 'entry': GUIDE,
+        info = {'format': 1, 'date': f'2026-12-{day:02d}', 'entry': GUIDE,
                 'kit': 'field' if lite else 'engineering', 'pcb2_sha256': BOARD_HASH, 'files': files}
         add(MANIFEST, (json.dumps(info, ensure_ascii=False, indent=2) + '\n').encode())
     with ZipFile(path) as z:

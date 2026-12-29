@@ -109,6 +109,9 @@ header>div,main{padding-inline:8px}.box{padding:10px}.stat{padding:7px 9px}
 <p id="notice" role="status" aria-live="polite"></p>
 <div id="content" hidden>
 <div id="stats"></div>
+<details><summary>末包后多久撤掉请求？对照 C 版有线保护</summary>
+<p id="compare"></p>
+<p>原图显示固定轴内存请求。下方对照只在原请求上叠加通信否决条件，以首次追灯请求代替启用时刻。假设传输与不确定度合计 30 ms，静默满 20 ms 或总帧龄满 60 ms 即锁住。完整文件不会包含中途断包，末包后的停发也可能是正常收尾。此处不测无线延迟、轮控或实际停车。</p></details>
 <section class="box">
 <div class="row apart"><h2 id="serial"></h2><span id="label"></span></div>
 <div class="legend row"><span><i style="background:#07796e"></i>接近</span><span><i style="background:#3a66bb"></i>对准</span><span><i style="background:#df9335"></i>保持</span><span><i style="background:#adbbc7"></i>等待或结束</span><span>竖虚线为 210 ms</span></div>

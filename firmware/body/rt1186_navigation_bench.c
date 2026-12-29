@@ -7,6 +7,56 @@ static uint32_t head_bad_candidates;
 static uint32_t head_rejected_frames;
 volatile NavigationTrace rt1186_navigation_trace;
 
+#if defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION)
+/* C fixture only. UART and SysTick run at the same priority. The higher
+ * priority power ISR can only revoke outputs, never restore the link. */
+enum { LINK_QUIET_MS = 20, LINK_AGE_MS = 60 };
+_Static_assert(RT1186_BENCH_HEAD_TRANSPORT_MS + RT1186_BENCH_HEAD_UNCERTAINTY_MS < LINK_AGE_MS,
+               "No age budget left for the head sample");
+static bool link_armed;
+static bool link_tripped;
+
+static void break_link(void)
+{
+    body_mission_head_link_error(&navigation.wheels.drive.mission);
+    if (link_armed) {
+        link_tripped = true;
+    }
+}
+
+static void expire_link(uint32_t now_ms)
+{
+    const BodyMission *m = &navigation.wheels.drive.mission;
+    if (m->recent_frame) {
+        const uint32_t silence = now_ms - m->received_ms;
+        if (silence >= LINK_QUIET_MS ||
+            silence + m->received.sample_age_ms + m->head_transport_bound_ms >= LINK_AGE_MS) {
+            break_link();
+        }
+    }
+}
+
+bool rt1186_navigation_bench_wheel_fault(void)
+{
+    return navigation.wheels.fault != WHEEL_FAULT_NONE;
+}
+
+void rt1186_navigation_bench_arm_link(void)
+{
+    link_armed = true;
+}
+
+NavHeadStatus rt1186_navigation_bench_head_status(uint32_t now_ms)
+{
+    expire_link(now_ms);
+    if (link_tripped) {
+        return NAV_HEAD_TRIPPED;
+    }
+    const BodyMission *m = &navigation.wheels.drive.mission;
+    return m->recent_frame && m->lock_frames >= HEAD_LOCK_FRAMES ? NAV_HEAD_LOCKED : NAV_HEAD_WAIT;
+}
+#endif
+
 /* The navigation tick captures setpoints before the target applies its hardware guards. */
 static volatile struct {
     BodyCommand command;
@@ -160,6 +210,10 @@ bool rt1186_navigation_bench_start(const WheelEncoders *encoders, const TimedImu
                                .heading_error_rad = RT1186_ODOM_START_HEADING_ERROR_RAD};
     const WheelBoard board = {.set_gate_request = gate, .set_effort = effort, .set_heartbeat = heartbeat};
     active = navigation_init(&navigation, &config, &fixture, &wheels, &board, encoders, imu, session, now_ms);
+#if defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION)
+    link_armed = false;
+    link_tripped = false;
+#endif
     head_uart_errors = 0u;
     head_bad_candidates = 0u;
     head_rejected_frames = 0u;
@@ -171,15 +225,34 @@ bool rt1186_navigation_bench_start(const WheelEncoders *encoders, const TimedImu
 
 void rt1186_navigation_bench_receive(const uint8_t frame[HEAD_FRAME_SIZE], uint32_t received_ms)
 {
+#if defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION)
+    /* A late arrival must not erase evidence of the preceding gap. */
+    if (active) {
+        expire_link(received_ms);
+    }
+#endif
     if (active && !body_mission_receive(&navigation.wheels.drive.mission, frame, HEAD_FRAME_SIZE, received_ms)) {
         ++head_rejected_frames;
+#if defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION)
+        break_link();
+#endif
     }
+#if defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION)
+    if (active) {
+        expire_link(received_ms);
+    }
+#endif
 }
 
 void rt1186_navigation_bench_note_bad_candidates(uint32_t bad_candidates)
 {
     if (active) {
         head_bad_candidates += bad_candidates;
+#if defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION)
+        if (bad_candidates != 0u) {
+            break_link();
+        }
+#endif
     }
 }
 
@@ -189,7 +262,11 @@ void rt1186_navigation_bench_link_error(void)
         return;
     }
     ++head_uart_errors;
+#if defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION)
+    break_link();
+#else
     body_mission_head_link_error(&navigation.wheels.drive.mission);
+#endif
 }
 
 static uint16_t trace_head_age(const BodyMission *mission, uint32_t now_ms)

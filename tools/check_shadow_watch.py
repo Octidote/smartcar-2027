@@ -169,6 +169,36 @@ def validate_watch(buf, report, frames, *, sweep, physical):
     return h, rows
 
 
+def compare_link(rows):
+    """Mask existing requests, no replacement wheel controller.
+
+    A verified capture has adjacent sequences, 1..8 ms spacing and age
+    2..4 ms. No midstream timeouts, bad frames or parser errors are allowed
+    in these files. Those require check_interlock_link rather than replay.
+    """
+    transport, quiet, age_limit = 30, 20, 60
+    armed = False
+    trip = None
+    withheld = []
+    for r in rows:
+        if r["request"]:
+            armed = True
+        age = r["age_ms"]
+        expires = min(quiet, age_limit-transport-r["sample_age_ms"])
+        if armed and trip is None and age >= expires:
+            trip = r["relative_ms"]-age+expires
+        r["comparison_latched"] = int(trip is not None)
+        r["comparison_request"] = int(r["request"] and trip is None)
+        if r["request"] and trip is not None:
+            withheld.append(r["relative_ms"])
+    last = rows[-1]
+    return dict(profile_ms=dict(transport_including_error=transport, silence=quiet, age=age_limit),
+                method="mask fixed-axis RAM requests only", firmware_modified=False,
+                first_latch_ms=trip, last_packet_ms=last["relative_ms"]-last["age_ms"],
+                withheld_ticks=len(withheld), first_withheld_ms=withheld[0] if withheld else None,
+                last_withheld_ms=withheld[-1] if withheld else None)
+
+
 def inspect(buf, pair, *, sweep, physical, dark=False, bearing=None, diagnostic=False):
     require(sum((bool(dark), bearing is not None, bool(diagnostic))) == 1, "Select one light condition")
     files = sweep_pair.FILES if sweep else NRF_FILES
@@ -191,6 +221,7 @@ def inspect(buf, pair, *, sweep, physical, dark=False, bearing=None, diagnostic=
                    one_way_delay_measured=False, diagnostic_only=diagnostic, issues=issues,
                    condition="change" if diagnostic else "dark" if dark else "fixed_light",
                    reference_deg=bearing, packet_count=h["packets"], watch_ticks=h["ticks"],
+                   c_link_comparison=compare_link(rows),
                    stop_after_packet_ms=elapsed(h["stop_ms"], h["latest"]),
                    duration_ms=elapsed(h["stop_ms"], h["origin"]), nav_cutoff_ms=head["cutoff_ms"],
                    short_ticks=head["navigation_ticks"], short_ram_requests=head["ram_requests"],

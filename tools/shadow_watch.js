@@ -202,6 +202,21 @@ const WatchReader=(()=>{
   }
   return rows;
  }
+ // Apply only a hypothetical C link veto to validated, complete captures.
+ // No bad packet, sequence hole or midstream outage is permitted by the reader.
+ function compareLink(rows){
+  let armed=false,trip=null,cut=0;
+  for(const r of rows){
+   if(r.request)armed=true;
+   const expires=Math.min(20,60-30-r.p.age);
+   if(armed&&trip===null&&r.age>=expires)trip=r.rel-r.age+expires;
+   r.compareLatch=trip!==null;
+   r.compareRequest=r.request&&!r.compareLatch;
+   if(r.request&&r.compareLatch)cut++;
+  }
+  const last=rows.at(-1);
+  return {trip,cut,last:last.rel-last.age};
+ }
  function analyze(raw,source,expectedCRC){
   require(source===0||source===1,"请选择固定输入或传感器版");
   const session=fileset(raw),len=session==="SRF1"?250:2500;
@@ -216,7 +231,7 @@ const WatchReader=(()=>{
    else last.last=row;
   }
   for(let i=0;i<events.length;i++)events[i].next=events[i+1]?.first||null;
-  return {session,packets,head,meta,rows,events,source};
+  return {session,packets,head,meta,rows,events,source,comparison:compareLink(rows)};
  }
  return {analyze,NEED,modes,fileset,fold,recordCRC,elapsed};
 })();

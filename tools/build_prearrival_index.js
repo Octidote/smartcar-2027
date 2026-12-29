@@ -66,7 +66,14 @@ const basic = [
     [null,root+'PCB2首件卡.pdf','首件卡与 1∶1 方位纸','四页 PDF，按 A4 实际大小打印'],
 ];
 const more = [
-    ['state','工作记录/12月27日-到货前.md','这一版做到哪里','已核对的内容和还缺的实测'],
+    ['state','工作记录/12月29日-到货前.md','这一版做到哪里','先借器材，再按原版 PCB2 做一次直射'],
+    [null,'hardware/结构/电机配重与滚动核对.html','电机、配重与滚动核对','填实重、比含运价，导入侧拍取点并核对轮壳滚动'],
+    ['motor','hardware/结构/传动后移试样/电机与配重.md','先借哪只电机','轴端与线束、限流风险、配重试样和过灯力矩'],
+    ['guard','firmware/C版失锁与单轮停机.md','等灯还是锁止','查断流、坏帧和单轮停滞的判据及实测边界'],
+    ['defense','工作记录/答辩准备/答辩与实测.md','三分钟讲稿与追问','按问题找原始证据，标清仿真和待测项'],
+    [null,'工作记录/答辩准备/珠走玉盘设计答辩-实测前.pptx','设计答辩 · PowerPoint','七页演示，含可编辑表格和逐页讲稿'],
+    [null,'工作记录/答辩准备/珠走玉盘技术报告-实测前.docx','技术报告 · Word','六页可编辑内部稿，待实测后补数据'],
+    [null,'工作记录/答辩准备/实测记录单.pdf','机械与联锁记录单','两张 A4，称重、角度、故障与滑行位置'],
     ['cut','hardware/PCB/断线联锁修订/README.md','C 版联锁与旧版区别','主板、功率板、回读线和原理图。当前不接动力'],
     ['cuttest','hardware/PCB/断线联锁修订/八路实测.md','断线与换向怎么验','C 版空线束、测量通道与记录表'],
     [null,'hardware/PCB/断线联锁修订/C版四板分步缺料.html','C 版四板缺料','对照改版用量和库存，暂不采购'],
@@ -75,7 +82,7 @@ const more = [
     ['fit','hardware/结构/四板装配复核/README.md','四板装配与线束','拆板顺序、三维间距和 C 版分线表'],
     ['gapB','hardware/PCB/装配间距修订/README.md','B 版装配检查','哪些焊盘和插座发生了移动'],
     [null,'hardware/BOM/四板分步缺料.html','原 A 版缺料对照','已订原版 PCB2 可用，旧主板与驱动板不备货'],
-    ['rules','规则解读/README.md','公告与组别答疑','12 月 27 日新增的 5 条答疑和原文'],
+    ['rules','规则解读/README.md','公告与组别答疑','12 月 29 日更新至第 77 条，轮子要沿壳滚动'],
     [null,'hardware/结构/装配透视.html','球内外装配透视','免 CAD 旋转、剖视和点选零件'],
     [null,'hardware/结构/磁力与轮压.html','轮子能压住球壳吗','拖动配重，记录重心、分离力与六点接触'],
     [null,'hardware/结构/手推与抓地.html','过缝与起滑对照','偏心过灯看侧向负担，平地查正反向卸载'],
@@ -110,8 +117,15 @@ const fullSkip = file => (/^hardware\/PCB\/[^/]+\.eprj2$/.test(file) &&
     !file.endsWith('四板标识预留试样.eprj2')) || file.endsWith('硅基彼岸-四板首件核对包.zip');
 // Keep a downloaded source tree usable without the private build directories.
 // Match the printable fixtures shipped in Git, even when generating on a full workstation.
+const driveFixtures = new Set([
+    ...Object.keys(JSON.parse(read('hardware/结构/传动后移试样/后移复核.json')).reuse),
+    '低位配重托架_v1.stl','配重限位块_7mm.stl',
+    '后滚珠支架试样/240mm-2mm壁厚/后滚珠调节支架.stl',
+    '后滚珠支架试样/后滚珠垫片_1mm.stl','后滚珠支架试样/后滚珠垫片_0.5mm.stl',
+    '侧置传动支架试样/624轴承座配合试片.stl','侧置传动支架试样/M3热熔螺母配合试片.stl',
+].map(name=>'hardware/结构/'+name));
 const localOnly = file => /^firmware\/(body|head)\/build\//.test(file) ||
-    (file.endsWith('.stl') && !/^hardware\/结构\/(PCB2倾角试样|PCB2台架供电夹具|固定头横梁试样|小磁座试样|传动后移试样|四板装配复核)\//.test(file));
+    (file.endsWith('.stl') && !driveFixtures.has(file) && !/^hardware\/结构\/(PCB2倾角试样|PCB2台架供电夹具|固定头横梁试样|小磁座试样|传动后移试样|四板装配复核)\//.test(file));
 const editions = {
     source: ['工程源码', '编译镜像和部分旧模型只在本地完整联调包中提供。审查图纸不可直接下单。'],
     full: ['到货前联调包', '本包包含工程及电脑验证记录。审查图纸不可直接下单。'],
@@ -175,6 +189,7 @@ function render(edition) {
     let index = read('tools/prearrival.html.in');
     for (const [key,value] of Object.entries({
         ROOT:root, FIGURE:picture(), PARTS:rows, TILES:tiles.join('\n'), PAGES:content.join('\n'),
+        DATE:lite ? '2026.12.28' : '2026.12.29',
         VERSION:editions[edition][0], LIMIT:editions[edition][1],
     })) {
         const marker = '@@'+key+'@@';

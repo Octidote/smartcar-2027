@@ -56,7 +56,7 @@ enum BenchGuard {
     BENCH_ENCODER_INVALID = 1u << 7,
     BENCH_START_TIMEOUT = 1u << 8,
 #endif
-#if defined(RT1186_WHEEL_LOOP_BENCH)
+#if defined(RT1186_WHEEL_LOOP_BENCH) || (defined(RT1186_INTERLOCK_C) && defined(RT1186_POWERED_NAVIGATION))
     BENCH_WHEEL_LOOP_FAULT = 1u << 9,
 #endif
 #if defined(RT1186_POWERED_NAVIGATION) || defined(RT1186_INTERLOCK_C)
@@ -334,6 +334,7 @@ static void nav_apply_effort(uint32_t now)
             nav_neutral();
             return;
         }
+        rt1186_navigation_bench_arm_link();
 #endif
         nav_wake_ms = now;
     } else if (now - nav_wake_ms >= WHEEL_DRIVER_WAKE_MS) {
@@ -559,6 +560,13 @@ void SysTick_Handler(void)
         if (nav_gate_high && (RGPIO4->PDOR & (1u << RUN_REQ_PIN)) == 0u) {
             guard |= BENCH_NAV_OUTPUT_FAULT;
         }
+        const NavHeadStatus head = rt1186_navigation_bench_head_status(now);
+        if (head == NAV_HEAD_TRIPPED) {
+            guard |= BENCH_HEAD_LINK_LOST;
+        } else if (head == NAV_HEAD_WAIT && nav_gate_high) {
+            /* A new lamp can be acquired, but never coast on the old PWM. */
+            nav_neutral();
+        }
 #endif
         if (!motor_power_ready()) {
             guard |= BENCH_DRV_POWER_LOST;
@@ -604,7 +612,22 @@ void SysTick_Handler(void)
             RGPIO_PinWrite(RGPIO4, HEARTBEAT_PIN, (uint8_t)level);
 #if defined(RT1186_POWERED_NAVIGATION)
             if (!stop && guard == 0u) {
+#if defined(RT1186_INTERLOCK_C)
+                if (rt1186_navigation_bench_wheel_fault()) {
+                    /* wheel_fault is already in this tick's trace. Mirror it in
+                     * the persistent bench guard before applying any output. */
+                    nav_trip_guard |= BENCH_WHEEL_LOOP_FAULT;
+                    rt1186_bench.guard = nav_trip_guard;
+                    if (rt1186_bench.trip_guard == 0u) {
+                        rt1186_bench.trip_guard = nav_trip_guard;
+                    }
+                    nav_neutral();
+                } else if (head == NAV_HEAD_LOCKED) {
+                    nav_apply_effort(now);
+                }
+#else
                 nav_apply_effort(now);
+#endif
             }
 #endif
             control_cycles = DWT->CYCCNT - control_start;

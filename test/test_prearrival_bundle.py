@@ -1,5 +1,6 @@
 """Offline navigation and separation of the PCB2 bench copy from production originals."""
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -16,6 +17,34 @@ class FieldGuide(unittest.TestCase):
                              for name in package.LITE))
         self.assertTrue(all((ROOT / name).is_file() for name in package.LITE))
         self.assertEqual(sum(name.endswith('.html') for name in package.LITE), 8)
+
+    def test_engineering_documents(self):
+        text = (ROOT / package.GUIDE).read_text(encoding='utf-8')
+        for name in ('motor', 'guard', 'defense', 'state'):
+            self.assertIn(f'href="#doc-{name}"', text)
+            self.assertIn(f'id="template-doc-{name}"', text)
+        for file in ('工作记录/答辩准备/珠走玉盘设计答辩-实测前.pptx',
+                     '工作记录/答辩准备/珠走玉盘技术报告-实测前.docx',
+                     '工作记录/答辩准备/实测记录单.pdf', 'hardware/结构/电机配重与滚动核对.html'):
+            self.assertIn(file, package.extra_files())
+            self.assertNotIn(file, package.LITE)
+            self.assertIn(f'href="{file}"', text)
+            self.assertTrue((ROOT / file).is_file())
+
+    def test_unpowered_drive_fixtures(self):
+        guide = (ROOT / package.GUIDE).read_text(encoding="utf8")
+        folder = ROOT / "hardware/结构/传动后移试样"
+        files = set()
+        for page in ("README.md", "电机与配重.md"):
+            for rel in re.findall(r'\]\(([^)]+\.stl)\)', (folder / page).read_text(encoding="utf8")):
+                path = (folder / rel).resolve()
+                file = path.relative_to(ROOT).as_posix()
+                self.assertTrue(path.is_file(), file)
+                self.assertTrue(f'href="{file}"' in guide, file)
+                self.assertNotIn(file, package.LITE)
+                files.add(file)
+        self.assertGreaterEqual(len(files), 19)
+        self.assertTrue('电机配重与滚动核对.html#coast' in guide)
 
     def test_entry_actions(self):
         text = (ROOT / package.GUIDE).read_text(encoding='utf-8')

@@ -15,6 +15,12 @@ void rt1186_navigation_bench_note_bad_candidates(uint32_t bad_candidates);
 bool rt1186_navigation_bench_tick(const WheelEncoders *encoders, const TimedImu *imu,
                                   bool permit, bool stop, bool healthy, uint16_t guard, uint32_t now_ms);
 #if defined(RT1186_POWERED_NAVIGATION)
+#if defined(RT1186_INTERLOCK_C)
+typedef enum { NAV_HEAD_WAIT, NAV_HEAD_LOCKED, NAV_HEAD_TRIPPED } NavHeadStatus;
+void rt1186_navigation_bench_arm_link(void);
+bool rt1186_navigation_bench_wheel_fault(void);
+NavHeadStatus rt1186_navigation_bench_head_status(uint32_t now_ms);
+#endif
 bool rt1186_navigation_bench_gate_requested(void);
 void rt1186_navigation_bench_effort(float output[WHEEL_COUNT]);
 #endif

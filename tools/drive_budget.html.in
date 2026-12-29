@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>硅基彼岸 · 电机、配重与滚动核对</title>
+<style>
+:root{--night:#102f39;--muted:#46646a;--main:#06665b;--line:#ccdbd6;--bg:#f4f6f1;--warn:#91401b;--soft:#e2f1e9}
+*{box-sizing:border-box}body{margin:0;color:var(--night);font:16px/1.65 "Microsoft Yahei","PingFang SC",sans-serif;background:var(--bg);font-variant-numeric:tabular-nums}
+main,header>div,footer{max-width:1100px;margin:auto;padding:0 27px}header{background:var(--night);color:#fff;padding:31px 0 29px}
+.eyebrow{font-weight:700;letter-spacing:.09em;font-size:13px;color:#94e3c6}
+h1{font-weight:700;margin:7px 0;font-size:clamp(27px,4.7vw,43px);line-height:1.3}header p{color:#d6ebe8;max-width:790px;margin:10px 0 16px}
+a{color:var(--main);text-underline-offset:4px;text-decoration-thickness:1px}nav{display:flex;flex-wrap:wrap;gap:8px 25px}nav a{color:#bcf7e6}
+section{margin:32px 0;border-top:2px solid var(--night);padding-top:15px}h2{font-size:23px;line-height:1.4;margin:0 0 12px}h2 small{color:var(--main);padding-right:13px;font-size:18px}
+h3{font-size:18px;margin:16px 0 6px}p{margin:7px 0 11px}b,strong{font-weight:700}p,h2,h3,li,td,th{overflow-wrap:anywhere}li{margin-bottom:7px}
+.info,.warning{background:var(--soft);padding:12px 16px;border-left:4px solid var(--main);margin:16px 0}.warning{background:#fff0de;border-color:#bb561b;color:#753111}.note,small{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button,.file{display:inline-block;cursor:pointer;font:inherit;font-size:15px;line-height:1.5;background:#fff;color:var(--main);border:1px solid #86a8a0;border-radius:6px;padding:8px 13px}
+button.primary,button:hover,.file:hover{background:var(--main);color:white}button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid #db9d30;outline-offset:3px}
+label{display:block;font-size:14px;color:var(--muted)}input,select{display:block;width:100%;min-width:0;font:inherit;font-size:16px;background:white;color:var(--night);border:1px solid #a4bbb6;border-radius:5px;padding:8px;margin-top:4px}
+input:invalid{border-color:#c65b2d}input[type=checkbox]{display:inline-block;width:18px;height:18px;margin:0 7px 0 0;vertical-align:middle;accent-color:var(--main)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:10px 15px;margin:10px 0 16px}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 17px;margin:14px 0}
+.split{display:grid;grid-template-columns:1.12fr 1fr;gap:25px}.split>*{min-width:0}
+details{margin:10px 0}summary{cursor:pointer;color:var(--main);font-weight:600;padding:8px 0}summary:hover{color:var(--night)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin:15px 0}
+.stats>div{padding:16px 10px 18px 0}.stats b{display:block;font-size:clamp(20px,2vw,27px);color:var(--main);line-height:1.35}.stats span{display:block;font-size:14px;color:var(--muted)}
+.scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;background:#fff;width:100%;font-size:15px;text-align:right;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);font-weight:400}th{background:#e1e9e7;font-weight:bold}th:first-child,td:first-child{text-align:left}tr.best{background:var(--soft)}tr.best td{font-weight:700}
+.neg{color:var(--warn);font-weight:700}.caption{font-size:14px;color:var(--muted);margin-bottom:6px}svg{display:block;max-width:100%;height:auto}#chart{max-width:760px;margin:auto}
+#marks input{max-width:160px;min-width:89px}#marks td{padding:6px}#marks td:last-child{text-align:left;min-width:170px;max-width:260px;white-space:normal;font-size:14px}#marks input[type=checkbox]{min-width:0}
+#marks input[type=text]{min-width:118px}#status:empty,#io:empty{display:none}
+footer{padding-bottom:45px}.hidden,[hidden]{display:none!important}canvas{width:100%}
+@media(max-width:730px){main,header>div,footer{padding-left:16px;padding-right:16px}.four{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr;gap:0}.stats{grid-template-columns:1fr 1fr}.stats>div{padding:9px 5px 9px 0}section{margin:23px 0}h2{font-size:21px}.box{padding:10px 12px}}
+@media(max-width:480px){.form{grid-template-columns:1fr 1fr;gap:9px}#marks,#marks tbody,#marks td,#marks tr{display:block;width:100%;max-width:none}#marks thead{display:none}#marks tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid #92a6a1;padding-bottom:12px}#marks td{text-align:left;border:none;white-space:normal}#marks td:first-child,#marks td:nth-child(2),#marks td:last-child{grid-column:1/-1}#marks input:not([type=checkbox]){max-width:none}#marks td[data-t]:before{display:block;content:attr(data-t);font-size:13px;color:var(--muted)}}
+@media print{body{background:white;font-size:10pt}header{padding:6px 0;background:transparent;color:var(--night)}header p,.eyebrow{color:var(--night)}nav,.controls,button,.file,.screen{display:none}.box,.stats,figure,tr,svg{break-inside:avoid}h2,h3,summary{break-after:avoid}.scroll{overflow:visible}table{font-size:9pt;white-space:normal}th,td{padding:4px}#marks input{min-width:0;width:100%;font-size:9pt;padding:1px}#marks input[type=text]{min-width:0}#marks td:last-child{min-width:0}#marks td{padding:2px}#marks{table-layout:fixed}#marks th:last-child{width:25%}input{border:0;padding:0}}
+</style></head>
+<body>
+<header><div>
+<div class="eyebrow">温州大学　/　硅基彼岸　/　珠走玉盘</div>
+<h1>电机怎么选，钢片放多重</h1>
+<p>先借一只带编码器、无驱动器的 12 V 电机。核清图纸和实测负载后，再决定是否配第二只。当前按直径 240 mm、壁厚 2 mm、14° 双轮侧带传动试算。</p>
+<nav aria-label="页内导航"><a href="#weigh">配重</a><a href="#motor">转速与扭矩</a><a href="#climb">过灯</a><a href="#trip">限流</a><a href="#cash">询价</a><a href="#roll">滚动记录</a><a href="#save">保存与复现</a></nav>
+</div></header>
+<main>
+<div id="status" role="alert" class="warning"></div>
+<section id="weigh"><h2><small>01</small>先称重，再决定配重</h2>
+<p>没有实物时可以直接比较下列三组假设。页面默认使用厂家系列单重，其他质量沿用装配估重或队内假设。<b>全部结果仅供断电试配。</b></p>
+<p>切换示例会重置估重、线束和速度参数，保留报价和滚动记录，清空侧拍关联。</p>
+<div class="controls">
+<button type="button" data-demo="light" class="primary">厂家示例 · 每只 100 g</button><button type="button" data-demo="heavy">旧占位 · 每只 110 g</button><button type="button" data-demo="hard">起停 ±0.20 m/s²</button>
+</div>
+<div class="form four" id="common"></div>
+<details><summary>修改电池、外头、线材和小件的估重</summary>
+<div class="form" id="mass"></div><p class="note">线材按每一芯的克重与走线长度相乘。电池自带线已计入电池。后部包括保险座、XT30 与分线点，传动件包括带轮和皮带。三组都只填原估重缺失的那部分。若输入不同重量的左右电机，程序会显示横向重心，但仍按左右均载计算轮压。</p>
+<div id="loom" class="note"></div></details>
+<div id="answers">
+<div id="choice" class="info"></div>
+<div class="stats" id="stats"></div>
+<div class="box"><h3>哪档最容易出现接触点卸载</h3>
+<div class="caption">图中显示三种磁场和起停组合下，所有接触点中的最低反力。降到 0 N 或以下时，接触模型已失效。</div>
+<div id="chart"></div></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>后档厚度</th><th>钢 / g</th><th>垫 / g</th><th>每轮最低 / N</th><th>后珠最低 / N</th><th>头部最低 / N</th><th>所需摩擦系数</th><th>扰动后最低 / N</th></tr></thead><tbody id="support"></tbody></table></div>
+<p id="cg" class="note"></p><p id="center" class="note"></p>
+<details><summary>数据怎么来的，哪些情况不能用</summary>
+<p>同一配置计算三组磁力曲线、加速度正负及零值、滚阻正负及零值。加速度与阻力取相反方向可覆盖制动。再分别把三类线材克重一起乘 0.8 或 1.2，把后部小件增减 5 g，下限取零。对每档取这些样例的最低支承力，排除有卸载、俯仰超过 30° 或无解的档位。离最高值 0.02 N 以内先试钢片较轻的。此处阈值仅为队内比较方法。</p>
+<p>中档与后档各扫 0–23 mm，只有后档 16、18、20 mm 有这次的垫块模型，后档 23 mm 沿用满槽。其他档位的垫重用近似值，只作敏感性对照。没有计入冲击、转弯侧向滑动、磁铁对钢片吸力、真实线长与磨损。局部低压、过高摩擦需求、左右不平衡都需要另测。</p>
+<p>钢片按 24 × 22 mm、密度 7.85 g/cm³，底面 Z = −96.3 mm。支架与试配垫按实心 1.27 g/cm³。手推前核实两条约束带和锁止，不能让散片进入球壳。磁铁先换等重假块。若测得整车质心，改用<a href="磁力与轮压.html">称重与支承检查</a>及<a href="手推与抓地.html">抓地实测</a>。</p>
+<p id="matrix"></p></details>
+</div>
+</section>
+<section id="motor"><h2><small>02</small>先看能否带载，再问转速</h2>
+<p>按 45 mm 轮、16 齿带 20 齿、效率假设 0.80 比较。下表的转速都指减速箱输出轴。速度和转弯参数是独立的比较点，写入这里不会改动固件。</p>
+<details><summary>怎样由车速换算轴速</summary>
+<p>暂按直行无滑移且车架不俯仰估算。轮壳接触点离中面 36 mm，滚动半径为 √(118² − 36²) ≈ 112.374 mm。每米地面路程，轮缘只滚过约 112.374 / 120 米。输出轴转速为 60 × 车速 × (112.374 / 120) × (20 / 16) ÷ (π × 0.045)，车速单位为 m/s。</p>
+<p>每叠加 1 rad/s 转向，按切向投影每侧增减约 18.79 rpm。沿轴滑移和车架姿态会改变结果。转速差为折算负载点减去对照工况，两者都不能直接写入固件。</p></details>
+<p>优先询问 1285、21.3∶1、12 V、带 A/B 编码器且不含驱动器的版本。先看 0.18 和 0.30 m/s 两个台架比较点。厂家转速允许 ±10%，折算列取额定值 × 0.90 × min(电压 / 12, 1)。这是敏感性算法，不能据此认定轻载上限或最低可用转速。超过 12 V 的工况须单独核实。堵转电流只作风险提示。</p>
+<div class="form" id="operating"></div>
+<div id="rpmBox"><div class="stats" id="rpm"></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>新永泰 JGA25-370</th><th>空载 rpm</th><th>额定 rpm</th><th>额定 mN·m</th><th>额定 / 堵转 A</th><th>折算 rpm</th><th>直走余量</th><th>外轮余量</th></tr></thead><tbody id="speeds"></tbody></table></div>
+<p class="note" id="margin"></p><p id="torque" class="warning"></p>
+<h3 id="climb">上坡时，轮子还压得住球壳吗？</h3>
+<p>按同一套质量和滚阻假设，比较平地与匀速直线上坡。表中只算上坡，不叠加起停。负值表示这一组接触状态无法维持，实际也可能提前打滑。空白档位、无解或接触异常都不能用来选动力。</p>
+<div class="info" id="slopeNote"></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>对照</th><th>坡角 / °</th><th>每轮最低 / N</th><th>后珠最低 / N</th><th>所需轮壳摩擦系数</th><th>每侧轴 / mN·m</th><th>判断</th></tr></thead><tbody id="slopeRows"></tbody></table></div>
+<p>借到同尺寸球壳、灯罩后，用<a href="过灯侧拍.html">手机侧拍</a>，在该页保存三轮取点进度。只用于沿灯心直行、同一壳体和地面。这里会重算含误差的坡角，质量和滚阻仍用本页输入。偏心绕行、变形、冲击或高速过灯超出适用范围。</p>
+<label><input id="matched" type="checkbox"> 已核对同一 240 × 2 mm 球壳、灯罩、地面及沿灯心的路径</label>
+<div class="controls"><button type="button" id="pathOpen">从取点 JSON 重算</button><input id="pathFile" type="file" accept=".json" hidden><button type="button" id="pathClear">移除侧拍记录</button></div>
+<p id="pathLabel" class="note" role="status"></p>
+<h3 id="coast">撤掉驱动力后，惯性能把球送到哪里？</h3>
+<p>假设断动力时还在平地，球正对灯心。把最后一次实际撤掉输出的位置分别放在理想上坡起点，以及距离上坡起点还有 100 mm 的平地上。两组从同一速度开始，比较滚阻和抬升消耗。不把光电失锁点等同于撤掉输出的位置。</p>
+<p id="coastBase" class="info"></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>速度 m/s</th><th>平地余程 mm</th><th>起始动能 mJ</th><th>至顶能量差 mJ</th><th>模型结果</th><th>已抬升 mm</th><th>离灯心 mm</th></tr></thead><tbody id="coastRows"></tbody></table></div>
+<p class="note">离灯心按水平距离计。负差表示在本算例中到顶前已经耗尽，正差只表示账面有余。模型到灯心即停算，不能推断灭灯位置、实车滑行距离或能否越灯。请勿据此加速撞灯或延后保护。</p>
+<div id="coastFootage" hidden>
+<h4>侧拍取点需要多少能量？</h4>
+<p>各轮从录像的第一个平地点开始。左列只算取点能确认的最小抬升功。右列用含误差的抬升和累计折线长度，按当前滚阻逐点计算，取其中的最大值。起点与上表不同。此处不估计帧间起伏和滑行终点。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>试次编号</th><th>最少抬升功 mJ</th><th>含误差和滚阻 mJ</th><th>最大值所在取点</th></tr></thead><tbody id="coastClips"></tbody></table></div>
+</div>
+<details><summary>计算假设和应当保存的证据</summary>
+<p>底径 260 mm、高 15 mm 的理想球冠，球心从平地相切位置开始沿圆弧上升。动能按整车平动和均匀球壳转动计算，内车和外头相对球心不俯仰。抬升功为整车重量乘以高度差，滚阻功为恒定阻力乘以球心走过的路程。忽略电机和轮系转动、反拖、颠簸、碰撞、滑移与变形，实际值可能高也可能低。</p>
+<p>等有条件后，同步保存最后锁定、实际撤输出、球心抬升、灯端熄灭和最终停下的原始证据。先用断电手推确认路径，<a href="../PCB/PCB2-单路透光打样/压灯距离记录.html">灭灯反馈另记</a>。单路 D1 不能确认整车锁定。</p></details>
+</div>
+<h3 id="trip">这只电机能靠现在的限流保护吗？</h3>
+<p class="warning">当前 PCB3 的 R408、R410 为 3.3 kΩ，估算限流约 2.22 A，高于首选型号在 12 V 标出的 1.5 A 堵转电流。原配置不能靠限流保护这台电机。不要接动力或做堵转试验。核对<a href="../PCB/双路电机功率板.md">限流计算</a>和<a href="传动后移试样/电机与配重.md">借样条件</a>。</p>
+<p>先留空，只看四档静态估算。后续用独立的电机资料和经核实的试验记录填表。所需峰值要计入测量误差。允许上限须按电机、驱动与供电共同限制，另扣除瞬态过冲。不要用堵转电流充当上限。</p>
+<div class="form"><label>起转与带载所需峰值上界 / A<input type="text" maxlength="24" id="peakAmp" inputmode="decimal" placeholder="待测"></label>
+<label>允许的静态斩波上限 / A<input type="text" maxlength="24" id="maxAmp" inputmode="decimal" placeholder="待核实"></label></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>电阻</th><th>名义 / A</th><th>静态范围 / A</th><th>起转余量 / A</th><th>上限余量 / A</th><th>对照</th></tr></thead><tbody id="tripRows"></tbody></table></div>
+<p id="tripNote" class="note" role="status"></p>
+<details><summary>估算假设和可以共用的备料</summary>
+<p>用 3.234–3.366 V 参考电压、1% 电阻和 450 µA/A 电流镜比例，0.4–4 A 区间按 ±7.5% 估计镜像误差。起转余量是门槛下界减所需峰值，须大于零。上限余量是允许上限减门槛上界，须大于或等于零。用未取整值比较。实际参考电压超出范围后改用项目脚本复算。<a href="https://www.ti.com/lit/ds/symlink/drv8874.pdf#page=6">TI 电气特性</a></p>
+<p>原版 PCB2 的 R1 与 C 版 PCB3 的 R412、R413、R416、R417 共用 C98220。若以后有依据选 10 kΩ 作台架对照，先找同封装多余料，别拆在用件。原 R408、R410 仍是 3.3 kΩ。不会更改物料表。只有记录和选型通过复核后，才考虑台架验证。</p></details>
+<details><summary>为什么带轮和编码器插头要先试装</summary>
+<p>从安装端面量到轴尖，同时量凸台高度、可用圆轴与 D 面。厂家照片标 12 mm，图纸显示出轴约 10 mm、定位凸台约 2.38 mm。先向卖家确认具体基准和可发规格。按 Ø7 凸台和当前带轮，轴向只余 0.37 mm。两端各扣 0.10 mm 后约余 0.17 mm。定位孔余量、起子通道和两只 M3 螺钉允许深度须另核。</p>
+<p>模拟尾插头朝远离轮心的一端出线，假定前 9 mm 线段距理想壳约 31 mm。反向约 3.8 mm。实际插头与弯曲半径未定。需重排六芯引线，不能照旧线表剪。查看<a href="传动后移试样/README.md">装配手册</a>和<a href="装配透视.html#drive">三维模型</a>。</p>
+</details></section>
+<section id="cash"><h2><small>03</small>只算电机，不混入 PCB2 费用</h2>
+<p>首选型号还没有可核实的小批量报价。另一款千水星 25GA 标价 48 元，按两只算约 96 元，规格价、运费和带载能力待核。此价格不能直接套在新永泰上。旧预留 50–90 元对应首只。下面另用两只含运 90 元作节省开支的例子，可自行改。默认同单单价不变，分单第二只按相同单价估算，快递另计。</p>
+<div class="form four" id="quoteFields">
+<label>同款单价 / 元<input id="price" inputmode="decimal" placeholder="等询价"></label>
+<label>第一单运费 / 元<input id="first" inputmode="decimal" placeholder="需填写"></label>
+<label>第二单运费 / 元<input id="second" inputmode="decimal" placeholder="分开买时填写"></label>
+<label>两只含运目标 / 元<input id="ceiling" inputmode="decimal" value="90"></label></div>
+<div id="priceResult" class="info" aria-live="polite"></div>
+<details><summary>展开询价稿，核对后自行联系</summary>
+<p>您好，想先借测或询一只 JGA25-370-1285、12 V、21.3∶1，双相 A/B 编码器，不带驱动或控制器。请确认具体型号、实际重量、额定带载转速和连续扭矩，是否提供 9–12 V 下转速、电流与扭矩数据，能否承受皮带径向载荷。请发安装端面到轴尖和尾插的尺寸图、凸台和 D 面尺寸、两安装孔位置及螺纹允许深度。还想确认编码器供电、输出电平、上拉方式、针序和每圈脉冲定义。单只和两只分别多少钱，发温州运费多少，能否配同批次？</p>
+</details>
+<p class="note">在 PCB2 首测前不用买电机。按原版已下单裸板做一条直射通道，借到三件阻容可只缺 D1。<a href="../BOM/PCB2单路与球壳透光核价.html">按库存核价</a> · <a href="../PCB/断线联锁修订/C版四板分步缺料.html">另算 C 版板载元件</a></p>
+</section>
+<section id="roll"><h2><small>04</small>拍清轮子沿内壁滚动</h2>
+<p>按 12 月 29 日官方答疑第 76、77 条，把“可拆开”和“工作时会相对滚动”分开查。先断电，用等重假块。给轮毂侧面、车架和球壳外面做三种临时标记。只录直行、慢推、没有转向和卡滞的片段。实车运动后仍要补录实际运行状态。</p>
+<details><summary>手机摆位、角度符号和读数误差</summary>
+<ol>
+<li>球壳和车架在侧视平面量角。每个轮子尽量正对轮轴读数，标记放在轮毂上。只有一部手机时，每次只录一侧，另一轮角留空，换边再录。两侧分次录制可分别保存文件。双侧同一行须使用同步画面，不能拼接不同次推行。</li>
+<li>每行记录同一片段的相对转角。球壳相对车架的角等于球壳角变化减车架俯仰变化，轮子也相对车架测量。跨过 0° 时展开角度，用完整圈数补回 360°。令球向前、两轮驱动向前都记正，反推都记负。从左右两侧看，同一次前推在画面中的旋向相反。</li>
+<li>误差列填每个时刻的<b>相对角</b>最大读数误差，须包括车架基准和视差。单段理论轮角为相对壳角 × 112.374 / 22.5，比较带宽为 2 × 误差 × (1 + 112.374 / 22.5)。例如壳转 20° 时各轮约 99.89°。前提是轮径、姿态和轮压与样例一致。</li>
+<li>分别看轮毂持续转动、壳面标记经过接触区、接触区没有固定粘连。轮胎接触处瞬间无滑动是正常情况。滚动不要求故意打滑，角度吻合也不能证明能过检。原视频、失败片段和实物近照都要留存。</li>
+</ol></details>
+<div class="scroll" tabindex="0"><table id="marks"><thead><tr><th>方向</th><th>视频编号 / 时间段</th><th>壳角 °</th><th>左轮 °</th><th>右轮 °</th><th>误差 ±°</th><th>目视滚动</th><th>核对意见</th></tr></thead><tbody id="motion"></tbody></table></div>
+<p id="records" class="info"></p>
+<p class="note">每个方向预留三行是本队的复测办法。官方未规定这里的样本数或角度阈值。<a href="球壳与自由运动.html">同时检查壳内能否自由运动</a></p>
+</section>
+<section id="save"><h2><small>05</small>保存这组估重和视频记录</h2>
+<div class="controls"><button class="primary" id="export">保存 JSON</button><button id="importButton">读取 JSON</button><input type="file" id="importFile" accept=".json" hidden><button id="csv">导出滚动 CSV</button><button id="paper">打印当前表</button></div>
+<p id="io" role="status"></p><p class="note">记录留在本页，关闭前请保存。JSON 保存估重、报价、限流对照和轮壳读数。侧拍原文件单独保留，重开后需重新载入。CSV 只导出滚动读数与核对意见。网页不会连接电机，也不会上传文件。</p>
+</section>
+</main>
+<footer>
+<b>资料和核对日期</b>　2026 年 12 月 29 日<br>
+<a href="https://blog.csdn.net/zhuoqingjoking97298/article/details/171081574">官方答疑 26、71、76、77</a> · <a href="https://www.xytmotors.com/zh_cn/bianmaqi/153.html">新永泰规格表</a> · <a href="https://www.xytmotors.com/web/userfiles/product/bianmaqi/JGA25_370/7.png">外形图</a> · <a href="https://www.qianshuixing.com/goods.php?id=1082">千水星参考价</a> · <a href="https://www.ti.com/lit/ds/symlink/drv8874.pdf#page=11">TI 驱动真值表</a>
+</footer>
+<script>const INPUTS=@@INPUTS@@;</script>
+<script>@@GEOM@@</script><script>@@LAMP@@</script>
+<script>@@BALANCE@@</script><script>@@DRIVE@@</script><script>@@LIB@@</script>
+<script>@@UI@@</script></body></html>

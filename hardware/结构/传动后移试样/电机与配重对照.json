@@ -1,0 +1,1858 @@
+{
+  "physical_validation": false,
+  "static_trip_estimates": {
+    "vref_range_v": [
+      3.234,
+      3.366
+    ],
+    "resistor_tolerance_pct": 1,
+    "sense_error_fraction": 0.075,
+    "candidates": [
+      {
+        "resistor_ohm": 3300,
+        "nominal_trip_a": 2.222222,
+        "static_trip_range_a": [
+          2.005782,
+          2.475202
+        ],
+        "ipropi_resistor_power_upper_w": 0.003468
+      },
+      {
+        "resistor_ohm": 6800,
+        "nominal_trip_a": 1.078431,
+        "static_trip_range_a": [
+          0.973394,
+          1.201201
+        ],
+        "ipropi_resistor_power_upper_w": 0.001683
+      },
+      {
+        "resistor_ohm": 8200,
+        "nominal_trip_a": 0.894309,
+        "static_trip_range_a": [
+          0.807205,
+          0.996118
+        ],
+        "ipropi_resistor_power_upper_w": 0.001396
+      },
+      {
+        "resistor_ohm": 10000,
+        "nominal_trip_a": 0.733333,
+        "static_trip_range_a": [
+          0.661908,
+          0.816817
+        ],
+        "ipropi_resistor_power_upper_w": 0.001144
+      }
+    ]
+  },
+  "scenario": "直走起停，三组磁场、三档加速度和三档有符号滚阻对照。数值是估算，不能作为动力放行。",
+  "nominal": {
+    "left": 100,
+    "right": 100,
+    "battery": 80,
+    "head": 80.063919,
+    "shell": 427.095751,
+    "feed": 9,
+    "logic": 3,
+    "control": 1.8,
+    "slack": 15,
+    "extra": 0,
+    "x": -15,
+    "z": 0,
+    "rearKit": 20,
+    "beltKit": 20,
+    "plugs": 8,
+    "drag": 0.05,
+    "acc": 0.1,
+    "cap": 0.6,
+    "voltage": 11.1,
+    "velocity": 0.5,
+    "yaw": 1.8
+  },
+  "metres": {
+    "feed": {
+      "m": 1.45282,
+      "at": [
+        20.754973,
+        3.980661,
+        -0.171297
+      ]
+    },
+    "logic": {
+      "m": 2.33903,
+      "at": [
+        6.05767,
+        -1.361448,
+        3.514324
+      ]
+    },
+    "control": {
+      "m": 1.68149,
+      "at": [
+        25.190801,
+        -12.383251,
+        0.794031
+      ]
+    }
+  },
+  "angle": 14,
+  "drive": {
+    "sha256": "619df7de93b85e030be85a1200d199b500c725546cf93552b37cbc4d164876c8",
+    "axis": {
+      "side": 1,
+      "n": [
+        0.169492,
+        0.305085,
+        -0.937121
+      ],
+      "f": [
+        0.984035,
+        0,
+        0.177977
+      ],
+      "shaft": [
+        -0.054298,
+        0.952325,
+        0.300214
+      ],
+      "hub": [
+        16.245763,
+        29.242373,
+        -89.823056
+      ],
+      "straight_axial_mm_per_m": 0,
+      "forward_lever_mm": 112.374374,
+      "spin_lever_mm": -35.42525,
+      "spin_axial_mm_per_rad": 21.001229
+    },
+    "outer": 120,
+    "inner": 118,
+    "shell_g": 427.095751,
+    "cap_sine": 0.207254
+  },
+  "shaft": {
+    "shell_pivot_mNm": 303.473677,
+    "combined_gravity_bound_mNm": 217.931845,
+    "each_shaft_mNm": 30.381294,
+    "required_rpm": {
+      "straight": 248.401905,
+      "turn": 33.828622,
+      "fast": 282.230527,
+      "slow": 214.573283
+    },
+    "estimates": [
+      {
+        "name": "1285 · 21.3∶1",
+        "free": 399,
+        "rated": 280,
+        "kgcm": 0.67,
+        "amps": 0.33,
+        "stall": 1.5,
+        "box": 19,
+        "torque": 65.704555,
+        "low12": 252,
+        "lower": 233.1,
+        "straight": -15.301905,
+        "turn": -49.130527,
+        "atCruise": 84.058857,
+        "atCross": 143.675314
+      },
+      {
+        "name": "1260 · 21.3∶1",
+        "free": 280,
+        "rated": 220,
+        "kgcm": 0.5,
+        "amps": 0.45,
+        "stall": 1.3,
+        "box": 19,
+        "torque": 49.03325,
+        "low12": 198,
+        "lower": 183.15,
+        "straight": -65.251905,
+        "turn": -99.080527,
+        "atCruise": 34.108857,
+        "atCross": 93.725314
+      },
+      {
+        "name": "1285 · 35∶1",
+        "free": 242,
+        "rated": 175,
+        "kgcm": 1.1,
+        "amps": 0.33,
+        "stall": 1.5,
+        "box": 21,
+        "torque": 107.87315,
+        "low12": 157.5,
+        "lower": 145.6875,
+        "straight": -102.714405,
+        "turn": -136.543027,
+        "atCruise": -3.353643,
+        "atCross": 56.262814
+      }
+    ]
+  },
+  "ideal_coast": {
+    "entry_mm": 143.178211,
+    "arc_mm": 144.223567,
+    "lift_work_mJ": 183.032155,
+    "arc_drag_mJ": 7.211178,
+    "mass_kg": 1.244272,
+    "shell_equivalent_kg": 0.280038,
+    "rows": [
+      {
+        "speed_mps": 0.18,
+        "flat_mm": 0,
+        "initial_mJ": 24.693824,
+        "at_crest_margin_mJ": -165.54951,
+        "phase": "slope",
+        "remaining_mm": 133.474778,
+        "rise_mm": 1.983145
+      },
+      {
+        "speed_mps": 0.18,
+        "flat_mm": 100,
+        "initial_mJ": 24.693824,
+        "at_crest_margin_mJ": -170.54951,
+        "phase": "slope",
+        "remaining_mm": 135.496839,
+        "rise_mm": 1.581828
+      },
+      {
+        "speed_mps": 0.3,
+        "flat_mm": 0,
+        "initial_mJ": 68.593954,
+        "at_crest_margin_mJ": -121.649379,
+        "phase": "slope",
+        "remaining_mm": 114.170629,
+        "rise_mm": 5.500478
+      },
+      {
+        "speed_mps": 0.3,
+        "flat_mm": 100,
+        "initial_mJ": 68.593954,
+        "at_crest_margin_mJ": -126.649379,
+        "phase": "slope",
+        "remaining_mm": 116.532271,
+        "rise_mm": 5.100528
+      },
+      {
+        "speed_mps": 0.5,
+        "flat_mm": 0,
+        "initial_mJ": 190.538762,
+        "at_crest_margin_mJ": 0.295428,
+        "phase": "crest",
+        "remaining_mm": 0,
+        "rise_mm": 15
+      },
+      {
+        "speed_mps": 0.5,
+        "flat_mm": 100,
+        "initial_mJ": 190.538762,
+        "at_crest_margin_mJ": -4.704572,
+        "phase": "slope",
+        "remaining_mm": 20.420255,
+        "rise_mm": 14.698134
+      }
+    ],
+    "tracks": []
+  },
+  "steady_climb": [
+    {
+      "station": "rear",
+      "h": 16,
+      "first_flag_grid_deg": 2,
+      "examples": [
+        {
+          "degrees": 1,
+          "wheel": 0.666111,
+          "rear": 3.455461,
+          "reason": "还须实测抓地",
+          "torque": 31.236433,
+          "mu": 0.20865,
+          "gear": 3.127135
+        },
+        {
+          "degrees": 1.9,
+          "wheel": 0.033619,
+          "rear": 4.540034,
+          "reason": "还须实测抓地",
+          "torque": 53.942869,
+          "mu": 7.139218,
+          "gear": 5.400317
+        },
+        {
+          "degrees": 2,
+          "wheel": -0.038401,
+          "rear": 4.658333,
+          "reason": "驱动轮卸载",
+          "torque": 56.465179,
+          "mu": null,
+          "gear": 5.65283
+        },
+        {
+          "degrees": 11.961498,
+          "wheel": null,
+          "rear": null,
+          "reason": "缺近中线解",
+          "torque": 305.692793,
+          "mu": null,
+          "gear": 30.603453
+        }
+      ]
+    },
+    {
+      "station": "rear",
+      "h": 18,
+      "first_flag_grid_deg": 2,
+      "examples": [
+        {
+          "degrees": 1,
+          "wheel": 0.671598,
+          "rear": 3.524236,
+          "reason": "还须实测抓地",
+          "torque": 31.395623,
+          "mu": 0.208,
+          "gear": 3.143072
+        },
+        {
+          "degrees": 1.9,
+          "wheel": 0.051244,
+          "rear": 4.585165,
+          "reason": "还须实测抓地",
+          "torque": 54.24529,
+          "mu": 4.710023,
+          "gear": 5.430593
+        },
+        {
+          "degrees": 2,
+          "wheel": -0.019337,
+          "rear": 4.700862,
+          "reason": "驱动轮卸载",
+          "torque": 56.78351,
+          "mu": null,
+          "gear": 5.684699
+        },
+        {
+          "degrees": 11.961498,
+          "wheel": null,
+          "rear": null,
+          "reason": "缺近中线解",
+          "torque": 307.583235,
+          "mu": null,
+          "gear": 30.792709
+        }
+      ]
+    },
+    {
+      "station": "rear",
+      "h": 20,
+      "first_flag_grid_deg": 2,
+      "examples": [
+        {
+          "degrees": 1,
+          "wheel": 0.67663,
+          "rear": 3.593849,
+          "reason": "还须实测抓地",
+          "torque": 31.554812,
+          "mu": 0.207499,
+          "gear": 3.159009
+        },
+        {
+          "degrees": 1.9,
+          "wheel": 0.067099,
+          "rear": 4.633451,
+          "reason": "还须实测抓地",
+          "torque": 54.54771,
+          "mu": 3.617132,
+          "gear": 5.460869
+        },
+        {
+          "degrees": 2,
+          "wheel": -0.002199,
+          "rear": 4.746801,
+          "reason": "驱动轮卸载",
+          "torque": 57.101841,
+          "mu": null,
+          "gear": 5.716568
+        },
+        {
+          "degrees": 11.961498,
+          "wheel": null,
+          "rear": null,
+          "reason": "缺近中线解",
+          "torque": 309.473677,
+          "mu": null,
+          "gear": 30.981964
+        }
+      ]
+    },
+    {
+      "station": "rear",
+      "h": 23,
+      "first_flag_grid_deg": 2.1,
+      "examples": [
+        {
+          "degrees": 1,
+          "wheel": 0.683013,
+          "rear": 3.695761,
+          "reason": "还须实测抓地",
+          "torque": 31.784279,
+          "mu": 0.207055,
+          "gear": 3.181981
+        },
+        {
+          "degrees": 1.9,
+          "wheel": 0.087034,
+          "rear": 4.708256,
+          "reason": "还须实测抓地",
+          "torque": 54.983639,
+          "mu": 2.810899,
+          "gear": 5.504511
+        },
+        {
+          "degrees": 2,
+          "wheel": 0.019347,
+          "rear": 4.818627,
+          "reason": "还须实测抓地",
+          "torque": 57.560704,
+          "mu": 13.237754,
+          "gear": 5.762505
+        },
+        {
+          "degrees": 11.961498,
+          "wheel": null,
+          "rear": null,
+          "reason": "缺近中线解",
+          "torque": 312.198683,
+          "mu": null,
+          "gear": 31.25477
+        }
+      ]
+    },
+    {
+      "station": "center",
+      "h": 23,
+      "first_flag_grid_deg": 2.4,
+      "examples": [
+        {
+          "degrees": 1,
+          "wheel": 0.87563,
+          "rear": 3.330473,
+          "reason": "还须实测抓地",
+          "torque": 31.784279,
+          "mu": 0.161508,
+          "gear": 3.181981
+        },
+        {
+          "degrees": 1.9,
+          "wheel": 0.281091,
+          "rear": 4.360322,
+          "reason": "还须实测抓地",
+          "torque": 54.983639,
+          "mu": 0.870342,
+          "gear": 5.504511
+        },
+        {
+          "degrees": 2,
+          "wheel": 0.213433,
+          "rear": 4.472907,
+          "reason": "还须实测抓地",
+          "torque": 57.560704,
+          "mu": 1.199962,
+          "gear": 5.762505
+        },
+        {
+          "degrees": 11.961498,
+          "wheel": null,
+          "rear": null,
+          "reason": "缺近中线解",
+          "torque": 312.198683,
+          "mu": null,
+          "gear": 31.25477
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "厂家系列单重",
+      "patch": {},
+      "all_sizes": [
+        "rear",
+        16
+      ],
+      "fixture_mm": 16,
+      "with_spread_mm": 20,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.950225,
+            -0.04205,
+            -39.659344
+          ],
+          "total_g": 1159.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 0.847637,
+          "rear": -0.882101,
+          "head": 0.689527,
+          "lo": -0.882101,
+          "mu": null,
+          "gear": 2.330065,
+          "pitch": 10.728373
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            -0.934897,
+            -0.038014,
+            -44.285558
+          ],
+          "total_g": 1228.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.375061,
+          "reasons": [],
+          "wheel": 0.859179,
+          "rear": 0.677299,
+          "head": 0.676505,
+          "lo": 0.676505,
+          "mu": 0.124836,
+          "gear": 2.413265,
+          "pitch": 8.61834
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -1.124138,
+            -0.03761,
+            -44.65766
+          ],
+          "total_g": 1236.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.5141,
+          "reasons": [],
+          "wheel": 0.861704,
+          "rear": 0.809559,
+          "head": 0.67525,
+          "lo": 0.67525,
+          "mu": 0.12495,
+          "gear": 2.422576,
+          "pitch": 8.767256
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -1.309399,
+            -0.037215,
+            -45.000906
+          ],
+          "total_g": 1244.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.647392,
+          "reasons": [],
+          "wheel": 0.864128,
+          "rear": 0.936656,
+          "head": 0.673999,
+          "lo": 0.673999,
+          "mu": 0.125079,
+          "gear": 2.431888,
+          "pitch": 8.91432
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -1.569736,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.662918,
+          "reasons": [],
+          "wheel": 0.867305,
+          "rear": 1.112019,
+          "head": 0.672211,
+          "lo": 0.672211,
+          "mu": 0.125308,
+          "gear": 2.44531,
+          "pitch": 9.124129
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.720833,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.438948,
+          "reasons": [],
+          "wheel": 1.059006,
+          "rear": 0.72251,
+          "head": 0.685639,
+          "lo": 0.685639,
+          "mu": 0.102625,
+          "gear": 2.44531,
+          "pitch": 7.521909
+        }
+      ]
+    },
+    {
+      "name": "原模型电机",
+      "patch": {
+        "left": 110,
+        "right": 110
+      },
+      "all_sizes": [
+        "rear",
+        19
+      ],
+      "fixture_mm": 20,
+      "with_spread_mm": 23,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            1.417171,
+            -0.040799,
+            -39.520227
+          ],
+          "total_g": 1179.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 1.06841,
+          "rear": -1.063822,
+          "head": 0.701724,
+          "lo": -1.063822,
+          "mu": null,
+          "gear": 2.354092,
+          "pitch": 11.546397
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            -0.460718,
+            -0.036989,
+            -44.034671
+          ],
+          "total_g": 1248.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.217908,
+          "reasons": [],
+          "wheel": 1.045456,
+          "rear": 0.518261,
+          "head": 0.68594,
+          "lo": 0.518261,
+          "mu": 0.103614,
+          "gear": 2.437291,
+          "pitch": 7.485169
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -0.649813,
+            -0.036607,
+            -44.399437
+          ],
+          "total_g": 1256.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.35933,
+          "reasons": [],
+          "wheel": 1.045561,
+          "rear": 0.653265,
+          "head": 0.684487,
+          "lo": 0.653265,
+          "mu": 0.104,
+          "gear": 2.446603,
+          "pitch": 7.662257
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -0.835036,
+            -0.036232,
+            -44.736259
+          ],
+          "total_g": 1264.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.49496,
+          "reasons": [],
+          "wheel": 1.045771,
+          "rear": 0.783016,
+          "head": 0.683053,
+          "lo": 0.683053,
+          "mu": 0.104374,
+          "gear": 2.455915,
+          "pitch": 7.835252
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -1.095495,
+            -0.035705,
+            -45.173993
+          ],
+          "total_g": 1275.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.672152,
+          "reasons": [],
+          "wheel": 1.046084,
+          "rear": 0.96198,
+          "head": 0.681029,
+          "lo": 0.681029,
+          "mu": 0.104913,
+          "gear": 2.469337,
+          "pitch": 8.078904
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.26869,
+            -0.035705,
+            -45.173993
+          ],
+          "total_g": 1275.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.292721,
+          "reasons": [],
+          "wheel": 1.23634,
+          "rear": 0.575064,
+          "head": 0.693776,
+          "lo": 0.575064,
+          "mu": 0.088769,
+          "gear": 2.469337,
+          "pitch": 6.520129
+        }
+      ]
+    },
+    {
+      "name": "滚阻翻倍",
+      "patch": {
+        "drag": 0.1
+      },
+      "all_sizes": [
+        "rear",
+        20
+      ],
+      "fixture_mm": 20,
+      "with_spread_mm": 23,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.950225,
+            -0.04205,
+            -39.659344
+          ],
+          "total_g": 1159.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 0.625389,
+          "rear": -1.31618,
+          "head": 0.668821,
+          "lo": -1.31618,
+          "mu": null,
+          "gear": 2.930736,
+          "pitch": 13.200404
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            -0.934897,
+            -0.038014,
+            -44.285558
+          ],
+          "total_g": 1228.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.0599,
+          "reasons": [],
+          "wheel": 0.697022,
+          "rear": 0.365151,
+          "head": 0.661667,
+          "lo": 0.365151,
+          "mu": 0.192178,
+          "gear": 3.013935,
+          "pitch": 10.341994
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -1.124138,
+            -0.03761,
+            -44.65766
+          ],
+          "total_g": 1236.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.207287,
+          "reasons": [],
+          "wheel": 0.703508,
+          "rear": 0.505754,
+          "head": 0.660812,
+          "lo": 0.505754,
+          "mu": 0.190995,
+          "gear": 3.023247,
+          "pitch": 10.43952
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -1.309399,
+            -0.037215,
+            -45.000906
+          ],
+          "total_g": 1244.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.348233,
+          "reasons": [],
+          "wheel": 0.709521,
+          "rear": 0.640485,
+          "head": 0.659931,
+          "lo": 0.640485,
+          "mu": 0.18996,
+          "gear": 3.032558,
+          "pitch": 10.539316
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -1.569736,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.541529,
+          "reasons": [],
+          "wheel": 0.717306,
+          "rear": 0.825708,
+          "head": 0.658621,
+          "lo": 0.658621,
+          "mu": 0.18873,
+          "gear": 3.045981,
+          "pitch": 10.68739
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.720833,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.148991,
+          "reasons": [],
+          "wheel": 0.909789,
+          "rear": 0.435088,
+          "head": 0.672524,
+          "lo": 0.435088,
+          "mu": 0.1488,
+          "gear": 3.045981,
+          "pitch": 9.087406
+        }
+      ]
+    },
+    {
+      "name": "后部减轻",
+      "patch": {
+        "rearKit": 10
+      },
+      "all_sizes": [
+        "rear",
+        23
+      ],
+      "fixture_mm": 23,
+      "with_spread_mm": 23,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            2.089785,
+            -0.017407,
+            -39.932314
+          ],
+          "total_g": 1149.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 1.113715,
+          "rear": -1.508963,
+          "head": 0.711955,
+          "lo": -1.508963,
+          "mu": null,
+          "gear": 2.318051,
+          "pitch": 13.731302
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            0.067268,
+            -0.015713,
+            -44.596972
+          ],
+          "total_g": 1218.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.11974,
+          "reasons": [],
+          "wheel": 1.057419,
+          "rear": 0.184258,
+          "head": 0.692728,
+          "lo": 0.184258,
+          "mu": 0.100927,
+          "gear": 2.401251,
+          "pitch": 6.650256
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -0.135402,
+            -0.015544,
+            -44.970892
+          ],
+          "total_g": 1226.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.028437,
+          "reasons": [],
+          "wheel": 1.055496,
+          "rear": 0.325772,
+          "head": 0.69103,
+          "lo": 0.325772,
+          "mu": 0.101503,
+          "gear": 2.410563,
+          "pitch": 6.860578
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -0.333751,
+            -0.015378,
+            -45.315519
+          ],
+          "total_g": 1234.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.170087,
+          "reasons": [],
+          "wheel": 1.053875,
+          "rear": 0.461317,
+          "head": 0.689384,
+          "lo": 0.461317,
+          "mu": 0.102052,
+          "gear": 2.419874,
+          "pitch": 7.064145
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.612379,
+            -0.015145,
+            -45.762274
+          ],
+          "total_g": 1245.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.364305,
+          "reasons": [],
+          "wheel": 1.051862,
+          "rear": 0.647574,
+          "head": 0.687066,
+          "lo": 0.647574,
+          "mu": 0.102814,
+          "gear": 2.433297,
+          "pitch": 7.347836
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.248022,
+            -0.015145,
+            -45.762274
+          ],
+          "total_g": 1245.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.02604,
+          "reasons": [],
+          "wheel": 1.242814,
+          "rear": 0.258816,
+          "head": 0.700115,
+          "lo": 0.258816,
+          "mu": 0.087017,
+          "gear": 2.433297,
+          "pitch": 5.857515
+        }
+      ]
+    },
+    {
+      "name": "重头",
+      "patch": {
+        "head": 95
+      },
+      "all_sizes": [
+        "rear",
+        18
+      ],
+      "fixture_mm": 18,
+      "with_spread_mm": 23,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.950225,
+            -0.04205,
+            -39.659344
+          ],
+          "total_g": 1174.450854,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 0.660767,
+          "rear": -1.353031,
+          "head": 0.703081,
+          "lo": -1.353031,
+          "mu": null,
+          "gear": 2.348008,
+          "pitch": 12.785367
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            -0.934897,
+            -0.038014,
+            -44.285558
+          ],
+          "total_g": 1243.706454,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.193651,
+          "reasons": [],
+          "wheel": 0.692051,
+          "rear": 0.540253,
+          "head": 0.690308,
+          "lo": 0.540253,
+          "mu": 0.156135,
+          "gear": 2.431208,
+          "pitch": 9.910606
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -1.124138,
+            -0.03761,
+            -44.65766
+          ],
+          "total_g": 1251.457454,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.354201,
+          "reasons": [],
+          "wheel": 0.695595,
+          "rear": 0.691779,
+          "head": 0.688966,
+          "lo": 0.688966,
+          "mu": 0.155935,
+          "gear": 2.440519,
+          "pitch": 10.03409
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -1.309399,
+            -0.037215,
+            -45.000906
+          ],
+          "total_g": 1259.208454,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.506955,
+          "reasons": [],
+          "wheel": 0.698826,
+          "rear": 0.836284,
+          "head": 0.687617,
+          "lo": 0.687617,
+          "mu": 0.155806,
+          "gear": 2.449831,
+          "pitch": 10.158104
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -1.569736,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1270.381254,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.557735,
+          "reasons": [],
+          "wheel": 0.702839,
+          "rear": 1.034011,
+          "head": 0.685652,
+          "lo": 0.685652,
+          "mu": 0.155765,
+          "gear": 2.463253,
+          "pitch": 10.338495
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.720833,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1270.381254,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.272177,
+          "reasons": [],
+          "wheel": 0.918726,
+          "rear": 0.593563,
+          "head": 0.70465,
+          "lo": 0.593563,
+          "mu": 0.119163,
+          "gear": 2.463253,
+          "pitch": 8.562012
+        }
+      ]
+    },
+    {
+      "name": "前部增件",
+      "patch": {
+        "extra": 20,
+        "x": 35,
+        "z": 0
+      },
+      "all_sizes": [
+        "rear",
+        23
+      ],
+      "fixture_mm": 23,
+      "with_spread_mm": 23,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            1.963076,
+            -0.040799,
+            -38.47963
+          ],
+          "total_g": 1179.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 1.193701,
+          "rear": -1.502935,
+          "head": 0.71072,
+          "lo": -1.502935,
+          "mu": null,
+          "gear": 2.354092,
+          "pitch": 13.571528
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            0.034207,
+            -0.036989,
+            -43.091251
+          ],
+          "total_g": 1248.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.082965,
+          "reasons": [],
+          "wheel": 1.133988,
+          "rear": 0.228929,
+          "head": 0.69202,
+          "lo": 0.228929,
+          "mu": 0.095525,
+          "gear": 2.437291,
+          "pitch": 6.73799
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -0.160007,
+            -0.036607,
+            -43.465775
+          ],
+          "total_g": 1256.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.068685,
+          "reasons": [],
+          "wheel": 1.13163,
+          "rear": 0.37373,
+          "head": 0.69036,
+          "lo": 0.37373,
+          "mu": 0.09609,
+          "gear": 2.446603,
+          "pitch": 6.943489
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -0.350244,
+            -0.036232,
+            -43.812156
+          ],
+          "total_g": 1264.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.213638,
+          "reasons": [],
+          "wheel": 1.129561,
+          "rear": 0.512404,
+          "head": 0.688745,
+          "lo": 0.512404,
+          "mu": 0.096632,
+          "gear": 2.455915,
+          "pitch": 7.142637
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.617753,
+            -0.035705,
+            -44.263328
+          ],
+          "total_g": 1275.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.412342,
+          "reasons": [],
+          "wheel": 1.126889,
+          "rear": 0.702917,
+          "head": 0.68647,
+          "lo": 0.68647,
+          "mu": 0.09739,
+          "gear": 2.469337,
+          "pitch": 7.420557
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.209051,
+            -0.035705,
+            -44.263328
+          ],
+          "total_g": 1275.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": 0.011894,
+          "reasons": [],
+          "wheel": 1.322885,
+          "rear": 0.304103,
+          "head": 0.699416,
+          "lo": 0.304103,
+          "mu": 0.082961,
+          "gear": 2.469337,
+          "pitch": 5.830737
+        }
+      ]
+    },
+    {
+      "name": "起停提高",
+      "patch": {
+        "acc": 0.2
+      },
+      "all_sizes": [
+        "rear",
+        23
+      ],
+      "fixture_mm": 23,
+      "with_spread_mm": null,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.950225,
+            -0.04205,
+            -39.659344
+          ],
+          "total_g": 1159.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 0.19663,
+          "rear": -2.137376,
+          "head": 0.626129,
+          "lo": -2.137376,
+          "mu": null,
+          "gear": 4.059459,
+          "pitch": 17.321693
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            -0.934897,
+            -0.038014,
+            -44.285558
+          ],
+          "total_g": 1228.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.581573,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 0.364415,
+          "rear": -0.270747,
+          "head": 0.629773,
+          "lo": -0.270747,
+          "mu": null,
+          "gear": 4.225858,
+          "pitch": 13.258385
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -1.124138,
+            -0.03761,
+            -44.65766
+          ],
+          "total_g": 1236.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.422093,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 0.376736,
+          "rear": -0.117963,
+          "head": 0.629602,
+          "lo": -0.117963,
+          "mu": null,
+          "gear": 4.244482,
+          "pitch": 13.276423
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -1.309399,
+            -0.037215,
+            -45.000906
+          ],
+          "total_g": 1244.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.27027,
+          "reasons": [],
+          "wheel": 0.38793,
+          "rear": 0.02771,
+          "head": 0.629343,
+          "lo": 0.02771,
+          "mu": 0.488416,
+          "gear": 4.263105,
+          "pitch": 13.303797
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -1.569736,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.063185,
+          "reasons": [],
+          "wheel": 0.402158,
+          "rear": 0.226774,
+          "head": 0.628825,
+          "lo": 0.226774,
+          "mu": 0.474103,
+          "gear": 4.289949,
+          "pitch": 13.358478
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.720833,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -0.456249,
+          "reasons": [
+            "后珠卸载"
+          ],
+          "wheel": 0.595788,
+          "rear": -0.165271,
+          "head": 0.643688,
+          "lo": -0.165271,
+          "mu": null,
+          "gear": 4.289949,
+          "pitch": 11.763305
+        }
+      ]
+    },
+    {
+      "name": "轮环斜坡对照",
+      "patch": {
+        "acc": 0.4
+      },
+      "all_sizes": null,
+      "fixture_mm": null,
+      "with_spread_mm": null,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.950225,
+            -0.04205,
+            -39.659344
+          ],
+          "total_g": 1159.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "缺近中线解",
+            "后珠卸载",
+            "俯仰超 30°",
+            "驱动轮卸载"
+          ],
+          "wheel": null,
+          "rear": null,
+          "head": null,
+          "lo": null,
+          "mu": null,
+          "gear": 7.518247,
+          "pitch": null
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            -0.934897,
+            -0.038014,
+            -44.285558
+          ],
+          "total_g": 1228.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -2.547494,
+          "reasons": [
+            "后珠卸载",
+            "驱动轮卸载"
+          ],
+          "wheel": -0.678849,
+          "rear": -2.226443,
+          "head": 0.517167,
+          "lo": -2.226443,
+          "mu": null,
+          "gear": 7.851046,
+          "pitch": 22.882431
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -1.124138,
+            -0.03761,
+            -44.65766
+          ],
+          "total_g": 1236.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -2.347269,
+          "reasons": [
+            "后珠卸载",
+            "驱动轮卸载"
+          ],
+          "wheel": -0.643908,
+          "rear": -2.032202,
+          "head": 0.520249,
+          "lo": -2.032202,
+          "mu": null,
+          "gear": 7.888292,
+          "pitch": 22.611802
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -1.309399,
+            -0.037215,
+            -45.000906
+          ],
+          "total_g": 1244.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -2.15846,
+          "reasons": [
+            "后珠卸载",
+            "驱动轮卸载"
+          ],
+          "wheel": -0.612493,
+          "rear": -1.848967,
+          "head": 0.522912,
+          "lo": -1.848967,
+          "mu": null,
+          "gear": 7.925539,
+          "pitch": 22.376523
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -1.569736,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -1.904101,
+          "reasons": [
+            "后珠卸载",
+            "驱动轮卸载"
+          ],
+          "wheel": -0.572817,
+          "rear": -1.601941,
+          "head": 0.526119,
+          "lo": -1.601941,
+          "mu": null,
+          "gear": 7.979228,
+          "pitch": 22.092549
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.720833,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": -2.290839,
+          "reasons": [
+            "后珠卸载",
+            "驱动轮卸载"
+          ],
+          "wheel": -0.379631,
+          "rear": -1.990606,
+          "head": 0.543679,
+          "lo": -1.990606,
+          "mu": null,
+          "gear": 7.979228,
+          "pitch": 20.513639
+        }
+      ]
+    },
+    {
+      "name": "旧加速参数对照",
+      "patch": {
+        "acc": 0.8
+      },
+      "all_sizes": null,
+      "fixture_mm": null,
+      "with_spread_mm": null,
+      "support": [
+        {
+          "station": "rear",
+          "layers": 0,
+          "steel_g": 0,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            0.950225,
+            -0.04205,
+            -39.659344
+          ],
+          "total_g": 1159.514773,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "缺近中线解",
+            "后珠卸载",
+            "俯仰超 30°",
+            "驱动轮卸载"
+          ],
+          "wheel": null,
+          "rear": null,
+          "head": null,
+          "lo": null,
+          "mu": null,
+          "gear": 14.435824,
+          "pitch": null
+        },
+        {
+          "station": "rear",
+          "layers": 16,
+          "steel_g": 66.3168,
+          "filler_g": 2.3388,
+          "inside_cg_mm": [
+            -0.934897,
+            -0.038014,
+            -44.285558
+          ],
+          "total_g": 1228.770373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "缺近中线解",
+            "后珠卸载",
+            "俯仰超 30°",
+            "驱动轮卸载"
+          ],
+          "wheel": null,
+          "rear": null,
+          "head": null,
+          "lo": null,
+          "mu": null,
+          "gear": 15.101421,
+          "pitch": null
+        },
+        {
+          "station": "rear",
+          "layers": 18,
+          "steel_g": 74.6064,
+          "filler_g": 1.8002,
+          "inside_cg_mm": [
+            -1.124138,
+            -0.03761,
+            -44.65766
+          ],
+          "total_g": 1236.521373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "缺近中线解",
+            "后珠卸载",
+            "俯仰超 30°",
+            "驱动轮卸载"
+          ],
+          "wheel": null,
+          "rear": null,
+          "head": null,
+          "lo": null,
+          "mu": null,
+          "gear": 15.175914,
+          "pitch": null
+        },
+        {
+          "station": "rear",
+          "layers": 20,
+          "steel_g": 82.896,
+          "filler_g": 1.2616,
+          "inside_cg_mm": [
+            -1.309399,
+            -0.037215,
+            -45.000906
+          ],
+          "total_g": 1244.272373,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "缺近中线解",
+            "后珠卸载",
+            "俯仰超 30°",
+            "驱动轮卸载"
+          ],
+          "wheel": null,
+          "rear": null,
+          "head": null,
+          "lo": null,
+          "mu": null,
+          "gear": 15.250407,
+          "pitch": null
+        },
+        {
+          "station": "rear",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -1.569736,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "缺近中线解",
+            "后珠卸载",
+            "俯仰超 30°",
+            "驱动轮卸载"
+          ],
+          "wheel": null,
+          "rear": null,
+          "head": null,
+          "lo": null,
+          "mu": null,
+          "gear": 15.357785,
+          "pitch": null
+        },
+        {
+          "station": "center",
+          "layers": 23,
+          "steel_g": 95.3304,
+          "filler_g": 0,
+          "inside_cg_mm": [
+            -0.720833,
+            -0.036659,
+            -45.446388
+          ],
+          "total_g": 1255.445173,
+          "loom_g": 26.587025,
+          "minimum_contact_with_spread_N": null,
+          "reasons": [
+            "缺近中线解",
+            "后珠卸载",
+            "俯仰超 30°",
+            "驱动轮卸载"
+          ],
+          "wheel": null,
+          "rear": null,
+          "head": null,
+          "lo": null,
+          "mu": null,
+          "gear": 15.357785,
+          "pitch": null
+        }
+      ]
+    }
+  ]
+}

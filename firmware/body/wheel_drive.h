@@ -68,6 +68,9 @@ typedef struct {
     float travel_behind_furthest_m;
     uint32_t stall_ms;
     uint32_t no_progress_ms;
+#if defined(RT1186_INTERLOCK_C) && (defined(RT1186_POWERED_NAVIGATION) || defined(RT1186_WHEEL_LOOP_BENCH))
+    float peer_travel_m;
+#endif
     uint32_t wrong_direction_ms;
     uint32_t last_drive_ms;
     int last_direction;

@@ -14,6 +14,10 @@ assert.equal(frames.rows.filter(r=>r.request).length,174);
 assert.equal(frames.rows.filter(r=>r.short?.gate).length,24);
 assert.deepEqual(frames.events.filter(e=>!e.request&&e.first.rel>5).map(e=>[e.first.rel,e.next?.rel??null]),
  [[100,130],[260,270],[520,530],[670,760],[780,790],[1080,null]]);
+assert.deepEqual(frames.comparison,{trip:1016,cut:12,last:996});
+assert.equal(frames.rows.filter(r=>r.compareRequest).length,162);
+assert.equal(frames.rows.find(r=>r.compareLatch).rel,1020);
+assert.equal(frames.rows.findLast(r=>r.compareRequest).rel,1015);
 assert.equal(frames.rows[149].request,false);
 assert.equal(frames.rows[149].reason,"lock");
 assert.equal(frames.rows[151].request,true);

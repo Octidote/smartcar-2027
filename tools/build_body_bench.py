@@ -378,6 +378,8 @@ def main():
                     any(type(value) is not int or value < 0 for value in profile.values()) or
                     sum(profile.values()) >= 100):
                 raise ValueError("Invalid transport timing profile")
+            if args.interlock_c and args.powered_navigation and sum(profile.values()) >= 60:
+                raise ValueError("C navigation needs transport plus uncertainty below 60 ms")
             definitions.extend((f"-DRT1186_BENCH_HEAD_TRANSPORT_MS={profile['transport_ms']}u",
                                 f"-DRT1186_BENCH_HEAD_UNCERTAINTY_MS={profile['uncertainty_ms']}u"))
         except (OSError, ValueError) as error:

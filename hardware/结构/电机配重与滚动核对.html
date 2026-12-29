@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>硅基彼岸 · 电机、配重与滚动核对</title>
+<style>
+:root{--night:#102f39;--muted:#46646a;--main:#06665b;--line:#ccdbd6;--bg:#f4f6f1;--warn:#91401b;--soft:#e2f1e9}
+*{box-sizing:border-box}body{margin:0;color:var(--night);font:16px/1.65 "Microsoft Yahei","PingFang SC",sans-serif;background:var(--bg);font-variant-numeric:tabular-nums}
+main,header>div,footer{max-width:1100px;margin:auto;padding:0 27px}header{background:var(--night);color:#fff;padding:31px 0 29px}
+.eyebrow{font-weight:700;letter-spacing:.09em;font-size:13px;color:#94e3c6}
+h1{font-weight:700;margin:7px 0;font-size:clamp(27px,4.7vw,43px);line-height:1.3}header p{color:#d6ebe8;max-width:790px;margin:10px 0 16px}
+a{color:var(--main);text-underline-offset:4px;text-decoration-thickness:1px}nav{display:flex;flex-wrap:wrap;gap:8px 25px}nav a{color:#bcf7e6}
+section{margin:32px 0;border-top:2px solid var(--night);padding-top:15px}h2{font-size:23px;line-height:1.4;margin:0 0 12px}h2 small{color:var(--main);padding-right:13px;font-size:18px}
+h3{font-size:18px;margin:16px 0 6px}p{margin:7px 0 11px}b,strong{font-weight:700}p,h2,h3,li,td,th{overflow-wrap:anywhere}li{margin-bottom:7px}
+.info,.warning{background:var(--soft);padding:12px 16px;border-left:4px solid var(--main);margin:16px 0}.warning{background:#fff0de;border-color:#bb561b;color:#753111}.note,small{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button,.file{display:inline-block;cursor:pointer;font:inherit;font-size:15px;line-height:1.5;background:#fff;color:var(--main);border:1px solid #86a8a0;border-radius:6px;padding:8px 13px}
+button.primary,button:hover,.file:hover{background:var(--main);color:white}button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid #db9d30;outline-offset:3px}
+label{display:block;font-size:14px;color:var(--muted)}input,select{display:block;width:100%;min-width:0;font:inherit;font-size:16px;background:white;color:var(--night);border:1px solid #a4bbb6;border-radius:5px;padding:8px;margin-top:4px}
+input:invalid{border-color:#c65b2d}input[type=checkbox]{display:inline-block;width:18px;height:18px;margin:0 7px 0 0;vertical-align:middle;accent-color:var(--main)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:10px 15px;margin:10px 0 16px}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 17px;margin:14px 0}
+.split{display:grid;grid-template-columns:1.12fr 1fr;gap:25px}.split>*{min-width:0}
+details{margin:10px 0}summary{cursor:pointer;color:var(--main);font-weight:600;padding:8px 0}summary:hover{color:var(--night)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin:15px 0}
+.stats>div{padding:16px 10px 18px 0}.stats b{display:block;font-size:clamp(20px,2vw,27px);color:var(--main);line-height:1.35}.stats span{display:block;font-size:14px;color:var(--muted)}
+.scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;background:#fff;width:100%;font-size:15px;text-align:right;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);font-weight:400}th{background:#e1e9e7;font-weight:bold}th:first-child,td:first-child{text-align:left}tr.best{background:var(--soft)}tr.best td{font-weight:700}
+.neg{color:var(--warn);font-weight:700}.caption{font-size:14px;color:var(--muted);margin-bottom:6px}svg{display:block;max-width:100%;height:auto}#chart{max-width:760px;margin:auto}
+#marks input{max-width:160px;min-width:89px}#marks td{padding:6px}#marks td:last-child{text-align:left;min-width:170px;max-width:260px;white-space:normal;font-size:14px}#marks input[type=checkbox]{min-width:0}
+#marks input[type=text]{min-width:118px}#status:empty,#io:empty{display:none}
+footer{padding-bottom:45px}.hidden,[hidden]{display:none!important}canvas{width:100%}
+@media(max-width:730px){main,header>div,footer{padding-left:16px;padding-right:16px}.four{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr;gap:0}.stats{grid-template-columns:1fr 1fr}.stats>div{padding:9px 5px 9px 0}section{margin:23px 0}h2{font-size:21px}.box{padding:10px 12px}}
+@media(max-width:480px){.form{grid-template-columns:1fr 1fr;gap:9px}#marks,#marks tbody,#marks td,#marks tr{display:block;width:100%;max-width:none}#marks thead{display:none}#marks tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid #92a6a1;padding-bottom:12px}#marks td{text-align:left;border:none;white-space:normal}#marks td:first-child,#marks td:nth-child(2),#marks td:last-child{grid-column:1/-1}#marks input:not([type=checkbox]){max-width:none}#marks td[data-t]:before{display:block;content:attr(data-t);font-size:13px;color:var(--muted)}}
+@media print{body{background:white;font-size:10pt}header{padding:6px 0;background:transparent;color:var(--night)}header p,.eyebrow{color:var(--night)}nav,.controls,button,.file,.screen{display:none}.box,.stats,figure,tr,svg{break-inside:avoid}h2,h3,summary{break-after:avoid}.scroll{overflow:visible}table{font-size:9pt;white-space:normal}th,td{padding:4px}#marks input{min-width:0;width:100%;font-size:9pt;padding:1px}#marks input[type=text]{min-width:0}#marks td:last-child{min-width:0}#marks td{padding:2px}#marks{table-layout:fixed}#marks th:last-child{width:25%}input{border:0;padding:0}}
+</style></head>
+<body>
+<header><div>
+<div class="eyebrow">温州大学　/　硅基彼岸　/　珠走玉盘</div>
+<h1>电机怎么选，钢片放多重</h1>
+<p>先借一只带编码器、无驱动器的 12 V 电机。核清图纸和实测负载后，再决定是否配第二只。当前按直径 240 mm、壁厚 2 mm、14° 双轮侧带传动试算。</p>
+<nav aria-label="页内导航"><a href="#weigh">配重</a><a href="#motor">转速与扭矩</a><a href="#climb">过灯</a><a href="#trip">限流</a><a href="#cash">询价</a><a href="#roll">滚动记录</a><a href="#save">保存与复现</a></nav>
+</div></header>
+<main>
+<div id="status" role="alert" class="warning"></div>
+<section id="weigh"><h2><small>01</small>先称重，再决定配重</h2>
+<p>没有实物时可以直接比较下列三组假设。页面默认使用厂家系列单重，其他质量沿用装配估重或队内假设。<b>全部结果仅供断电试配。</b></p>
+<p>切换示例会重置估重、线束和速度参数，保留报价和滚动记录，清空侧拍关联。</p>
+<div class="controls">
+<button type="button" data-demo="light" class="primary">厂家示例 · 每只 100 g</button><button type="button" data-demo="heavy">旧占位 · 每只 110 g</button><button type="button" data-demo="hard">起停 ±0.20 m/s²</button>
+</div>
+<div class="form four" id="common"></div>
+<details><summary>修改电池、外头、线材和小件的估重</summary>
+<div class="form" id="mass"></div><p class="note">线材按每一芯的克重与走线长度相乘。电池自带线已计入电池。后部包括保险座、XT30 与分线点，传动件包括带轮和皮带。三组都只填原估重缺失的那部分。若输入不同重量的左右电机，程序会显示横向重心，但仍按左右均载计算轮压。</p>
+<div id="loom" class="note"></div></details>
+<div id="answers">
+<div id="choice" class="info"></div>
+<div class="stats" id="stats"></div>
+<div class="box"><h3>哪档最容易出现接触点卸载</h3>
+<div class="caption">图中显示三种磁场和起停组合下，所有接触点中的最低反力。降到 0 N 或以下时，接触模型已失效。</div>
+<div id="chart"></div></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>后档厚度</th><th>钢 / g</th><th>垫 / g</th><th>每轮最低 / N</th><th>后珠最低 / N</th><th>头部最低 / N</th><th>所需摩擦系数</th><th>扰动后最低 / N</th></tr></thead><tbody id="support"></tbody></table></div>
+<p id="cg" class="note"></p><p id="center" class="note"></p>
+<details><summary>数据怎么来的，哪些情况不能用</summary>
+<p>同一配置计算三组磁力曲线、加速度正负及零值、滚阻正负及零值。加速度与阻力取相反方向可覆盖制动。再分别把三类线材克重一起乘 0.8 或 1.2，把后部小件增减 5 g，下限取零。对每档取这些样例的最低支承力，排除有卸载、俯仰超过 30° 或无解的档位。离最高值 0.02 N 以内先试钢片较轻的。此处阈值仅为队内比较方法。</p>
+<p>中档与后档各扫 0–23 mm，只有后档 16、18、20 mm 有这次的垫块模型，后档 23 mm 沿用满槽。其他档位的垫重用近似值，只作敏感性对照。没有计入冲击、转弯侧向滑动、磁铁对钢片吸力、真实线长与磨损。局部低压、过高摩擦需求、左右不平衡都需要另测。</p>
+<p>钢片按 24 × 22 mm、密度 7.85 g/cm³，底面 Z = −96.3 mm。支架与试配垫按实心 1.27 g/cm³。手推前核实两条约束带和锁止，不能让散片进入球壳。磁铁先换等重假块。若测得整车质心，改用<a href="磁力与轮压.html">称重与支承检查</a>及<a href="手推与抓地.html">抓地实测</a>。</p>
+<p id="matrix"></p></details>
+</div>
+</section>
+<section id="motor"><h2><small>02</small>先看能否带载，再问转速</h2>
+<p>按 45 mm 轮、16 齿带 20 齿、效率假设 0.80 比较。下表的转速都指减速箱输出轴。速度和转弯参数是独立的比较点，写入这里不会改动固件。</p>
+<details><summary>怎样由车速换算轴速</summary>
+<p>暂按直行无滑移且车架不俯仰估算。轮壳接触点离中面 36 mm，滚动半径为 √(118² − 36²) ≈ 112.374 mm。每米地面路程，轮缘只滚过约 112.374 / 120 米。输出轴转速为 60 × 车速 × (112.374 / 120) × (20 / 16) ÷ (π × 0.045)，车速单位为 m/s。</p>
+<p>每叠加 1 rad/s 转向，按切向投影每侧增减约 18.79 rpm。沿轴滑移和车架姿态会改变结果。转速差为折算负载点减去对照工况，两者都不能直接写入固件。</p></details>
+<p>优先询问 1285、21.3∶1、12 V、带 A/B 编码器且不含驱动器的版本。先看 0.18 和 0.30 m/s 两个台架比较点。厂家转速允许 ±10%，折算列取额定值 × 0.90 × min(电压 / 12, 1)。这是敏感性算法，不能据此认定轻载上限或最低可用转速。超过 12 V 的工况须单独核实。堵转电流只作风险提示。</p>
+<div class="form" id="operating"></div>
+<div id="rpmBox"><div class="stats" id="rpm"></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>新永泰 JGA25-370</th><th>空载 rpm</th><th>额定 rpm</th><th>额定 mN·m</th><th>额定 / 堵转 A</th><th>折算 rpm</th><th>直走余量</th><th>外轮余量</th></tr></thead><tbody id="speeds"></tbody></table></div>
+<p class="note" id="margin"></p><p id="torque" class="warning"></p>
+<h3 id="climb">上坡时，轮子还压得住球壳吗？</h3>
+<p>按同一套质量和滚阻假设，比较平地与匀速直线上坡。表中只算上坡，不叠加起停。负值表示这一组接触状态无法维持，实际也可能提前打滑。空白档位、无解或接触异常都不能用来选动力。</p>
+<div class="info" id="slopeNote"></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>对照</th><th>坡角 / °</th><th>每轮最低 / N</th><th>后珠最低 / N</th><th>所需轮壳摩擦系数</th><th>每侧轴 / mN·m</th><th>判断</th></tr></thead><tbody id="slopeRows"></tbody></table></div>
+<p>借到同尺寸球壳、灯罩后，用<a href="过灯侧拍.html">手机侧拍</a>，在该页保存三轮取点进度。只用于沿灯心直行、同一壳体和地面。这里会重算含误差的坡角，质量和滚阻仍用本页输入。偏心绕行、变形、冲击或高速过灯超出适用范围。</p>
+<label><input id="matched" type="checkbox"> 已核对同一 240 × 2 mm 球壳、灯罩、地面及沿灯心的路径</label>
+<div class="controls"><button type="button" id="pathOpen">从取点 JSON 重算</button><input id="pathFile" type="file" accept=".json" hidden><button type="button" id="pathClear">移除侧拍记录</button></div>
+<p id="pathLabel" class="note" role="status"></p>
+<h3 id="coast">撤掉驱动力后，惯性能把球送到哪里？</h3>
+<p>假设断动力时还在平地，球正对灯心。把最后一次实际撤掉输出的位置分别放在理想上坡起点，以及距离上坡起点还有 100 mm 的平地上。两组从同一速度开始，比较滚阻和抬升消耗。不把光电失锁点等同于撤掉输出的位置。</p>
+<p id="coastBase" class="info"></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>速度 m/s</th><th>平地余程 mm</th><th>起始动能 mJ</th><th>至顶能量差 mJ</th><th>模型结果</th><th>已抬升 mm</th><th>离灯心 mm</th></tr></thead><tbody id="coastRows"></tbody></table></div>
+<p class="note">离灯心按水平距离计。负差表示在本算例中到顶前已经耗尽，正差只表示账面有余。模型到灯心即停算，不能推断灭灯位置、实车滑行距离或能否越灯。请勿据此加速撞灯或延后保护。</p>
+<div id="coastFootage" hidden>
+<h4>侧拍取点需要多少能量？</h4>
+<p>各轮从录像的第一个平地点开始。左列只算取点能确认的最小抬升功。右列用含误差的抬升和累计折线长度，按当前滚阻逐点计算，取其中的最大值。起点与上表不同。此处不估计帧间起伏和滑行终点。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>试次编号</th><th>最少抬升功 mJ</th><th>含误差和滚阻 mJ</th><th>最大值所在取点</th></tr></thead><tbody id="coastClips"></tbody></table></div>
+</div>
+<details><summary>计算假设和应当保存的证据</summary>
+<p>底径 260 mm、高 15 mm 的理想球冠，球心从平地相切位置开始沿圆弧上升。动能按整车平动和均匀球壳转动计算，内车和外头相对球心不俯仰。抬升功为整车重量乘以高度差，滚阻功为恒定阻力乘以球心走过的路程。忽略电机和轮系转动、反拖、颠簸、碰撞、滑移与变形，实际值可能高也可能低。</p>
+<p>等有条件后，同步保存最后锁定、实际撤输出、球心抬升、灯端熄灭和最终停下的原始证据。先用断电手推确认路径，<a href="../PCB/PCB2-单路透光打样/压灯距离记录.html">灭灯反馈另记</a>。单路 D1 不能确认整车锁定。</p></details>
+</div>
+<h3 id="trip">这只电机能靠现在的限流保护吗？</h3>
+<p class="warning">当前 PCB3 的 R408、R410 为 3.3 kΩ，估算限流约 2.22 A，高于首选型号在 12 V 标出的 1.5 A 堵转电流。原配置不能靠限流保护这台电机。不要接动力或做堵转试验。核对<a href="../PCB/双路电机功率板.md">限流计算</a>和<a href="传动后移试样/电机与配重.md">借样条件</a>。</p>
+<p>先留空，只看四档静态估算。后续用独立的电机资料和经核实的试验记录填表。所需峰值要计入测量误差。允许上限须按电机、驱动与供电共同限制，另扣除瞬态过冲。不要用堵转电流充当上限。</p>
+<div class="form"><label>起转与带载所需峰值上界 / A<input type="text" maxlength="24" id="peakAmp" inputmode="decimal" placeholder="待测"></label>
+<label>允许的静态斩波上限 / A<input type="text" maxlength="24" id="maxAmp" inputmode="decimal" placeholder="待核实"></label></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>电阻</th><th>名义 / A</th><th>静态范围 / A</th><th>起转余量 / A</th><th>上限余量 / A</th><th>对照</th></tr></thead><tbody id="tripRows"></tbody></table></div>
+<p id="tripNote" class="note" role="status"></p>
+<details><summary>估算假设和可以共用的备料</summary>
+<p>用 3.234–3.366 V 参考电压、1% 电阻和 450 µA/A 电流镜比例，0.4–4 A 区间按 ±7.5% 估计镜像误差。起转余量是门槛下界减所需峰值，须大于零。上限余量是允许上限减门槛上界，须大于或等于零。用未取整值比较。实际参考电压超出范围后改用项目脚本复算。<a href="https://www.ti.com/lit/ds/symlink/drv8874.pdf#page=6">TI 电气特性</a></p>
+<p>原版 PCB2 的 R1 与 C 版 PCB3 的 R412、R413、R416、R417 共用 C98220。若以后有依据选 10 kΩ 作台架对照，先找同封装多余料，别拆在用件。原 R408、R410 仍是 3.3 kΩ。不会更改物料表。只有记录和选型通过复核后，才考虑台架验证。</p></details>
+<details><summary>为什么带轮和编码器插头要先试装</summary>
+<p>从安装端面量到轴尖，同时量凸台高度、可用圆轴与 D 面。厂家照片标 12 mm，图纸显示出轴约 10 mm、定位凸台约 2.38 mm。先向卖家确认具体基准和可发规格。按 Ø7 凸台和当前带轮，轴向只余 0.37 mm。两端各扣 0.10 mm 后约余 0.17 mm。定位孔余量、起子通道和两只 M3 螺钉允许深度须另核。</p>
+<p>模拟尾插头朝远离轮心的一端出线，假定前 9 mm 线段距理想壳约 31 mm。反向约 3.8 mm。实际插头与弯曲半径未定。需重排六芯引线，不能照旧线表剪。查看<a href="传动后移试样/README.md">装配手册</a>和<a href="装配透视.html#drive">三维模型</a>。</p>
+</details></section>
+<section id="cash"><h2><small>03</small>只算电机，不混入 PCB2 费用</h2>
+<p>首选型号还没有可核实的小批量报价。另一款千水星 25GA 标价 48 元，按两只算约 96 元，规格价、运费和带载能力待核。此价格不能直接套在新永泰上。旧预留 50–90 元对应首只。下面另用两只含运 90 元作节省开支的例子，可自行改。默认同单单价不变，分单第二只按相同单价估算，快递另计。</p>
+<div class="form four" id="quoteFields">
+<label>同款单价 / 元<input id="price" inputmode="decimal" placeholder="等询价"></label>
+<label>第一单运费 / 元<input id="first" inputmode="decimal" placeholder="需填写"></label>
+<label>第二单运费 / 元<input id="second" inputmode="decimal" placeholder="分开买时填写"></label>
+<label>两只含运目标 / 元<input id="ceiling" inputmode="decimal" value="90"></label></div>
+<div id="priceResult" class="info" aria-live="polite"></div>
+<details><summary>展开询价稿，核对后自行联系</summary>
+<p>您好，想先借测或询一只 JGA25-370-1285、12 V、21.3∶1，双相 A/B 编码器，不带驱动或控制器。请确认具体型号、实际重量、额定带载转速和连续扭矩，是否提供 9–12 V 下转速、电流与扭矩数据，能否承受皮带径向载荷。请发安装端面到轴尖和尾插的尺寸图、凸台和 D 面尺寸、两安装孔位置及螺纹允许深度。还想确认编码器供电、输出电平、上拉方式、针序和每圈脉冲定义。单只和两只分别多少钱，发温州运费多少，能否配同批次？</p>
+</details>
+<p class="note">在 PCB2 首测前不用买电机。按原版已下单裸板做一条直射通道，借到三件阻容可只缺 D1。<a href="../BOM/PCB2单路与球壳透光核价.html">按库存核价</a> · <a href="../PCB/断线联锁修订/C版四板分步缺料.html">另算 C 版板载元件</a></p>
+</section>
+<section id="roll"><h2><small>04</small>拍清轮子沿内壁滚动</h2>
+<p>按 12 月 29 日官方答疑第 76、77 条，把“可拆开”和“工作时会相对滚动”分开查。先断电，用等重假块。给轮毂侧面、车架和球壳外面做三种临时标记。只录直行、慢推、没有转向和卡滞的片段。实车运动后仍要补录实际运行状态。</p>
+<details><summary>手机摆位、角度符号和读数误差</summary>
+<ol>
+<li>球壳和车架在侧视平面量角。每个轮子尽量正对轮轴读数，标记放在轮毂上。只有一部手机时，每次只录一侧，另一轮角留空，换边再录。两侧分次录制可分别保存文件。双侧同一行须使用同步画面，不能拼接不同次推行。</li>
+<li>每行记录同一片段的相对转角。球壳相对车架的角等于球壳角变化减车架俯仰变化，轮子也相对车架测量。跨过 0° 时展开角度，用完整圈数补回 360°。令球向前、两轮驱动向前都记正，反推都记负。从左右两侧看，同一次前推在画面中的旋向相反。</li>
+<li>误差列填每个时刻的<b>相对角</b>最大读数误差，须包括车架基准和视差。单段理论轮角为相对壳角 × 112.374 / 22.5，比较带宽为 2 × 误差 × (1 + 112.374 / 22.5)。例如壳转 20° 时各轮约 99.89°。前提是轮径、姿态和轮压与样例一致。</li>
+<li>分别看轮毂持续转动、壳面标记经过接触区、接触区没有固定粘连。轮胎接触处瞬间无滑动是正常情况。滚动不要求故意打滑，角度吻合也不能证明能过检。原视频、失败片段和实物近照都要留存。</li>
+</ol></details>
+<div class="scroll" tabindex="0"><table id="marks"><thead><tr><th>方向</th><th>视频编号 / 时间段</th><th>壳角 °</th><th>左轮 °</th><th>右轮 °</th><th>误差 ±°</th><th>目视滚动</th><th>核对意见</th></tr></thead><tbody id="motion"></tbody></table></div>
+<p id="records" class="info"></p>
+<p class="note">每个方向预留三行是本队的复测办法。官方未规定这里的样本数或角度阈值。<a href="球壳与自由运动.html">同时检查壳内能否自由运动</a></p>
+</section>
+<section id="save"><h2><small>05</small>保存这组估重和视频记录</h2>
+<div class="controls"><button class="primary" id="export">保存 JSON</button><button id="importButton">读取 JSON</button><input type="file" id="importFile" accept=".json" hidden><button id="csv">导出滚动 CSV</button><button id="paper">打印当前表</button></div>
+<p id="io" role="status"></p><p class="note">记录留在本页，关闭前请保存。JSON 保存估重、报价、限流对照和轮壳读数。侧拍原文件单独保留，重开后需重新载入。CSV 只导出滚动读数与核对意见。网页不会连接电机，也不会上传文件。</p>
+</section>
+</main>
+<footer>
+<b>资料和核对日期</b>　2026 年 12 月 29 日<br>
+<a href="https://blog.csdn.net/zhuoqingjoking97298/article/details/171081574">官方答疑 26、71、76、77</a> · <a href="https://www.xytmotors.com/zh_cn/bianmaqi/153.html">新永泰规格表</a> · <a href="https://www.xytmotors.com/web/userfiles/product/bianmaqi/JGA25_370/7.png">外形图</a> · <a href="https://www.qianshuixing.com/goods.php?id=1082">千水星参考价</a> · <a href="https://www.ti.com/lit/ds/symlink/drv8874.pdf#page=11">TI 驱动真值表</a>
+</footer>
+<script>const INPUTS={"scene":{"inputs":{"四板扩边装配-240mm-2mm.glb":"aff3aac514d3ea709b26b969093b851581f1243cd94e6e803ecd03477cdfb11b","固定头横梁试样/试装网格.json":"f7abbef414f53ec24ce5e23f4f6180f59d2c6265ea10d7335bf6c98a78aa3975","小磁座试样/方片网格.json":"fc180a4f9488d6c7f185b6e0a00234b43d7f4cb51bd260e2bfc70b64142710d9","传动后移试样/后移网格.json":"3b714f77da21bd6aacc759e45f11c9ecef3a25b13e057d2231d40967257a730b","四板装配复核/联锁网格.json":"d595afb4b376d184d73aa818aa710c3f2e0fdd8576abdce967475b5e715b170a","小磁座试样/磁力与轮压估算.json":"a7aa24b84b5d9000ccc3d006f0abd895f831e72c48d79afdf39d392c1abf4bf1","小磁座试样/估重明细.json":"cf0becacb4b7431e5238c93b5ac28d0458a9e0f5b0f32b3f350a6ab1f4c9b2ee"},"version":"3.5.5","scope":"C 直装、方片、后档，替换 3 个支架和核心板占位。保留外头 9 g 合并占位。所有质量均为试算。","base":{"rear":{"grams":597.804663,"cg_mm":[2.546544,0.027689,-41.479429],"moment_g_mm":[1522.335952,16.552609,-24796.596011]},"center":{"grams":597.804663,"cg_mm":[2.492862,0.027689,-41.479429],"moment_g_mm":[1490.244816,16.552609,-24796.596011]},"head":{"grams":80.063919,"cg_mm":[-1.872226,-0.237769,137.088831],"moment_g_mm":[-149.897722,-19.036744,10975.869054]},"motors":[{"id":80,"part":"Left NFP encoder motor envelope","head":false,"basis":"moved","grams":110,"at":[16.647905,63.955245,-34.982531],"volume":null},{"id":87,"part":"Right NFP encoder motor envelope","head":false,"basis":"moved","grams":110,"at":[16.647905,-63.955245,-34.982531],"volume":null}],"battery":{"id":4,"part":"Tattu 3S 850 mAh reference volume","head":false,"basis":"original","grams":80,"at":[-19,0,-52.8],"volume":null},"unknownParts":64},"revised":[{"id":6,"part":"主板托架 B","mm3":4114.8982,"at":[-12.0894,0,-32.7325],"grams":5.2259,"old":{"grams":5.253055,"at":[-12.164218,0,-32.730987]}},{"id":19,"part":"RT1186 · 38 × 20 × 10 占位","mm3":7599.9994,"at":[-14.25,0.05,-21.3969],"grams":12,"old":{"grams":12,"at":[-15,0.6,-22.2969]}},{"id":161,"part":"功率板竖架 B","mm3":1315.608,"at":[22.44991,0,-32.87558],"grams":1.6708,"old":{"grams":1.67283,"at":[22.477338,0,-32.879634]}},{"id":165,"part":"PCB4 右压条 B","mm3":269.3919,"at":[-2.63154,-16.7838,1.4],"grams":0.3421,"old":{"grams":0.3495,"at":[-2.639315,-16.728765,1.4]}}],"wires":[{"id":138,"part":"Battery XT30 to branch junction","mm3":1580.875,"at":[-91.53809,-1.39128,-47.61203],"group":"feed","count":2,"length":60.9},{"id":139,"part":"Battery junction to motor fuse","mm3":275.978,"at":[-81.37468,-3.08436,-30.5955],"group":"feed","count":1,"length":52.94},{"id":141,"part":"Motor fuse to PCB3 J401 positive","mm3":960.5312,"at":[7.01517,-3.60271,26.04094],"group":"feed","count":1,"length":184.11},{"id":142,"part":"Battery junction to PCB3 J401 return","mm3":1240.1141,"at":[-8.73923,7.50743,15.47172],"group":"feed","count":1,"length":237.71},{"id":146,"part":"PCB3 J404 to left motor","mm3":3232.2614,"at":[50.00581,42.64883,22.31577],"group":"feed","count":2,"length":216.32},{"id":147,"part":"PCB3 J405 to right motor","mm3":3165.3084,"at":[58.45305,-31.76658,-25.86485],"group":"feed","count":2,"length":211.81},{"id":140,"part":"Battery junction to logic fuse","mm3":48.1814,"at":[-71.85927,15.00496,-29.80962],"group":"logic","count":1,"length":17.29},{"id":143,"part":"Logic fuse to PCB1 J1 positive","mm3":226.6195,"at":[-49.22481,13.81949,15.31369],"group":"logic","count":1,"length":81.32},{"id":144,"part":"Battery junction to PCB1 J1 return","mm3":247.1754,"at":[-51.44469,23.11314,-10.85374],"group":"logic","count":1,"length":88.74},{"id":145,"part":"PCB1 J104 to PCB3 J403","mm3":1439.1367,"at":[33.62318,-26.98722,-11.22349],"group":"logic","count":4,"length":96.37},{"id":148,"part":"Left encoder to J501","mm3":1656.6378,"at":[2.53832,59.01701,9.54625],"group":"logic","count":4,"length":134.15},{"id":149,"part":"Right encoder to J502","mm3":1656.6719,"at":[2.53843,-59.01788,9.54616],"group":"logic","count":4,"length":134.15},{"id":151,"part":"PCB4 J503 feedback to core allowance","mm3":1998.3929,"at":[11.96888,5.46138,3.65774],"group":"logic","count":9,"length":77.0},{"id":150,"part":"PCB3 J402-7 · EN_ECHO → PCB1 J101-10","mm3":155.382,"at":[27.08983,-11.09317,1.30026],"group":"control","count":1,"length":201.34},{"id":281,"part":"PCB3 J402-1 · PGND","mm3":116.6673,"at":[30.01037,-17.3943,3.30322],"group":"control","count":1,"length":151.17},{"id":282,"part":"PCB3 J402-2 · PWM_L","mm3":117.3216,"at":[30.43109,-16.30616,2.91827],"group":"control","count":1,"length":152.02},{"id":283,"part":"PCB3 J402-3 · DIR_L","mm3":118.0493,"at":[30.86128,-15.21581,2.52],"group":"control","count":1,"length":152.96},{"id":284,"part":"PCB3 J402-4 · PWM_R","mm3":123.981,"at":[31.09815,-16.23463,3.46623],"group":"control","count":1,"length":160.65},{"id":285,"part":"PCB3 J402-5 · DIR_R","mm3":124.7858,"at":[31.52777,-15.08269,3.10425],"group":"control","count":1,"length":161.69},{"id":286,"part":"PCB3 J402-6 · DRV_PWR_GOOD","mm3":125.6267,"at":[31.96047,-13.92852,2.73533],"group":"control","count":1,"length":162.77},{"id":287,"part":"PCB3 J402-8 · LEFT_A","mm3":132.72,"at":[32.64553,-13.68023,3.24914],"group":"control","count":1,"length":171.97},{"id":288,"part":"PCB3 J402-9 · RIGHT_A","mm3":133.61,"at":[33.07114,-12.46779,2.915],"group":"control","count":1,"length":173.12},{"id":289,"part":"PCB1 J101-1 · GND","mm3":12.8345,"at":[-19.70578,10.87359,-14.26668],"group":"control","count":1,"length":16.63},{"id":290,"part":"PCB1 J101-2 · RUN_REQ","mm3":13.1251,"at":[-17.55835,10.8394,-14.22978],"group":"control","count":1,"length":17.0},{"id":291,"part":"PCB1 J101-3 · CTRL_HEARTBEAT","mm3":13.4697,"at":[-15.4174,10.79846,-14.1881],"group":"control","count":1,"length":17.45},{"id":292,"part":"PCB1 J101-4 · ARMED_Q","mm3":13.8634,"at":[-13.28781,10.75508,-14.14301],"group":"control","count":1,"length":17.96},{"id":293,"part":"PCB1 J101-5 · START_PERMIT","mm3":14.3003,"at":[-11.16792,10.70954,-14.09588],"group":"control","count":1,"length":18.53},{"id":294,"part":"PCB1 J101-6 · FAULT_N","mm3":14.7746,"at":[-9.05777,10.66293,-14.04785],"group":"control","count":1,"length":19.14},{"id":295,"part":"PCB1 J101-7 · SAFE_LOOP_OK","mm3":15.2819,"at":[-6.95655,10.61611,-13.99979],"group":"control","count":1,"length":19.8},{"id":296,"part":"PCB1 J106-1 · GND","mm3":7.222,"at":[-28.18439,-10.35694,-15.40981],"group":"control","count":1,"length":22.14},{"id":297,"part":"PCB1 J106-2 · IMU_SCL","mm3":7.3165,"at":[-29.16047,-10.21888,-15.3735],"group":"control","count":1,"length":22.43},{"id":298,"part":"PCB1 J106-3 · IMU_SDA","mm3":7.413,"at":[-30.13667,-10.07874,-15.3374],"group":"control","count":1,"length":22.72}],"sides":[{"side":1,"axis":[-0.0543,0.95233,0.30021],"face":[18.30399,34.90933,-44.13906],"station":[0.0736,-0.29602,0.95234],"rows":[{"length":10,"tolerance":0,"volume_mm3":177.9417,"near":[{"id":152,"part":"Left motor side plate","gap_mm":2.0851,"overlap_mm3":0},{"id":85,"part":"Left 6 mm belt span -1","gap_mm":2.3902,"overlap_mm3":0},{"id":86,"part":"Left 6 mm belt span +1","gap_mm":2.3902,"overlap_mm3":0},{"id":241,"part":"左后电机沉头 M3×5","gap_mm":3.6993,"overlap_mm3":0}]},{"length":10,"tolerance":0.2,"volume_mm3":213.7791,"near":[{"id":152,"part":"Left motor side plate","gap_mm":1.8845,"overlap_mm3":0},{"id":85,"part":"Left 6 mm belt span -1","gap_mm":2.1901,"overlap_mm3":0},{"id":86,"part":"Left 6 mm belt span +1","gap_mm":2.1901,"overlap_mm3":0},{"id":241,"part":"左后电机沉头 M3×5","gap_mm":3.4992,"overlap_mm3":0}]},{"length":12,"tolerance":0,"volume_mm3":213.53,"near":[{"id":152,"part":"Left motor side plate","gap_mm":2.0851,"overlap_mm3":0},{"id":85,"part":"Left 6 mm belt span -1","gap_mm":2.3902,"overlap_mm3":0},{"id":86,"part":"Left 6 mm belt span +1","gap_mm":2.3902,"overlap_mm3":0},{"id":241,"part":"左后电机沉头 M3×5","gap_mm":3.6993,"overlap_mm3":0}]},{"length":12,"tolerance":0.2,"volume_mm3":255.6965,"near":[{"id":152,"part":"Left motor side plate","gap_mm":1.8845,"overlap_mm3":0},{"id":85,"part":"Left 6 mm belt span -1","gap_mm":2.1901,"overlap_mm3":0},{"id":86,"part":"Left 6 mm belt span +1","gap_mm":2.1901,"overlap_mm3":0},{"id":241,"part":"左后电机沉头 M3×5","gap_mm":3.4992,"overlap_mm3":0}]},{"length":12.38,"tolerance":0,"volume_mm3":220.2918,"near":[{"id":152,"part":"Left motor side plate","gap_mm":2.0851,"overlap_mm3":0},{"id":85,"part":"Left 6 mm belt span -1","gap_mm":2.3902,"overlap_mm3":0},{"id":86,"part":"Left 6 mm belt span +1","gap_mm":2.3902,"overlap_mm3":0},{"id":241,"part":"左后电机沉头 M3×5","gap_mm":3.6993,"overlap_mm3":0}]},{"length":12.38,"tolerance":0.2,"volume_mm3":263.6609,"near":[{"id":152,"part":"Left motor side plate","gap_mm":1.8845,"overlap_mm3":0},{"id":85,"part":"Left 6 mm belt span -1","gap_mm":2.1901,"overlap_mm3":0},{"id":86,"part":"Left 6 mm belt span +1","gap_mm":2.1901,"overlap_mm3":0},{"id":241,"part":"左后电机沉头 M3×5","gap_mm":3.4992,"overlap_mm3":0}]}],"pilots":[{"error":0,"radial":0.5888,"axial":0.37,"axialWithPulleyTolerance":0.37},{"error":0.05,"radial":0.5388,"axial":0.32,"axialWithPulleyTolerance":0.27},{"error":0.1,"radial":0.4888,"axial":0.27,"axialWithPulleyTolerance":0.17}],"exits":[{"sign":1,"plugShell":26.111,"exitShell":31.17,"nearby":[{"id":148,"part":"Left encoder to J501","gap_mm":5.1589,"overlap_mm3":0}]},{"sign":-1,"plugShell":9.9573,"exitShell":3.7882,"nearby":[]}]},{"side":-1,"axis":[-0.0543,-0.95233,0.30021],"face":[18.30399,-34.90933,-44.13906],"station":[0.0736,0.29602,0.95234],"rows":[{"length":10,"tolerance":0,"volume_mm3":177.9417,"near":[{"id":156,"part":"Right motor side plate","gap_mm":2.0851,"overlap_mm3":0},{"id":92,"part":"Right 6 mm belt span -1","gap_mm":2.3902,"overlap_mm3":0},{"id":93,"part":"Right 6 mm belt span +1","gap_mm":2.3902,"overlap_mm3":0},{"id":255,"part":"右后电机沉头 M3×5","gap_mm":3.6993,"overlap_mm3":0}]},{"length":10,"tolerance":0.2,"volume_mm3":213.7791,"near":[{"id":156,"part":"Right motor side plate","gap_mm":1.8845,"overlap_mm3":0},{"id":92,"part":"Right 6 mm belt span -1","gap_mm":2.1901,"overlap_mm3":0},{"id":93,"part":"Right 6 mm belt span +1","gap_mm":2.1901,"overlap_mm3":0},{"id":255,"part":"右后电机沉头 M3×5","gap_mm":3.4992,"overlap_mm3":0}]},{"length":12,"tolerance":0,"volume_mm3":213.53,"near":[{"id":156,"part":"Right motor side plate","gap_mm":2.0851,"overlap_mm3":0},{"id":92,"part":"Right 6 mm belt span -1","gap_mm":2.3902,"overlap_mm3":0},{"id":93,"part":"Right 6 mm belt span +1","gap_mm":2.3902,"overlap_mm3":0},{"id":255,"part":"右后电机沉头 M3×5","gap_mm":3.6993,"overlap_mm3":0}]},{"length":12,"tolerance":0.2,"volume_mm3":255.6965,"near":[{"id":156,"part":"Right motor side plate","gap_mm":1.8845,"overlap_mm3":0},{"id":92,"part":"Right 6 mm belt span -1","gap_mm":2.1901,"overlap_mm3":0},{"id":93,"part":"Right 6 mm belt span +1","gap_mm":2.1901,"overlap_mm3":0},{"id":255,"part":"右后电机沉头 M3×5","gap_mm":3.4992,"overlap_mm3":0}]},{"length":12.38,"tolerance":0,"volume_mm3":220.2918,"near":[{"id":156,"part":"Right motor side plate","gap_mm":2.0851,"overlap_mm3":0},{"id":92,"part":"Right 6 mm belt span -1","gap_mm":2.3902,"overlap_mm3":0},{"id":93,"part":"Right 6 mm belt span +1","gap_mm":2.3902,"overlap_mm3":0},{"id":255,"part":"右后电机沉头 M3×5","gap_mm":3.6993,"overlap_mm3":0}]},{"length":12.38,"tolerance":0.2,"volume_mm3":263.6609,"near":[{"id":156,"part":"Right motor side plate","gap_mm":1.8845,"overlap_mm3":0},{"id":92,"part":"Right 6 mm belt span -1","gap_mm":2.1901,"overlap_mm3":0},{"id":93,"part":"Right 6 mm belt span +1","gap_mm":2.1901,"overlap_mm3":0},{"id":255,"part":"右后电机沉头 M3×5","gap_mm":3.4992,"overlap_mm3":0}]}],"pilots":[{"error":0,"radial":0.5888,"axial":0.37,"axialWithPulleyTolerance":0.37},{"error":0.05,"radial":0.5388,"axial":0.32,"axialWithPulleyTolerance":0.27},{"error":0.1,"radial":0.4888,"axial":0.27,"axialWithPulleyTolerance":0.17}],"exits":[{"sign":1,"plugShell":26.111,"exitShell":31.17,"nearby":[{"id":149,"part":"Right encoder to J502","gap_mm":5.1589,"overlap_mm3":0}]},{"sign":-1,"plugShell":9.9573,"exitShell":3.7882,"nearby":[]}]}],"centerFull":{"moves":[[77,7],[78,-24.2]],"steel_spacer_gap_mm":0.1,"tie_gap_mm":0,"tie_overlap_mm3":0,"stock":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0,"overlap_mm3":0},{"id":79,"part":"Ballast spacer envelope 2","gap_mm":0.1,"overlap_mm3":0},{"id":155,"part":"Left drive yoke","gap_mm":3,"overlap_mm3":0},{"id":159,"part":"Right drive yoke","gap_mm":3,"overlap_mm3":0},{"id":160,"part":"Lower battery tray","gap_mm":4,"overlap_mm3":0},{"id":250,"part":"左底1嵌件","gap_mm":4.2892,"overlap_mm3":0},{"id":264,"part":"右底1嵌件","gap_mm":4.2892,"overlap_mm3":0},{"id":249,"part":"左底1沉头 M3×6","gap_mm":4.9381,"overlap_mm3":0},{"id":263,"part":"右底1沉头 M3×6","gap_mm":4.9381,"overlap_mm3":0}],"spacer":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0,"overlap_mm3":0}]},"battery":[{"dx":0,"nearest":[{"id":160,"part":"Lower battery tray","gap_mm":1,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":1.15,"overlap_mm3":0},{"id":271,"part":"前配重槽 M3×10","gap_mm":1.15,"overlap_mm3":0}]},{"dx":-1,"nearest":[{"id":160,"part":"Lower battery tray","gap_mm":1,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":1.15,"overlap_mm3":0},{"id":271,"part":"前配重槽 M3×10","gap_mm":1.15,"overlap_mm3":0}]},{"dx":-2,"nearest":[{"id":136,"part":"Battery factory pigtail to XT30","gap_mm":0.5,"overlap_mm3":0},{"id":137,"part":"Battery factory balance lead to parking point","gap_mm":0.5,"overlap_mm3":0},{"id":160,"part":"Lower battery tray","gap_mm":1,"overlap_mm3":0}]},{"dx":-3,"nearest":[{"id":136,"part":"Battery factory pigtail to XT30","gap_mm":0,"overlap_mm3":12.9916},{"id":137,"part":"Battery factory balance lead to parking point","gap_mm":0,"overlap_mm3":5.0054},{"id":160,"part":"Lower battery tray","gap_mm":0.05,"overlap_mm3":0}]},{"dx":-4,"nearest":[{"id":96,"part":"Rear caster M3 1 head","gap_mm":0,"overlap_mm3":4.2662},{"id":99,"part":"Rear caster M3 2 head","gap_mm":0,"overlap_mm3":4.2662},{"id":136,"part":"Battery factory pigtail to XT30","gap_mm":0,"overlap_mm3":39.1425}]}],"ties":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0.1,"overlap_mm3":0},{"id":160,"part":"Lower battery tray","gap_mm":1,"overlap_mm3":0},{"id":78,"part":"Ballast spacer envelope 1","gap_mm":1.4221,"overlap_mm3":0}],"fits":[{"name":"后档16mm钢片用试配垫.stl","h":16,"tall":7,"steel":66.3168,"grams":2.3388,"at":[-18.82421,0,-76.2374],"faces":130,"sha256":"17ca6a128ce2572fc8bf7bfb9a4e4d153e3e8d684e6d819452e7792a43e75f7d","gaps":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0,"overlap_mm3":0},{"id":78,"part":"Ballast spacer envelope 1","gap_mm":0.1,"overlap_mm3":0},{"id":270,"part":"后配重槽捕获螺母","gap_mm":1,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":2.25,"overlap_mm3":0}],"capGaps":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0.45,"overlap_mm3":0},{"id":270,"part":"后配重槽捕获螺母","gap_mm":1,"overlap_mm3":0},{"id":78,"part":"Ballast spacer envelope 1","gap_mm":2.119,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":2.25,"overlap_mm3":0}]},{"name":"后档18mm钢片用试配垫.stl","h":18,"tall":5,"steel":74.6064,"grams":1.8002,"at":[-18.81317,0,-75.32112],"faces":130,"sha256":"caa62be0a862a9cc2a95733ae4b9ed80e88b0f1d19bc65ec6dc24d4d3e18b094","gaps":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0,"overlap_mm3":0},{"id":78,"part":"Ballast spacer envelope 1","gap_mm":0.1,"overlap_mm3":0},{"id":270,"part":"后配重槽捕获螺母","gap_mm":1,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":2.25,"overlap_mm3":0}],"capGaps":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0.45,"overlap_mm3":0},{"id":270,"part":"后配重槽捕获螺母","gap_mm":1,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":2.25,"overlap_mm3":0}]},{"name":"后档20mm钢片用试配垫.stl","h":20,"tall":3,"steel":82.896,"grams":1.2616,"at":[-18.79269,0,-74.47632],"faces":130,"sha256":"37a689101ee9b8759fd268b11e602b3e905b5ea1e9c89cc6a7f077adb71d3430","gaps":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0,"overlap_mm3":0},{"id":78,"part":"Ballast spacer envelope 1","gap_mm":0.1,"overlap_mm3":0},{"id":270,"part":"后配重槽捕获螺母","gap_mm":0.8,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":2.05,"overlap_mm3":0}],"capGaps":[{"id":76,"part":"Adjustable ballast cradle","gap_mm":0.45,"overlap_mm3":0},{"id":270,"part":"后配重槽捕获螺母","gap_mm":1,"overlap_mm3":0},{"id":269,"part":"后配重槽 M3×10","gap_mm":2.25,"overlap_mm3":0}]}],"groupsAt":{"rearKit":{"ids":[126,127,129,130],"at":[-72.25,-1.625,-22.125]},"beltKit":{"ids":[83,84,85,86,90,91,92,93],"at":[17.14485,0,-66.14402]},"plugs":{"ids":[572,573,574,575,576,577,578,579,580,581,582,583],"at":[9.28836,-1.34457,-6.24264]}}},"current":{"vref_range_v":[3.234,3.366],"resistor_tolerance_pct":1.0,"sense_error_fraction":0.075,"candidates":[{"resistor_ohm":3300,"nominal_trip_a":2.2222222222222223,"static_trip_range_a":[2.005781973546192,2.475202475202475],"ipropi_resistor_power_upper_w":0.003468},{"resistor_ohm":6800,"nominal_trip_a":1.0784313725490196,"static_trip_range_a":[0.9733941930444755,1.2012012012012012],"ipropi_resistor_power_upper_w":0.0016830000000000003},{"resistor_ohm":8200,"nominal_trip_a":0.8943089430894309,"static_trip_range_a":[0.8072049405734676,0.996118069288801],"ipropi_resistor_power_upper_w":0.001395658536585366},{"resistor_ohm":10000,"nominal_trip_a":0.7333333333333333,"static_trip_range_a":[0.6619080512702433,0.8168168168168168],"ipropi_resistor_power_upper_w":0.00114444}]},"m":{"drive":{"sha256":"619df7de93b85e030be85a1200d199b500c725546cf93552b37cbc4d164876c8","axis":{"side":1,"n":[0.169491525,0.305084746,-0.937121081],"f":[0.984034734,0.0,0.177976519],"shaft":[-0.054297921,0.952325206,0.300213987],"hub":[16.245762712,29.242372881,-89.823055627],"straight_axial_mm_per_m":0.0,"forward_lever_mm":112.374374303,"spin_lever_mm":-35.42525044,"spin_axial_mm_per_rad":21.001229281},"outer":120.0,"inner":118.0,"shell_g":427.095751344,"cap_sine":0.207254346},"pitch":{"tight":[{"deg":0.0,"fx":-0.0,"fy":-0.0,"fz":-2.561982251,"my":-0.0,"mz":-0.0},{"deg":0.025,"fx":-0.017232659,"fy":0.0,"fz":-2.561853321,"my":-1.918686222,"mz":0.0},{"deg":0.05,"fx":-0.034461754,"fy":0.0,"fz":-2.561466569,"my":-3.836992984,"mz":-0.0},{"deg":0.075,"fx":-0.05168372,"fy":0.0,"fz":-2.56082211,"my":-5.75454101,"mz":-0.0},{"deg":0.1,"fx":-0.068894997,"fy":-0.0,"fz":-2.559920135,"my":-7.670951394,"mz":-0.0},{"deg":0.125,"fx":-0.086092032,"fy":0.0,"fz":-2.558760914,"my":-9.585845787,"mz":-0.0},{"deg":0.15,"fx":-0.103271277,"fy":0.0,"fz":-2.557344791,"my":-11.498846577,"mz":-0.0},{"deg":0.175,"fx":-0.120429194,"fy":0.0,"fz":-2.555672185,"my":-13.409577073,"mz":-0.0},{"deg":0.2,"fx":-0.137562255,"fy":0.0,"fz":-2.553743594,"my":-15.317661691,"mz":-0.0},{"deg":0.225,"fx":-0.154666945,"fy":0.0,"fz":-2.551559589,"my":-17.222726128,"mz":0.0},{"deg":0.25,"fx":-0.171739763,"fy":-0.0,"fz":-2.549120816,"my":-19.124397547,"mz":0.0},{"deg":0.275,"fx":-0.188777224,"fy":0.0,"fz":-2.546427997,"my":-21.022304751,"mz":0.0},{"deg":0.3,"fx":-0.20577586,"fy":-0.0,"fz":-2.543481926,"my":-22.916078361,"mz":0.0},{"deg":0.325,"fx":-0.222732223,"fy":0.0,"fz":-2.540283471,"my":-24.805350988,"mz":0.0},{"deg":0.35,"fx":-0.239642886,"fy":0.0,"fz":-2.536833573,"my":-26.689757404,"mz":-0.0},{"deg":0.375,"fx":-0.256504444,"fy":0.0,"fz":-2.533133245,"my":-28.568934712,"mz":-0.0},{"deg":0.4,"fx":-0.273313516,"fy":0.0,"fz":-2.529183571,"my":-30.442522513,"mz":-0.0},{"deg":0.425,"fx":-0.290066748,"fy":-0.0,"fz":-2.524985704,"my":-32.310163066,"mz":0.0},{"deg":0.45,"fx":-0.306760811,"fy":0.0,"fz":-2.520540869,"my":-34.171501451,"mz":0.0},{"deg":0.475,"fx":-0.323392407,"fy":0.0,"fz":-2.515850359,"my":-36.026185728,"mz":0.0},{"deg":0.5,"fx":-0.339958267,"fy":-0.0,"fz":-2.510915533,"my":-37.873867085,"mz":-0.0},{"deg":0.525,"fx":-0.356455155,"fy":-0.0,"fz":-2.505737818,"my":-39.714199997,"mz":-0.0},{"deg":0.55,"fx":-0.372879866,"fy":0.0,"fz":-2.500318708,"my":-41.546842365,"mz":0.0},{"deg":0.575,"fx":-0.389229231,"fy":0.0,"fz":-2.49465976,"my":-43.371455664,"mz":-0.0},{"deg":0.6,"fx":-0.405500117,"fy":0.0,"fz":-2.488762595,"my":-45.187705082,"mz":0.0},{"deg":0.625,"fx":-0.421689428,"fy":-0.0,"fz":-2.482628896,"my":-46.995259655,"mz":0.0},{"deg":0.65,"fx":-0.437794106,"fy":0.0,"fz":-2.476260409,"my":-48.793792397,"mz":0.0},{"deg":0.675,"fx":-0.453811132,"fy":-0.0,"fz":-2.469658938,"my":-50.582980432,"mz":-0.0},{"deg":0.7,"fx":-0.469737529,"fy":-0.0,"fz":-2.462826347,"my":-52.362505113,"mz":-0.0},{"deg":0.725,"fx":-0.485570362,"fy":-0.0,"fz":-2.455764558,"my":-54.132052143,"mz":0.0},{"deg":0.75,"fx":-0.501306738,"fy":-0.0,"fz":-2.448475547,"my":-55.891311689,"mz":0.0},{"deg":0.775,"fx":-0.516943808,"fy":0.0,"fz":-2.440961349,"my":-57.639978493,"mz":-0.0},{"deg":0.8,"fx":-0.53247877,"fy":-0.0,"fz":-2.433224049,"my":-59.377751975,"mz":0.0},{"deg":0.825,"fx":-0.547908865,"fy":-0.0,"fz":-2.425265785,"my":-61.10433634,"mz":0.0},{"deg":0.85,"fx":-0.563231384,"fy":0.0,"fz":-2.417088748,"my":-62.819440667,"mz":0.0},{"deg":0.875,"fx":-0.578443664,"fy":0.0,"fz":-2.408695176,"my":-64.522779008,"mz":0.0},{"deg":0.9,"fx":-0.593543091,"fy":-0.0,"fz":-2.400087356,"my":-66.21407047,"mz":-0.0},{"deg":0.925,"fx":-0.6085271,"fy":-0.0,"fz":-2.391267622,"my":-67.893039299,"mz":0.0},{"deg":0.95,"fx":-0.623393177,"fy":-0.0,"fz":-2.382238353,"my":-69.55941496,"mz":-0.0},{"deg":0.975,"fx":-0.638138858,"fy":0.0,"fz":-2.37300197,"my":-71.212932208,"mz":0.0},{"deg":1.0,"fx":-0.652761731,"fy":-0.0,"fz":-2.363560939,"my":-72.853331154,"mz":-0.0},{"deg":1.025,"fx":-0.667259436,"fy":-0.0,"fz":-2.353917766,"my":-74.480357336,"mz":0.0},{"deg":1.05,"fx":-0.681629666,"fy":0.0,"fz":-2.344074994,"my":-76.093761767,"mz":0.0},{"deg":1.075,"fx":-0.695870164,"fy":0.0,"fz":-2.334035206,"my":-77.693300999,"mz":-0.0},{"deg":1.1,"fx":-0.709978732,"fy":-0.0,"fz":-2.323801021,"my":-79.278737166,"mz":0.0},{"deg":1.125,"fx":-0.72395322,"fy":-0.0,"fz":-2.313375092,"my":-80.84983803,"mz":0.0},{"deg":1.15,"fx":-0.737791537,"fy":-0.0,"fz":-2.302760105,"my":-82.406377023,"mz":-0.0},{"deg":1.175,"fx":-0.751491644,"fy":0.0,"fz":-2.291958779,"my":-83.948133276,"mz":0.0},{"deg":1.2,"fx":-0.765051557,"fy":-0.0,"fz":-2.280973862,"my":-85.474891658,"mz":0.0},{"deg":1.225,"fx":-0.778469349,"fy":0.0,"fz":-2.26980813,"my":-86.986442794,"mz":-0.0},{"deg":1.25,"fx":-0.791743145,"fy":0.0,"fz":-2.258464389,"my":-88.482583088,"mz":0.0},{"deg":1.275,"fx":-0.804871128,"fy":-0.0,"fz":-2.246945468,"my":-89.963114741,"mz":-0.0},{"deg":1.3,"fx":-0.817851535,"fy":-0.0,"fz":-2.23525422,"my":-91.427845763,"mz":-0.0},{"deg":1.325,"fx":-0.83068266,"fy":0.0,"fz":-2.223393524,"my":-92.876589977,"mz":0.0},{"deg":1.35,"fx":-0.84336285,"fy":-0.0,"fz":-2.211366277,"my":-94.309167026,"mz":-0.0},{"deg":1.375,"fx":-0.855890509,"fy":0.0,"fz":-2.199175396,"my":-95.725402368,"mz":0.0},{"deg":1.4,"fx":-0.868264098,"fy":-0.0,"fz":-2.18682382,"my":-97.125127272,"mz":-0.0},{"deg":1.425,"fx":-0.880482129,"fy":0.0,"fz":-2.1743145,"my":-98.508178808,"mz":-0.0},{"deg":1.45,"fx":-0.892543173,"fy":-0.0,"fz":-2.161650406,"my":-99.874399832,"mz":-0.0},{"deg":1.475,"fx":-0.904445853,"fy":-0.0,"fz":-2.14883452,"my":-101.223638966,"mz":0.0},{"deg":1.5,"fx":-0.916188849,"fy":0.0,"fz":-2.13586984,"my":-102.555750578,"mz":-0.0},{"deg":1.75,"fx":-1.024583894,"fy":0.0,"fz":-1.998705049,"my":-114.906857859,"mz":0.0},{"deg":2,"fx":-1.115947728,"fy":0.0,"fz":-1.850003971,"my":-125.426207788,"mz":0.0},{"deg":2.5,"fx":-1.246037123,"fy":0.0,"fz":-1.530009051,"my":-140.782308682,"mz":0.0},{"deg":3,"fx":-1.307213218,"fy":-0.0,"fz":-1.198772658,"my":-148.655884712,"mz":-0.0},{"deg":4,"fx":-1.249868233,"fy":-0.0,"fz":-0.581797101,"my":-144.601519344,"mz":-0.0},{"deg":5,"fx":-1.039006763,"fy":0.0,"fz":-0.123762502,"my":-122.937603316,"mz":-0.0},{"deg":6,"fx":-0.818240132,"fy":-0.0,"fz":0.142368944,"my":-99.129518466,"mz":0.0},{"deg":7,"fx":-0.694135233,"fy":0.0,"fz":0.305370829,"my":-85.725352665,"mz":-0.0},{"deg":8,"fx":-0.653910328,"fy":-0.0,"fz":0.489329243,"my":-82.415280915,"mz":-0.0},{"deg":9,"fx":-0.608116848,"fy":-0.0,"fz":0.74253069,"my":-79.568144517,"mz":-0.0},{"deg":10,"fx":-0.476820912,"fy":0.0,"fz":1.028026392,"my":-67.73457961,"mz":-0.0}],"nominal":[{"deg":0.0,"fx":0.0,"fy":-0.0,"fz":-1.971433214,"my":0.0,"mz":0.0},{"deg":0.025,"fx":-0.013111459,"fy":0.0,"fz":-1.971336772,"my":-1.462602609,"mz":0.0},{"deg":0.05,"fx":-0.026220323,"fy":0.0,"fz":-1.971047471,"my":-2.92492884,"mz":0.0},{"deg":0.075,"fx":-0.039324,"fy":0.0,"fz":-1.970565394,"my":-4.386702438,"mz":0.0},{"deg":0.1,"fx":-0.052419897,"fy":-0.0,"fz":-1.969890674,"my":-5.84764739,"mz":-0.0},{"deg":0.125,"fx":-0.065505428,"fy":-0.0,"fz":-1.969023499,"my":-7.307488051,"mz":0.0},{"deg":0.15,"fx":-0.07857801,"fy":0.0,"fz":-1.96796411,"my":-8.76594926,"mz":0.0},{"deg":0.175,"fx":-0.091635065,"fy":-0.0,"fz":-1.966712804,"my":-10.222756464,"mz":-0.0},{"deg":0.2,"fx":-0.104674024,"fy":0.0,"fz":-1.965269927,"my":-11.67763584,"mz":-0.0},{"deg":0.225,"fx":-0.117692326,"fy":0.0,"fz":-1.963635881,"my":-13.130314408,"mz":0.0},{"deg":0.25,"fx":-0.130687418,"fy":0.0,"fz":-1.961811119,"my":-14.580520156,"mz":-0.0},{"deg":0.275,"fx":-0.143656758,"fy":-0.0,"fz":-1.959796147,"my":-16.027982154,"mz":0.0},{"deg":0.3,"fx":-0.156597816,"fy":-0.0,"fz":-1.957591524,"my":-17.472430671,"mz":-0.0},{"deg":0.325,"fx":-0.169508075,"fy":0.0,"fz":-1.955197859,"my":-18.913597293,"mz":-0.0},{"deg":0.35,"fx":-0.182385031,"fy":0.0,"fz":-1.952615812,"my":-20.351215032,"mz":0.0},{"deg":0.375,"fx":-0.195226196,"fy":-0.0,"fz":-1.949846097,"my":-21.785018444,"mz":-0.0},{"deg":0.4,"fx":-0.208029097,"fy":-0.0,"fz":-1.946889473,"my":-23.214743735,"mz":0.0},{"deg":0.425,"fx":-0.220791278,"fy":-0.0,"fz":-1.943746755,"my":-24.640128875,"mz":0.0},{"deg":0.45,"fx":-0.233510302,"fy":0.0,"fz":-1.940418802,"my":-26.060913702,"mz":0.0},{"deg":0.475,"fx":-0.24618375,"fy":0.0,"fz":-1.936906526,"my":-27.476840031,"mz":-0.0},{"deg":0.5,"fx":-0.258809225,"fy":0.0,"fz":-1.933210883,"my":-28.887651756,"mz":0.0},{"deg":0.525,"fx":-0.271384349,"fy":-0.0,"fz":-1.929332881,"my":-30.293094953,"mz":-0.0},{"deg":0.55,"fx":-0.283906768,"fy":-0.0,"fz":-1.925273571,"my":-31.692917978,"mz":-0.0},{"deg":0.575,"fx":-0.296374148,"fy":-0.0,"fz":-1.921034054,"my":-33.086871568,"mz":-0.0},{"deg":0.6,"fx":-0.308784183,"fy":0.0,"fz":-1.916615473,"my":-34.474708935,"mz":-0.0},{"deg":0.625,"fx":-0.321134588,"fy":0.0,"fz":-1.912019018,"my":-35.856185858,"mz":-0.0},{"deg":0.65,"fx":-0.333423106,"fy":0.0,"fz":-1.907245923,"my":-37.231060774,"mz":0.0},{"deg":0.675,"fx":-0.345647507,"fy":-0.0,"fz":-1.902297465,"my":-38.59909487,"mz":-0.0},{"deg":0.7,"fx":-0.357805586,"fy":0.0,"fz":-1.897174964,"my":-39.960052164,"mz":0.0},{"deg":0.725,"fx":-0.369895169,"fy":-0.0,"fz":-1.891879781,"my":-41.313699589,"mz":-0.0},{"deg":0.75,"fx":-0.381914107,"fy":0.0,"fz":-1.886413318,"my":-42.659807078,"mz":0.0},{"deg":0.775,"fx":-0.393860285,"fy":0.0,"fz":-1.880777018,"my":-43.998147636,"mz":-0.0},{"deg":0.8,"fx":-0.405731616,"fy":-0.0,"fz":-1.874972362,"my":-45.328497419,"mz":-0.0},{"deg":0.825,"fx":-0.417526044,"fy":-0.0,"fz":-1.869000872,"my":-46.650635804,"mz":-0.0},{"deg":0.85,"fx":-0.429241546,"fy":-0.0,"fz":-1.862864104,"my":-47.964345462,"mz":0.0},{"deg":0.875,"fx":-0.44087613,"fy":0.0,"fz":-1.856563654,"my":-49.26941242,"mz":0.0},{"deg":0.9,"fx":-0.452427838,"fy":-0.0,"fz":-1.85010115,"my":-50.565626128,"mz":0.0},{"deg":0.925,"fx":-0.463894745,"fy":-0.0,"fz":-1.843478258,"my":-51.85277952,"mz":0.0},{"deg":0.95,"fx":-0.47527496,"fy":-0.0,"fz":-1.836696676,"my":-53.130669069,"mz":0.0},{"deg":0.975,"fx":-0.486566627,"fy":0.0,"fz":-1.829758135,"my":-54.399094846,"mz":-0.0},{"deg":1.0,"fx":-0.497767924,"fy":-0.0,"fz":-1.822664399,"my":-55.657860569,"mz":0.0},{"deg":1.025,"fx":-0.508877067,"fy":-0.0,"fz":-1.815417263,"my":-56.906773651,"mz":0.0},{"deg":1.05,"fx":-0.519892305,"fy":0.0,"fz":-1.808018549,"my":-58.145645252,"mz":-0.0},{"deg":1.075,"fx":-0.530811925,"fy":0.0,"fz":-1.800470112,"my":-59.374290315,"mz":0.0},{"deg":1.1,"fx":-0.541634251,"fy":-0.0,"fz":-1.792773832,"my":-60.592527609,"mz":-0.0},{"deg":1.125,"fx":-0.552357644,"fy":-0.0,"fz":-1.784931618,"my":-61.800179767,"mz":0.0},{"deg":1.15,"fx":-0.5629805,"fy":-0.0,"fz":-1.776945403,"my":-62.997073318,"mz":-0.0},{"deg":1.175,"fx":-0.573501257,"fy":-0.0,"fz":-1.768817147,"my":-64.183038719,"mz":0.0},{"deg":1.2,"fx":-0.583918386,"fy":0.0,"fz":-1.760548833,"my":-65.357910383,"mz":-0.0},{"deg":1.225,"fx":-0.594230401,"fy":0.0,"fz":-1.752142468,"my":-66.521526705,"mz":0.0},{"deg":1.25,"fx":-0.604435851,"fy":0.0,"fz":-1.743600078,"my":-67.67373008,"mz":0.0},{"deg":1.275,"fx":-0.614533324,"fy":0.0,"fz":-1.734923714,"my":-68.814366929,"mz":0.0},{"deg":1.3,"fx":-0.624521448,"fy":-0.0,"fz":-1.726115446,"my":-69.94328771,"mz":-0.0},{"deg":1.325,"fx":-0.634398888,"fy":0.0,"fz":-1.717177361,"my":-71.060346933,"mz":0.0},{"deg":1.35,"fx":-0.64416435,"fy":-0.0,"fz":-1.708111566,"my":-72.165403171,"mz":-0.0},{"deg":1.375,"fx":-0.653816577,"fy":-0.0,"fz":-1.698920184,"my":-73.258319069,"mz":-0.0},{"deg":1.4,"fx":-0.663354351,"fy":0.0,"fz":-1.689605357,"my":-74.338961347,"mz":0.0},{"deg":1.425,"fx":-0.672776494,"fy":-0.0,"fz":-1.680169238,"my":-75.407200804,"mz":-0.0},{"deg":1.45,"fx":-0.682081867,"fy":0.0,"fz":-1.670613998,"my":-76.462912316,"mz":-0.0},{"deg":1.475,"fx":-0.691269368,"fy":0.0,"fz":-1.660941819,"my":-77.505974837,"mz":-0.0},{"deg":1.5,"fx":-0.700337937,"fy":-0.0,"fz":-1.651154897,"my":-78.53627139,"mz":0.0},{"deg":1.75,"fx":-0.784276193,"fy":0.0,"fz":-1.547464878,"my":-88.11426182,"mz":-0.0},{"deg":2,"fx":-0.855435124,"fy":-0.0,"fz":-1.434774713,"my":-96.316623937,"mz":0.0},{"deg":2.5,"fx":-0.957928437,"fy":-0.0,"fz":-1.191452796,"my":-108.417227561,"mz":0.0},{"deg":3,"fx":-1.007902033,"fy":-0.0,"fz":-0.938722397,"my":-114.806269227,"mz":0.0},{"deg":4,"fx":-0.970776866,"fy":-0.0,"fz":-0.466415047,"my":-112.449315237,"mz":-0.0},{"deg":5,"fx":-0.817700264,"fy":-0.0,"fz":-0.111975492,"my":-96.786907632,"mz":-0.0},{"deg":6,"fx":-0.654947417,"fy":0.0,"fz":0.102579263,"my":-79.323851837,"mz":0.0},{"deg":7,"fx":-0.558245741,"fy":0.0,"fz":0.241132544,"my":-68.984075779,"mz":0.0},{"deg":8,"fx":-0.519403656,"fy":-0.0,"fz":0.391354683,"my":-65.622128126,"mz":0.0},{"deg":9,"fx":-0.474856064,"fy":0.0,"fz":0.588675157,"my":-62.384874067,"mz":-0.0},{"deg":10,"fx":-0.365431569,"fy":-0.0,"fz":0.805787755,"my":-52.257443999,"mz":-0.0}],"wide":[{"deg":0.0,"fx":-0.0,"fy":-0.0,"fz":-1.509466699,"my":-0.0,"mz":0.0},{"deg":0.025,"fx":-0.009932927,"fy":-0.0,"fz":-1.509394773,"my":-1.110151716,"mz":-0.0},{"deg":0.05,"fx":-0.019863965,"fy":-0.0,"fz":-1.509179011,"my":-2.220101887,"mz":-0.0},{"deg":0.075,"fx":-0.029791222,"fy":0.0,"fz":-1.508819473,"my":-3.329649047,"mz":-0.0},{"deg":0.1,"fx":-0.039712812,"fy":0.0,"fz":-1.508316251,"my":-4.438591897,"mz":-0.0},{"deg":0.125,"fx":-0.04962685,"fy":-0.0,"fz":-1.50766948,"my":-5.546729378,"mz":0.0},{"deg":0.15,"fx":-0.059531452,"fy":0.0,"fz":-1.506879329,"my":-6.653860759,"mz":-0.0},{"deg":0.175,"fx":-0.069424741,"fy":0.0,"fz":-1.505946007,"my":-7.759785714,"mz":0.0},{"deg":0.2,"fx":-0.079304843,"fy":-0.0,"fz":-1.504869759,"my":-8.864304402,"mz":-0.0},{"deg":0.225,"fx":-0.08916989,"fy":0.0,"fz":-1.503650868,"my":-9.967217551,"mz":0.0},{"deg":0.25,"fx":-0.09901802,"fy":-0.0,"fz":-1.502289656,"my":-11.068326533,"mz":-0.0},{"deg":0.275,"fx":-0.108847377,"fy":-0.0,"fz":-1.500786479,"my":-12.167433444,"mz":0.0},{"deg":0.3,"fx":-0.118656116,"fy":0.0,"fz":-1.499141731,"my":-13.264341184,"mz":-0.0},{"deg":0.325,"fx":-0.128442398,"fy":0.0,"fz":-1.497355844,"my":-14.358853534,"mz":-0.0},{"deg":0.35,"fx":-0.138204393,"fy":-0.0,"fz":-1.495429284,"my":-15.45077523,"mz":-0.0},{"deg":0.375,"fx":-0.147940282,"fy":0.0,"fz":-1.493362556,"my":-16.539912043,"mz":0.0},{"deg":0.4,"fx":-0.157648257,"fy":-0.0,"fz":-1.491156197,"my":-17.626070852,"mz":-0.0},{"deg":0.425,"fx":-0.16732652,"fy":-0.0,"fz":-1.488810783,"my":-18.709059718,"mz":0.0},{"deg":0.45,"fx":-0.176973288,"fy":-0.0,"fz":-1.486326924,"my":-19.788687956,"mz":0.0},{"deg":0.475,"fx":-0.186586787,"fy":-0.0,"fz":-1.483705263,"my":-20.864766211,"mz":-0.0},{"deg":0.5,"fx":-0.196165259,"fy":0.0,"fz":-1.48094648,"my":-21.937106523,"mz":-0.0},{"deg":0.525,"fx":-0.205706961,"fy":0.0,"fz":-1.478051288,"my":-23.005522402,"mz":0.0},{"deg":0.55,"fx":-0.215210163,"fy":0.0,"fz":-1.475020433,"my":-24.069828894,"mz":-0.0},{"deg":0.575,"fx":-0.22467315,"fy":-0.0,"fz":-1.471854696,"my":-25.129842648,"mz":0.0},{"deg":0.6,"fx":-0.234094226,"fy":-0.0,"fz":-1.468554887,"my":-26.18538198,"mz":-0.0},{"deg":0.625,"fx":-0.24347171,"fy":0.0,"fz":-1.465121854,"my":-27.236266941,"mz":-0.0},{"deg":0.65,"fx":-0.252803937,"fy":-0.0,"fz":-1.461556471,"my":-28.28231938,"mz":-0.0},{"deg":0.675,"fx":-0.262089263,"fy":-0.0,"fz":-1.457859648,"my":-29.323363,"mz":-0.0},{"deg":0.7,"fx":-0.27132606,"fy":0.0,"fz":-1.454032322,"my":-30.359223423,"mz":0.0},{"deg":0.725,"fx":-0.280512721,"fy":-0.0,"fz":-1.450075463,"my":-31.389728249,"mz":-0.0},{"deg":0.75,"fx":-0.289647656,"fy":0.0,"fz":-1.445990071,"my":-32.414707106,"mz":-0.0},{"deg":0.775,"fx":-0.298729299,"fy":-0.0,"fz":-1.441777172,"my":-33.433991714,"mz":0.0},{"deg":0.8,"fx":-0.307756101,"fy":-0.0,"fz":-1.437437825,"my":-34.44741593,"mz":-0.0},{"deg":0.825,"fx":-0.316726537,"fy":0.0,"fz":-1.432973114,"my":-35.454815807,"mz":0.0},{"deg":0.85,"fx":-0.325639102,"fy":-0.0,"fz":-1.428384152,"my":-36.456029638,"mz":-0.0},{"deg":0.875,"fx":-0.334492312,"fy":-0.0,"fz":-1.423672077,"my":-37.450898008,"mz":0.0},{"deg":0.9,"fx":-0.343284709,"fy":0.0,"fz":-1.418838057,"my":-38.43926384,"mz":0.0},{"deg":0.925,"fx":-0.352014855,"fy":-0.0,"fz":-1.413883283,"my":-39.420972436,"mz":0.0},{"deg":0.95,"fx":-0.360681337,"fy":-0.0,"fz":-1.408808972,"my":-40.395871526,"mz":-0.0},{"deg":0.975,"fx":-0.369282765,"fy":-0.0,"fz":-1.403616364,"my":-41.363811302,"mz":-0.0},{"deg":1.0,"fx":-0.377817772,"fy":-0.0,"fz":-1.398306726,"my":-42.324644464,"mz":-0.0},{"deg":1.025,"fx":-0.386285018,"fy":-0.0,"fz":-1.392881346,"my":-43.278226251,"mz":0.0},{"deg":1.05,"fx":-0.394683187,"fy":0.0,"fz":-1.387341535,"my":-44.224414482,"mz":0.0},{"deg":1.075,"fx":-0.403010986,"fy":0.0,"fz":-1.381688626,"my":-45.163069584,"mz":0.0},{"deg":1.1,"fx":-0.41126715,"fy":-0.0,"fz":-1.375923974,"my":-46.094054629,"mz":0.0},{"deg":1.125,"fx":-0.41945044,"fy":0.0,"fz":-1.370048954,"my":-47.01723536,"mz":0.0},{"deg":1.15,"fx":-0.427559639,"fy":-0.0,"fz":-1.364064961,"my":-47.932480219,"mz":-0.0},{"deg":1.175,"fx":-0.435593561,"fy":0.0,"fz":-1.35797341,"my":-48.839660376,"mz":0.0},{"deg":1.2,"fx":-0.443551043,"fy":0.0,"fz":-1.351775734,"my":-49.738649752,"mz":0.0},{"deg":1.225,"fx":-0.451430951,"fy":-0.0,"fz":-1.345473385,"my":-50.629325037,"mz":-0.0},{"deg":1.25,"fx":-0.459232176,"fy":-0.0,"fz":-1.339067831,"my":-51.511565717,"mz":-0.0},{"deg":1.275,"fx":-0.466953638,"fy":0.0,"fz":-1.332560558,"my":-52.38525409,"mz":-0.0},{"deg":1.3,"fx":-0.474594281,"fy":0.0,"fz":-1.325953067,"my":-53.25027528,"mz":0.0},{"deg":1.325,"fx":-0.482153079,"fy":0.0,"fz":-1.319246875,"my":-54.106517257,"mz":-0.0},{"deg":1.35,"fx":-0.489629032,"fy":-0.0,"fz":-1.312443515,"my":-54.953870846,"mz":0.0},{"deg":1.375,"fx":-0.497021169,"fy":-0.0,"fz":-1.305544533,"my":-55.79222974,"mz":-0.0},{"deg":1.4,"fx":-0.504328544,"fy":-0.0,"fz":-1.298551486,"my":-56.621490512,"mz":0.0},{"deg":1.425,"fx":-0.511550241,"fy":-0.0,"fz":-1.291465949,"my":-57.44155262,"mz":0.0},{"deg":1.45,"fx":-0.51868537,"fy":0.0,"fz":-1.284289505,"my":-58.252318412,"mz":-0.0},{"deg":1.475,"fx":-0.52573307,"fy":-0.0,"fz":-1.277023749,"my":-59.053693137,"mz":-0.0},{"deg":1.5,"fx":-0.532692508,"fy":-0.0,"fz":-1.26967029,"my":-59.845584941,"mz":0.0},{"deg":1.75,"fx":-0.597268756,"fy":0.0,"fz":-1.191672044,"my":-67.22480682,"mz":0.0},{"deg":2,"fx":-0.652305672,"fy":0.0,"fz":-1.106728799,"my":-73.576105979,"mz":0.0},{"deg":2.5,"fx":-0.732460197,"fy":0.0,"fz":-0.922786616,"my":-83.041181477,"mz":0.0},{"deg":3,"fx":-0.772931132,"fy":0.0,"fz":-0.731122116,"my":-88.184143309,"mz":0.0},{"deg":4,"fx":-0.750155651,"fy":0.0,"fz":-0.371481732,"my":-86.998980383,"mz":0.0},{"deg":5,"fx":-0.639979054,"fy":0.0,"fz":-0.098284474,"my":-75.786206007,"mz":-0.0},{"deg":6,"fx":-0.520460405,"fy":0.0,"fz":0.073381414,"my":-63.03203762,"mz":0.0},{"deg":7,"fx":-0.445507179,"fy":-0.0,"fz":0.189096506,"my":-55.090967604,"mz":-0.0},{"deg":8,"fx":-0.409950973,"fy":-0.0,"fz":0.310614522,"my":-51.913938675,"mz":0.0},{"deg":9,"fx":-0.368782213,"fy":-0.0,"fz":0.463548017,"my":-48.638227195,"mz":-0.0},{"deg":10,"fx":-0.278755859,"fy":-0.0,"fz":0.627680766,"my":-40.119140233,"mz":-0.0}]},"max_steel_g":95.3304,"reference_z_mm":-84.8}};</script>
+<script>
+"use strict"
+const geom=(()=>{
+  const deg=180/Math.PI
+  const median=x=>{const a=x.slice().sort((u,v)=>u-v),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+  const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+  function rectangle(w,h,x,y,X,Y){
+    check([w,h,x,y,X,Y].every(Number.isFinite)&&w>0&&h>0&&Math.min(x,X)>0&&Math.min(y,Y)>0&&Math.max(x,X)<w&&Math.max(y,Y)<h&&(x!==X||y!==Y),"请检查标尺宽高及 E、F 两个内部点。")
+    return [[0,0],[w,0],[w,h],[0,h],[x,y],[X,Y]]
+  }
+  function fit(ref,dims,plane){
+    check(ref.length===6&&new Set(ref.map(r=>r.join(","))).size===6&&ref.every(p=>p.length===2&&p.every(Number.isFinite)),"请依次选出六个不同的标记中心。")
+    const corners=ref.slice(0,4)
+    const [cu,cv]=[0,1].map(k=>corners.reduce((s,p)=>s+p[k],0)/4)
+    const radius=Math.max(...corners.map(p=>Math.hypot(p[0]-cu,p[1]-cv)))
+    const normal=(u,v)=>[(u-cu)/radius,(v-cv)/radius]
+    const cross=corners.map((a,i)=>{
+      const b=corners[(i+1)%4],c=corners[(i+2)%4]
+      return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])
+    })
+    check(cross.every(z=>z<0)&&ref[0][0]<ref[1][0]&&ref[3][0]<ref[2][0]&&ref[0][1]>ref[3][1]&&ref[1][1]>ref[2][1],"角点方向不符。请从左下角 A 开始，按 A、B、C、D 选点。")
+    const M=[]
+    for(let i=0;i<4;i++){
+      const [u,v]=normal(...ref[i]),[x,y]=dims[i]
+      M.push([u,v,1,0,0,0,-x*u,-x*v,x],[0,0,0,u,v,1,-y*u,-y*v,y])
+    }
+    for(let i=0;i<8;i++){
+      let k=i
+      for(let j=i+1;j<8;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j
+      check(Math.abs(M[k][i])>1e-9,"角点太近或排成一条线，请重新标定。")
+      const row=M[k],pivot=row[i]
+      M[k]=M[i]
+      M[i]=row.map(x=>x/pivot)
+      for(let j=0;j<8;j++)if(j!==i){
+        const factor=M[j][i]
+        M[j]=M[j].map((x,n)=>x-factor*M[i][n])
+      }
+    }
+    const [a,b,c,d,e,f,g,h]=M.map(x=>x[8])
+    function project(i,j){
+      const [u,v]=normal(i,j),den=g*u+h*v+1
+      check(den>1e-8,"标尺透视异常，请检查四角。")
+      return [(a*u+b*v+c)/den,(d*u+e*v+f)/den]
+    }
+    const err=Math.max(...[4,5].map(i=>{
+      const [x,y]=project(...ref[i])
+      return Math.hypot(x-dims[i][0],y-dims[i][1])
+    }))
+    check(err<=plane,"E、F 复核最大误差 "+err.toFixed(3)+" mm，超过设定值。请核对圆心和标尺尺寸。")
+    return {project,err,w:dims[1][0],h:dims[2][1]}
+  }
+  function settings(s){
+    const {pixel,plane,spacing,spanErr,mount,mountErr}=s
+    check([pixel,plane,spacing,spanErr,mount,mountErr].every(Number.isFinite)&&Math.min(pixel,plane,spacing,spanErr,mountErr)>0&&spacing>spanErr&&Math.abs(mount)+mountErr<90,"检查间距、安装角和各项误差。误差应为正数。")
+    return s
+  }
+  function measure(cal,points,s){
+    settings(s)
+    check(cal.err<=s.plane,"标尺复核超出新的误差范围，请重新标定。")
+    function mark([u,v]){
+      const [x,y]=cal.project(u,v)
+      let largest=0
+      for(const dx of [-s.pixel,s.pixel])for(const dy of [-s.pixel,s.pixel]){
+        const [a,b]=cal.project(u+dx,v+dy)
+        check(a>=s.plane&&a<=cal.w-s.plane&&b>=s.plane&&b<=cal.h-s.plane,"前后标记及误差范围都要落在标尺框内。")
+        largest=Math.max(largest,Math.hypot(x-a,y-b))
+      }
+      return [x,y,s.plane+largest]
+    }
+    const [x0,y0,r0]=mark(points[0]),[x1,y1,r1]=mark(points[1])
+    const dx=x1-x0,dy=y1-y0,span=Math.hypot(dx,dy),bound=r0+r1
+    check(dx>bound,"请先选左侧 D5 后点，再选右侧 D1 前点。")
+    check(Math.abs(span-s.spacing)<=s.spanErr+bound,"测得间距 "+span.toFixed(2)+" mm，超出设定。检查标记、转弯和拍摄平面。")
+    const pcb=deg*Math.atan2(dy,dx),base=pcb-s.mount,margin=deg*Math.asin(bound/span)+s.mountErr
+    check(Math.abs(base)+margin<90,"角度方向无法确定。")
+    return {pcb_deg:pcb,base_deg:base,base_margin_deg:margin,observed_span_mm:span}
+  }
+  function validateTime(t,dt,last){
+    check(Number.isFinite(t)&&Number.isFinite(dt)&&t>=0&&dt>0,"时间及其误差应为有效数值，误差应大于 0。")
+    check(!last||t-dt>last.video_ms+last.video_margin_ms,"请往后选择一帧，避免时间误差范围重叠。")
+  }
+  function summary(rows){
+    check(rows.length>=3,"至少需要三帧。")
+    const lo=rows.map(r=>r.base_deg-r.base_margin_deg),hi=rows.map(r=>r.base_deg+r.base_margin_deg)
+    return {median_base_deg:median(rows.map(r=>r.base_deg)),median_range_deg:[median(lo),median(hi)],
+      resolved_up:lo.filter(x=>x>0).length,resolved_down:hi.filter(x=>x<0).length}
+  }
+  function exportCSV(ref,dims,frames){
+    const lines=arr=>arr.map(r=>r.join(",")).join("\r\n")+"\r\n"
+    const calibration="split,u_px,v_px,x_m,y_m\r\n"+lines(ref.map((p,i)=>[i<4?"fit":"check",...p,...dims[i].map(x=>x/1000)]))
+    const points="video_ms,video_margin_ms,rear_u_px,rear_v_px,front_u_px,front_v_px\r\n"+
+      lines(frames.map(r=>[r.video_ms,r.video_margin_ms,...r.points.flat()]))
+    return {calibration,points}
+  }
+  const demoRef=[[100,550],[900,550],[900,50],[100,50],[300,400],[700,200]]
+  const angles=[6,0,-6]
+  function demo(i){
+    const a=angles[i]/deg
+    return [[390,302],[390+220*Math.cos(a),302-220*Math.sin(a)]]
+  }
+  return {fit,settings,measure,validateTime,summary,check,rectangle,exportCSV,demoRef,demo,angles}
+})()
+</script><script>/* Side-on measurement in mm, +x in the direction of travel.
+ * The loss page instead uses d=-x, positive before reaching the lamp. */
+function LampPath(geom,Gap,Balance,model){
+  'use strict';
+  const expect=(ok,s)=>{if(!ok)throw Error(s)};
+  const safeStr=(s,n=80)=>typeof s==='string'&&s.length<=n&&!/[\x00-\x1f]/u.test(s);
+  const decimal=(s,name,lo,hi)=>{
+    expect(safeStr(s,24)&&/^-?(?:\d+\.?\d*|\.\d+)$/.test(s.trim())&&+s>=lo&&+s<=hi,
+      name+' 应在 '+lo+' 到 '+hi+' 之间');
+    return +s;
+  };
+  const ids=['a','b','c'];
+  const schema='wzu-lamp-path-1';
+  const blank=()=>({schema,practice:false,file:'',width:0,height:0,duration:0,
+    tag:'',basis:'',dimensions:['','','','','','','',''],errors:['','','',''],
+    confirmed:false,ref:[],refMs:null,slots:ids.map(()=>({name:'',points:[]}))});
+  const plain=(q,keys)=>!!q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).length===keys.length&&keys.every(k=>Object.hasOwn(q,k));
+  const ms=(q,d)=>Number.isSafeInteger(q)&&q>=0&&q<=d.duration;
+  function validate(d){
+    expect(plain(d,Object.keys(blank()))&&d.schema===schema&&typeof d.practice==='boolean'&&
+      safeStr(d.file,260)&&safeStr(d.tag)&&safeStr(d.basis,160)&&typeof d.confirmed==='boolean'&&
+      [d.width,d.height,d.duration].every(Number.isSafeInteger)&&d.width>0&&d.height>0&&
+      d.width<=10000&&d.height<=10000&&d.duration>0&&d.duration<=86400000,'检查录像和记录版本');
+    const image=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<d.width&&y>=0&&y<d.height;
+    for(const [a,n] of [[d.dimensions,8],[d.errors,4]])
+      expect(Array.isArray(a)&&a.length===n&&a.every(s=>safeStr(s,24)),'检查标尺和误差字段');
+    expect(Array.isArray(d.ref)&&d.ref.length<=6&&d.ref.every(p=>Array.isArray(p)&&p.length===2&&image(...p))&&
+      (d.ref.length?ms(d.refMs,d):d.refMs===null),'检查标定点和时间');
+    expect(Array.isArray(d.slots)&&d.slots.length===3,'需要三组分开的录像片段');
+    for(const track of d.slots){
+      expect(plain(track,['name','points'])&&safeStr(track.name)&&Array.isArray(track.points)&&
+        track.points.length<=1000&&(!track.points.length||d.ref.length===6),'检查编号、点数和标尺');
+      let last=-1;
+      for(const p of track.points){
+        expect(Array.isArray(p)&&p.length===3&&ms(p[0],d)&&p[0]>last&&image(p[1],p[2]),
+          '同一轮的时刻要递增，球心必须在画面内');
+        last=p[0];
+      }
+    }
+    return true;
+  }
+  function calibrate(d){
+    validate(d);
+    const dim=d.dimensions.map((s,i)=>decimal(s,'标尺第 '+(i+1)+' 项',-3000,3000));
+    const [x0,x1,y0,y1,ex,ey,fx,fy]=dim;
+    expect(x0<-170&&x1>170&&y1>y0&&y0>=0,'标尺必须覆盖灯心两边各 170 mm 以外');
+    const axis=geom.rectangle(x1-x0,y1-y0,ex-x0,ey-y0,fx-x0,fy-y0);
+    const dims=axis.map(([x,y])=>[x+x0,y+y0]);
+    const [px,plane,step,angle]=d.errors.map((s,i)=>decimal(s,['像素误差','平面误差','相邻步长上限','帧间坡角余量'][i],
+        .0001,[200,40,50,60][i]));
+    const {project,err}=geom.fit(d.ref,dims,plane);
+    return {dims,project,err,x0,x1,y0,y1,px,plane,step,angle};
+  }
+  function project(c,point){
+    const [time,u,v]=point;
+    const corners=[-c.px,c.px].flatMap(i=>[-c.px,c.px].map(j=>c.project(u+i,v+j)));
+    const x=corners.map(p=>p[0]),y=corners.map(p=>p[1]);
+    const [xmid,zmid]=c.project(u,v);
+    const lo=Math.min(...x)-c.plane,hi=Math.max(...x)+c.plane;
+    const bottom=Math.min(...y)-c.plane,top=Math.max(...y)+c.plane;
+    expect(lo>=c.x0&&hi<=c.x1&&bottom>=c.y0&&top<=c.y1&&lo<hi&&bottom<top,'含误差的球心超出标定范围');
+    return {time,x:xmid,z:zmid,lo,hi,bottom,top};
+  }
+  function track(c,slot,i){
+    const p=slot.points.map((row,j)=>{
+      try{return project(c,row)}
+      catch(e){throw Error('第 '+(j+1)+' 点，'+e.message)}
+    });
+    expect(p.length>=3,'每轮至少取三点，并覆盖灯前和灯后平地');
+    const first=p[0],end=p.at(-1);
+    expect(first.hi<=-170&&end.lo>=170,'录到最前点和最后点都距灯心至少 170 mm');
+    expect(first.top>=end.bottom&&first.bottom<=end.top,'两侧平地高度不重合，复查机位和地面');
+    let angle=0,peak=0,length=0;
+    const samples=[{frame:1,rise_upper_m:0,travel_lower_m:0,sampled_travel_upper_m:0}];
+    for(let j=1;j<p.length;j++){
+      const a=p[j-1],b=p[j],dx=b.lo-a.hi,max=b.hi-a.lo;
+      expect(dx>0,'第 '+j+' 到 '+(j+1)+' 点前进量无法区分，检查重复帧和位置');
+      expect(max<=c.step+1e-9,'第 '+j+' 到 '+(j+1)+' 点间距过大，请补点');
+      const dz=Math.max(0,b.top-a.bottom);
+      const beta=Math.atan2(dz,dx)*180/Math.PI;
+      if(beta>angle){angle=beta;peak=j}
+      length+=Math.hypot(max,Math.max(Math.abs(b.top-a.bottom),Math.abs(b.bottom-a.top)));
+      samples.push({frame:j+1,rise_upper_m:Math.max(0,b.top-first.bottom)/1000,
+        travel_lower_m:(b.lo-first.hi)/1000,sampled_travel_upper_m:length/1000});
+    }
+    const above=p.findIndex(b=>b.bottom>Math.max(first.top,end.top));
+    expect(above>=1,'球心抬升和误差重叠，需复查');
+    const maxL=Math.max(...p.map(b=>b.bottom)),maxH=Math.max(...p.map(b=>b.top));
+    return {trial:slot.name.trim(),index:i,points:p,above,peak,angle,
+      rise:[maxL-Math.max(first.top,end.top),maxH-Math.min(first.bottom,end.bottom)],
+      energy:samples};
+  }
+  function review(d){
+    const c=calibrate(d);
+    expect(d.slots.every(q=>q.name.trim())&&new Set(d.slots.map(q=>q.name.trim().normalize('NFKC').toLowerCase())).size===3,
+      '三轮请用不同的原始资料编号');
+    const tracks=d.slots.map((q,i)=>{
+      try{return track(c,q,i)}catch(e){throw Error('第 '+(i+1)+' 轮，'+e.message)}
+    });
+    const spans=tracks.map(q=>[q.points[0].time,q.points.at(-1).time]).sort((a,b)=>a[0]-b[0]);
+    expect(spans.slice(1).every(([t],i)=>t>spans[i][1]),'三轮录像时段重复，不能用同一段代替多轮');
+    expect(spans[0][0]>d.refMs,'须先拍标尺再移走，三轮请取标尺画面之后的球心');
+    const grade=Math.max(...tracks.map(q=>q.angle))+c.angle;
+    expect(grade<90,'误差放宽后达到 90°，无法分辨，请重拍');
+    expect(d.practice||d.file.trim()&&d.tag.trim()&&d.basis.trim()&&d.confirmed,'请写明布置、证据与误差依据并确认录像条件');
+    const report={measured_path_grade_deg:grade,largest_reference_residual_m:c.err/1000,
+      between_points_allowance_deg:c.angle,trials:tracks.map(t=>({trial:t.trial,points:t.points.length,
+      uphill_secant_upper_deg:t.angle,steepest_frames:[t.peak,t.peak+1],energy_samples:t.energy}))};
+    return {c,tracks,report,grade,practice:d.practice,power_approved:false};
+  }
+  function compareGap(d,r,g){
+    expect(!r.practice&&!d.practice,'示例不能合并实测记录');
+    expect(d.tag.trim()===g.setup?.trim(),'两份记录的试件与路径说明须一致');
+    const out=Gap.analyze(g);
+    expect(!['failed','unknown'].includes(out.status),'有未灭灯或资料不齐的轮次，请保留失败记录');
+    const rows=r.tracks.map(t=>{
+      const j=out.rows.findIndex(row=>row.ref===t.trial);
+      expect(j>=0,'找不到同编号压灯记录 '+t.trial);
+      const row=g.rows[j],e=+g.err;
+      const first=t.points[0],last=t.points.at(-1);
+      const xMin=-Number(row.on)-e,xMax=-Number(row.off)+e;
+      // These intervals in display coordinates must all fit in the video.
+      expect(-Number(row.lock)-e>=first.hi&&xMax<=last.lo,'录像没有完全覆盖 '+t.trial+' 的事件位置与误差');
+      const rise=t.points[t.above];
+      const when=xMax<rise.lo?'抬升样点前灯已灭':xMin>rise.hi?'抬升样点后才灭灯':'灭灯与样点可能重合';
+      const state=row.mode!=='lost'?'没拍到亮灯失锁':-Number(row.lock)-e>rise.hi?
+        '抬升样点后才失锁':-Number(row.loss)+e<rise.lo?'抬升样点前已失锁':'失锁与样点可能重合';
+      const bound=t.points.filter(p=>p.lo<=xMax);
+      const climb=Math.max(...bound.map(p=>p.top))-first.bottom;
+      return {trial:t.trial,xMin,xMax,state,when,gap:out.rows[j].hi,
+        climb,sample:rise.x,covered:bound.length};
+    });
+    return rows;
+  }
+  function compareLoad(r,d){
+    expect(!r.practice,'示例不能合并实测记录');
+    const data=Balance.driving(d,model),parts=Balance.weigh(d);
+    expect(d.tag.trim()&&d.notes.trim(),'请先在轮压页补上试件编号和称重依据');
+    expect(d.checks[0]&&d.checks[1],'请在轮压页核对试件尺寸、固定和称重条件');
+    const consumed=q=>({g:q.g,mx:q.g*q.x.mid,mz:q.g*q.z.mid});
+    const a=consumed(parts.inside),b=consumed(parts.head);
+    const result=[];
+    const gradeSin=Math.sin(r.grade*Math.PI/180);
+    for(const drag of [0,...(data.drag?[data.drag]:[])]){
+      const row=Balance.motion(a,b,{...model,drive:{...model.drive,cap_sine:gradeSin}},data.shell,drag).at(-1);
+      const q=row.req,energy=r.tracks.map(t=>{
+        const demands=t.energy.map(p=>p.rise_upper_m*q.load*9.80665+p.sampled_travel_upper_m*drag);
+        const work=Math.max(...demands);
+        return {work,index:demands.indexOf(work)+1,trial:t.trial};
+      });
+      result.push({drag,row,energy,reference:[.18,.3].map(v=>(q.load+q.rotation)*v*v/2)});
+    }
+    return {tag:d.tag,result,ready:d.checks.every(Boolean)&&d.touch.flat().every(t=>t==='contact')};
+  }
+  function exportsCSV(d,r){
+    expect(!d.practice&&!r.practice,'练习只能预览，不导出为实测');
+    const c=r.c;
+    const ref=['split,u_px,v_px,x_m,y_m'];
+    for(let i=0;i<6;i++)ref.push([i<4?'fit':'check',...d.ref[i],...c.dims[i].map(q=>q/1000)].join(','));
+    const points=['trial,frame,u_px,v_px'];
+    for(const q of d.slots){
+      // Quote every name. Do not export cells with formula prefixes.
+      const name=q.name.trim();
+      expect(!/^[=+\-@＝＋－＠]/u.test(name),'试验名不能以公式符号开头');
+      const safe='"'+name.replaceAll('"','""')+'"';
+      q.points.forEach(([,u,v],i)=>points.push([safe,i+1,u,v].join(',')));
+    }
+    return [ref,points].map(t=>'\ufeff'+t.join('\r\n')+'\r\n');
+  }
+  function demo(){
+    const d=blank();
+    Object.assign(d,{practice:true,width:1440,height:600,duration:17000,refMs:0,tag:'练习 · 理想球冠',
+      basis:'人工生成的三条轨迹，仅演示取点和误差',dimensions:['-340','340','0','240','-165','75','137','159'],
+      errors:['0.25','0.15','15','1']});
+    const px=(x,z)=>[720+2*x,550-2*z];
+    d.ref=[[-340,0],[340,0],[340,240],[-340,240],[-165,75],[137,159]].map(p=>px(...p));
+    d.slots.forEach((slot,i)=>{
+      slot.name='练习-'+(i+1);
+      const h=15,r=(130**2+h*h)/(2*h)+120;
+      for(let j=0;j<45;j++){
+        const x=(j-22)*12+i/3,z=120+Math.max(0,Math.sqrt(r*r-x*x)-r+h);
+        slot.points.push([1000+i*5300+j*95,...px(x,z)]);
+      }
+    });
+    return d;
+  }
+  return {blank,validate,calibrate,project,track,review,compareGap,compareLoad,demo,exportsCSV};
+}
+if(typeof module==='object')module.exports=LampPath;
+</script>
+<script>/* Bench worksheet. All input quantities are decimal strings; no examples
+ * are loaded into a measured field. Pitch equilibrium uses the table from
+ * check_head_balance.py instead of inferring a field from a pull reading. */
+const Balance = (()=>{
+  'use strict';
+  const groups=[
+    ['tight','近距对中',7.5,0,0],
+    ['nominal','装车面距对中',8,0,0],
+    ['wide','远距对中',8.5,0,0],
+    ['left','远距向左偏',8.5,20,1],
+    ['right','远距向右偏',8.5,-20,1],
+  ];
+  const labels={inside:'车架',head:'外头',x:'前后 X',z:'高度 Z'};
+  const supports=['inside','head'].flatMap(body=>['x','z'].map(axis=>[body,axis]));
+  const contacts=['左轮','右轮','后滚珠','外头前珠','外头左后珠','外头右后珠'];
+  const checks=['实际装配为 240 × 2 mm 直装小磁座，四块同批，极性有复核记录',
+    '试块和软垫固定，没有裸露磁片，称重时用相同位置、质量的无磁替身',
+    '秤已校准，夹具无卡滞，绳、限位与定距框不随上托盘提起',
+    '六点均做正反向手推检查，无打滑、擦壳、卡缝和接触丢失',
+    '外头偏航回正、侧滑回正和拉开后复位均有独立实物记录'];
+  const filled=(n,m)=>Array.from({length:n},()=>Array(m).fill(''));
+  const blank=()=>({schema:'wzu-balance-1',tag:'',notes:'',unit:'N',werr:'',serr:'',ferr:'',gerr:'',
+    inside:'',head:'',station:'rear',shell:'',drag:'',gap:'',gapTol:'',
+    weigh:filled(12,6),pull:filled(15,3),touch:filled(6,2),checks:checks.map(()=>false)});
+  const requireOk=(ok,msg)=>{if(!ok)throw Error(msg)};
+  function valid(d){
+    const ref=blank();
+    const matches=(a,b)=>Array.isArray(b)?Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>matches(v,b[i])):
+      typeof a===typeof b&&(typeof a!=='string'||a.length<=1000);
+    return !!d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(d).length===Object.keys(ref).length&&
+      Object.entries(ref).every(([k,v])=>Object.hasOwn(d,k)&&matches(d[k],v))&&d.schema===ref.schema&&
+      ['rear','center'].includes(d.station)&&['N','gf'].includes(d.unit)&&
+      d.touch.flat().every(x=>['','contact','free','unknown'].includes(x))&&d.tag.length<=80&&
+      ![d.tag,...d.weigh.flat(),...d.pull.flat(),d.inside,d.head,d.shell,d.drag,d.gap,d.gapTol,
+        d.werr,d.serr,d.ferr,d.gerr].some(v=>/[\r\n]/.test(v))&&
+      ['werr','serr','ferr','gerr','inside','head','shell','drag','gap','gapTol'].every(k=>d[k].length<=32)&&
+      [...d.weigh.flat(),...d.pull.flat()].every(x=>x.length<=32);
+  }
+  function num(s,name,low,high){
+    requireOk(typeof s==='string'&&s.length<=32&&/^-?(?:\d+\.?\d*|\.\d+)$/.test(s.trim()),
+              name+' 请填十进制数');
+    const x=Number(s);
+    requireOk(Number.isFinite(x)&&x>=low&&x<=high,name+' 超出范围 '+low+' 至 '+high);
+    return x;
+  }
+  function scaleAxis(name,rows,mass,error,coordError){
+    const pairError=2*error;
+    let lo=-Infinity,hi=Infinity;
+    const center=rows.map((row,i)=>{
+      const tip=name+' 第 '+(i+1)+' 组';
+      const [a,b,ea,la,eb,lb]=row.map((s,j)=>num(s,tip+' 第 '+(j+1)+' 项',j<2?-500:0,j<2?500:20000));
+      requireOk(b-a>2*coordError,tip+' 支点坐标需从小到大且能分辨间距');
+      const left=la-ea,right=lb-eb,total=left+right;
+      requireOk(Math.min(left,right)>pairError,tip+' 净读数太小，检查去皮和两点接触');
+      requireOk(Math.abs(total-mass)<=5*error+1e-9,tip+' 两点合计与独立称重不符');
+      const point=a+(b-a)*right/total,err=coordError+(b-a)*pairError/total;
+      lo=Math.max(lo,point-err);hi=Math.min(hi,point+err);
+      return point;
+    });
+    requireOk(lo<=hi+1e-9,name+' 三次重心区间不重合，复查坐标与夹具');
+    const mid=center.slice().sort((a,b)=>a-b)[1];
+    return {mid:Math.max(lo,Math.min(hi,mid)),lo,hi,center};
+  }
+  function weigh(d){
+    const e=num(d.werr,'单次称重误差',.0001,20),k=num(d.serr,'支点坐标误差',.0001,10);
+    const result={};
+    for(const body of ['inside','head']){
+      const g=num(d[body],labels[body]+'质量',2,4000);
+      requireOk(g>5*e,labels[body]+'质量与秤误差过于接近');
+      result[body]={g,low:g-e,high:g+e};
+    }
+    supports.forEach(([body,axis],i)=>{
+      result[body][axis]=scaleAxis(labels[body]+' '+labels[axis],d.weigh.slice(i*3,i*3+3),result[body].g,e,k);
+    });
+    const {inside:a,head:b}=result;
+    requireOk(Math.hypot(a.x.mid,a.z.mid)<118,'车架重心超出内球面，请以球心为原点');
+    requireOk(Math.abs(b.x.mid)<60&&b.z.mid>=110&&b.z.mid<179,'外头重心应在球心上方，请检查夹具坐标');
+    return result;
+  }
+  function pull(d){
+    const unit=d.unit==='gf' ? .00980665 : 1;
+    const e=num(d.ferr,'单次拉力误差',.0001,5/unit)*unit;
+    const k=num(d.gerr,'夹具面距误差',.0001,.5);
+    const gap=num(d.gap,'装配实测面距',4,15),tol=num(d.gapTol,'装配面距误差',.0001,2);
+    const rows=groups.map(([id,title,target],i)=>{
+      const records=d.pull.slice(i*3,i*3+3).map(([gap,tare,peak],j)=>{
+        const name=title+' 第 '+(j+1)+' 次';
+        const face=num(gap,name+' 面距',4,15),weight=num(tare,name+' 自重',.0001,20/unit)*unit;
+        const force=num(peak,name+' 峰值',.0001,40/unit)*unit-weight;
+        requireOk(Math.abs(face-target)+k<=.2+1e-9,name+' 面距偏离本档超过 0.20 mm（含误差）');
+        return {face,weight,force};
+      });
+      const raw=records.map(p=>p.force),positions=records.map(p=>p.face);
+      return {id,title,target,records,min:Math.min(...raw)-2*e,max:Math.max(...raw)+2*e,
+        median:raw.slice().sort((a,b)=>a-b)[1],lowGap:Math.min(...positions)-k,highGap:Math.max(...positions)+k};
+    });
+    const [near,center,far]=rows;
+    const low=Math.min(...rows.map(q=>q.min)),high=Math.max(...rows.map(q=>q.max));
+    const warnings=[];
+    if(low<=0)warnings.push('至少一组扣除自重和误差后不能确认有吸力');
+    if(near.highGap>gap-tol||Math.min(...rows.slice(2).map(q=>q.lowGap))<gap+tol)
+      warnings.push('近、远距没有完整覆盖装配面距区间');
+    if(near.max<center.min||center.max<far.min)warnings.push('对中拉力随间距增加反而增大，请复查装夹与零点');
+    return {rows,low,high,gap,tol,warnings};
+  }
+  const deg=Math.PI/180,G=.00980665;
+  function field(table,a){
+    const abs=Math.abs(a);
+    requireOk(abs<=1.50000001,'超出近中线插值范围');
+    const i=Math.min(Math.floor(abs*40),59),u=abs*40-i;
+    const f=k=>table[i][k]*(1-u)+table[i+1][k]*u;
+    return {fx:Math.sign(a)*f('fx'),fz:f('fz'),my:Math.sign(a)*f('my')};
+  }
+  function support(h,v,u,z){
+    const a=20/118,b=52/118,c=Math.sqrt(1-a*a-(36/118)**2),d=Math.sqrt(1-b*b),D=a*d+b*c;
+    const e=26/120,f=Math.sqrt(1-e*e);
+    return {wheel:(d*h+b*v)/(2*D),rear:(a*v-c*h)/D,front:(z/f+2*u/e)/3,back:(z/f-u/e)/3};
+  }
+  // Project the two tangential reactions on the wheel rolling direction.
+  // Positive acceleration is forward on a horizontal floor. The grade
+  // scenario has constant speed. The effective weight is expressed in N/g.
+  function demand(inside,head,drive,shell,acc=0,drag=0,grade=0){
+    requireOk([shell,acc,drag,grade].every(Number.isFinite)&&shell>0&&shell<=6000&&
+      Math.abs(acc)<=5&&drag>=0&&drag<=20&&Math.abs(grade)<1&&!(grade&&acc),'检查球壳质量和运动条件');
+    const R=drive.outer,r=drive.inner,load=(inside.g+head.g+shell)*.001;
+    const rotation=.4*shell*.001*(R**5-r**5)/(R**3-r**3)/R**2;
+    const torque=R*((load+rotation)*acc+load*G*1000*grade+drag);
+    const weight=Math.hypot(G,acc/1000),offset=Math.atan2(acc/1000,G);
+    const traction=torque/(2*drive.axis.forward_lever_mm);
+    const [tx,,tz]=drive.axis.f;
+    return {acc,drag,grade,torque,weight,offset,traction,tx,tz,load,rotation};
+  }
+  const still={torque:0,weight:G,offset:0,traction:0,tx:0,tz:0};
+  function solve(inside,head,table,drive=still){
+    const {torque,weight,offset,traction,tx,tz}=drive;
+    const state=slip=>{
+      const {fx,fz,my}=field(table,slip);
+      const a=slip*deg,c=Math.cos(a),s=Math.sin(a);
+      const mx=inside.mx+head.mx*c+head.mz*s,mz=inside.mz-head.mx*s+head.mz*c;
+      const limit=weight*Math.hypot(mx,mz);
+      if(!(mz<0&&limit>Math.abs(torque)))return null;
+      // Follow the local branch with negative gravitational moment slope.
+      const pitch=Math.atan2(mx,-mz)-Math.asin(torque/limit),phi=pitch+a;
+      const r=my+weight*(Math.cos(phi)*head.mx+Math.sin(phi)*head.mz);
+      const h=weight*inside.g*Math.sin(pitch)-fx+2*traction*tx;
+      const v=weight*inside.g*Math.cos(pitch)+fz-2*traction*tz;
+      const u=-weight*head.g*Math.sin(phi)-(c*fx-s*fz),z=weight*head.g*Math.cos(phi)-(s*fx+c*fz);
+      const q=support(h,v,u,z),possible=Math.min(...Object.values(q))>0;
+      return {pitch:(pitch+offset)/deg,slip,r,...q,possible,mu:possible?Math.abs(traction)/q.wheel:null};
+    };
+    let lo=-1.5,hi=1.5;
+    if(!(state(lo)?.r>0&&state(hi)?.r<0))return null;
+    for(let i=0;i<26;i++){
+      const m=(lo+hi)/2,p=state(m);
+      if(!p)return null;
+      if(p.r>0)lo=m;else hi=m;
+    }
+    return state((lo+hi)/2);
+  }
+  function motion(inside,head,m,shell,drag=0){
+    // This is not a transient simulation. Use zero and an optional
+    // forward resistance at both ends of the acceleration range.
+    return [[0,0],[.1,0],[.2,0],[.4,0],[.8,0],[-.1,0],[-.2,0],[-.7,0],[0,m.drive.cap_sine]].map(([a,s])=>{
+      const req=demand(inside,head,m.drive,shell,a,drag,s);
+      const solutions=Object.values(m.pitch).map(t=>solve(inside,head,t,req));
+      const nominal=solve(inside,head,m.pitch.nominal,req);
+      const valid=solutions.filter(q=>q?.possible);
+      const issues=[];
+      if(solutions.some(q=>!q))issues.push('无近中线解');
+      if(solutions.some(q=>q&&q.wheel<=0))issues.push('轮胎离壳');
+      if(solutions.some(q=>q&&q.rear<=0))issues.push('后珠离壳');
+      if(solutions.some(q=>q&&(q.front<=0||q.back<=0)))issues.push('外头离壳');
+      if(solutions.some(q=>q&&Math.abs(q.pitch)>30))issues.push('俯仰超 30°');
+      return {req,nominal,issues,contacts:valid.length,
+        worstMu:valid.length===solutions.length?Math.max(...valid.map(q=>q.mu)):null};
+    });
+  }
+  function driving(d,m){
+    requireOk(valid(d),'记录格式有误');
+    const q=weigh(d);
+    const shell=num(d.shell,'球壳称重',5,5000);
+    const drag=d.drag.trim()?num(d.drag,'前进阻力上界',0,20):0;
+    const run=force=>motion(mid(q.inside),mid(q.head),m,shell,force);
+    return {shell,drag,free:run(0),loaded:drag>0?run(drag):null};
+  }
+  function boxed(q){
+    const out=[];
+    for(const g of [q.low,q.high])for(const x of [q.x.lo,q.x.hi])for(const z of [q.z.lo,q.z.hi])
+      out.push({g,mx:g*x,mz:g*z});
+    return out;
+  }
+  const mid=q=>({g:q.g,mx:q.g*q.x.mid,mz:q.g*q.z.mid});
+  function run(d,m){
+    requireOk(valid(d),'文件格式不符');
+    const measurements=weigh(d),p=pull(d);
+    const {inside,head}=measurements;
+    const warnings=[...p.warnings];
+    const left=G*inside.low-p.high;
+    if(left<=0)warnings.push('记录中的最大上拉力可能卸掉内车全部竖向载荷');
+    if(p.low<=G*head.high)warnings.push('最弱记录低于外头自重或与其重叠，按项目自定的保守量级提醒复查');
+    // These are corner samples, not a rigorous interval enclosure.
+    const cases=[];
+    for(const a of boxed(inside))for(const b of boxed(head))for(const table of Object.values(m.pitch))
+      cases.push(solve(a,b,table));
+    const ok=cases.filter(Boolean);
+    const limits={};
+    if(ok.length)for(const q of ['wheel','rear','front','back','pitch','slip']){
+      const values=ok.map(o=>o[q]);
+      limits[q]={lo:Math.min(...values),hi:Math.max(...values)};
+    }
+    if(ok.length!==cases.length)warnings.push('部分质量组合没有求到近中线恢复解，禁止外推');
+    if(ok.some(q=>!q.possible))warnings.push('模型至少一处反力不为正，可能失去接触');
+    const measuredPull=p.rows.slice(0,3);
+    if(measuredPull.some((row,i)=>{
+      const [low,high]=m.force_samples[groups[i][0]];
+      return low>row.max||high<row.min;
+    }))warnings.push('实测净拉力和预设磁场样例不完全吻合，模型不能代替轮压实测');
+    const nominal=solve(mid(inside),mid(head),m.pitch.nominal);
+    const netX=mid(inside).mx+mid(head).mx;
+    const contact=d.touch.every(row=>row.every(s=>s==='contact'));
+    if(!contact)warnings.push('六点正反向实测尚未全部确认持续接触');
+    if(!d.checks.every(Boolean))warnings.push('还有未核实的实体条件');
+    if(!d.tag.trim()||!d.notes.trim())warnings.push('请记录试件编号、配重、视频或照片编号与异常情况');
+    return {measurements,p,left,nominal,netX,limits,validCorners:ok.length,corners:cases.length,
+      impossible:ok.filter(q=>!q.possible).length,contact,warnings};
+  }
+  function demo(m,grams,extra,at,station='rear'){
+    requireOk([grams,extra,at].every(Number.isFinite)&&grams>=0&&grams<=m.max_steel_g&&
+      extra>=0&&extra<=100&&at>=-71&&at<=35&&['rear','center'].includes(station),'模型输入超界');
+    const row=m.cases.find(p=>p.id===(station==='rear'?'moved_empty':'center_max'));
+    const before=row.ballast_g,x=station==='rear'?-18.75:-11.75;
+    const q=row.inside,g=q.g+grams-before+extra;
+    const inside={g,mx:q.mx+(grams-before)*x+extra*at,mz:q.mz+(grams-before)*m.reference_z_mm+extra*2};
+    const load={};
+    for(const [id,t] of Object.entries(m.pitch))load[id]=solve(inside,row.head,t);
+    return {inside,head:row.head,load};
+  }
+  return {blank,groups,labels,supports,contacts,checks,valid,num,scaleAxis,weigh,pull,field,support,solve,run,demo,demand,motion,driving};
+})();
+if(typeof module!=='undefined')module.exports=Balance;
+</script><script>/* Straight, quasi-steady samples for ONE chassis. No controller or motor commands. */
+const Drive14 = (B=>{
+  'use strict';
+  const G=9.80665, DEG=180/Math.PI;
+  const sites=['left','right','rear'],names=['左轮','右轮','后珠'];
+  const fields=['contact','trial','forward_smooth_n','forward_seam_n','reverse_smooth_n','reverse_seam_n'];
+  const directions=['前向力','后向力'],loads=['轻','重'];
+  const gripGroups=names.slice(0,2).flatMap((site,i)=>directions.flatMap((dir,j)=>
+    loads.map((load,k)=>({site,dir,load,i,j,k}))));
+  const checks=[
+    '同一车架、配重、轮胎、壳、地面和接缝状态。轮压记录与视频可追溯。',
+    '牵引带未夹壳，电机引线开路。视频能区分三处过缝，正反向速度相近。',
+    '起滑试验已扣除夹具和载台阻力，法向载荷可测，方向按壳对轮的反力填。'];
+  const fail=(ok,msg)=>{if(!ok)throw Error(msg)};
+  const arr=(n,m)=>Array.from({length:n},()=>Array(m).fill(''));
+  const blank=()=>({schema:'wzu-drag-1',balance:null,tag:'',notes:'',forceError:'',normalError:'',
+    gripError:'',roll:arr(9,4),grip:arr(24,2),checks:checks.map(()=>false)});
+  function valid(d){
+    const eq=(a,b)=>Array.isArray(b)?Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>eq(v,b[i])):
+      typeof a===typeof b;
+    const ref=blank();
+    return !!d&&typeof d==='object'&&!Array.isArray(d)&&d.schema===ref.schema&&
+      Object.keys(ref).length===Object.keys(d).length&&
+      Object.entries(ref).every(([k,x])=>Object.hasOwn(d,k)&&(k==='balance'?d[k]===null||B.valid(d[k]):eq(d[k],x)))&&
+      d.notes.length<=900&&d.tag.length<=80&&!/[\n\r]/.test(d.tag)&&
+      [d.forceError,d.normalError,d.gripError,...d.roll.flat(),...d.grip.flat()].every(x=>x.length<=32&&!/[\n\r]/.test(x));
+  }
+  function readRoll(str){
+    const rows=str.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+    fail(rows.length===10&&rows.shift()===fields.join(','),'需要表头和三处各 3 对，数字用英文小数点');
+    const out=Array(9).fill(null);
+    rows.forEach((s,i)=>{
+      const [site,t,...values]=s.split(',').map(q=>q.trim());
+      const j=sites.indexOf(site)*3+Number(t)-1;
+      fail(j>=0&&/^[123]$/.test(t)&&!out[j]&&values.length===4,'CSV 行 '+(i+2)+' 的接触点、序号或列数有误');
+      values.forEach(x=>{if(x)B.num(x,'CSV 行 '+(i+2),0,19)});
+      out[j]=values;
+    });
+    return out;
+  }
+  function csv(d){
+    fail(valid(d),'记录损坏');
+    return [fields,...d.roll.map((r,i)=>[sites[Math.floor(i/3)],i%3+1,...r.map(x=>{if(x.trim())B.num(x,'牵引',0,19);return x.trim()})])]
+      .map(r=>r.join(',')).join('\r\n')+'\r\n';
+  }
+  function rolling(d){
+    fail(valid(d),'检查记录格式');
+    const e=B.num(d.forceError,'牵引单次误差',.0001,1);
+    const r=d.roll.map((row,i)=>row.map(s=>B.num(s,names[Math.floor(i/3)]+' 第 '+(i%3+1)+' 对牵引',0,19)));
+    const peaks=[0,1].map(j=>{
+      let top={force:-1};
+      const rows=sites.map((site,i)=>{
+        const [smooth,seam]=[0,1].map(k=>{
+          let val=-1;
+          for(let t=0;t<3;t++){
+            const force=r[3*i+t][j*2+k]+e;
+            val=Math.max(val,force);
+            if(force>top.force)top={force,i,t,k,j};
+          }
+          return val;
+        });
+        const diff=r.slice(3*i,3*i+3).map(x=>x[2*j+1]-x[2*j]).sort((a,b)=>a-b);
+        return {site,smooth,seam,delta:diff[1],least:diff[0]-2*e};
+      });
+      return {top,rows};
+    });
+    return {peaks,worst:peaks[0].top.force>=peaks[1].top.force?peaks[0].top:peaks[1].top};
+  }
+  // Low and high loads bound the sampled range. This assumes approximately
+  // load-independent Coulomb friction within that range, never outside.
+  function grips(d){
+    fail(valid(d),'检查记录格式');
+    const en=B.num(d.normalError,'法向读数误差',.0001,1),et=B.num(d.gripError,'切向净值误差',.0001,1);
+    const records=gripGroups.map(({site,dir,load},i)=>{
+      const desc=site+dir+load+'档';
+      const values=d.grip.slice(3*i,3*i+3).map(([n,t])=>{
+        const normal=B.num(n,desc+'法向',0,20),tangent=B.num(t,desc+'切向',0,20);
+        fail(normal>en&&tangent>et,desc+' 读数未超过误差');
+        return {normal,tangent,mu:(tangent-et)/(normal+en)};
+      });
+      const a=values.map(q=>q.normal);
+      return {lo:Math.min(...a)-en,hi:Math.max(...a)+en,mu:Math.min(...values.map(q=>q.mu))};
+    });
+    const range=directions.map((dir,j)=>{
+      const bands=[0,1].map(i=>{
+        const a=records[i*4+j*2],b=records[i*4+j*2+1];
+        fail(b.lo>a.hi,names[i]+dir+' 轻、重档未分开');
+        return {lo:a.hi,hi:b.lo,mu:Math.min(a.mu,b.mu)};
+      });
+      const lo=Math.max(...bands.map(b=>b.lo)),hi=Math.min(...bands.map(b=>b.hi));
+      fail(hi>lo,dir+' 两轮载荷范围没有交集');
+      return {dir,lo,hi,mu:Math.min(...bands.map(b=>b.mu))};
+    });
+    return {records,range};
+  }
+  function sample(d,m){
+    fail(valid(d)&&d.balance,'先载入称重文件');
+    const b=d.balance,q=B.run(b,m);
+    const g=B.num(b.shell,'壳重',5,5000);
+    const mid=o=>({g:o.g,mx:o.x.mid*o.g,mz:o.z.mid*o.g});
+    const warnings=q.warnings.slice();
+    if(!d.tag.trim()||!d.notes.trim())warnings.push('补写装车批号及测量条件');
+    return {inside:mid(q.measurements.inside),head:mid(q.measurements.head),shell:g,warnings,tag:b.tag};
+  }
+  const tire=22.5,ratio=20/16,eta=.8;
+  function nominal(m,grams=m.max_steel_g,extra=0,x=0,station='rear'){
+    const {inside,head}=B.demo(m,grams,extra,x,station);
+    return {inside,head,shell:m.drive.shell_g,warnings:[]};
+  }
+  function rate(m,v){
+    fail(Number.isFinite(v)&&v>=0&&v<=1,'速度超界');
+    const wheel=v*1000*60*m.drive.axis.forward_lever_mm/(m.drive.outer*2*Math.PI*tire);
+    return {wheel,gear:wheel*ratio};
+  }
+  function cap(p,m,e=0){
+    fail(Number.isFinite(e)&&Math.abs(e)<=300,'偏心量超界');
+    const R=m.drive.outer,h=15,a=130,r=(a*a+h*h)/(2*h),L=R+r,b=L-h,edge=Math.sqrt(h*(2*L-h));
+    const req=B.demand(p.inside,p.head,m.drive,p.shell);
+    const weight=req.load*G;
+    const aligned=G*.001*Math.hypot(p.inside.mx+p.head.mx,p.inside.mz+p.head.mz);
+    const active=Math.abs(e)<edge,X=active?Math.sqrt(edge**2-e**2):0;
+    const lift=active?Math.sqrt(L**2-e**2)-b:0;
+    // Limiting single contact just after leaving the floor. Ground reaction
+    // on a quasi-static free assembly must be vertical. Roll sign uses +Y left.
+    const pitch=weight*R*X/L,roll=active?-weight*R*e/L:0;
+    return {R,h,a,r,L,b,edge,e,X,active,lift,work:weight*lift,weight,pitch,roll,
+      slope:Math.atan2(X,b)*DEG,torque:Math.hypot(pitch,roll),mu:active?edge/b:0,aligned,
+      speed:[.18,.30,.44,.50].map(v=>({v,...rate(m,v),ke:500*(req.load+req.rotation)*v*v}))};
+  }
+  function height(c,x){
+    return Math.max(0,Math.sqrt(Math.max(0,c.L**2-c.e**2-x*x))-c.b);
+  }
+  const grid=[0,.05,.1,.15,.2,.3,.4,.8,-.05,-.1,-.15,-.2,-.3,-.4,-.7];
+  // Drag is an equivalent opposing shell torque. Reverse rolling changes its
+  // sign without changing the effective gravity vector caused by acceleration.
+  function signedDemand(p,m,acc,drag){
+    const q=B.demand(p.inside,p.head,m.drive,p.shell,acc,Math.abs(drag));
+    if(drag<0){
+      q.drag=drag;
+      q.torque=m.drive.outer*((q.load+q.rotation)*acc+drag);
+      q.traction=q.torque/(2*m.drive.axis.forward_lever_mm);
+    }
+    return q;
+  }
+  function line(p,m,acc,drag,grip=null){
+    const req=signedDemand(p,m,acc,drag);
+    const results=Object.values(m.pitch).map(t=>B.solve(p.inside,p.head,t,req));
+    const computed=results.filter(Boolean),reasons=[];
+    if(computed.length<results.length)reasons.push('缺近中线解');
+    if(computed.some(q=>q.wheel<=0))reasons.push('驱动轮卸载');
+    if(computed.some(q=>q.rear<=0))reasons.push('后珠卸载');
+    if(computed.some(q=>q.front<=0||q.back<=0))reasons.push('外头卸载');
+    if(computed.some(q=>Math.abs(q.pitch)>30))reasons.push('俯仰超 30°');
+    const both=computed.length===results.length,low=k=>both?Math.min(...computed.map(q=>q[k])):null;
+    const wheel=low('wheel'),max=both?Math.max(...computed.map(q=>q.wheel)):null;
+    const mu=reasons.length?null:Math.max(...computed.map(q=>q.mu));
+    let margin=null;
+    if(mu!==null&&grip&&Math.abs(req.traction)>1e-12){
+      const band=grip.range[req.traction>0?0:1];
+      if(wheel<band.lo||max>band.hi)reasons.push('超出实测轮压');
+      else{
+        margin=band.mu*wheel-Math.abs(req.traction);
+        if(margin<=0)reasons.push('起滑余量不足');
+      }
+    }
+    return {req,results,wheel,max,rear:low('rear'),front:low('front'),back:low('back'),mu,margin,reasons,
+      gear:Math.abs(req.traction)*tire/ratio/eta};
+  }
+  function compare(p,m,dir,peak,grip=null){
+    fail([1,-1].includes(dir)&&Number.isFinite(peak)&&peak>=0&&peak<=20,'检查运动方向和牵引值');
+    return grid.map(a=>{
+      const freeline=line(p,m,a*dir,0,grip),loaded=peak>0?line(p,m,a*dir,peak*dir,grip):freeline;
+      const reasons=[...new Set([...freeline.reasons,...loaded.reasons])];
+      const pair=k=>[freeline[k],loaded[k]];
+      const min=k=>pair(k).includes(null)?null:Math.min(...pair(k));
+      const margins=pair('margin').filter(x=>x!==null);
+      return {a,freeline,loaded,reasons,wheel:min('wheel'),rear:min('rear'),max:pair('max').includes(null)?null:Math.max(...pair('max')),
+        mu:pair('mu').includes(null)?null:Math.max(...pair('mu')),gear:Math.max(...pair('gear')),
+        margin:margins.length?Math.min(...margins):null};
+    });
+  }
+  return {fields,sites,names,directions,loads,checks,gripGroups,blank,valid,rolling,grips,csv,readRoll,sample,nominal,cap,height,
+    rate,line,compare,grid,tire,ratio,eta};
+})(typeof module!=='undefined'?require('./head_balance.js'):Balance);
+if(typeof module!=='undefined')module.exports=Drive14;
+</script><script>/* C fixture sensitivity screen. All masses, loads and speed points are hypotheses. */
+const DriveBudget = ((D,B)=>{
+  'use strict';
+  const q0={left:100,right:100,battery:80,head:80.063919,shell:427.095751344,feed:9,logic:3,control:1.8,
+            slack:15,extra:0,x:-15,z:0,rearKit:20,beltKit:20,plugs:8,drag:.05,acc:.1,cap:.6,voltage:11.1,velocity:.5,yaw:1.8};
+  const bands={left:[50,170],right:[50,170],battery:[40,150],head:[30,180],shell:[200,900],
+    feed:[0,30],logic:[0,20],control:[0,15],slack:[0,70],extra:[0,100],x:[-85,55],z:[-65,65],
+    rearKit:[0,65],beltKit:[0,65],plugs:[0,50],drag:[0,2],acc:[.01,.8],cap:[0,5],voltage:[8,12.6],velocity:[.01,.8],yaw:[0,3]};
+  function valid(q){
+    for(const [k,[a,b]] of Object.entries(bands)){
+      if(!Number.isFinite(q[k])||q[k]<a||q[k]>b)throw Error(k+' 超出试算范围 '+a+'–'+b);
+    }
+    return q;
+  }
+  function harness(scene) {
+    const wires={};
+    for(const w of scene.wires){
+      const row=wires[w.group]??={m:0,at:[0,0,0]};
+      const metres=w.length*w.count/1000;
+      row.m+=metres;
+      for(let i=0;i<3;i++)row.at[i]+=metres*w.at[i];
+    }
+    for (const w of Object.values(wires)) w.at=w.at.map(v=>v/w.m);
+    return wires;
+  }
+  const layer=24*22*.00785;
+  function build(scene,wires,q,station,layers) {
+    valid(q);
+    if(!['rear','center'].includes(station)||!Number.isInteger(layers)||layers<0||layers>23)throw Error('配重不合法');
+    const {base,revised}=scene,raw=base[station];
+    const inside={g:raw.grams,mx:raw.moment_g_mm[0],my:raw.moment_g_mm[1],mz:raw.moment_g_mm[2]};
+    function add(grams,at){
+      inside.g+=grams;
+      inside.mx+=grams*at[0];inside.my+=grams*at[1];inside.mz+=grams*at[2];
+    }
+    for(const row of revised){
+      add(-row.old.grams,row.old.at);
+      add(row.grams,row.at);
+    }
+    for(const [i,name] of ['left','right'].entries())add(q[name]-base.motors[i].grams,base.motors[i].at);
+    add(q.battery-base.battery.grams,base.battery.at);
+    let wireMass=0;
+    for(const [key,w] of Object.entries(wires)){
+      const mass=w.m*q[key]*(1+q.slack/100);
+      add(mass,w.at);
+      wireMass+=mass;
+    }
+    for(const key of ['rearKit','beltKit','plugs'])add(q[key],scene.groupsAt[key].at);
+    add(q.extra,[q.x,0,q.z]);
+    const at=station==='rear'?-18.75:-11.75;
+    add(layers*layer,[at,0,-96.3+layers/2]);
+    // Trial caps 16/18/20 use their exact solid volumes and centres. Other partial
+    // stacks use interpolated mass only; there is no CAD release for those.
+    const fit=station==='rear'?scene.fits.find(x=>x.h===layers):null;
+    const fill=fit?.grams??(layers>0 && layers<23 ? .4537+.2693*(23-layers) : 0);
+    if(layers>0){
+      add(fill,fit?.at??[at,0,-96.3+(23+layers)/2]);
+      add(q.cap,[-11.75,0,-84.8]);
+    }
+    const h=base.head;
+    const head={g:q.head,mx:q.head*h.moment_g_mm[0]/h.grams,mz:q.head*h.moment_g_mm[2]/h.grams};
+    const cg=[inside.mx,inside.my,inside.mz].map(v=>v/inside.g);
+    return {inside,head,cg,station,layers,steel:layer*layers,wireMass,shell:q.shell,
+            fill,total:inside.g+head.g+q.shell};
+  }
+  function evaluate(p,m,q){
+    let lowest=Infinity,wheel=Infinity,rear=Infinity,head=Infinity,gear=0,mu=0,pitch=0;
+    const reasons=new Set();
+    const samples=[];
+    for(const a of [-q.acc,0,q.acc])for(const drag of new Set([-q.drag,0,q.drag])){
+      const r=D.line(p,m,a,drag);
+      const units=[r.wheel,r.rear,r.front,r.back];
+      const finite=units.every(Number.isFinite);
+      const weakest=finite?Math.min(...units):null;
+      let key=finite?['驱动轮','后珠','头前','头后'][units.indexOf(weakest)]:'无解';
+      samples.push({a,drag,min:weakest,key,wheel:r.wheel,rear:r.rear,gear:r.gear,mu:r.mu});
+      r.reasons.forEach(z=>reasons.add(z));
+      if(finite){
+        wheel=Math.min(wheel,r.wheel);
+        rear=Math.min(rear,r.rear);
+        head=Math.min(head,r.front,r.back);
+        lowest=Math.min(lowest,weakest);
+        pitch=Math.max(pitch,...r.results.map(v=>Math.abs(v.pitch)));
+      }else lowest=-Infinity;
+      gear=Math.max(gear,r.gear);
+      if(r.mu!==null)mu=Math.max(mu,r.mu);
+    }
+    const n=v=>Number.isFinite(v)?v:null;
+    return {p,samples,reasons:[...reasons],wheel:n(lowest)===null?null:n(wheel),rear:n(lowest)===null?null:n(rear),head:n(lowest)===null?null:n(head),lo:n(lowest),
+      mu:reasons.size?null:mu,gear,pitch:lowest===-Infinity?null:pitch};
+  }
+  function choose(list){
+    const ok=list.filter(r=>!r.reasons.length&&r.lo>0);
+    const score=(r)=>Math.min(r.wheel,r.rear,r.head);
+    if(!ok.length)return null;
+    const best=Math.max(...ok.map(score));
+    // Prefer the lightest option within 0.02 N of the best worst-case normal force.
+    return ok.filter(r=>score(r)>=best-.02).sort((a,b)=>a.p.steel-b.p.steel||b.lo-a.lo)[0];
+  }
+  function sweep(scene,m,q){
+    const wires=harness(scene);
+    const list=['rear','center'].flatMap(station=>Array.from({length:24},(_,i)=>
+      evaluate(build(scene,wires,q,station,i),m,q)));
+    const fixture=list.filter(row=>row.p.station==='rear'&&[16,18,20,23].includes(row.p.layers));
+    return {wires,list,pick:choose(list),fixture,trial:choose(fixture)};
+  }
+
+  // The four corners vary wire weights together, and the aft cluster independently.
+  function sensitivity(scene,m,q,current=sweep(scene,m,q)){
+    const wires=current.wires;
+    const possibilities=[...new Set([Math.max(0,q.rearKit-5),q.rearKit+5])].flatMap(rearKit=>
+      [.8,1.2].map(f=>({...q,feed:q.feed*f,logic:q.logic*f,control:q.control*f,rearKit})));
+    if(possibilities.some(k=>Object.entries(bands).some(([name,[a,b]])=>k[name]<a||k[name]>b))){
+      return {rows:[],trial:null,range:false};
+    }
+    const rows=[...current.fixture,current.list[47]].map(r=>{
+      const cases=[r,...possibilities.map(v=>evaluate(build(scene,wires,v,r.p.station,r.p.layers),m,v))];
+      const lost=cases.some(a=>a.lo===null);
+      return {p:r.p,lo:lost?null:Math.min(...cases.map(a=>a.lo)),cases,
+              reasons:[...new Set(cases.flatMap(a=>a.reasons))],
+              wheel:lost?null:Math.min(...cases.map(a=>a.wheel)),
+              head:lost?null:Math.min(...cases.map(a=>a.head)),
+              rear:lost?null:Math.min(...cases.map(a=>a.rear)),
+              mu:cases.some(a=>a.mu===null)?null:Math.max(...cases.map(a=>a.mu))};
+    });
+    return {rows,trial:choose(rows.slice(0,4)),range:true};
+  }
+  const motors=[
+    {name:'1285 · 21.3∶1',free:399,rated:280,kgcm:.67,amps:.33,stall:1.5,box:19},
+    {name:'1260 · 21.3∶1',free:280,rated:220,kgcm:.50,amps:.45,stall:1.3,box:19},
+    {name:'1285 · 35∶1',free:242,rated:175,kgcm:1.10,amps:.33,stall:1.5,box:21}
+  ];
+  function speeds(m,v,yaw){
+    const straight=D.rate(m,v).gear;
+    const turn=D.ratio*60*Math.abs(yaw*m.drive.axis.spin_lever_mm)/(2*Math.PI*D.tire);
+    return {straight,turn,fast:straight+turn,slow:straight-turn};
+  }
+  function screen(m,q,p){
+    const demand=speeds(m,q.velocity,q.yaw);
+    const cap=D.cap(p,m);
+    const single=cap.torque*D.tire/(2*m.drive.axis.forward_lever_mm*D.eta*D.ratio);
+    const rows=motors.map(motor=>{
+      const torque=motor.kgcm*98.0665;
+      // Transparent derating scenario. A rated point is not a measured curve.
+      const low12=motor.rated*.90;
+      const lower=low12*Math.min(1,q.voltage/12);
+      return {...motor,torque,low12,lower,straight:lower-demand.straight,turn:lower-demand.fast,
+        atCruise:lower-speeds(m,.3,0).fast,atCross:lower-speeds(m,.18,0).fast};
+    });
+    return {cap,single,rows,demand};
+  }
+  // Energy comparison only. Coast from the flat, with the mass distribution
+  // held level. The shell centre follows a radius L (not the lamp radius).
+  // All distances below are mm. 1 N mm = 1 mJ. No speed is commanded.
+  function coast(m,p,q,study=null){
+    valid(q);
+    const c=D.cap(p,m);
+    const {load,rotation}=B.demand(p.inside,p.head,m.drive,p.shell);
+    const alpha=Math.atan2(c.X,c.b),arc=c.L*alpha;
+    const kinetic=v=>500*(load+rotation)*v*v;
+    function sample(v,lead){
+      const K=kinetic(v),atEntry=K-q.drag*lead;
+      const residual=atEntry-c.work-q.drag*arc;
+      const state={speed_mps:v,flat_mm:lead,initial_mJ:K,at_crest_margin_mJ:residual};
+      if(atEntry<=0){
+        const rest=lead-K/q.drag;
+        return {...state,phase:'flat',remaining_mm:c.X+Math.max(0,rest),rise_mm:0};
+      }
+      if(residual>=0)return {...state,phase:'crest',remaining_mm:0,rise_mm:c.h};
+      // Parameter t increases from 0 to alpha. Gravitational work and
+      // constant resistance are non-decreasing on this interval.
+      const lift=t=>2*c.L*Math.sin(alpha-t/2)*Math.sin(t/2);
+      let lo=0,hi=alpha;
+      for(let i=0;i<55;i++){
+        const t=(lo+hi)/2;
+        if(c.weight*lift(t)+q.drag*c.L*t<=atEntry)lo=t;else hi=t;
+      }
+      return {...state,phase:'slope',remaining_mm:c.L*Math.sin(alpha-lo),rise_mm:lift(lo)};
+    }
+    const rows=[...new Set([.18,.30,q.velocity])].sort((a,b)=>a-b)
+      .flatMap(v=>[0,100].map(d=>sample(v,d)));
+    // For real footage the reference is the first measured point of each
+    // pass, not the ideal entry above. No inter-frame trajectory is inferred.
+    const tracks=(study?.tracks??[]).map(t=>{
+      const points=t.energy.map(a=>1000*(c.weight*a.rise_upper_m+q.drag*a.sampled_travel_upper_m));
+      const peak=Math.max(...points);
+      return {trial:t.trial,lower_mJ:c.weight*t.rise[0],scenario_mJ:peak,
+              index:points.indexOf(peak)+1};
+    });
+    return {entry_mm:c.X,arc_mm:arc,lift_work_mJ:c.work,arc_drag_mJ:q.drag*arc,
+            mass_kg:load,shell_equivalent_kg:rotation,rows,tracks};
+  }
+
+  // Quasi-static forward climb only. Never mix plane and grade acceleration.
+  // A lost contact invalidates the requested equilibrium, not all motion.
+  function incline(m,p,q,degrees){
+    if(!Number.isFinite(degrees)||degrees<0||degrees>=90)throw Error('坡角范围错误');
+    const sine=Math.sin(degrees*Math.PI/180);
+    if(sine>=1)throw Error('坡角过陡，请复核取点');
+    const req=B.demand(p.inside,p.head,m.drive,p.shell,0,q.drag,sine);
+    const results=Object.values(m.pitch).map(t=>B.solve(p.inside,p.head,t,req));
+    const lost=results.some(t=>!t);
+    const low=k=>lost?null:Math.min(...results.map(row=>row[k]));
+    const reason=lost?'缺近中线解':low('wheel')<=0?'驱动轮卸载':low('rear')<=0?'后珠卸载':
+      Math.min(low('front'),low('back'))<=0?'外头卸载':
+      results.some(r=>Math.abs(r.pitch)>30)?'俯仰超 30°':'还须实测抓地';
+    return {degrees,wheel:low('wheel'),rear:low('rear'),reason,torque:req.torque,
+      mu:lost||results.some(t=>!t.possible||Math.abs(t.pitch)>30)?null:Math.max(...results.map(t=>t.mu)),
+      gear:Math.abs(req.traction)*D.tire/D.ratio/D.eta};
+  }
+  function firstIssue(m,p,q){
+    // Never interpolate an isolated boundary or assume global monotonicity.
+    for(let i=0;i<=120;i++){
+      const point=incline(m,p,q,i/10);
+      if(point.mu===null)return point;
+    }
+    return null;
+  }
+  function fromPath(pathReader,data){
+    if(!data||data.practice!==false)throw Error('请读取侧拍页保存的真实取点进度，练习和摘要不可代替');
+    const view=pathReader.review(data);
+    return {tag:data.tag.trim(),grade:view.grade,tracks:view.tracks};
+  }
+  // Compares a documented measurement window with the Python-computed
+  // static bands. Even a match is not a safe instantaneous current limit.
+  function tripWindow(current,peak,ceiling){
+    const input=[peak,ceiling].map(v=>{
+      if(typeof v!=='string'||v.length>24||/[\r\n\t]/.test(v))throw Error('请核对电流字段');
+      if(!v.trim())return null;
+      const n=asNum(v);
+      if(n<=0||n>4)throw Error('请填大于 0 且不超过 4 A 的电流，超出范围请重新核对功率级');
+      return n;
+    });
+    const [p,c]=input;
+    if(p!==null&&c!==null&&p>=c)throw Error('所需峰值不小于允许上限，暂时没有可用窗口');
+    return current.candidates.map(k=>{
+      const [lo,hi]=k.static_trip_range_a;
+      const lowMargin=p===null?null:lo-p,highMargin=c===null?null:c-hi;
+      const state=input.includes(null)?'待补数据':lowMargin<=0&&highMargin<0?'两端均超界':
+        highMargin<0?'上端超限':lowMargin<=0?'起转余量不足':'仅静态相容';
+      return {...k,lowMargin,highMargin,state};
+    });
+  }
+  function cents(v){
+    if(String(v).length>12)throw Error('金额字段过长');
+    const x=String(v).trim();
+    if(x==='')return null;
+    if(!/^\d{1,5}(?:\.\d{1,2})?$/.test(x))throw Error('金额请填非负数，最多两位小数');
+    return Math.round(Number(x)*100);
+  }
+  function quotes(unit,first,second,budget){
+    const [a,b,c,limit]=[unit,first,second,budget].map(cents);
+    const once=a===null||b===null?null:a+b;
+    const together=once===null?null:once+a;
+    const apart=together===null||c===null?null:together+c;
+    const maxEach=b===null||limit===null||limit<b?null:Math.floor((limit-b)/2);
+    const delta=together===null||limit===null?null:together-limit;
+    return {once,together,apart,maxEach,delta};
+  }
+  function asNum(s){
+    if(!['string','number'].includes(typeof s)||!String(s).trim()||
+       !/^-?(?:\d+\.?\d*|\.\d+)$/.test(String(s).trim())||!Number.isFinite(Number(s)))throw Error('请填有限十进制数，空白项不按零处理');
+    return Number(s);
+  }
+  // Unwrapped side-view angles in degrees, shell and wheel BOTH relative to
+  // the chassis. User normalises signs to forward travel on each side.
+  // Opposite camera viewpoints reverse the apparent sense of rotation.
+  function rolling(m,row){
+    if(!Array.isArray(row)||row.length!==4)throw Error("核对读数列数");
+    const v=row.map((x,i)=>(i===1||i===2)&&typeof x==='string'&&!x.trim()?null:asNum(x));
+    const wheels=v.slice(1,3).filter(x=>x!==null);
+    if(!wheels.length)throw Error('请至少填一侧轮角');
+    if(Math.abs(v[0])>360||wheels.some(x=>Math.abs(x)>3600)||v[3]<=0||v[3]>10)
+      throw Error('记录每段不超过一圈球壳，标记读数误差应大于 0 且不超过 10°');
+    const [shell,l,r,error]=v;
+    const lever=m.drive.axis.forward_lever_mm,expected=shell*lever/D.tire;
+    const band=2*error*(lever/D.tire+1);
+    const consistent=wheels.every(x=>Math.abs(x-expected)<=band);
+    let note='与直线滚动相容，仍需检查视频';
+    if(Math.abs(shell)<=2*error)note='相对壳角不足，换较长片段';
+    else if(wheels.some(x=>Math.abs(x)<=2*error))note='有轮未见转动，检查卡滞或读数';
+    else if(wheels.some(x=>x*shell<0))note='方向相反，查标记与正向约定';
+    else if(!consistent)note='轮壳行程不符，复查滑移、视差和轮径';
+    return {expected,band,delta:[l,r].map(x=>x===null?null:x-expected),note,
+      single:wheels.length===1,side:l===null?'仅右轮，':r===null?'仅左轮，':'',
+      usable:consistent&&Math.abs(shell)>2*error&&wheels.every(x=>x*shell>0&&Math.abs(x)>2*error)};
+  }
+  return {q0,bands,valid,harness,layer,build,evaluate,choose,sweep,sensitivity,speeds,screen,coast,tripWindow,quotes,asNum,rolling,incline,firstIssue,fromPath};
+})(typeof module!=='undefined'?require('./drive14.js'):Drive14,
+   typeof module!=='undefined'?require('./head_balance.js'):Balance);
+if(typeof module!=='undefined')module.exports=DriveBudget;
+</script>
+<script>(()=>{
+  'use strict';
+  const L=DriveBudget,{scene,m}=INPUTS;
+  const $=id=>document.getElementById(id);
+  const dec=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'无解';
+  const signed=(n,k=1)=>(n>0?'+':'')+dec(n,k);
+  const pair=(caption,value)=>'<div><span>'+caption+'</span><b>'+value+'</b></div>';
+  const grouped={
+    common:{left:'左电机 / g',right:'右电机 / g',acc:'起停幅度 / m/s²',drag:'滚阻上限 / N'},
+    mass:{battery:'电池含自带线 / g',head:'完整外头 / g',shell:'整壳 / g',
+      feed:'动力单芯 / g/m',logic:'辅助单芯 / g/m',control:'控制单芯 / g/m',slack:'线长余量 / %',
+      rearKit:'后部保险与分线 / g',beltKit:'传动件补重 / g',plugs:'线端插头补重 / g',cap:'约束带合计 / g',
+      extra:'其余未计入小件 / g',x:'小件位置 X / mm',z:'小件位置 Z / mm'},
+    operating:{voltage:'等效电机端电压 / V',velocity:'直线比较速度 / m/s',yaw:'叠加转向 / rad/s'}
+  };
+  const labels=Object.assign({},...Object.values(grouped));
+  for(const [key,set] of Object.entries(grouped)){
+    for(const [id,label] of Object.entries(set)){
+      const wrapper=document.createElement('label'),i=document.createElement('input');
+      wrapper.textContent=label;
+      const [min,max]=L.bands[id];
+      Object.assign(i,{id,type:'number',min,max,step:'any',value:L.q0[id],required:true});
+      i.title='试算范围 '+min+'–'+max;
+      wrapper.append(i);
+      $(key).append(wrapper);
+    }
+  }
+  function read(){
+    const q={...L.q0};
+    for(const k of Object.keys(labels)){
+      const i=$(k);
+      if(!i.validity.valid)throw Error(labels[k]+' 请填 '+i.min+' 至 '+i.max+' 之间的数值');
+      q[k]=L.asNum(i.value);
+    }
+    return L.valid(q);
+  }
+  const numcell=(a,k=2)=>'<td'+(a===null||a<0?' class="neg"':'')+'>'+dec(a,k)+'</td>';
+  function chart(out,spread){
+    const pts=out.list.concat(spread.rows.slice(0,4)).map(a=>a.lo).filter(Number.isFinite);
+    const high=Math.max(.25,...pts),low=Math.min(-.05,...pts);
+    const x=i=>65+i/23*600, y=v=>30+190*(high-v)/(high-low);
+    const series=(rows,color,style)=>{
+      let gap=true,d='';
+      for(const r of rows){
+        if(!Number.isFinite(r.lo)){gap=true;continue}
+        d+=(gap?'M':'L')+x(r.p.layers)+' '+y(r.lo)+' ';
+        gap=false;
+      }
+      return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3.5" '+style+'/>';
+    };
+    let svg='<svg viewBox="0 0 700 315" role="img" aria-label="从无配重到厚度 23 毫米的最低法向反力，后档、中档和质量扰动后对照" font-family="Microsoft YaHei,sans-serif" font-size="17" fill="#23434b">';
+    for(const n of [high,0,low]){
+      const j=y(n);
+      svg+='<path d="M65 '+j+' H665" stroke="'+(n===0?'#a3491f':'#c5d3cf')+'" stroke-width="'+(n===0?2:1)+'"/>';
+      if(n!==low||y(low)-y(0)>21)svg+='<text x="56" y="'+(j+6)+'" text-anchor="end">'+dec(n)+'</text>';
+    }
+    svg+='<text x="35" y="17">N</text>';
+    for(const i of [0,4,8,12,16,18,20,23]){
+      const j=x(i);
+      svg+='<text x="'+j+'" y="246" text-anchor="middle">'+i+'</text>';
+    }
+    svg+=series(out.list.slice(0,24),'#06665b','')+series(out.list.slice(24),'#586b94','stroke-dasharray="8 5"');
+    for(const z of spread.rows.slice(0,4)){
+      if(z.lo!==null) svg+='<circle cx="'+x(z.p.layers)+'" cy="'+y(z.lo)+'" r="6" fill="#a44a1c" stroke="white" stroke-width="1.5"/>';
+    }
+    svg+='<text x="680" y="269" text-anchor="end">钢片厚度 / mm</text>';
+    svg+='<path d="M60 290h32" stroke="#06665b" stroke-width="4"/><text x="101" y="296">后档</text><path d="M189 290h35" stroke="#586b94" stroke-width="3.5" stroke-dasharray="8 5"/><text x="232" y="296">中档</text><circle cx="335" cy="290" r="6" fill="#a44a1c"/><text x="351" y="296">后档含重量扰动</text></svg>';
+    $('chart').innerHTML=svg;
+  }
+  const pathReader=LampPath(geom,null,null,null);
+  let pathStudy=null,pathToken=0;
+  function unlinkPath(msg='未载入侧拍记录。请保留侧拍页的原文件，换参数后重新核对。'){
+    pathToken++;pathStudy=null;
+    $('matched').checked=false;
+    $('pathLabel').textContent=msg;
+  }
+  function slope(p,q,cap){
+    const first=L.firstIssue(m,p,q);
+    const points=[['平地',0],['缓坡',1],['缓坡',1.9],['缓坡',2],['理想球冠',cap.slope]];
+    if(pathStudy)points.push(['侧拍含余量',pathStudy.grade]);
+    const firstMsg=first?'首次异常样例为 '+dec(first.degrees,1)+'°，'+first.reason+'。':'这些样例没有触发接触异常。';
+    $('slopeNote').textContent='后档 '+p.layers+' mm，按三组磁力在 0–12° 每 0.1° 取一点。'+firstMsg+
+      '这里只比较估重中心值，未计线材扰动，不能据此认定实际爬坡极限。';
+    $('slopeRows').innerHTML=points.map(([name,angle])=>{
+      const a=L.incline(m,p,q,angle);
+      return '<tr><td>'+name+'</td><td>'+dec(angle,2)+'</td>'+numcell(a.wheel,3)+numcell(a.rear,3)+
+        (a.mu===null?'<td>无法判定</td>':numcell(a.mu,3))+numcell(a.gear,2)+'<td>'+a.reason+'</td></tr>';
+    }).join('');
+  }
+  function displayCoast(p,q){
+    const d=L.coast(m,p,q,pathStudy);
+    $('coastBase').textContent='当前估重下，球心在距灯心 '+dec(d.entry_mm,1)+' mm 处起升。抬高 15 mm 需 '+
+      dec(d.lift_work_mJ,1)+' mJ。沿 '+dec(d.arc_mm,1)+' mm 圆弧滚动，按 '+dec(q.drag,3)+' N 再耗 '+
+      dec(d.arc_drag_mJ,2)+' mJ。下表另计平地段，速度取 0.18、0.30 和上方的直线比较值。';
+    const phase={flat:'耗尽于平地',slope:'耗尽于坡上',crest:'能量可达顶点'};
+    $('coastRows').innerHTML=d.rows.map(r=>'<tr><td>'+String(r.speed_mps)+'</td><td>'+r.flat_mm+
+      '</td>'+numcell(r.initial_mJ)+numcell(r.at_crest_margin_mJ)+'<td>'+phase[r.phase]+'</td>'+
+      numcell(r.rise_mm)+numcell(r.remaining_mm)+'</tr>').join('');
+    const clips=$('coastClips');
+    clips.replaceChildren();
+    for(const t of d.tracks){
+      const tr=clips.insertRow();
+      for(const text of [t.trial,dec(t.lower_mJ),dec(t.scenario_mJ),String(t.index)])tr.insertCell().textContent=text;
+    }
+    $('coastFootage').hidden=!d.tracks.length;
+  }
+  function recalc(){
+    let q;
+    try{q=read()}catch(e){
+      $('status').textContent=e.message;
+      $('answers').hidden=$('rpmBox').hidden=true;
+      return;
+    }
+    $('status').textContent='';
+    $('answers').hidden=$('rpmBox').hidden=false;
+    const out=L.sweep(scene,m,q), spread=L.sensitivity(scene,m,q,out);
+    const r=spread.trial,base=out.trial;
+    const txt=o=>o?o.p.layers+' mm':'没有可比档位';
+    const ref=r?.p.layers??base?.p.layers??20;
+    const model=out.fixture.find(v=>v.p.layers===ref);
+    const p=model.p;
+    $('choice').className=r?'info':'warning';
+    $('choice').innerHTML='<b>名义重量下　'+txt(base)+'　　考虑线材与后部重量变化　'+txt(r)+'</b><br>'+
+      (r?'可先拿后档 '+ref+' mm 作断电对照。敏感性样例中的最小支承力为 '+dec(r.lo,3)+' N。':
+        spread.range?'含失去接触或无解的样例，暂不选钢片。仅列 '+ref+' mm 对照值。':'当前重量超出扰动样例范围，仅显示名义对照。')+
+      (q.left!==q.right?' 左右质量不同，请先核对偏载。':'');
+    $('stats').innerHTML=pair('线材估重',dec(p.wireMass,1)+' g')+pair('含壳整车估重',dec(p.total,1)+' g')+
+      pair(ref+' mm 钢片与垫块',dec(p.steel+p.fill,1)+' g');
+    $('cg').textContent='后档 '+ref+' mm 对照，内车重心 X、Y、Z 为 '+p.cg.map(x=>dec(x,2)).join('、')+
+      ' mm。原点在球心，向前、左、上为正。空槽反力下界 '+dec(out.list[0].lo,3)+' N。负值或无解时不要使用该档。';
+    $('loom').textContent='中心线路径按芯数合计，动力 '+dec(out.wires.feed.m,3)+' m，辅助 '+dec(out.wires.logic.m,3)+
+      ' m，控制 '+dec(out.wires.control.m,3)+' m。未计余量，不能直接剪线。';
+    $('support').innerHTML=out.fixture.map((v,i)=>'<tr class="'+(r&&r.p.layers===v.p.layers?'best':'')+'"><td>'+
+      v.p.layers+' mm</td>'+[v.p.steel,v.p.fill,v.wheel,v.rear,v.head,v.mu,spread.rows[i]?.lo??null].map((x,j)=>numcell(x,j<2?2:3)).join('')+'</tr>').join('');
+    const center=out.list[47],rear=out.fixture[3];
+    const describe=v=>{const k=L.incline(m,v.p,q,1);return k.mu===null?k.reason:dec(k.wheel,3)+' N，所需摩擦系数 '+dec(k.mu,3)};
+    $('center').textContent='若已借到满槽 23 mm 假块，可把同一块从后档前移 7 mm 到中档，两个 7 mm 限位块各放一边。'+
+      (spread.range?'含重量变化的起停最低支承力，后档 '+dec(spread.rows[3].lo,3)+' N，中档 '+dec(spread.rows[4].lo,3)+' N。':'')+
+      '匀速前爬 1° 的名义最低单轮反力，后档 '+describe(rear)+'，中档 '+describe(center)+'。'+
+      (spread.range&&!spread.rows[4].reasons.length?'仅在断电固定后对照。':'中档有异常或资料不足，先查输入。');
+    $('matrix').textContent=out.pick?'全部 48 个模型档位中先看'+(out.pick.p.station==='rear'?'后档':'中档')+
+      ' '+out.pick.p.layers+' mm。中档只复核了满槽 23 mm 的局部间距。':'全档无可比较结果。';
+    chart(out,spread);
+    const result=L.screen(m,q,p),{cap,single,rows,demand}=result;
+    slope(p,q,cap);
+    displayCoast(p,q);
+    $('rpm').innerHTML=pair('直行 / rpm',dec(demand.straight,1))+pair('外轮侧 / rpm',dec(demand.fast,1))+pair('内轮侧 / rpm',dec(demand.slow,1));
+    $('speeds').innerHTML=rows.map(z=>'<tr><td>'+z.name+'</td><td>'+z.free+'</td><td>'+z.rated+'</td><td>'+
+      dec(z.torque,1)+'</td><td>'+dec(z.amps)+' / '+dec(z.stall,1)+'</td>'+numcell(z.lower,1)+
+      numcell(z.straight,1)+numcell(z.turn,1)+'</tr>').join('');
+    $('margin').textContent='按首行折算，直行 0.18 m/s 的转速差为 '+signed(rows[0].atCross)+
+      ' rpm，0.30 m/s 时为 '+signed(rows[0].atCruise)+' rpm。负数表示样例余量不足。内轮侧为负表示要求换向。';
+    $('torque').textContent='后档 '+ref+' mm 对照中，平地每侧需求约 '+dec(model.gear,2)+' mN·m。理想球冠入口忽略滚阻、两侧均分约 '+
+      dec(single,1)+' mN·m / 侧，对壳需求约 '+dec(cap.torque,1)+' mN·m，内外合成重力矩幅值约 '+dec(cap.aligned,1)+
+      ' mN·m。'+(cap.aligned<cap.torque?'按对齐假设，静态力矩不足。':'仍须核实姿态、抓地和接触。')+
+      '不能由电机额定扭矩推出能够越灯。';
+  }
+  const ampFields=()=>[$('peakAmp').value,$('maxAmp').value];
+  function currentTable(){
+    const values=ampFields();
+    let rows,issue;
+    try{rows=L.tripWindow(INPUTS.current,...values)}
+    catch(err){issue=err.message;rows=L.tripWindow(INPUTS.current,'','')}
+    const margin=v=>v===null?'<td>待填</td>':numcell(v,4);
+    $('tripRows').innerHTML=rows.map(z=>{
+      const [a,b]=z.static_trip_range_a;
+      return '<tr><td>'+z.resistor_ohm/1000+' kΩ'+(z.resistor_ohm===3300?'（原值）':'')+'</td>'+
+        numcell(z.nominal_trip_a,3)+'<td>'+dec(a,3)+'–'+dec(b,3)+'</td>'+margin(z.lowMargin)+margin(z.highMargin)+
+        '<td>'+z.state+'</td></tr>';
+    }).join('');
+    const pairs=rows.filter(r=>r.state==='仅静态相容');
+    $('tripNote').textContent=(issue??(values.some(s=>!s.trim())?'两项都填齐后再比较。':
+        pairs.length?'只表示门槛区间可作对照。':'当前四档均不适合这个窗口。'))+
+      ' 此处不能推断瞬态峰值、长期温升或实物能否安全起转。';
+  }
+  const cashIds=['price','first','second','ceiling'];
+  function prices(){
+    const value=c=>c===null?'待补报价':(c/100).toFixed(2)+' 元';
+    try{
+      const r=L.quotes(...cashIds.map(id=>$(id).value));
+      $('priceResult').textContent='一只含运 '+value(r.once)+'，两只同单 '+value(r.together)+'，分两单合计 '+value(r.apart)+
+        '。'+(r.delta===null?'':r.delta>0?'同单超出目标 '+value(r.delta)+'。':'同单未超出目标。')+
+        (r.maxEach===null?'请核对预算和首单运费。':'在合计预算内，同单每只应不超过 '+value(r.maxEach)+'。');
+    }catch(e){$('priceResult').textContent=e.message}
+  }
+  const rows=[];
+  const cols=['视频编号 / 时间段','壳角 °','左轮 °','右轮 °','误差 ±°','目视滚动'];
+  function roll(){
+    let seen=0,single=0,review=0;
+    const videos=rows.map(r=>r.fields[0].value.trim());
+    rows.forEach((r,index)=>{
+      const [id,...vals]=r.fields;
+      const values=vals.slice(0,4).map(i=>i.value.trim());
+      const video=id.value.trim(),sign=index<3?1:-1;
+      const tick=vals[4].checked;
+      let note='';
+      if(!values[0]||!(values[1]||values[2])||!values[3])note=video||tick||values.some(Boolean)?'等完整读数':'待记录';
+      else{
+        try{
+          const f=L.rolling(m,values);
+          if(sign*Number(values[0])<0)note='壳角方向与本行不符';
+          else if(!video)note='补视频编号和时间段';
+          else if(videos.filter(v=>v===video).length>1)note='片段重复，请核实时间段';
+          else{
+            note=f.side+f.note+'。预计 '+dec(f.expected,1)+'° ± '+dec(f.band,1)+'°';
+            if(f.usable&&!tick)note+='，未做目视核对';
+            if(f.usable&&tick){if(f.single)single++;else seen++}else review++;
+          }
+        }catch(e){note=e.message}
+      }
+      r.note.textContent=note;
+    });
+    $('records').textContent='六段中已有 '+seen+' 段双轮、'+single+' 段单侧读数相容且勾选了目视滚动，'+review+
+      ' 段需要复查读数或画面。其余记录尚不完整或方向、编号待纠正。这里只记录现象，不作官方合规判定。';
+  }
+  const pack=()=>({version:'SG-ROLL-2',params:read(),amps:ampFields(),prices:cashIds.map(id=>$(id).value),
+    motion:rows.map(r=>r.fields.map(i=>i.type==='checkbox'?i.checked:i.value))});
+  function load(data){
+    if(!['SG-ROLL-1','SG-ROLL-2'].includes(data?.version)||!data.params||!Array.isArray(data.prices)||data.prices.length!==4||
+       !data.prices.every(v=>typeof v==='string'&&v.length<=12)||
+       !Array.isArray(data.motion)||data.motion.length!==6)throw Error('文件格式或版本不符');
+    L.valid(data.params);
+    L.quotes(...data.prices);
+    const amps=data.version==='SG-ROLL-1'?['','']:data.amps;
+    if(!Array.isArray(amps)||amps.length!==2)throw Error('缺少电流对照字段');
+    L.tripWindow(INPUTS.current,...amps);
+    for(const line of data.motion){
+      if(!Array.isArray(line)||line.length!==6||typeof line[5]!=='boolean'||
+         line.slice(0,5).some(v=>typeof v!=='string'||v.length>60||/[\r\n\t]/.test(v)))throw Error('视频行不合法');
+      for(const v of line.slice(1,5))if(v!=='')L.asNum(v);
+    }
+    unlinkPath();
+    for(const k of Object.keys(labels))$(k).value=data.params[k];
+    cashIds.forEach((id,i)=>$(id).value=data.prices[i]);
+    [$('peakAmp').value,$('maxAmp').value]=amps;
+    currentTable();
+    rows.forEach((r,i)=>r.fields.forEach((el,j)=>el[j===5?'checked':'value']=data.motion[i][j]));
+    recalc();prices();roll();
+  }
+  function download(text,name,mime){
+    const u=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),1500);
+    $('io').textContent='已请求保存 '+name+'，请核对下载位置。';
+  }
+  function clean(val,numeric=false){
+    const s=String(val);
+    const escape=!numeric&&/^[\s\u0000-\u001f]*[=+\-@]/.test(s)?"'":'';
+    return '"'+escape+s.replaceAll('"','""')+'"';
+  }
+  function init(){
+    for(let j=0;j<6;j++){
+      const tr=document.createElement('tr'),name=(j<3?'前推 ':'反推 ')+(j%3+1);
+      const head=tr.insertCell();head.textContent=name;
+      const fields=cols.map((label,i)=>{
+        const cell=tr.insertCell(),el=document.createElement('input');
+        el.setAttribute('aria-label',name+' '+label);cell.dataset.t=label;
+        el.type=i===5?'checkbox':'text';
+        if(i>0&&i<5)el.inputMode='text';
+        el.maxLength=60;
+        el.addEventListener('input',roll);cell.append(el);return el;
+      });
+      const note=tr.insertCell();rows.push({name,fields,note});
+      $('motion').append(tr);
+    }
+    unlinkPath();
+    $('pathClear').onclick=()=>{unlinkPath();recalc()};
+    $('matched').onchange=()=>{if(!$('matched').checked){unlinkPath();recalc()}};
+    $('pathOpen').onclick=()=>{
+      if(!$('matched').checked){$('pathLabel').textContent='请先确认侧拍条件一致。';return}
+      $('pathFile').click();
+    };
+    $('pathFile').onchange=async e=>{
+      const file=e.target.files[0];if(!file)return;
+      e.target.value='';
+      const token=++pathToken;
+      try{
+        pathStudy=null;recalc();
+        if(!$('matched').checked)throw Error('请先核对侧拍条件');
+        if(file.size>500000)throw Error('文件过大');
+        const body=await file.text();if(token!==pathToken)return;
+        const proof=L.fromPath(pathReader,JSON.parse(body));
+        L.incline(m,L.sweep(scene,m,read()).fixture[2].p,read(),proof.grade);
+        pathStudy=proof;
+        $('pathLabel').textContent='三轮取点重算，试件 '+proof.tag+'，坡角含误差 '+dec(proof.grade,2)+'°。原视频和载荷请另核。';
+        recalc();
+      }catch(err){if(token===pathToken){unlinkPath('未载入。'+err.message);recalc()}}
+    };
+    for(const k of Object.keys(labels))$(k).addEventListener('input',()=>{
+      if(pathStudy||$('matched').checked)unlinkPath();
+      recalc();
+    });
+    for(const id of ['peakAmp','maxAmp'])$(id).addEventListener('input',currentTable);
+    currentTable();
+    for(const id of cashIds)$(id).addEventListener('input',prices);
+    document.querySelectorAll('[data-demo]').forEach(btn=>btn.addEventListener('click',()=>{
+      unlinkPath();
+      const demo={...L.q0,...({light:{},heavy:{left:110,right:110},hard:{acc:.20}})[btn.dataset.demo]};
+      for(const k of Object.keys(labels))$(k).value=demo[k];
+      recalc();
+    }));
+    $('export').onclick=()=>{
+      try{
+        const v=pack();
+        L.quotes(...v.prices);
+        L.tripWindow(INPUTS.current,...v.amps);
+        for(const a of v.motion)for(const x of a.slice(1,5))if(x!=='')L.asNum(x);
+        download(JSON.stringify(v,null,2),'硅基彼岸-配重和轮壳记录.json','application/json');
+      }catch(e){$('io').textContent=e.message}
+    };
+    $('importButton').onclick=()=>$('importFile').click();
+    $('importFile').onchange=async e=>{
+      try{
+        const file=e.target.files[0];if(!file)return;
+        if(file.size>65536)throw Error('记录文件过大');
+        load(JSON.parse(await file.text()));
+        $('io').textContent='已读取，实物状态请按原片段复核。';
+      }catch(err){$('io').textContent='未导入。'+err.message}
+      finally{e.target.value=''}
+    };
+    $('csv').onclick=()=>{
+      const table=[['方向',...cols,'核对意见'],...rows.map(r=>[r.name,...r.fields.map(i=>
+        i.type==='checkbox'?(i.checked?'已看见':'未核对'):i.value),r.note.textContent])];
+      const csv=table.map(row=>row.map((v,i)=>clean(v,i>=2&&i<=5&&/^-?\d+(\.\d+)?$/.test(v))).join(',')).join('\r\n');
+      download('\ufeff'+csv+'\r\n','硅基彼岸-轮壳断电记录.csv','text/csv;charset=utf-8');
+    };
+    $('paper').onclick=()=>window.print();
+    recalc();prices();roll();
+  }
+  init();
+})();
+</script></body></html>

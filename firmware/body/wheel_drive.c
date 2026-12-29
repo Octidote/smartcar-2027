@@ -78,6 +78,9 @@ static void clear_progress_timer(WheelLoop *wheel)
 {
     wheel->requested_travel_without_progress_m = 0.0f;
     wheel->no_progress_ms = 0;
+#if defined(RT1186_INTERLOCK_C) && (defined(RT1186_POWERED_NAVIGATION) || defined(RT1186_WHEEL_LOOP_BENCH))
+    wheel->peer_travel_m = 0.0f;
+#endif
 }
 
 static void clear_request(WheelLoop *wheel)
@@ -159,6 +162,35 @@ static float wheel_effort(WheelLoop *wheel, const WheelCalibration *c,
     }
     return (float)sign * fminf(limit, fmaxf(0.0f, base + wheel->integral));
 }
+
+#if defined(RT1186_INTERLOCK_C) && (defined(RT1186_POWERED_NAVIGATION) || defined(RT1186_WHEEL_LOOP_BENCH))
+/* A disconnected side can pull a two-wheel fixture round well before the
+ * general stall timer expires. Require genuine effort and net travel on
+ * the peer; don't count chatter, a pivot around a stopped wheel or coasting. */
+static bool paired_progress(WheelDrive *drive, const float effort[WHEEL_COUNT])
+{
+    enum { ASYMMETRIC_MS = 60, PEER_COUNTS = 4 };
+    for (unsigned i = 0; i < WHEEL_COUNT; ++i) {
+        const unsigned j = i == WHEEL_LEFT ? WHEEL_RIGHT : WHEEL_LEFT;
+        WheelLoop *lag = &drive->wheel[i];
+        const WheelLoop *peer = &drive->wheel[j];
+        const int sign = direction(effort[j]);
+        if (!lag->no_progress_ms || !sign || peer->last_direction != sign) {
+            lag->peer_travel_m = 0.0f;
+            continue;
+        }
+        lag->peer_travel_m += (float)sign * peer->sample_travel_m;
+        if (lag->no_progress_ms >= ASYMMETRIC_MS &&
+            lag->requested_travel_without_progress_m >=
+                WHEEL_NO_PROGRESS_COUNTS * drive->config.calibration[i].meters_per_count &&
+            lag->peer_travel_m >= PEER_COUNTS * drive->config.calibration[j].meters_per_count) {
+            drive->fault = i == WHEEL_LEFT ? WHEEL_FAULT_LEFT_STALL : WHEEL_FAULT_RIGHT_STALL;
+            return false;
+        }
+    }
+    return true;
+}
+#endif
 
 static bool track_targets(WheelDrive *drive, float left_mps, float right_mps)
 {
@@ -297,6 +329,11 @@ static bool track_targets(WheelDrive *drive, float left_mps, float right_mps)
             return false;
         }
     }
+#if defined(RT1186_INTERLOCK_C) && (defined(RT1186_POWERED_NAVIGATION) || defined(RT1186_WHEEL_LOOP_BENCH))
+    if (!paired_progress(drive, effort)) {
+        return false;
+    }
+#endif
     return apply_effort(drive, effort);
 }
 

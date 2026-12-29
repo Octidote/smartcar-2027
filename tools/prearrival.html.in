@@ -102,7 +102,7 @@ header nav{gap:8px 13px}#read .row .btn{font-size:13px;padding:6px 9px}}
 <main>
 <div id="home">
 <section id="intro">
-<div class="headline"><p class="eyebrow">2026.12.28　 /　 @@VERSION@@</p>
+<div class="headline"><p class="eyebrow">@@DATE@@　 /　 @@VERSION@@</p>
 <h1>收到 PCB2，<wbr><span style="white-space:nowrap">先测 D1</span></h1>
 <p>先借仪器和已知光源。取一片原板，核对八个侧窗，只焊四件，先看球外直射信号。首轮不用球壳、主控板或电池。</p>
 <div class="tools"><a class="btn primary" href="@@ROOT@@PCB2首件助手.html">打开首件助手　↗</a>

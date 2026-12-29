@@ -1,5 +1,24 @@
 # 规则解读
 
+## 12 月 29 日 · 轮壳滚动与材料准备
+
+北京时间 2026 年 12 月 29 日 13:48，重新核对[版本表](官方来源版本.json)所列 8 篇正文、引用链接和 46 张附图，均与当前记录一致，含嘉立创赞助公告。组别答疑的修订时间为 02:24:54，相对前版增加第 76、77 条。正式制板前须再查。
+
+**保留壳内双轮、壳外固定光电头，不加云台。** [官方答疑](https://blog.csdn.net/zhuoqingjoking97298/article/details/171081574)第 76、77 条说明工作时轮与壳需要相对运动。轮子沿壳滚动即可，不能用贴着同一片壳面一起转的压盘。第 75 条的局部贴片也不能用来固定车体。
+
+| 依据 | 对设计和成本的影响 | 实物证据 |
+|---|---|---|
+| 第 25、71 条及[任务细则](https://zhuoqing.blog.csdn.net/article/details/171080032) | 不要求沿连线寻迹。首灯亮后出发，按灯寻找目标，逐个压灯至最后熄灭。感光元件在壳外，按不透光壳检查，头部与壳内必须无线协同。 | 先拍原版 PCB2 的 D1 同高直射和低位对照。后补八路角度、无线双端记录及灯端灭灯反馈。 |
+| 第 26 条 | 电机可自带编码器，不能带直接驱动。先借测[一只带 A/B 编码器的电机](../hardware/结构/传动后移试样/电机与配重.md)，不用买集成驱动套装。 | 端面与尾插照片、带载曲线、针序和电平。 |
+| 第 52、55、58、59、68、73 条及[硬件限定](https://blog.csdn.net/zhuoqingjoking97298/article/details/171411637) | 正式主控选 RT1186。辅助选 NXP，拟用 MCXA153VLH 和不带额外 MCU 的 nRF24L01。IMU 按本届指定 ST 型号核实。优先借控制器，向老师核对[芯片支持](https://blog.csdn.net/zhuoqingjoking97298/article/details/171435581)。 | 留下芯片丝印、成品模块内部器件、赛用原理图和程序分工证据。 |
+| 第 72、74–77 条 | 内车不拴壳，线束不跨壳。先做裸壳断电试验。 | [拆装与透明度](../hardware/结构/壳内自由运动.md)、[轮毂和球壳相对车架的滚动记录](../hardware/结构/电机配重与滚动核对.html#roll)，运行后再补实际滚动视频。 |
+| [信标标准](https://zhuoqing.blog.csdn.net/article/details/171410702) | 追灯使用约 850 nm、40 kHz 的调制光。灯端反射检测使用 10 kHz。标注最大 8 cm 不能换算为水平触发半径。 | 目标方向、丢光点、灯是否实际熄灭分别留证。 |
+| [总规则](https://zhuoqing.blog.csdn.net/article/details/171017946)、[网络报名](https://blog.csdn.net/zhuoqingjoking97298/article/details/171039247) | 全国总决赛需交车模技术报告。总规则还提到 Gitee 过程托管，所引操作说明仍标注第二十一届。保留 GitHub 版本和原始证据，当届提交入口和模板另核。浙江赛区以本区通知为准。 | [校内确认](../工作记录/温大-报名与借用.md)、[报告与答辩准备](../工作记录/答辩准备/答辩与实测.md)。尚未代报或投稿。 |
+
+按细则保留球径不超过 290 mm、外头最高点整车不超过 370 mm 的初筛。长宽栏有小于 25 cm × 25 cm 的表述，备注对投影的文字易混淆，本队暂按两方向均小于 250 mm 的保守目标做外形。240 × 2 指外径与壁厚的设计值。
+
+[嘉立创赛用制板](https://blog.csdn.net/zhuoqingjoking97298/article/details/173151502?sharetype=blogdetail)相关标识和图文要求见[赛用清单](../hardware/PCB/赛用制板清单.md)。原版 PCB2 只作实验。下文保留历史复核记录。
+
 ## 12 月 28 日 · 本轮执行依据
 
 北京时间 18:35 更新，21:24 再次复核[任务细则](https://zhuoqing.blog.csdn.net/article/details/171080032)、[组别答疑](https://blog.csdn.net/zhuoqingjoking97298/article/details/171081574)、[信标技术标准](https://zhuoqing.blog.csdn.net/article/details/171410702)、[限定配件](https://blog.csdn.net/zhuoqingjoking97298/article/details/171411637)、[本届总规则](https://zhuoqing.blog.csdn.net/article/details/171017946)和[嘉立创赞助说明](https://blog.csdn.net/zhuoqingjoking97298/article/details/173151502?sharetype=blogdetail)。六篇正文及 41 张附图已核对。原来四篇中仅答疑变动，17:36 增加第 71–75 条。总规则和赞助说明本轮首次纳入版本对比。

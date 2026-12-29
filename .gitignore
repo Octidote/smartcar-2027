@@ -68,3 +68,20 @@ secrets.*
 !/hardware/结构/小磁座试样/方片拉力夹具/*.stl
 !/hardware/结构/传动后移试样/*.stl
 !/hardware/结构/四板装配复核/*.stl
+
+# 后移复核.json 逐件比对这六个原支架。只带入确实复用的零件。
+!/hardware/结构/侧置传动支架试样/624双轴承座.stl
+!/hardware/结构/侧置传动支架试样/轴承压盖.stl
+!/hardware/结构/后滚珠支架试样/电池托架-带分支保险座.stl
+!/hardware/结构/功率板支架试样/PCB3竖装支架.stl
+!/hardware/结构/壳内控制线束试样/PCB4托架-带J402线槽.stl
+!/hardware/结构/壳内控制线束试样/PCB4侧压条.stl
+
+# 仅保留 240 × 2 mm 断电试配手册中引用的配重、后珠和配合试片。
+!/hardware/结构/低位配重托架_v1.stl
+!/hardware/结构/配重限位块_7mm.stl
+!/hardware/结构/后滚珠支架试样/240mm-2mm壁厚/后滚珠调节支架.stl
+!/hardware/结构/后滚珠支架试样/后滚珠垫片_1mm.stl
+!/hardware/结构/后滚珠支架试样/后滚珠垫片_0.5mm.stl
+!/hardware/结构/侧置传动支架试样/624轴承座配合试片.stl
+!/hardware/结构/侧置传动支架试样/M3热熔螺母配合试片.stl

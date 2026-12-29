@@ -21,7 +21,7 @@ function notice(text,cls=""){
 function clearPanel(text,cls=""){
  live=null;axis=null;originTag="";index=0;
  $("content").hidden=true;$("export").disabled=true;
- for(const id of ["chart","events","stats","explain","readout","now","label","serial"])$(id).replaceChildren();
+ for(const id of ["chart","events","stats","compare","explain","readout","now","label","serial"])$(id).replaceChildren();
  notice(text,cls);
 }
 function statusCard(title,value,sub){
@@ -45,6 +45,9 @@ function setup(raw,demo=false){
  const first=events.find(e=>e.request)?.first;
  const hold=recoveries.map(e=>e.next.rel-e.first.rel);
  const final=rows.at(-1);
+ const {last,trip,cut}=live.comparison;
+ $("compare").textContent="末包位于 "+last+" ms。"+(trip===null?"未出现启用后的通信锁止。":
+   "按假设在 "+trip+" ms 锁止，原内存记录中其后还有 "+cut+" 拍追灯请求。")+"无线镜像仍保持原观察逻辑。";
  const lastActive=rows.findLast(r=>r.request);
  const silent=lastActive?Math.max(0,lastActive.rel-(packets.at(-1).ms-meta.origin>>>0)):0;
  const later=rows.filter(r=>r.request&&r.rel>210).length;
@@ -129,7 +132,8 @@ function show(i){
  $("prev").disabled=index===0;$("next").disabled=index===live.rows.length-1;
  const stale=!row.fresh?"已过期":!p.seen?"未检出":`${(p.angle/100).toFixed(2)}°`;
  const note=row.age>=8&&row.fresh?" 这一拍沿用了旧包，请看帧龄。":"";
- $("explain").textContent=WatchReader.modes[row.mode]+"　"+reasonText[row.reason]+note;
+ $("explain").textContent=WatchReader.modes[row.mode]+"　"+reasonText[row.reason]+note+
+   (row.compareLatch?"　C 版通信对照已锁止，"+(row.request?"此拍请求会被撤掉。":"原请求也已清零。"):"");
  $("readout").innerHTML=`
  <div><small>最近的接收包 · ${row.seq}</small><strong class="val">${stale}　质量 ${p.q}</strong>
  <p class="sub">已收 ${row.age} ms　·　发送前标记 ${p.age} ms</p>
@@ -168,8 +172,8 @@ async function loadFiles(files){
 $("export").onclick=()=>{
  if(!live)return;
  const demo=originTag==="合成示例";
- const data=[["标记","会话","车身镜像","控制拍","相对毫秒","接收时间戳毫秒","序号","收到后毫秒","头部标称毫秒","检测","原包方向百分之一度","质量","当前有效","任务锁定数","判断","目标米每秒","目标弧度每秒","请求仅内存","短导航状态","短导航左","短导航右"]];
- for(const r of live.rows)data.push([originTag,live.session,live.source?"sensors":"fixed",r.n,r.rel,r.p.ms,r.seq,r.age,r.p.age,r.p.seen,r.p.seen?r.p.angle:"",r.p.q,Number(r.fresh),r.lock,WatchReader.modes[r.mode],r.speed,r.yaw,Number(r.request),r.short?WatchReader.modes[r.short.mode]:"",r.short?.left??"",r.short?.right??""]);
+ const data=[["标记","会话","车身镜像","控制拍","相对毫秒","接收时间戳毫秒","序号","收到后毫秒","头部标称毫秒","检测","原包方向百分之一度","质量","当前有效","任务锁定数","判断","目标米每秒","目标弧度每秒","请求仅内存","短导航状态","短导航左","短导航右","假设C通信锁止","叠加否决后请求"]];
+ for(const r of live.rows)data.push([originTag,live.session,live.source?"sensors":"fixed",r.n,r.rel,r.p.ms,r.seq,r.age,r.p.age,r.p.seen,r.p.seen?r.p.angle:"",r.p.q,Number(r.fresh),r.lock,WatchReader.modes[r.mode],r.speed,r.yaw,Number(r.request),r.short?WatchReader.modes[r.short.mode]:"",r.short?.left??"",r.short?.right??"",Number(r.compareLatch),Number(r.compareRequest)]);
  const blob=new Blob(["\ufeff",data.map(row=>row.join(",")).join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download=`BFO1-${live.session}-${live.source?"sensors":"fixed"}-${demo?"合成示例":"本地导入"}.csv`;

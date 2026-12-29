@@ -45,12 +45,28 @@ class Watch(unittest.TestCase):
             self.assertFalse(summary["power_approved"] or summary["imu_applied"])
             self.assertEqual(summary["first_request_ms"], 60)
             self.assertEqual(summary["stop_after_packet_ms"], 119)
+            comparison = summary["c_link_comparison"]
+            last = 9996 if not sweep else 996
+            self.assertEqual(comparison["last_packet_ms"], last)
+            self.assertEqual(comparison["first_latch_ms"], last+20)
+            self.assertEqual(comparison["withheld_ticks"], 12)
+            self.assertEqual(comparison["last_withheld_ms"], last+79)
+            self.assertFalse(comparison["firmware_modified"])
+            self.assertEqual(sum(row["comparison_request"] for row in rows),
+                             summary["request_ticks"]-12)
+            self.assertFalse(any(r["comparison_request"] for r in rows if r["comparison_latched"]))
             self.assertEqual(summary["reacquisitions"], 0)
             self.assertEqual(rows[-9]["mode_name"], "approach")
             self.assertEqual(rows[-8]["age_ms"], 84)
             self.assertEqual(rows[-8]["request"], 0)
             self.assertEqual(rows[-1]["mode_name"], "stopped")
             self.assertEqual(rows[-1]["flags"], view.STOP | view.DETECT)
+
+    def test_dark_without_arming(self):
+        summary, rows = self.run_case(burst(quality=0))
+        self.assertIsNone(summary["c_link_comparison"]["first_latch_ms"])
+        self.assertEqual(summary["c_link_comparison"]["withheld_ticks"], 0)
+        self.assertFalse(any(r["comparison_latched"] for r in rows))
 
     def test_bearing_switch_weak_and_dark(self):
         packets = self.packets.copy()
