@@ -1,0 +1,147 @@
+{
+  "inputs": {
+    "四板扩边装配-240mm-2mm.glb": "aff3aac514d3ea709b26b969093b851581f1243cd94e6e803ecd03477cdfb11b",
+    "固定头横梁试样/试装网格.json": "f7abbef414f53ec24ce5e23f4f6180f59d2c6265ea10d7335bf6c98a78aa3975",
+    "小磁座试样/方片网格.json": "fc180a4f9488d6c7f185b6e0a00234b43d7f4cb51bd260e2bfc70b64142710d9",
+    "传动后移试样/后移网格.json": "3b714f77da21bd6aacc759e45f11c9ecef3a25b13e057d2231d40967257a730b",
+    "四板装配复核/联锁网格.json": "d595afb4b376d184d73aa818aa710c3f2e0fdd8576abdce967475b5e715b170a",
+    "小磁座试样/磁力与轮压估算.json": "a7aa24b84b5d9000ccc3d006f0abd895f831e72c48d79afdf39d392c1abf4bf1",
+    "小磁座试样/估重明细.json": "cf0becacb4b7431e5238c93b5ac28d0458a9e0f5b0f32b3f350a6ab1f4c9b2ee"
+  },
+  "version": "3.5.5",
+  "name": "后中两档20mm共用试配垫.stl",
+  "sha256": "00912da893754109c7eca3304ffad861adf34e0d8f8f14b35c21b8a3685be4dd",
+  "faces": 284,
+  "physical_validation": false,
+  "power_approved": false,
+  "volume_mm3": 987.84,
+  "solid_grams": 1.2546,
+  "rear_original_grams": 1.2616,
+  "rib_centers_mm": [
+    -9.45,
+    -4.55,
+    -2.45,
+    2.45,
+    4.55,
+    9.45
+  ],
+  "rib_width_mm": 1.6,
+  "wall_mm": 1.2,
+  "dimensions_mm": [
+    23.6,
+    21.6,
+    3
+  ],
+  "strap_x_mm": [
+    -14.2,
+    -9.3
+  ],
+  "stations": {
+    "rear": {
+      "at": [
+        -18.75,
+        0,
+        -74.52595
+      ],
+      "block_center_mm": [
+        -18.75,
+        0,
+        -86.3
+      ],
+      "columns": [
+        4.55,
+        9.45
+      ],
+      "spacer_gap_mm": 0.1,
+      "touches_both_straps": true,
+      "scratch": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 270,
+          "part": "后配重槽捕获螺母",
+          "gap_mm": 0.8,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 269,
+          "part": "后配重槽 M3×10",
+          "gap_mm": 2.05,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 160,
+          "part": "Lower battery tray",
+          "gap_mm": 4,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    "center": {
+      "at": [
+        -11.75,
+        0,
+        -74.52595
+      ],
+      "block_center_mm": [
+        -11.75,
+        0,
+        -86.3
+      ],
+      "columns": [
+        -2.45,
+        2.45
+      ],
+      "spacer_gap_mm": 0.1,
+      "touches_both_straps": true,
+      "scratch": [
+        {
+          "id": 76,
+          "part": "Adjustable ballast cradle",
+          "gap_mm": 0,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 79,
+          "part": "Ballast spacer envelope 2",
+          "gap_mm": 0.1,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 155,
+          "part": "Left drive yoke",
+          "gap_mm": 3.2,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 159,
+          "part": "Right drive yoke",
+          "gap_mm": 3.2,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 160,
+          "part": "Lower battery tray",
+          "gap_mm": 4,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 250,
+          "part": "左底1嵌件",
+          "gap_mm": 4.4924,
+          "overlap_mm3": 0
+        },
+        {
+          "id": 264,
+          "part": "右底1嵌件",
+          "gap_mm": 4.4924,
+          "overlap_mm3": 0
+        }
+      ]
+    }
+  }
+}

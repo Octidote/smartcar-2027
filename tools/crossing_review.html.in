@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>硅基彼岸 · PCB3 限流与球体过灯</title>
+<style>
+:root{--ink:#132e3c;--muted:#465f68;--sea:#02675c;--orange:#a33c15;--fog:#e7f3ef;--line:#cfdbdc;--dark:#102f3e}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f7f5;font:16px/1.68 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer,nav{max-width:1110px;margin:auto;padding:0 23px}
+header{background:var(--dark);color:white}header>div{padding-top:25px;padding-bottom:24px}
+header .by{color:#9ecfca;font-weight:bold;font-size:.87rem;letter-spacing:.035em}header p{margin:0;color:#e0eff0}
+h1,h2,h3,p,ul,ol{margin:0 0 .65em}h1{font-size:clamp(1.65rem,4vw,2.45rem);letter-spacing:-.02em;line-height:1.34;margin:10px 0}
+h2{display:flex;gap:12px;align-items:baseline;font-size:clamp(1.18rem,3vw,1.55rem);line-height:1.4}
+h2 i{color:var(--sea);font:700 1rem/1.5 ui-monospace,Consolas,monospace}
+h3{font-size:1.04rem;margin-top:19px}
+nav{display:flex;gap:8px 22px;flex-wrap:wrap;padding-top:13px;padding-bottom:1px;font-size:.94rem}
+a{color:var(--sea);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+nav a{font-weight:700;text-decoration:none}
+section{margin-top:16px;padding:clamp(16px,3vw,28px);border-radius:12px;border:1px solid var(--line);background:white}
+.notice,.conclusion,.danger{padding:12px 16px;border-left:4px solid var(--sea);background:var(--fog);color:#084c47;border-radius:0 6px 6px 0;margin:12px 0}
+.danger{background:#fff1e5;color:#822f0e;border-color:#c35122}
+.invalid,.neg{color:var(--orange);font-weight:600}
+.result,.muted,details p,figcaption,li,footer{font-size:.91rem;color:var(--muted)}
+.result{margin:10px 0 0;padding:10px;background:#f3f6f6;border-radius:6px;overflow-wrap:anywhere}
+.result:empty{display:none}.result.invalid{background:#fff3e6;color:#892d0a}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+summary{color:var(--sea);cursor:pointer;font-weight:700}details[open]>summary{margin-bottom:10px}
+.columns,.stats,.figureRow,.matrix,.entries{display:grid;gap:14px}
+.columns{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));margin:17px 0 14px;gap:10px}
+.stats>div{background:#eff5f4;border-radius:8px;padding:10px 14px;display:flex;flex-direction:column}
+.stats span{font-size:.84rem;color:var(--muted)}.stats strong{font-size:1.3rem;font-weight:700}
+.matrix{grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:12px 14px;margin:13px 0}
+.entries{grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+.entries article{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fbfcfb}
+.entries label{margin:8px 0}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted)}
+input,select,button{border:1px solid #86a5a8;border-radius:6px;color:var(--ink);font:inherit;min-height:42px;background:white}
+input,select{display:block;font-size:1rem;font-weight:400;width:100%;min-width:0;padding:7px 9px;margin-top:5px}
+:focus-visible{outline:3px solid #de892e;outline-offset:2px}
+select{cursor:pointer} [hidden]{display:none!important}
+.wide{grid-column:1/-1}button{padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;color:var(--sea)}
+button:hover{background:#e5f3ef}button.strong{background:var(--sea);border-color:var(--sea);color:white}
+button.strong:hover{background:#0a4e45}.buttons{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0;align-items:center}
+#rampTimes input{min-width:96px;margin:0}#rampTimes td:nth-child(2) input{min-width:144px}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem;white-space:nowrap}
+th,td{padding:9px 12px;text-align:right}th{font-size:.82rem;font-weight:bold;background:#edf3f3}
+td{border-top:1px solid #dae3e4}td:first-child,th:first-child{text-align:left}
+tr.selected{background:#e2f4ec;color:#095147}th:first-child,td:first-child{position:sticky;left:0;background:#f0f5f5}
+tr.selected td:first-child{background:#ddf0e8;font-weight:600}
+.figureRow{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+figure{margin:0;min-width:0}figure svg{display:block;width:100%;height:auto}
+figcaption{padding:7px 0}.plot{border:1px solid var(--line);background:#fbfdfc;border-radius:9px}
+#ballastView{min-width:680px}#ballastView svg{display:block;width:100%;height:auto}
+#plot{margin-top:12px}.swatch{display:inline-block;width:21px;height:3px;vertical-align:middle;margin-right:6px}
+#sheet>svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
+small{font-size:.87em}ul,ol{padding-left:1.35em}li+li{margin-top:7px}
+li b{color:var(--ink)}footer{padding:20px 23px 45px}footer a{display:inline-block;margin-right:11px}
+#readout{overflow-wrap:anywhere}#priorLabel{font-size:.88rem}
+code{overflow-wrap:anywhere}output{display:block}
+@media(max-width:760px){.entries,.figureRow{grid-template-columns:minmax(0,1fr)}
+  main,header>div,nav,footer{padding-left:13px;padding-right:13px}
+  section{padding:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats strong{font-size:1.11rem}
+  .stats>div{padding:10px}.stats span{font-size:.79rem}
+  .matrix{grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
+  .scroll::after{content:'左右滑动查看全部列';display:block;padding:6px 11px;font-size:12px;color:#546f79;position:sticky;left:0}}
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  body{background:white;color:#132e3c;font-size:10pt}nav,button,.buttons{display:none}main,header>div{padding:0}
+  header,header p,header .by{background:none;color:var(--ink)}section{padding:9px;margin-top:6px}
+  h2,h3{break-after:avoid}figure,tr,article,.stats{break-inside:avoid}table{font-size:9pt}.scroll{overflow:visible}
+  .entries{grid-template-columns:repeat(3,minmax(0,1fr))}#sheet{display:none}#ballastView{min-width:0;max-width:186mm}
+  body.cut>*:not(main),body.cut main>*:not(#paper),body.cut #paper>*:not(#sheet){display:none!important}
+  body.cut main,body.cut #paper,body.cut #sheet{margin:0;padding:0;display:block;width:275mm;height:188mm;border:0;border-radius:0}
+  body.cut #sheet>svg{display:block;width:275mm;height:188mm;border:0}body.cut #sheet[hidden]{display:block!important}
+}
+</style></head><body>
+<header><div><div class="by">温州大学　/　硅基彼岸　·　珠走玉盘　　 2026.12.29</div>
+<h1>PCB3 限流与球体过灯</h1>
+<p>先核对两只电阻，再用一张纸和借来的灯分开查过障与灭灯。全页离线，未接通动力。</p></div></header>
+<nav aria-label="试验导航"><a href="#amps">限流</a><a href="#climb">过障</a><a href="#ports">灭灯</a><a href="#paper">1∶1 纸样</a><a href="#record">存试验记录</a><a href="#ramp">缓坡往返</a><a href="#compare">读原始数据</a><a href="限流与过灯.md">操作说明 ↗</a></nav>
+<main>
+<section id="start"><h2><i>00</i>现在先花 0 元</h2>
+<div class="columns"><div><b>没有硬件也能做</b><p>量出 84 × 14 mm 的浅色卡纸，先在<a href="#paper">纸样</a>上对孔。找不到打印机就用直尺和一段 120 mm 长的线画半圆。</p></div>
+<div><b>有样壳之后</b><p>先借 Ø240 mm 球和同款灯罩手推，确认球能离开灯罩。要看灭灯，再借配套灯和控制器，先测裸壳。试片仅作备用。</p></div></div>
+<div class="danger">PCB2 已下单版本照旧。PCB3 原图和采购表没有改，不接动力、不做堵转、不放宽失锁停机。所有预填数都是估算。</div>
+<div class="buttons"><button id="loadPrior">读取配重页 JSON</button><button id="resetPrior">恢复估重和电流空表</button><a href="电机配重与滚动核对.html">原配重页</a>
+<input id="priorFile" type="file" accept=".json" hidden></div><p id="priorLabel" class="muted"></p><output id="priorError" class="result" role="status"></output>
+</section>
+<section id="amps"><h2><i>01</i>两路都比较 10 kΩ，保留焊盘</h2>
+<p>候选方案用两只 0603、1% 电阻替代原图 R408 和 R410，优先比较 C98220。C412、C417 按原计划留空。原图 3.3 kΩ 的静态门槛高于 12 V 候选电机的标称堵转电流 1.50 A，不能指望它在堵转前调流。</p>
+<div class="matrix"><label>需要的峰值上界 / A<input id="peak" placeholder="含起转和误差" inputmode="decimal"></label><label>允许静态门槛上限 / A<input id="limit" placeholder="已扣过冲与误差" inputmode="decimal"></label><label>试算档位<select id="resistor"></select></label></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>每路阻值</th><th>料号</th><th>名义 / A</th><th>静态范围 / A</th><th>起转余量 / A</th><th>上限余量 / A</th><th>判读</th></tr></thead><tbody id="limits"></tbody></table></div>
+<output id="range" class="result" role="status"></output>
+<p class="muted">没有实测资料请留空。按 <a href="https://www.ti.com/lit/ds/symlink/drv8874.pdf#page=6">DRV8874 电气表</a>，电流镜误差有适用范围。此处按 VM 5.5–37 V、0.4–4 A、误差统一放宽至 ±7.5% 计算。候选电机额定负载 0.33 A 和堵转 1.50 A 都不能直接填作这两个边界。即使静态相容，仍要单独检查两路电流尖峰、起转、温升和断线联锁。</p>
+<h3>只算替代原图两只电阻的额外支出</h3>
+<div class="matrix"><label>已留足其他位后剩几只<input id="free" inputmode="numeric" placeholder="待盘点"></label>
+<label>每包只数<input id="pack" inputmode="numeric" placeholder="看实际商家"></label>
+<label>每包价格 / 元<input id="price" inputmode="decimal" placeholder="不含运费"></label></div>
+<output id="cost" class="result"></output>
+<p class="muted">只用多余料，不拆 PCB2 或联锁在用件。包装费、运费和少买原料的节省另算。<a href="../PCB/断线联锁修订/PCB3限流试配对照.csv">查看逐档对照 CSV</a></p>
+<details open><summary>15 微秒能看见什么</summary>
+<div class="matrix"><label>台架占空比对照 / %<input id="duty" inputmode="decimal"></label></div>
+<figure><svg id="pulse" class="plot" viewBox="0 0 630 175" role="img" aria-label="台架指令与典型关断时长示意"></svg><figcaption id="pulseCap"></figcaption></figure>
+<p id="rc" class="notice"></p>
+<h3>首个脉冲来得及达到门槛吗</h3>
+<p>只看静止、起始电流为零、恒定端电压下的串联电阻电感模型。下面 8 Ω 取自 12 V 除以标称 1.50 A 的粗估，200 µH 是假设，均需实物核对。结果只用来解释波形，不能拿来设电源或预测受保护的峰值。</p>
+<div class="matrix"><label>端电压算例 / V<input id="terminal" inputmode="decimal"></label><label>等效电阻 / Ω<input id="coilR" inputmode="decimal"></label><label>绕组电感 / µH<input id="coilL" inputmode="decimal"></label></div>
+<output id="winding" class="result" role="status"></output>
+<p>计算忽略斩波动作、导通压降、续流、过冲和芯片响应时间。后续脉冲可能有初始电流和反电势。U403 在 PWM 低时送出 00，驱动高阻滑行，这段不能把 J406 读数当电机线电流。<a href="https://www.portescap.com/en/newsroom/whitepapers/2022/03/controlling-brushed-dc-motors-using-pwm">电机 PWM 模型</a></p>
+<p>固定关断期间两端被拉低，输入变化可提前结束这一段。只有 PWM 仍为高时输出提前下降，才继续对照电流、IPROPI 和输出两端。PWM 先落下、无完整恢复时标记证据不足。nFAULT 正常不能证明已经限流。</p>
+<p>左路 U405、R408、J406-2，右路 U406、R410、J406-3。J406 的 1、4 为 PGND。VREF 暂按 3.234–3.366 V、电流镜 450 µA/A、误差 ±7.5%、电阻 ±1% 计算。<a href="限流与过灯.md#波形">波形判读方法</a></p>
+</details></section>
+<section id="climb"><h2><i>02</i>过障需要多少能量</h2>
+<p>选择同一套内车和球壳，比对中心线和偏移路线。修改一项，看球心高度、最陡位置和到达最高点的能量差。轨迹越偏，越要查侧滑。</p>
+<div class="matrix"><label>配重位置<select id="key"></select></label>
+<label>等效阻力 / N<input id="drag" inputmode="decimal"></label>
+<label>起算点到入坡 / mm<input id="flat" inputmode="decimal"></label>
+<label>比较速度 / m/s<input id="velocity" inputmode="decimal"></label>
+<label>横偏 / mm，左为正<input id="offset" inputmode="decimal"></label>
+<label>外表肩高估值 / mm<input id="shoulder" inputmode="decimal"></label></div>
+<div class="buttons"><button data-lane="0">沿中心</button><button data-lane="25">偏 25</button><button data-lane="40">偏 40</button><button data-lane="50">偏 50</button><button id="flatTest">多留 100 mm 平路</button></div>
+<output class="result" id="shapeError" role="status"></output>
+<div id="model">
+<div class="stats" id="stats"></div>
+<figure><svg id="plot" viewBox="0 0 780 270" class="plot" role="img" aria-label="沿选中直线的球心升高和表面轮廓"></svg>
+<figcaption><i class="swatch" style="background:#00695d"></i>含外沿的球心升高　 <i class="swatch" style="background:#c45c22"></i>光滑球冠近似　 <i class="swatch" style="background:#a3b6bb"></i>沿线罩面估值。纵轴放大，斜率不能用屏幕量。</figcaption></figure>
+<p id="coastNote" class="notice"></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>绝对横偏 / mm</th><th>入坡距心 / mm</th><th>升高 / mm</th><th>陡段 / °</th><th>侧倾力矩峰值 / mN·m</th><th>到顶需功 / mJ</th><th>能量差 / mJ</th></tr></thead><tbody id="lanes"></tbody></table></div>
+<p class="muted">入坡距心是沿行进方向到灯心横截面的距离。侧倾力矩按单点静态支承估算。偏移时只按受约束的直线计算，未验横向抓地。正能量差也不能保证过灯。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>入段速度 / m/s</th><th>动能 / mJ</th><th>到顶能量差 / mJ</th><th>需等效质量 / kg</th><th>耗尽时距顶截面 / mm</th><th>被动滑行假设</th></tr></thead><tbody id="energy"></tbody></table></div>
+<p class="muted">只计平动、球壳转动、抬升和恒定阻力。球心轨迹每步至多 0.1 mm。没有把手推、驱动、轮系储能、冲击、打滑和俯仰列入。等效质量按到顶需功反推，包含整车质量和滚动件折算，不能靠添加配重补足。0.30、0.50 m/s 只作对照，首轮台架限速 0.15 m/s 保持原值。</p>
+<h3>同一内车能不能缓慢爬上去</h3>
+<div class="scroll" tabindex="0"><table><thead><tr><th>装法</th><th>总重 / g</th><th>1.5° 单轮最低 / N</th><th>所需摩擦系数</th><th>起停最低 / N</th><th>首个异常样点</th><th>原因</th></tr></thead><tbody id="support"></tbody></table></div>
+<p class="muted">起停最低一列另算平地加减速、阻力正负、三组磁力和线重 ±20% 与后部小件 ±5 g 的四种变化。取所有支承中最低反力。“—”表示部分假设失效或输入超出范围。不要将它当作运行许可。</p>
+<details id="move" open><summary>同一块 20 mm 假配重，前移 7 mm 有用吗</summary>
+<p id="relocate" class="notice"></p>
+<figure><div class="scroll" tabindex="0"><div id="ballastView">@@PLATE@@</div></div>
+<figcaption>上垫透视示意。两条绑带留在 X = −14.2 和 −9.3 mm。俯视车头向右，装配时一对限位块的位置一定先复核。窄屏可左右滑动。</figcaption></figure>
+<p>已有后档专用垫只用后档。若还没打印，确认 20 mm 假件合适后，后、中两档可只用一块<a href="传动后移试样/后中两档20mm共用试配垫.stl" download>共用试配垫 STL</a>。打印时连续平面朝下，试装翻过来，筋朝下贴假块。两种垫二选一。限位块间隙仅 0.10 mm，卡住或松动就停。没有验证卡扣和绑带强度。</p>
+<p id="placementBound" class="muted"></p></details>
+<p id="grade" class="notice"></p>
+<output id="torque" class="result"></output>
+<details><summary>轮廓从哪里来</summary>
+<p>图示外径 260、最高 15、外沿宽 12、高 1.8 mm。中心到半径 100 mm 每 5 mm 取一段抛物线上的弦，随后斜接到半径 118 mm。肩高按图估读 6.8 mm，可改 5.5 到 8 mm。图中 5 mm 标注在内侧，外表曲率和 R3 过渡要量真灯。未计接缝、孔洞和排线。</p>
+<p>球心高度由整个球面与罩面的最高接触位置决定。到灯边前球就可能开始抬升。角度扫描只适用于通过灯心的直行恒速情形，采用三组磁力和 0.1° 步长。出现异常代表模型失效，实车极限另测。</p></details>
+</div></section>
+<section id="ports"><h2><i>03</i>滚过去了，灯还亮着怎么办</h2>
+<p>先用已知能触发的对照物确认灯端。优先保留裸壳。如果同一条路线反复通过却不灭，再在内车底托试浅色卡纸。灯端 10 kHz 检测与头部接收的 40 kHz 定位光各自独立。</p>
+<h3>什么时候可能看不到定位光</h3>
+<p>按 PCB2 八个接收窗口中心和不透光的球壳估计。暂把灯罩范围内离地 15 mm 的整张圆盘都当成光源，再把光源收回估算罩面作比较。只计算直达光的几何上限，实物还会受发射位置、反射、漏光、阈值和俯仰影响。</p>
+<div class="matrix"><label>外头前倾 / °，±15 以内<input id="headPitch" inputmode="decimal"></label><label>内车前倾 / °，±15 以内<input id="bodyPitch" inputmode="decimal"></label><label>俯视试片，仅供比较<select id="view"></select></label></div>
+<output id="visibility" class="result" role="status"></output>
+<p id="crossingMark" class="notice"></p>
+<details id="pairView" open><summary>固定头转半档，能多看一段吗</summary>
+<p>仅 D1 有信号时，现有连续采样程序还不能给出方向。下面按估算罩面计算，从哪个位置到灯顶之间，八个窗中已不可能有相邻两路同时直达。两路允许看不同的发光点。位置越靠近零，留给滑行的路越短。</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>固定姿态</th><th>失去相邻直达的界线 X / mm</th><th>此时到顶差额 / mJ</th><th>留 5 mm 时的界线 X / mm</th></tr></thead>
+<tbody id="pairLines"></tbody></table></div>
+<output class="result" id="pairNote"></output>
+<p class="muted">正前对准 D1 为直装，俯视顺时针转 22.5° 为半档。前移和抬高用独立夹具对照，单位 mm，原安装孔不动。所谓界线，只说明固定姿态下过了该处可排除相邻直达，失锁可能更早。留 5 mm 一栏还要求光路离球面至少 5 mm。空值表示无法排除。未计光强、朝向、遮边、反射和动态姿态。没有任何一行可用来调整保护时间。</p></details>
+<p class="muted">X 沿行进方向增加，零点在灯心。这里单独假设在刚被挡住处以所填速度开始滑行，不叠加前面填的平路距离。几何遮挡和程序失锁时刻要用实测分开核对。内车和外头各取一个瞬间姿态，正值表示前端向下。保留失锁停车。</p>
+<h3>试片什么时候扫到孔心</h3>
+<div class="matrix"><label>首孔方位 / °，向左为正<input id="clock" inputmode="decimal"></label><label>横偏与装配误差合计 / mm<input id="tol" inputmode="decimal"></label></div>
+<div class="figureRow"><figure><svg id="map" class="plot" viewBox="-47 0 509 348" role="img" aria-label="灯面俯视图和反光试片的扫过区域"></svg><figcaption>俯视，向右走。十字是球心投影，窄条是球心到达当前观察位置时的试片。着色只表示孔心投影落在扫过区域。</figcaption></figure>
+<div><h3>移动球心，观察孔位</h3><label>球心纵向位置 / mm，向前为正<input type="range" id="position" min="-150" max="150" step="1" value="0"></label>
+<output id="look" class="result"></output><output id="axis" class="result"></output>
+<p class="muted">三孔按半径 54 mm 等分。首孔 0° 在正前方，90° 在左边。内车按选定角度固定，不计侧滚、折射、方向图、阈值和材料的红外特性。8 cm 是灯端标注的探测距离上限，不能当横向半径。</p></div></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>孔号</th><th>横向孔位 / mm</th><th>路线余量 / mm</th><th>扫到孔心时球心 X / mm</th><th>含输入误差</th></tr></thead><tbody id="windows"></tbody></table></div>
+<output id="earliest" class="result"></output>
+<p id="spanNote" class="notice"></p>
+<p class="muted">例子取横偏 +13.5 mm、首孔 90°。三个孔的横向位置是 +54、−27、−27 mm，最近孔心离名义路线 40.5 mm。两片各扣除默认 6 mm 合计横向误差，A 余量 −4.5 mm，B 余量 +1.5 mm。若整段横偏固定且实际在 ±56 mm 内，A 能扫到至少一个孔心，但不同偏移可能扫到不同的孔。B 对同一孔留的余量更大，白面更高，也可能更早灭灯，先不装。</p>
+<p class="muted">水平时 14 mm 进深在 0.15 和 0.30 m/s 匀速下，孔心留在投影内的时间分别约 93 和 47 ms。区间仅表示孔心几何重叠。参考图与正文孔径分别标为 16 和 15 mm，实物可能只有一处检测口。单口灯不能套用三孔结论。请用真灯和控制器复测。</p>
+</section>
+<section id="paper"><h2><i>04</i>一张纸做断电试验</h2>
+<div class="buttons"><button class="strong" id="printCut">只打印 A4 纸样</button><a href="传动后移试样/过灯与反光片纸样.svg" download>下载 1∶1 纸样 SVG</a><button id="preview">展开纸样</button></div>
+<div id="sheet" hidden>@@CUT@@</div>
+<ol><li><b>核对尺寸。</b> 横向、100% 打印，先量校验线。大圆弧、灯罩和白片各自描到废卡纸上，纸样固定为中心线、肩高 6.8 mm。手画可按灯心向外 0、50、100、118、130 mm 分别取高 15、12.95、6.8、1.8、1.8 mm。</li>
+<li><b>从侧面试碰。</b> 半圆弧朝下，保持标出的球心在直径中点。先让弧贴地，再向罩面缓慢平移并跟随接触上抬。记下第一处抬升和最陡的位置。平纸片不能测真实抓地。</li>
+<li><b>真灯先测裸壳。</b> 只有机械能过、裸壳漏灭时才加白片。两种试片均进深 14 mm，含固定层厚度最多 0.5 mm。用一片就够，每次先绕壳手转一整圈，松动、翘边、干涉就撤下。</li>
+<li><b>A 后置，宽 84 mm。</b> 中间 24 mm 宽区域固定到可拆底托下表面，面心在球心后 25 mm。做法简单，优先试。</li>
+<li><b>B 前置，宽 96 mm。</b> A 触发偏晚或在中间偏移处漏孔时才试。沿纸样剪出 T 形，中间 16 mm 宽的纸舌向后伸 31 mm，末端再留 14 mm 向下折，贴在底托前立面。面心在球心前 52 mm。水平时比 A 早 77 mm 扫过同一个孔心，但位置高 18 mm，悬臂易弯，需重测灭灯率。</li></ol>
+<p id="gapInfo" class="notice"></p>
+<p><a href="传动后移试样/反光片试放.json">装配复核数值</a> · <a href="传动后移试样/过灯对照.json">默认算例</a> · <a href="首轮台架验收.md#单人压灯记录">已有复测办法</a></p>
+</section>
+<section id="record"><h2><i>05</i>用同一组条件记三次</h2>
+<p>这里用来找原因。保留失败轮、视频编号和灯端结果。三轮小试不能替代原有的 10 次中心对照、换朝向和 50 次覆盖复测。更换试件、位置或路面时先保存，再开始新的一组。</p>
+<div class="matrix"><label>试件<select id="kind"></select></label><label>路面<select id="surface"></select></label><label>方式<select id="method"></select></label>
+<label>底部<select id="strip"></select></label><label>灯端对照<select id="control"></select></label>
+<label class="wide">布置、配重、实测偏移与头部朝向<input id="specimen" maxlength="100" placeholder="同一组三轮共用，保留实际测量值"></label>
+<label class="wide">备注与误差依据<input id="comment" maxlength="200" placeholder="写明灯型、缝线朝向、地面与照明，必要时另存原始文件"></label></div>
+<div class="entries" id="attempts"></div>
+<output id="recordNote" class="result" role="status"></output>
+<details id="rolling"><summary>可选 · 从平地滑行视频估算损耗</summary>
+<p>另建一组平地试验。只用固定牢靠的断电等重替身，水平地面，电机线分别开路绝缘。球进入区域前已脱手，过程中不接触、不滑动、不大幅摆动。先保证前后净空和软挡。取相同宽度的两段，球心经过四条线的原始时刻依次记为 t1 至 t4。</p>
+<div class="matrix"><label>每段宽 / mm<input id="width" inputmode="decimal"></label><label>两段中心距 / mm<input id="separation" inputmode="decimal"></label><label>单点位置误差 / mm<input id="dx" inputmode="decimal"></label><label>单点时间误差 / ms<input id="dt" inputmode="decimal"></label>
+<label>t1 / ms<input id="before" inputmode="decimal"></label><label>t2 / ms<input id="beforeMs" inputmode="decimal"></label><label>t3 / ms<input id="after" inputmode="decimal"></label><label>t4 / ms<input id="afterMs" inputmode="decimal"></label>
+<label class="wide">录像条件<select id="stable"></select></label></div>
+<output class="result" id="coastPair"></output>
+<p>按两段平均速度估计动能差，用两段中心距换算等效阻力。区间只展开读数误差，不含质量或姿态误差。先往返各三次排查地面倾斜，原片和读数分开留存。数据不会自动修改过障参数。</p>
+</details>
+<div class="buttons"><button id="save" class="strong">保存本页 JSON</button><button id="load">读回本页 JSON</button><input id="savedFile" type="file" accept=".json" hidden><button id="print">打印当前表</button></div>
+<output class="result" id="io" role="status"></output><p class="muted">只存页面填写值，另存视频、侧拍与灯端原始记录。页面刷新后需要读回。读取文件会检查格式并重新计算，不继承文件自带的判定。</p>
+</section>
+<section id="ramp"><h2><i>06</i>轮系带着转，还是拖住球</h2>
+<p>只在断电替身装配稳固、手动复查通过后做。用同一块硬直板或直道，在一端垫薄纸并固定。量沿板的总长与两端实际高差，先从近水平开始，含误差的高差与板长之比不超过 2%。用三条等距标线和手机计时，比较同一台车向前下缓坡、转过来向前上缓坡的变化。</p>
+<p id="rotor" class="notice"></p>
+<details id="rampForm"><summary>记录六段无动力视频，反算等效质量与阻力</summary>
+<ol><li>只在地面做，清空前后区域并放软挡。没有电池，电机线分别开路绝缘。头部、配重等固定好，先手扶查一整圈。遇到松动、打滑、跑偏或卡滞就停。</li>
+<li>沿板标出三个位置，间距相同。手机固定在侧面，按原片时基读球心投影过线时刻。每次在第一条线前已脱手。上坡时把车调头，车头仍在前，不倒着推。中途停住就记失败，不能加速硬冲。</li>
+<li>每对保持速度相近、壳缝相位一致。三对用六段不同录像或不同时间段。时刻均按经过顺序填写。高差误差含地面高低与板面挠度。时间误差含帧间隔、读点和同步。平均速度相近也要排查速度相关摩擦。</li></ol>
+<div class="matrix" id="rampInputs"></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>第几对</th><th>视频编号与时间段</th><th>过线一 / ms</th><th>过线二 / ms</th><th>过线三 / ms</th></tr></thead><tbody id="rampTimes"></tbody></table></div>
+<label><input type="checkbox" id="rampConfirmed" style="display:inline-block;width:auto;min-height:0"> 同一断电整机配置和直道，三线等距，低速自由滚动，未碰触、打滑或明显摆动</label>
+<output class="result" role="status" id="rampNote"></output>
+<div class="scroll" id="rampWrap" hidden tabindex="0"><table><thead><tr><th>配对</th><th>下坡加速度 / m/s²</th><th>上坡加速度 / m/s²</th><th>等效质量 / kg</th><th>等效阻力 / N</th></tr></thead><tbody id="rampResults"></tbody></table></div>
+<label><input type="checkbox" id="rampLink" style="display:inline-block;width:auto;min-height:0"> 过障区的车型、装配和速度与六段录像相符，另算一行作比较</label>
+<output class="result" id="rampCalc"></output>
+<div class="buttons"><button class="strong" id="saveRamp">单独保存往返原始记录</button><button id="loadRamp">读回往返记录</button><input id="rampFile" type="file" accept=".json" hidden></div>
+<output class="result" id="rampIO" role="status"></output>
+<p>原始记录与本页其他存档分开保存，不会覆盖过障区的模型。资料不全也能保存草稿。下坡和上坡按各自行进方向取正。两次的重力分量变号，假定同一速度段阻力近似不变，且轮系与球壳按固定速比滚动。先相减估等效质量，再相加估阻力。</p>
+<p>三对速度或参数差异过大、误差无法分辨正负时停止推算。用各对结果的外包范围，不把零散帧当统计置信区间。下坡和上坡的加速度均按匀变速拟合，陡坡、碰撞和壳内俯仰未计入。开路线圈的结果不能当关断后实车数据。</p>
+</details></section>
+<section id="compare"><h2><i>07</i>有真灯后复查原始记录</h2>
+<p>从<a href="过灯侧拍.html">过灯侧拍</a>保存三轮沿中心慢推的真实取点进度。若还有同一批<a href="../PCB/PCB2-单路透光打样/压灯距离记录.html">压灯距离</a>原始记录，按相同试件说明、轮次编号合并。未灭和资料不齐的轮次保留。仅有 D1 时留空灯端文件。</p>
+<div class="buttons"><button id="pathButton">读取侧拍 JSON</button><input id="pathFile" type="file" accept=".json" hidden><button id="lampButton">追加压灯 JSON</button><input type="file" id="lampFile" accept=".json" hidden><button id="forget">移除导入的两份记录</button></div>
+<label><input type="checkbox" id="pathConfirm" style="display:inline-block;width:auto;min-height:0"> 已核对同一试件、同一地面和配重，三轮均沿灯心直线通过</label>
+<output class="result" id="readout" role="status"></output><div id="evidence"></div>
+</section>
+</main>
+<footer>核对依据　<a href="https://zhuoqing.blog.csdn.net/article/details/171080032">任务细则</a> <a href="https://blog.csdn.net/zhuoqingjoking97298/article/details/171081574">组别答疑</a> <a href="https://zhuoqing.blog.csdn.net/article/details/171410702">信标标准</a> <a href="https://i-blog.csdnimg.cn/direct/02b05a9b9caf429389cb0bc2eb164870.png">灯罩尺寸图</a> <a href="https://www.ti.com/lit/ds/symlink/drv8874.pdf#page=13">TI DRV8874</a> <a href="https://www.xytmotors.com/zh_cn/bianmaqi/153.html">JGA25-370</a> <a href="https://support.maxongroup.com/hc/en-us/articles/360006129633-Gearhead-Mass-inertia">惯量换算</a></footer>
+<script>const INPUTS=@@INPUTS@@;</script>
+<script>@@GEOM@@</script><script>@@HEAD_BALANCE@@</script><script>@@DRIVE14@@</script>
+<script>@@DRIVE_BUDGET@@</script><script>@@PCB2_GAP@@</script><script>@@LAMP_PATH@@</script>
+<script>@@PCB2_SIGHT@@</script><script>@@PCB2_FACE@@</script>
+<script>@@CROSSING_REVIEW@@</script><script>@@CROSSING_RECORD@@</script><script>@@ROLL_PAIR@@</script><script>@@CROSSING_UI@@</script>
+</body></html>

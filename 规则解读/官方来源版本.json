@@ -101,8 +101,8 @@
     "title": "珠走玉盘提问与回答",
     "url": "https://zhuoqing.blog.csdn.net/article/details/171081574",
     "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171081574?sharetype=blogdetail",
-    "revision_cst": "2026-12-29 02:24:54",
-    "text_sha256": "bc02a81a067ee8c0881209b9b13ce88c38b42877dbf06ae1c5e6ff53435b9d3f",
+    "revision_cst": "2026-12-29 16:31:05",
+    "text_sha256": "9879765f4edf6d7d3db13ffc7b415a807ed88b07dfbafca60587e12a0acb9a0f",
     "references": [
       {
         "kind": "link",
@@ -176,6 +176,8 @@
     "section_sha256": {
       "intro": "19b03bcf82c85673c0454e4730b9215b78f8c528b0d00fc81e5a7d34b4805e60",
       "section-01": "7e347a472e7cb70945c3dd179e4354bceb7d96702cbfb75b9cdab280e577b29e",
+      "m12/Q079": "01c166186baf6fc90507045969bb0b5a00cfa2ab0f0a1454f57aa57ad29c59ec",
+      "m12/Q078": "ada2ad6729001a6db3a674755c6f0103611c5ee5ae85a12a5e3b3a85d48a47e2",
       "m12/Q077": "5815b6c473cbee8b07e64ffed3a45686807e23ce7374759a8b48611bd290936e",
       "m12/Q076": "d1e0f744d5c1759f80c52eba01d4ae10e96e4c3963bc3a605bcf6699af9e4851",
       "m12/Q075": "66cddace3676eca539017a6a9543f63e1a7d0d4aed546ed9c8b32bff0a4c8138",
@@ -552,8 +554,8 @@
     "title": "第二十二届全国大学生智能汽车竞赛比赛规则",
     "url": "https://zhuoqing.blog.csdn.net/article/details/171017946",
     "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171017946?sharetype=blogdetail",
-    "revision_cst": "2026-12-18 11:52:32",
-    "text_sha256": "36ff0aa1e4884b0034c6eb2918aa4b9ca01ae5aafe9213cd36a0fc49ca02c225",
+    "revision_cst": "2026-12-29 16:37:42",
+    "text_sha256": "cce2d22e95d0ca2730091c6761d008047c532d1e829e26435343496f61bb5942",
     "references": [
       {
         "kind": "image",
@@ -573,7 +575,11 @@
       },
       {
         "kind": "link",
-        "url": "https://mp.weixin.qq.com/s/Jd6Ilq8vf6pXZGHBjldWLg"
+        "url": "https://mp.weixin.qq.com/s/79ZuB3xAcGVaILz6hCt4RA"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/173246272"
       },
       {
         "kind": "link",
@@ -741,6 +747,10 @@
       },
       {
         "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/172158819"
+      },
+      {
+        "kind": "link",
         "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171038777"
       },
       {
@@ -833,7 +843,15 @@
       },
       {
         "kind": "link",
-        "url": "https://zhuoqing.blog.csdn.net/article/details/160226074"
+        "url": "https://zhuoqing.blog.csdn.net/article/details/173246272"
+      },
+      {
+        "kind": "link",
+        "url": "https://mp.weixin.qq.com/s/79ZuB3xAcGVaILz6hCt4RA"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/173246272"
       },
       {
         "kind": "link",
@@ -974,13 +992,13 @@
     },
     "section_sha256": {
       "intro": "8f9ea47c9ad1cbd20e0d58332ba2a35f81aabef14821c16741073f482905b59c",
-      "section-01": "34a2019a47c9e9c3b08693f6b82b529238225dc9107e0052ab798fe426276b45",
+      "section-01": "a6acf76dc69b88d0a3fcfcc2335c53ed598b7d44f346afc1bdc0454d827857fd",
       "section-02": "240b03027e3f7e66b66176118cef04a2d386eae0651e3b56c734f763fe588fc4",
       "section-03": "eb3cc0ed79ae49ba83cabbb013df800d4b1396cc5e13acabc4af7ab8d3ce6aa8",
       "section-04": "d18e673883cd5c0b35eedb99d60913970a5bcc75158d8b3431c0bdcbaed24fdd",
       "section-05": "8d9c3687fb495b0c66560a39400004a4e0d384f0113b6147155377372ea3a304",
       "section-06": "37ccb378150956ea344b8bd15ce76e45a433dd885d2bb7a04d7300ba663002d9",
-      "section-07": "481324fba053001b6cd63537ab0e995d07c7f4517f65dc776f3de5fa1a830824",
+      "section-07": "34b3aebdff0761306188bf55e0c3e55f3d6747b9ca28cc9b91299c893792fa0a",
       "section-08": "db8d46ce4a8791d9b1b5e2cd45dd6d71ea48a3cf0b515d5867673557ad42a67b",
       "section-09": "15176c3dabfbba670a90de468577d7bec898fbc673e465a9576a755131707ffd",
       "section-10": "2f4874672e65df276f047195be3daf1c0e3dd3dc454a1bbc2fad1cd0ed6f7325",
@@ -992,23 +1010,26 @@
       "section-16": "6ebc99cb90597503f990967971e129fb39500374291d4a0255ff062c221d8bf7",
       "section-17": "d21840a2cc1aaad216a9dbeec8f33042978bf60235921c1f20a324db8dcff7a5",
       "section-18": "777fa36a8ac0da2efa264f60d899d8156d00b592def45b7fd2166600787054c0",
-      "section-19": "26f6eabcd7c2d7b066d1b0c17bea938aa54fcc1b09bb3d2ac81dfd94c5adad3d",
-      "section-20": "2ef2224632101561a501cdf1a29d2ddeaeb46fcd8d6441d932ea933cb82c7da8",
-      "section-21": "e7a9dcd8a1b646489314ae450f0d457d5edd5371ad98599569d7268006b3eb21",
-      "section-22": "83f7b09467d59fa9807b15e554da35d54530dd659cd3b90ef17dac11f725eef6",
-      "section-23": "961394b2efdbe6f4e8ac33c1f97c6db4323df7f83e3fe90084caf8801dc5fb4d",
-      "section-24": "af0f52bc43c689337a359da40a5bba2f5d3aa2a7bb797e877166c2ebc61d742e",
-      "section-25": "bf7c1b5198c711517091540ec5a494eaa2489b7f1c94ecc3c9583301477ebf7f",
-      "section-26": "2a4c704c02f4237bb6c50af392660186dd8e7aa749c4ac859acc69610d85db50",
-      "section-27": "900b31e8a32b4077590a9e96add6349a96322d62f7dc33a1361d73d6d69af760",
-      "section-28": "78bde5fd531819374e8907bd810a572f51cfb0b19b3882dea3c1c3b2bc8c8b65",
-      "section-29": "ef84eff7271e0fc5ed57b9aff0a284a82d3bb11db797b1dbd2666e50ed5b60bd",
-      "section-30": "45cb42675a09d9bcb5c3f1cfddb3582f02024ccdd8e7c718b6e32691efd4fb07",
-      "section-31": "fbce0c53ccb9c62bb31d2b0f46b8850b73af462703d3ea82a1b1f267d4e37d54",
-      "section-32": "4a482d5cf482428fb4d19250e7a7edbdf674fa863ad807f955ce45aa7919739f",
-      "section-33": "ffd3b88ed52dd0efa5ebf12816c50cd1ac6a9c700d5e5911ffe2115d0c2cbfb4",
-      "section-34": "0e35f3ef2a058cac446dda5873e40a6cd4e5f820c0f3d52fc4b97f89cf2c53f7",
-      "section-35": "2d9273e06e5ea8b792e4c13a8c7405506fd570f1eb4a1715e3014e2daca4044d"
+      "section-19": "3e8d3d3d2abfc21852423e64c0a50092cd64f90bed9af59690ba99cc76cab057",
+      "section-20": "f01da24761580c96a89de7ccdc44825eb422a2b43733385ecd72d8f6845267ef",
+      "section-21": "2672d2bd612f27f3ede64be2a1e08b8e41101bcd591d5877edc2b77d013521c8",
+      "section-22": "26f6eabcd7c2d7b066d1b0c17bea938aa54fcc1b09bb3d2ac81dfd94c5adad3d",
+      "section-23": "2ef2224632101561a501cdf1a29d2ddeaeb46fcd8d6441d932ea933cb82c7da8",
+      "section-24": "e7a9dcd8a1b646489314ae450f0d457d5edd5371ad98599569d7268006b3eb21",
+      "section-25": "83f7b09467d59fa9807b15e554da35d54530dd659cd3b90ef17dac11f725eef6",
+      "section-26": "cd2f7d75005894be81524b9b74f27810994815ce12b7e55b247038adb7309eb3",
+      "section-27": "af0f52bc43c689337a359da40a5bba2f5d3aa2a7bb797e877166c2ebc61d742e",
+      "section-28": "bf7c1b5198c711517091540ec5a494eaa2489b7f1c94ecc3c9583301477ebf7f",
+      "section-29": "2a4c704c02f4237bb6c50af392660186dd8e7aa749c4ac859acc69610d85db50",
+      "section-30": "b9a1532cf80dd0c77f4a253b8e224447d23034849890207d4dfcfdbc0e05df1e",
+      "section-31": "78bde5fd531819374e8907bd810a572f51cfb0b19b3882dea3c1c3b2bc8c8b65",
+      "section-32": "ef84eff7271e0fc5ed57b9aff0a284a82d3bb11db797b1dbd2666e50ed5b60bd",
+      "section-33": "4bc8dc3be356910ddbcbeb62d1da2111a1b3ed95269e82069bd3efc42a3113c8",
+      "section-34": "fbce0c53ccb9c62bb31d2b0f46b8850b73af462703d3ea82a1b1f267d4e37d54",
+      "section-35": "4a482d5cf482428fb4d19250e7a7edbdf674fa863ad807f955ce45aa7919739f",
+      "section-36": "ffd3b88ed52dd0efa5ebf12816c50cd1ac6a9c700d5e5911ffe2115d0c2cbfb4",
+      "section-37": "0e35f3ef2a058cac446dda5873e40a6cd4e5f820c0f3d52fc4b97f89cf2c53f7",
+      "section-38": "2d9273e06e5ea8b792e4c13a8c7405506fd570f1eb4a1715e3014e2daca4044d"
     }
   },
   {
@@ -1114,6 +1135,121 @@
       "section-05": "4b634de9ca4fd335509b8c165bf854fe1c94d5686a6f82bd442c6bd6a2a83f90",
       "section-06": "d10bde2bad0345f7e6da3f695b6d93b9d4ff5f841336bd66b2cbeedc8466d3b9",
       "section-07": "17ec56d3d762806b291ecc2cde3274b8fabcfe1090e9b4abe3cb2e26f9ff0de6"
+    }
+  },
+  {
+    "title": "第二十二届全国大学生智能汽车竞赛 Gitee 支持计划说明文档",
+    "url": "https://zhuoqing.blog.csdn.net/article/details/173246272",
+    "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/173246272",
+    "revision_cst": "2026-12-29 16:34:29",
+    "text_sha256": "51133ccdf142f6f0e060c5c989d2b64125128146c9b5cb34e7d601217dc1dc8b",
+    "references": [
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/2e3e6909c63e4c359210ba426c2acf33.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171017946"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/2db120c0d686409c8259627c75d3e33e.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://gitee.com/education/new"
+      },
+      {
+        "kind": "link",
+        "url": "https://gitee.com/"
+      },
+      {
+        "kind": "link",
+        "url": "https://gitee.com/education"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/f66d60b9320e44b080e8e399d223cd80.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/8c809fb17ae04835865416e97ca5b5f7.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/704baf206e07441eb052211a7c12ad47.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/78c4e271e5a04060b49f67e8fd84c9aa.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/5b64645f53904542a1b2c284a1d87289.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://gitee.com"
+      },
+      {
+        "kind": "link",
+        "url": "https://gitee.com.education"
+      },
+      {
+        "kind": "link",
+        "url": "https://help.gitee.com"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net"
+      }
+    ],
+    "image_sha256": {
+      "https://i-blog.csdnimg.cn/direct/2db120c0d686409c8259627c75d3e33e.png": "db8a36f9cb8d155181c05eb89eec28607b2d7599efb06832c2f822bdd76d803b",
+      "https://i-blog.csdnimg.cn/direct/2e3e6909c63e4c359210ba426c2acf33.png": "b2df3bad281add80e5b12732d8e42eb4c2498781d3ea6c35ef46a080cefdd627",
+      "https://i-blog.csdnimg.cn/direct/5b64645f53904542a1b2c284a1d87289.png": "1a3c7bd719e69049802d260fc9aa76189b89623a5c1404e8b80a25965d00b8c1",
+      "https://i-blog.csdnimg.cn/direct/704baf206e07441eb052211a7c12ad47.png": "9a34f3668d5864d3f200293026b2c00799b2d2295d4028192c66f50227c6f87d",
+      "https://i-blog.csdnimg.cn/direct/78c4e271e5a04060b49f67e8fd84c9aa.png": "295c968ae8b9686fe3b2c63f97a5add0f5a30edd021df3f345ffe4a8ce0cea5c",
+      "https://i-blog.csdnimg.cn/direct/8c809fb17ae04835865416e97ca5b5f7.png": "ffe607a19802db4ef32f24b499ef4626164752ff9bfee06d17f9a6e089e5ad99",
+      "https://i-blog.csdnimg.cn/direct/f66d60b9320e44b080e8e399d223cd80.png": "f6ce048595155797dc207a824810d0e83edeb45c59a524dcf907440835c69e95"
+    },
+    "section_sha256": {
+      "intro": "fa08afc74a758b9c8e3020f8da9559b83953a779853500333064ab45964b3bca",
+      "section-01": "9cc2d624dd2398bb2cba26acb357c1338aa8e118a63472564ed3590d3aa71520",
+      "section-02": "098e6534a0786562b6f84c9341e1593e46814e942a862ab475398726db76f4a0",
+      "section-03": "67aae19f3347f9180bd1067aeccafea362bb2cc2ee1e2240ad7b5f2d6a7be0da",
+      "section-04": "419a5f073809c6a032576e70ca896940dd551ca63675e27719ae5a7b8a649b8f",
+      "section-05": "73bf918dade3ac954f2d52ffb4fa83f2f76d64a8f5f7dd9fe8ad29b8951211e7",
+      "section-06": "23b383f98a51cd9eb4b644baa6bb8942cd8afbc87d92adaca6064e3169e32103",
+      "section-07": "7f2946fa386b4f197b03d4f5b4c4eed966804438c8c1ded1e1af75b77960d1ba",
+      "section-08": "a763afc4fffb56c076cefc1837903a09e53d7e16a7056c3f7c7798ee5772f1a5",
+      "section-09": "7bf00174cb7657f6c3899ad75493f8314f46a62b6ee3171dbb2a889c17b8623b",
+      "section-10": "209babf2e2642dcc61639edd97acc758c50b6259322f0dad1297eb0bcc92c523",
+      "section-11": "01c41b01dfb323701a148c01c915b1a33aa1483f3c35e08b937a53443ae5a65a",
+      "section-12": "50161b53fb5077c8060f6054bf9f5a7da0b0ff19ec1743fe195c01809ae3db70",
+      "section-13": "c86c148d1b078f978f4f6869edd9c2a4cb7eef19728ca70aaca7b3af0dd68230",
+      "section-14": "9b39160da284441660b21c7ac61ddfbf1e40e83151109741194a1b28fe24b272",
+      "section-15": "f1d0218f0e22f36bbc0d735c18d1f387c079ad559db664151c07eff9c5dce5fa",
+      "section-16": "220c40cbbc69877b437e409e12833c73a12af4ad310a50fde52f6dc72cef7b78",
+      "section-17": "1e7a5c37284289a61b99cbea82bf52a683526a25a0986372f698765c692ac8b1",
+      "section-18": "97ea06ebfa2786591d08ae2caf7152fde7c9403a0d1036e2de099a26c778957a",
+      "section-19": "dbec06a05705b67558599d1e89d90f93083051fa9437487884ae5b8999384689",
+      "section-20": "407a9e3feb7b6a2d888e3f7b494f2db1458ad12702ca0ff831340ffef68e4dd2",
+      "section-21": "b07665159b0f9d833c1383b175fec378016cd9faf4c36d9ee36d248df16f8e96",
+      "section-22": "435455c5d73762cc8604de0aa57f11f5ddead46dbb087f2a77f56c9e223c9e8d",
+      "section-23": "021a6002347250fed217e71ef3109343185af55f6113309f24b8c2b45e8f2278",
+      "section-24": "a080d865eb596e4ce8fb850dea98c8001acdd51c6a70f4e0152288f839c8483a",
+      "section-25": "cc2dcfc78036ddac87eef9a9b6af38b1b45158788f6a70d533b2619cf2e2e16d",
+      "section-26": "4fdea327a4c13656414f8dc97a0a334ab7e147f92ba5522952d404acb66bd0bd",
+      "section-27": "b7de2f7e877c98939bd00bf49305eb66f1214e4051d118b67f8b76f8874159cb",
+      "section-28": "a614b3ed448382575c2c2548b6b58ef0652155ed2af7e8d0d44e2a6d911e2200",
+      "section-29": "cdd629ee0d803409acfba6326cfb088acbadc1ec2a2acdcf6c1a54a3bb37a10c",
+      "section-30": "acb0ba2c12fe208055d0faaf419843a9d8e40c2cf2cf7ddebda3fa931ad976a2",
+      "section-31": "84987f5557846cfa96b13c80a3cad6bb5b22dce6f08508d8d50adb2dffd0b59a",
+      "section-32": "7be37a2a5c03d1922d5b77874d1d51b48c8c17a9120d088c4b7b34e39e658f2c",
+      "section-33": "d663ac14de9cfac8bb79f05da44a0483d39253c10e8ca140c748a6dee420abab",
+      "section-34": "8fb365fa6ebbd7c5d1342e3e1caeb6f1e67a03c5e9f3fb1826c1a35e661a7418"
     }
   }
 ]

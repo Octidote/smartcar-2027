@@ -44,6 +44,11 @@ class TrialGeometry(unittest.TestCase):
             files[DRIVE / fit["name"]] = dict(sha256=fit["sha256"], lo=[-11.8, -10.8, 0],
                                                hi=[11.8, 10.8, 23 - fit["h"]])
         self.assertEqual(len(files), 17)
+        dual = json.loads((DRIVE / "两档共用垫检查.json").read_bytes())
+        self.assertEqual(dual["dimensions_mm"], [23.6, 21.6, 3])
+        files[DRIVE / dual["name"]] = dict(sha256=dual["sha256"], lo=[-11.8, -10.8, 0],
+                                           hi=[11.8, 10.8, 3])
+        self.assertEqual(len(files), 18)
         self.assertEqual(set(files),{p for d in (SEAT,JIG,DRIVE) for p in d.glob('*.stl')})
         for file, info in files.items():
             with self.subTest(name=file.name):

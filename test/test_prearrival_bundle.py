@@ -20,12 +20,13 @@ class FieldGuide(unittest.TestCase):
 
     def test_engineering_documents(self):
         text = (ROOT / package.GUIDE).read_text(encoding='utf-8')
-        for name in ('motor', 'guard', 'defense', 'state'):
+        for name in ('motor', 'guard', 'defense', 'state', 'cross'):
             self.assertIn(f'href="#doc-{name}"', text)
             self.assertIn(f'id="template-doc-{name}"', text)
         for file in ('工作记录/答辩准备/珠走玉盘设计答辩-实测前.pptx',
                      '工作记录/答辩准备/珠走玉盘技术报告-实测前.docx',
-                     '工作记录/答辩准备/实测记录单.pdf', 'hardware/结构/电机配重与滚动核对.html'):
+                     '工作记录/答辩准备/实测记录单.pdf', 'hardware/结构/电机配重与滚动核对.html',
+                     'hardware/结构/限流与过灯验证.html', 'hardware/结构/传动后移试样/过灯与反光片纸样.svg'):
             self.assertIn(file, package.extra_files())
             self.assertNotIn(file, package.LITE)
             self.assertIn(f'href="{file}"', text)

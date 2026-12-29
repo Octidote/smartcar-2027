@@ -6,6 +6,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {stl,triangles} from './mesh_export.mjs';
 import A from './assembly_view.js';
+import {dualSpacer} from './dual_spacer.mjs';
+import {reflectorTrial} from './reflector_c.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const cadRoot=path.resolve(process.env.MANIFOLD_DIR || path.join(root,'tmp/motor-cad/node_modules/manifold-3d'));
@@ -233,12 +235,16 @@ for(const h of [16,18,20]){
   fit.push({name,h,tall,steel:round(h*24*22*.00785),grams:round(cap.volume()*.00127),at:measured.at,
             faces:count,sha256:createHash('sha256').update(data).digest('hex'),gaps:gap,capGaps:tips});
 }
+dualSpacer({M,box,scan,obstacle,ties,strapX,midSpacer,properties,round,fit,inputs,version:reportData.version,publish});
 const battery=[0,-1,-2,-3,-4].map(dx=>({dx,nearest:scan(obstacle(4).translate([dx,0,0]),[4,5],4).slice(0,3)}));
 const locationIds={rearKit:[126,127,129,130],beltKit:[83,84,85,86,90,91,92,93],plugs:A.span(572,583)};
 const groupsAt=Object.fromEntries(Object.entries(locationIds).map(([key,ids])=>
   [key,{ids,at:fix(A.mul(ids.reduce((a,i)=>A.plus(a,parts[i].center),[0,0,0]),1/ids.length))}]));
 reportData.battery=battery;
 reportData.ties=tieGaps;
+const strip=reflectorTrial({inputs,version:reportData.version,parts,box,obstacle,scan,M,ties:mountedTies,
+  midStock,midSpacer,round});
+publish('反光片试放.json',JSON.stringify(strip,null,2)+'\n');
 reportData.fits=fit;
 reportData.groupsAt=groupsAt;
 publish('C版轴端与线束.json',JSON.stringify(reportData,null,2)+'\n');

@@ -60,6 +60,7 @@ hardware/PCB/断线联锁修订/PCB3-原理图1.png
 hardware/PCB/断线联锁修订/PCB3-原理图2.png
 hardware/PCB/断线联锁修订/PCB3-原理图3.png
 hardware/PCB/断线联锁修订/PCB3.zip
+hardware/PCB/断线联锁修订/PCB3限流试配对照.csv
 hardware/PCB/断线联锁修订/PCB4.zip
 hardware/PCB/断线联锁修订/README.md
 hardware/PCB/断线联锁修订/八路实测.md
@@ -119,8 +120,11 @@ hardware/PCB/赛用说明书底稿/index.html
 hardware/README.md
 hardware/结构/传动后移试样/C版轴端与线束.json
 hardware/结构/传动后移试样/README.md
+hardware/结构/传动后移试样/两档共用垫检查.json
 hardware/结构/传动后移试样/侧板通孔-另铣沉头.dxf
+hardware/结构/传动后移试样/反光片试放.json
 hardware/结构/传动后移试样/右连接座14.stl
+hardware/结构/传动后移试样/后中两档20mm共用试配垫.stl
 hardware/结构/传动后移试样/后档16mm钢片用试配垫.stl
 hardware/结构/传动后移试样/后档18mm钢片用试配垫.stl
 hardware/结构/传动后移试样/后档20mm钢片用试配垫.stl
@@ -131,6 +135,8 @@ hardware/结构/传动后移试样/沉头长槽侧板.stl
 hardware/结构/传动后移试样/电机与配重.md
 hardware/结构/传动后移试样/电机与配重对照.json
 hardware/结构/传动后移试样/角度对照.json
+hardware/结构/传动后移试样/过灯与反光片纸样.svg
+hardware/结构/传动后移试样/过灯对照.json
 hardware/结构/侧置传动支架试样/珠走玉盘-侧置传动支架试装.glb
 hardware/结构/俯拍转向.html
 hardware/结构/俯拍转向.md
@@ -204,8 +210,11 @@ hardware/结构/装配透视.html
 hardware/结构/过灯侧拍.html
 hardware/结构/过灯侧拍.md
 hardware/结构/过灯侧拍标尺.pdf
+hardware/结构/限流与过灯.md
+hardware/结构/限流与过灯验证.html
 test/README.md
 test/assembly_view_check.js
+test/crossing_review_check.js
 test/drive14_check.js
 test/drive_budget_check.js
 test/head_balance_check.js
@@ -237,6 +246,7 @@ test/swf1-restore.csv
 test/test_board_fit.py
 test/test_clk_probe.py
 test/test_competition_boards.py
+test/test_crossing_review.py
 test/test_drive14.py
 test/test_drive_budget.py
 test/test_head_balance.py
@@ -288,6 +298,7 @@ tools/board_geometry.py
 tools/build_assembly_map.py
 tools/build_assembly_view.py
 tools/build_balance_page.py
+tools/build_crossing_review.py
 tools/build_drive14.py
 tools/build_drive_budget.py
 tools/build_interlock_pins.py
@@ -336,6 +347,11 @@ tools/check_swc_ring.py
 tools/check_swf_arm.py
 tools/compare_sweep_response.py
 tools/configure_head_4layer.js
+tools/crossing_record.js
+tools/crossing_review.html.in
+tools/crossing_review.js
+tools/crossing_summary.js
+tools/crossing_ui.js
 tools/draw_battery_input.js
 tools/draw_body_encoder_adapter.js
 tools/draw_drive_interlock.js
@@ -349,6 +365,7 @@ tools/drive_budget.html.in
 tools/drive_budget.js
 tools/drive_budget_summary.js
 tools/drive_budget_ui.js
+tools/dual_spacer.mjs
 tools/estimate_mast_mass.js
 tools/finish_head_analog_supply.js
 tools/finish_head_regulator.js
@@ -393,6 +410,7 @@ tools/pcb2_sight.html.in
 tools/pcb2_sight.js
 tools/pcb2_underside.py
 tools/pcb2_wiring.html.in
+tools/pcb3_review.py
 tools/place_body_encoder_adapter.js
 tools/place_body_pcb.js
 tools/place_head_pcb.js
@@ -404,12 +422,14 @@ tools/prearrival_files.txt
 tools/read_head_layout.js
 tools/reassign_head_spi.js
 tools/rebuild_body_fixtures.py
+tools/reflector_c.mjs
 tools/relieve_head_optical_edge.js
 tools/replay_nrf_capture.py
 tools/replay_swc_ring.py
 tools/report_swc_ring.py
 tools/resize_body_outline.js
 tools/review_interlock_stencil.py
+tools/roll_pair.js
 tools/route_body_buck.js
 tools/route_body_imu.js
 tools/route_body_imu_host.js
@@ -450,3 +470,4 @@ tools/verify_competition_boards.py
 工作记录/答辩准备/珠走玉盘设计答辩-实测前.pptx
 工作记录/答辩准备/答辩与实测.md
 工作记录/行动清单.md
+工作记录/项目交接.md

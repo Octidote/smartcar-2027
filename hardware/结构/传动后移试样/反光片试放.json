@@ -1,0 +1,97 @@
+{
+  "version": "3.5.5",
+  "inputs": {
+    "四板扩边装配-240mm-2mm.glb": "aff3aac514d3ea709b26b969093b851581f1243cd94e6e803ecd03477cdfb11b",
+    "固定头横梁试样/试装网格.json": "f7abbef414f53ec24ce5e23f4f6180f59d2c6265ea10d7335bf6c98a78aa3975",
+    "小磁座试样/方片网格.json": "fc180a4f9488d6c7f185b6e0a00234b43d7f4cb51bd260e2bfc70b64142710d9",
+    "传动后移试样/后移网格.json": "3b714f77da21bd6aacc759e45f11c9ecef3a25b13e057d2231d40967257a730b",
+    "四板装配复核/联锁网格.json": "d595afb4b376d184d73aa818aa710c3f2e0fdd8576abdce967475b5e715b170a",
+    "小磁座试样/磁力与轮压估算.json": "a7aa24b84b5d9000ccc3d006f0abd895f831e72c48d79afdf39d392c1abf4bf1",
+    "小磁座试样/估重明细.json": "cf0becacb4b7431e5238c93b5ac28d0458a9e0f5b0f32b3f350a6ab1f4c9b2ee"
+  },
+  "object_count": 584,
+  "physical_validation": false,
+  "strip": {
+    "x": -25,
+    "y": 0,
+    "top": -99.5,
+    "dx": 14,
+    "dy": 84,
+    "thickness": 0.5
+  },
+  "bond": {
+    "dx": 14,
+    "dy": 24
+  },
+  "front": {
+    "x": 52,
+    "y": 0,
+    "top": -81.5,
+    "dx": 14,
+    "dy": 96,
+    "thickness": 0.5
+  },
+  "tongue": {
+    "fold_x": 14,
+    "reach": 31,
+    "width": 16,
+    "tab": 14
+  },
+  "front_checks": [
+    {
+      "xy_mm": 0,
+      "z_mm": 0,
+      "inner_shell_mm": 6.1564,
+      "tire_mm": 7.3116,
+      "screw_mm": 4.8332,
+      "nut_mm": 4.8088,
+      "straps_mm": 22.1913,
+      "mid_stock_mm": 13.75,
+      "mid_spacer_mm": 37.85,
+      "support_face_mm2": 224,
+      "underneath_clear": true
+    },
+    {
+      "xy_mm": 1,
+      "z_mm": 1,
+      "inner_shell_mm": 4.4659,
+      "tire_mm": 6.1089,
+      "screw_mm": 3.9446,
+      "nut_mm": 3.8243,
+      "straps_mm": 22.101,
+      "mid_stock_mm": 13.75,
+      "mid_spacer_mm": 37.85,
+      "support_face_mm2": 224,
+      "underneath_clear": true
+    }
+  ],
+  "datum": "C 14°, unpowered mock-up only, inner body XYZ in mm, positive X forward",
+  "envelope_checks": [
+    {
+      "xy_mm": 0,
+      "inner_shell_mm": 4.916,
+      "cradle_area_mm2": 336,
+      "straps_mm": 2.55,
+      "tire_mm": 13.096,
+      "rear_mount_mm": 8.9759,
+      "caster_mm": 13.2277,
+      "rear_stock_mm": 3.2,
+      "center_stock_mm": 3.2,
+      "center_spacer_mm": 3.2,
+      "underneath_clear": true
+    },
+    {
+      "xy_mm": 1,
+      "inner_shell_mm": 4.2547,
+      "cradle_area_mm2": 336,
+      "straps_mm": 1.55,
+      "tire_mm": 12.1316,
+      "rear_mount_mm": 8.0426,
+      "caster_mm": 12.2308,
+      "rear_stock_mm": 3.2,
+      "center_stock_mm": 3.2,
+      "center_spacer_mm": 3.2,
+      "underneath_clear": true
+    }
+  ]
+}

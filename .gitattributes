@@ -18,9 +18,10 @@
 *.GTP   binary
 *.dxf   binary
 
-# 按字节比对夹具和线束生成器的 CSV，保留导出行尾
+# 按字节比对夹具、线束和限流试配的 CSV，保留导出行尾
 hardware/结构/四板装配复核/*.csv -text whitespace=cr-at-eol
 hardware/PCB/断线联锁修订/八路断线表头.csv -text whitespace=cr-at-eol
+hardware/PCB/断线联锁修订/PCB3限流试配对照.csv -text whitespace=cr-at-eol
 *.zip   binary
 *.glb   binary
 *.stl   binary
