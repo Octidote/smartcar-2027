@@ -1,0 +1,291 @@
+{
+  "sha256_lf": {
+    "tools/build_mechanical_model.py": "633e53e503f5889b775062e7239c8090d3f086368b990786fad02d0e252552c8",
+    "tools/build_bar_magnet_mount.py": "1936196747a0cd683ed6f2bb1e1bc2e3c728817a12f4ae0929a8117e756a0ae6",
+    "tools/head_mount_geometry.py": "cb173235817511cc18d51bb5fe40ea669f591bf6285f88dcc3e63d7c6e976a19",
+    "tools/rear_caster_geometry.py": "49b0cbd27d345df866dad1066c386baa3fad9ef9aa98d317bd356eb0a26d8a60",
+    "tools/check_shell_seam.py": "3302ce215e024012d72232801e15d87be72cdd493477078029c9d26b030df8e4",
+    "tools/build_shell_review.py": "31a0f5a307af9b0f7439b9192f429eab62a0d962f5e7a81ff4fef69b8b30c425",
+    "hardware/PCB/壳内主板-机械接口.json": "1080c85d1cbcc1b1ac5e4e7aa239151dd4b6d5bf423b41e018a045685a454d17",
+    "hardware/PCB/头部采样板-机械接口.json": "6dcdb48f141c38f845c71d13ecabc006bdc064260196006d2e429bc035756521",
+    "hardware/结构/小磁座试样/小磁座复核.json": "5620e6d51006be9b96c401b551f113bd60c5b02ff3496d6d54a6ecfe7e41bd70",
+    "hardware/结构/传动后移试样/后移复核.json": "619df7de93b85e030be85a1200d199b500c725546cf93552b37cbc4d164876c8"
+  },
+  "wheel_mm": 45.0,
+  "nominal_preload_mm": 0.35,
+  "shim_mm": 0.4,
+  "shell_limit_mm": 290.0,
+  "height_limit_mm": 370.0,
+  "options": {
+    "240-2-0": {
+      "inner": 1.03,
+      "outer": 1.3,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.216,
+          "reach": -0.897,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.78,
+          "reach": -0.449,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.343,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.883,
+          "reach": 0.449,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    },
+    "240-2-1": {
+      "inner": 1.03,
+      "outer": 0.9,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.216,
+          "reach": -0.897,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.78,
+          "reach": -0.449,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.343,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.883,
+          "reach": 0.449,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    },
+    "240-2-small": {
+      "inner": 1.019,
+      "outer": 1.2,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.149,
+          "reach": -0.897,
+          "part": "Rear caster M2 x 14 raised head"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.702,
+          "reach": -0.449,
+          "part": "Rear caster M2 x 14 raised head"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.255,
+          "reach": 0.0,
+          "part": "Rear caster M2 x 14 raised head"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.807,
+          "reach": 0.449,
+          "part": "Rear caster M2 x 14 raised head"
+        }
+      ]
+    },
+    "240-3-0": {
+      "inner": 1.02,
+      "outer": 1.3,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.212,
+          "reach": -0.895,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.777,
+          "reach": -0.448,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.342,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.883,
+          "reach": 0.448,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    },
+    "240-3-1": {
+      "inner": 1.02,
+      "outer": 0.9,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.212,
+          "reach": -0.895,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.777,
+          "reach": -0.448,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.342,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.883,
+          "reach": 0.448,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    },
+    "250-2-0": {
+      "inner": 1.06,
+      "outer": 1.3,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.233,
+          "reach": -0.905,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.791,
+          "reach": -0.453,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.349,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.886,
+          "reach": 0.453,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    },
+    "250-2-1": {
+      "inner": 1.06,
+      "outer": 0.9,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.233,
+          "reach": -0.905,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.791,
+          "reach": -0.453,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.349,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.886,
+          "reach": 0.453,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    },
+    "250-3-0": {
+      "inner": 1.05,
+      "outer": 1.3,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.229,
+          "reach": -0.904,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.789,
+          "reach": -0.452,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.348,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.886,
+          "reach": 0.453,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    },
+    "250-3-1": {
+      "inner": 1.05,
+      "outer": 0.9,
+      "rear": [
+        {
+          "shim": 0.0,
+          "gap": 2.229,
+          "reach": -0.904,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.789,
+          "reach": -0.452,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.0,
+          "gap": 1.348,
+          "reach": 0.0,
+          "part": "Rear caster cup envelope"
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.886,
+          "reach": 0.453,
+          "part": "Rear caster cup envelope"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>手推与抓地 · 硅基彼岸</title>
+<style>
+@@STYLE@@
+#caps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}.controls{display:grid;align-content:center;gap:12px}.visual svg{max-height:unset}.visual figcaption{color:#bbd9d5;padding:5px 8px;font-size:14px}
+.rail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rail label{flex:1 1 125px}.rail button{min-height:38px;padding:5px 12px}
+.headroom{padding:12px 0 2px;font-size:14px}.answer{font-size:18px;font-weight:bold}.area{overflow-wrap:anywhere}.group{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+td.issue{color:var(--rust);font-weight:620;white-space:normal}.fill{background:#eff8f5}.full{grid-column:1/-1}
+input::placeholder{color:#687e80}#table,#samples{margin-top:12px}.units{font-size:.78em;color:#476366;font-weight:normal}
+a.file{padding-top:8px}#memos{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:560px){.rail button{padding:5px 9px}.grid{grid-template-columns:1fr}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.visual figcaption{font-size:13px}.actions{align-items:stretch}.answer{font-size:16px}td.issue{max-width:none;text-align:right}td.issue:before{flex:none}#caps strong{font-size:16px}}
+</style>
+</head>
+<body><main>
+<header><div><strong>硅基彼岸</strong><span>14° 传动 · 断电台架</span></div><div class="rail">
+<a href="磁力与轮压.html">磁力与轮压</a><a href="过灯侧拍.html">过灯侧拍</a><a href="../PCB/PCB2-单路透光打样/压灯距离记录.html">灭灯实测</a></div></header>
+<div class="lead"><div><h1>手推与抓地</h1><p>先检查六处接触，再看轮胎能承受多大切向力。只做离线估算和记录。</p></div></div>
+<nav><a href="#overview">01 偏心过灯</a><a href="#flat">02 平地起停</a><a href="#bench">03 牵引配对</a><a href="#tire">04 轮胎起滑</a><a href="#save">保存记录</a></nav>
+<section class="screen" id="overview">
+<figure class="visual"><div id="graph"></div><figcaption>上图俯视，行进方向向右。下图为球心相对平地的抬升，竖向已放大。虚线表示正中路线或接触边界。</figcaption></figure>
+<div class="controls">
+<div><span class="step">01　假设灯罩为理想球冠</span><h2>往旁边走，能轻松多少</h2></div>
+<label><span>球心路线偏移 <output id="eLabel"></output> mm</span><input type="range" id="offset" min="-160" max="160" value="80" step="1"></label>
+<div class="rail"><button data-offset="-80">右 80</button><button data-offset="0">居中</button><button data-offset="80">左 80</button><button data-offset="120">左 120</button></div>
+<div class="summary" id="caps"></div>
+<div id="capNote" class="warn"></div>
+<p class="tip">Ø240 × 2 mm 球壳，灯罩 Ø260、高 15 mm。沿前进方向看，左为正。<b>触发距离请借真灯单测。</b> 最大 8 cm 不能用作地面触发半径。<a href="https://zhuoqing.blog.csdn.net/article/details/171410702">信标标准</a></p>
+</div></section>
+<section id="model">
+<div class="lead"><h2>本页使用的质量</h2><span id="mode" class="tag">模型</span></div>
+<div class="rail gap"><button id="useDemo" aria-pressed="true">看模型</button><button id="useReal" aria-pressed="false">用称重记录</button><a href="#bench">去载入</a></div>
+<div id="params">
+<div class="rail gap"><button data-weight="0">无钢片</button><button data-weight="45">45 g</button><button data-weight="full">满槽对照</button>
+<label>配重位置<select id="station"><option value="rear">后档</option><option value="center">中档</option></select></label></div>
+<div class="grid gap">
+<label><span>钢片合计 <output id="gLabel"></output> g</span><input id="grams" type="range" min="0" max="95.3304" value="95.3304" step="any"></label>
+<label><span>增补小件 <output id="extraLabel"></output> g</span><input id="extra" type="range" min="0" max="100" value="0" step="1"></label>
+<label><span>小件 X <output id="xLabel"></output> mm</span><input id="at" type="range" min="-71" max="35" value="0" step="1"></label>
+</div><p class="tip">小件假设在 Z = 2 mm，X 正向为车头。实际电线、紧固件和电池可能改变重心。满槽只用于比较，别按估重直接买配重。</p></div>
+<p class="help area" id="mass"></p>
+<div id="memos" class="warn" hidden></div>
+<details><summary>过灯几何、能量与减速箱输出轴转速</summary>
+<div class="data" id="samples"></div>
+<p id="energy" class="tip"></p>
+<p class="tip">动能只含整车平移及均匀球壳转动，忽略轮组、碰撞、滚阻和驱动做功。转速按 Ø45 胎、16 齿带 20 齿、直行无滑动估算。四档只作量级对照，不能据此决定过灯速度。</p>
+<p class="tip">俯仰和侧倾为刚离开地面、仅由灯罩支承时，竖直反力关于球心的力矩绝对值。未计入俯仰及横滚动态、侧向打滑、车架跟随、接缝及压陷。真灯边缘轮廓未知。<a href="过灯侧拍.html">用实测轨迹复核</a></p>
+</details>
+</section>
+<section id="flat">
+<span class="step">02　仅限平地直行</span>
+<div class="lead"><h2>起步和制动，哪一处先卸载</h2><span class="tag" id="compareMode"></span></div>
+<div class="rail gap">
+<label>运动方向<select id="way"><option value="1">向前</option><option value="-1">倒退</option></select></label>
+<label id="simDrag"><span>假设阻力上端 <output id="dLabel"></output> N</span><input id="drag" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>显示档位<select id="detail"><option value="main">关键档</option><option value="all">全部 15 档</option></select></label>
+</div>
+<div class="warn" id="hint"></div>
+<p class="tip">加速度相对当前运动方向，正值加速，负值减速。每行比较三组磁场和零阻力、所选阻力两个端点。轮胎和后珠各取反力最小值，左右轮按对称处理。检查列包含外头三颗滚珠。</p>
+<div class="data" id="table"></div>
+<p class="tip">“μ 需”表示单轮所需纵向摩擦系数的最大值。余量为单轮可用切向力减需要值，未作起滑对照时留空。负反力表示假定的接触条件失效。破折号表示未求得或不可比。这些离散结果不构成上电许可。</p>
+<details><summary>查看单档明细和公式</summary>
+<label class="gap">加速度档位，m/s²<select id="pick"></select></label><div class="data gap" id="points"></div>
+<p id="motor" class="tip"></p><p class="tip">τ = R [(m总 + I壳/R²) a + F阻]。倒退时 a、F阻 同时换号。每轮切向力 = τ / (2 × 112.374 mm)。力矩按等效阻力计算，未把轮系各处损失拆开测量。俯仰相对竖直，头部相对偏角只在 ±1.5° 近中线内求解。</p></details>
+</section>
+<section id="bench">
+<span class="step">03　断电实测 · 先保存原始视频</span><h2>同一套装配，三处正反向牵引</h2>
+<p>先完成<a href="磁力与轮压.html#record">称重、测力与六点记录</a>，填写裸壳质量并导出 JSON。这里保留原始记录，牵引力用下表重算。一个批号只放一套装配。</p>
+<div class="group"><button data-load="balance">载入磁力与轮压 JSON</button><button data-load="roll">导入过缝配对 CSV</button><button id="saveRoll">导出配对 CSV</button></div>
+<p class="area tip" id="info"></p>
+<div class="grid gap">
+<label>试件与视频编号<input type="text" id="tag" maxlength="80"></label>
+<label>牵引单次误差 N<input id="forceError" type="text" inputmode="decimal" maxlength="32"></label></div>
+<p class="tip">沿球心高度缓慢平拉。先排除拉带自身卡滞和起步峰值。每处分别做正反向 3 对。平滑与过缝各取同速窗口峰值，所有力填非负数，单位 N。视频无法分辨接触件时重测。</p>
+<div class="data gap" id="roll"></div><div id="rollMsg" class="help"></div><div id="paired" class="data gap"></div>
+</section>
+<section id="tire">
+<span class="step">04　独立夹具 · 轮毂止转</span><h2>两侧轮胎的起滑力</h2>
+<p>取同曲率同表面的样壳，轮毂固定。用夹具设定法向力，沿接触切线拖动样壳，记录首次相对滑动前的峰值，扣除夹具阻力。样壳向车头方向拉，填“前向力”。</p>
+<p>先看上面明细的单轮反力范围。每个方向用轻、重两档夹住准备比较的范围，每档做三次。不要用手给轮胎加压。若只有一档，先保留原始记录。</p>
+<div class="pair gap">
+<label>法向单次误差 N<input type="text" id="normalError" inputmode="decimal" maxlength="32"></label>
+<label>切向净值总误差 N<input type="text" id="gripError" inputmode="decimal" maxlength="32"></label></div>
+<p class="tip">两种读数均填 N。净值总误差含峰值、空夹具阻力和读数误差。每次取 (切向净值 − 误差) / (法向 + 误差)，每方向取最小值。只在两轮轻重档共同覆盖的范围内暂按常摩擦系数比较。</p>
+<div class="data gap" id="grip"></div><div class="help" id="gripMsg"></div>
+<div class="checks" id="checks"></div><label>材料、地面、夹具、过缝、异常与视频位置<textarea rows="3" id="notes" maxlength="900"></textarea></label>
+<p class="tip">所有对照都是离散样本。实测也只替换质量、重心中值、等效牵引阻力和夹具起滑参照，磁场仍用模型。轮压误差角点另见磁力与轮压页。这里不评估紧急停车、转弯、坡面、灯罩冲击或电机电流。</p>
+</section>
+<div class="save" id="save"><div class="actions"><button id="backup" class="prime">导出实测 JSON</button><button data-load="record">恢复实测 JSON</button><a href="#flat">看平地对照 ↑</a><span id="status" role="status">只在本页处理。关闭前记得导出。</span></div></div>
+<input type="file" id="file" hidden>
+</main>
+<script id="modeldata" type="application/json">@@MODEL@@</script>
+<script>@@BALANCE@@</script><script>@@LOGIC@@</script><script>@@UI@@</script>
+</body></html>

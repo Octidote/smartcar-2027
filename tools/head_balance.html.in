@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>磁力与轮压 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--page:#eef2ef;--ink:#102e38;--dim:#48646a;--line:#c8d6d2;--teal:#086858;--dark:#103841;--rust:#98380c;--yellow:#ffcb72;--mint:#a0e9cf}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:auto;padding:16px 22px 56px}nav,header,.flow,.lead,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin:10px 0 20px}header strong{background:var(--teal);color:white;padding:6px 12px;font-size:14px;letter-spacing:.09em;border-radius:4px}header span{margin-left:9px;color:var(--dim);font-size:14px}a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.18em}header a{font-size:14px;text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,48px);line-height:1.16;letter-spacing:.02em}h2{font-size:23px;line-height:1.35}h3{font-size:18px}p+*,h2+*,h3+*{margin-top:9px}p{max-width:78ch}section,.paper{padding:21px 24px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:16px}.lead{justify-content:space-between;padding:0 0 2px}.lead p{margin-top:9px;color:var(--dim)}
+button,.file,select,input,textarea{font:inherit;color:inherit;border:1px solid #a2b9b4;background:white;border-radius:7px;min-height:42px;padding:7px 11px;max-width:100%}button,.file{font-weight:620;cursor:pointer;text-decoration:none;color:var(--teal);display:inline-block}button:hover,.file:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #e6a637;outline-offset:2px}button[aria-pressed=true],.prime{background:var(--teal);color:#fff;border-color:var(--teal)}label{font-size:14px;display:grid;gap:4px;font-weight:550;min-width:0}input,select,textarea{width:100%;min-width:0}input[type=range]{padding:0;border:none;accent-color:#16846f;cursor:pointer;min-height:28px}input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 20px;margin:3px 0;accent-color:var(--teal)}output{font-weight:720}
+nav{margin-top:24px;border-bottom:1px solid var(--line);padding-bottom:12px}.tag{background:#e1f2eb;color:var(--teal);font-size:13px;font-weight:bold;padding:4px 10px;border-radius:20px}.tip,small{color:var(--dim);font-size:14px}.tip{margin-top:8px}.warn,.result,.help{background:#fff4df;border-left:4px solid #ca7733;padding:12px 15px;border-radius:5px;color:#653817;margin-top:12px;font-size:15px}.help{background:#e6f3ef;border-color:#459485;color:#174e42}.grid,.pair,.four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.screen{display:grid;grid-template-columns:1.22fr 1fr;padding:0;overflow:hidden}figure{margin:0}.visual{background:var(--dark);color:#e7faf5;padding:16px 18px 10px;display:flex;flex-direction:column;justify-content:center}.visual svg{width:100%;display:block;max-height:415px}.visual figcaption{font-size:13px;color:#c3dcd9;line-height:1.5}.visual text{font-family:inherit}.controls{padding:21px 22px;display:grid;gap:14px;background:#fff}.controls .bar{display:flex;gap:8px;justify-content:space-between}.bar output{color:var(--teal)}.controls label{font-size:15px}.meter{padding-top:8px;border-top:1px solid var(--line)}.meter strong{font-size:24px;display:block;line-height:1.3}.bad{color:var(--rust);font-weight:700}.data{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:9px 10px;border-bottom:1px solid #dce5e3;white-space:nowrap}th{background:#edf4f2;font-weight:600;color:#31595d}tr:last-child td{border-bottom:none}td:first-child,th:first-child{text-align:left}tr.active{background:#f0faf6}table input{padding:5px;min-width:68px;min-height:37px;font-size:15px}table select{min-width:102px}details{margin-top:13px}summary{font-weight:650;cursor:pointer;color:var(--teal);padding:6px 0}ul,ol{padding-left:22px;margin:7px 0}.strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:11px}.actions{margin-top:12px}.actions .tip{margin-top:0}.checks label{display:flex;align-items:flex-start;gap:10px;margin:9px 0;font-weight:500}.step{color:var(--teal);letter-spacing:.1em;font-size:13px;font-weight:bold}.gap{margin-top:14px}.save{position:sticky;bottom:0;box-shadow:0 -1px 7px #34514918;background:#fff;padding:12px 15px;z-index:1;border-radius:8px;border:1px solid var(--line);margin-top:16px}.save .actions{margin-top:0}#status{font-size:14px;color:var(--dim);overflow-wrap:anywhere}.summary{display:flex;gap:8px 22px;flex-wrap:wrap}.summary span{font-size:14px}.summary strong{display:block;font-size:19px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.subtitle{font-weight:550;color:var(--dim);font-size:14px}.quote{font-size:22px;font-weight:670}.mono{font-family:Consolas,monospace;overflow-wrap:anywhere}.chart{width:100%;min-width:0;margin:8px 0 0}.cold{background:#f4f7f6;border-radius:8px;padding:12px 16px}.nudge{color:var(--rust);font-weight:620}.darkline{color:var(--teal);font-weight:670}.logwrap h3{margin-top:16px}.logwrap label+label{margin:0}.file{display:inline-block;font-size:16px}.logwrap .data:first-child{margin-top:8px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+@media(max-width:830px){.screen,.split{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.visual{padding:16px}.screen{overflow:visible}.visual{border-radius:12px 12px 0 0}.controls{border-radius:0 0 12px 12px}.save{position:static}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){body{font-size:15px}main{padding:10px 12px 40px}section,.paper,.controls{padding:14px}section.screen{padding:0}h2{font-size:20px}.visual{padding:9px 10px 14px}.pair,.four,.grid{gap:9px}.four .meter strong{font-size:20px}.controls label,input,textarea,select,table input,table select{font-size:16px}.lead{gap:5px}header{margin:7px 0 15px}header span{margin-left:6px}nav{margin-top:14px;gap:6px}button,.file{padding:7px 9px;font-size:15px}header a{font-size:13px}.controls .bar{gap:2px}.screen .controls .pair{grid-template-columns:repeat(2,minmax(0,1fr))}.data{overflow-x:visible;border:none}table.folds,table.folds tbody,table.folds tr{display:block}table.folds thead{display:none}table.folds tr{border:1px solid var(--line);margin-top:8px;padding:9px;border-radius:8px;background:#fafcfb}table.folds td{display:flex;align-items:center;justify-content:space-between;padding:4px;gap:4px;white-space:normal}table.folds td:before{content:attr(data-k);text-align:left}table.folds td:first-child{font-weight:bold;background:#e3efea;color:#17513f;padding:5px 8px;border-radius:3px}table.folds td input,table.folds td select{width:48%}.gap{margin-top:10px}.checks label{font-size:15px}.save{padding:12px}.quote{font-size:19px}.flow{gap:6px}.strip{gap:5px}}
+@media print{nav,header,.save,.actions,button,.file,.tip.no-print{display:none!important}body,main,section{background:white;padding:0;font-size:11px}section{padding:9px;border:none;break-inside:avoid}#test section{break-inside:auto}table{font-size:10px}tr{break-inside:avoid}table input,table select{min-height:20px;padding:2px;font-size:11px}.visual{print-color-adjust:exact}.warn{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div><strong>硅基彼岸</strong><span>温州大学　/　珠走玉盘</span></div><div class="flow">
+<a href="../../先看这里.html">联调入口</a><a href="装配透视.html#balance">看配重位置 ↗</a><a href="球壳与自由运动.html">核对球壳 ↗</a><a href="../../先看这里.html#doc-balance">读试装说明 ↗</a></div></header>
+<div class="lead"><div><h1>磁力与轮压</h1><p>磁铁拉住外头，也会把内车往上提。先确认三处内支撑和三处外支撑都能接触球壳。</p></div><span class="tag">240 × 2 mm　·　D1 朝前</span></div>
+<nav aria-label="工作模式"><button id="showDemo" aria-pressed="true">试算重心</button><button id="showTest" aria-pressed="false">记录无电实测</button><span class="tip" id="modeTip">只看假设，数据不会带进实测表</span></nav>
+<noscript>本地页面需要 JavaScript。请在浏览器中打开。</noscript>
+<div id="demo">
+<section class="screen">
+<figure class="visual">
+<svg viewBox="0 0 484 366" role="img" aria-labelledby="vTitle vDesc">
+<title id="vTitle">车架与磁吸外头的侧向受力示意</title><desc id="vDesc">球心为原点，右边为车头，箭头表示球面对内车的法向力。负反力表示假设不能成立。</desc>
+<defs>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#fff" opacity=".054"/></pattern>
+<marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path fill="#8fe8c3" d="M0 0L8 4L0 8Z"/></marker>
+<marker id="amb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path fill="#ffcb72" d="M0 0L8 4L0 8Z"/></marker>
+</defs>
+<rect width="484" height="366" fill="url(#grid)"/>
+<g fill="#b8e2dd" font-size="15"><text x="10" y="22">模型示意</text><text x="394" y="22">正前方 →</text></g>
+<circle cx="236" cy="186" r="142" fill="#73c8c7" fill-opacity=".055" stroke="#7db5b4" stroke-width="3"/>
+<circle cx="236" cy="186" r="139.6" fill="none" stroke="#e6fbf2" opacity=".5"/>
+<path d="M55 186H410M236 34V334" fill="none" stroke="#77a3a2" stroke-dasharray="5 5"/>
+<g id="attitude">
+<g id="cap"><path d="M191 18H281V23H191Z" fill="#6ae5c2"/><rect x="199" y="23" width="74" height="10" rx="2" fill="#3c8090"/>
+<circle cx="219" cy="40" r="5" fill="#d9e6dc"/><circle cx="266" cy="42" r="5" fill="#d9e6dc"/>
+<path d="M213 33h46v6h-46Z" fill="#d69958"/><path d="M215 39h12v3h-12ZM245 39h12v3h-12Z" fill="#ffcb72"/></g>
+<path d="M215 50h12v3h-12ZM245 50h12v3h-12Z" fill="#ffcb72"/>
+<path d="M214 53h44v8h-44Z" fill="#d69958"/>
+<path d="M196 228V66H250" fill="none" stroke="#90acb3" stroke-width="5"/>
+<path d="M196 66H249" fill="none" stroke="#70cabb" stroke-width="8"/>
+<rect x="181" y="217" width="84" height="7" rx="2" fill="#55c7b5"/>
+<rect x="175" y="234" width="76" height="27" rx="4" fill="#e0b351"/>
+<path d="M169 265H266L277 257" stroke="#799daa" stroke-width="8" fill="none"/>
+<rect id="steel" x="200" y="274" height="26" width="28" rx="3" fill="#a9c9d3"/>
+<path d="M174 266V301M182 266V292H174" stroke="#70cabb" stroke-width="6" fill="none"/>
+<circle cx="177" cy="306" r="6" fill="#eaf6ef" stroke="#1a434e" stroke-width="2"/>
+<circle cx="255" cy="292" r="26" fill="#091d28" stroke="#86abae" stroke-width="5"/>
+<circle cx="255" cy="292" r="9" fill="#6797a7"/>
+<path d="M255 292L258 227" stroke="#e3e9df" stroke-width="3"/>
+<circle cx="258" cy="227" r="14" fill="#1a5364" stroke="#a4c6cb" stroke-width="3"/>
+<circle cx="258" cy="227" r="4" fill="#d3eef0"/>
+<g stroke="#8fe8c3" stroke-width="3" marker-end="url(#arr)">
+<path id="wheelArrow" d="M260 315L253 271"/><path id="rearArrow" d="M174 310L187 280"/></g>
+<path d="M236 107V64" stroke="#ffcb72" stroke-width="3" marker-end="url(#amb)"/>
+<circle id="cg" cx="236" cy="212" r="6" fill="#ffcb72" stroke="#262b2e" stroke-width="2"/>
+</g>
+<circle cx="236" cy="186" r="3" fill="white"/>
+<g font-size="15" fill="#d4f3e6"><text x="242" y="180">球心</text><text x="280" y="89" fill="#ffda94">上拉力</text>
+<text id="magForce" x="279" y="112" font-size="20" fill="#ffda94"></text>
+<text x="15" y="279">后滚珠</text><text id="rearForce" x="15" y="305" font-size="22" font-weight="700" fill="#a0e9cf"></text>
+<text x="346" y="279">单个驱动轮</text><text id="wheelForce" x="346" y="305" font-size="22" font-weight="700" fill="#a0e9cf"></text>
+<text x="236" y="354" text-anchor="middle" id="posture" font-size="17"></text></g>
+</svg>
+<figcaption>侧投影。绿箭头代表内支撑反力方向，黄点为内车和外头合重心。箭长与局部间隙只作示意。</figcaption>
+</figure>
+<div class="controls">
+<div class="flow"><span class="tag">模型估算</span><h2>把重心往后调</h2></div>
+<label>低位槽位置<select id="station"><option value="rear">后档　X = −18.75 mm</option><option value="center">中档　X = −11.75 mm</option></select></label>
+<label><span class="bar">低位配重 <output id="massOut"></output></span><input id="mass" type="range" min="0" max="95.3304" step="any" value="0"></label>
+<div class="pair">
+<label><span class="bar">漏计零件 <output id="extraOut"></output></span><input id="extra" type="range" min="0" max="100" value="0"></label>
+<label><span class="bar">位置 X <output id="atOut"></output></span><input id="at" type="range" min="-71" max="35" value="-71"></label>
+</div>
+<div class="flow"><button id="light">空槽</button><button id="mid">45 g 对照</button><button id="heavy">满槽对照</button></div>
+<div class="summary" id="demoOut"></div>
+<p class="tip">仅估算 14° 后移传动。漏计质量放在 Z = +2 mm，配重等效中心固定在 Z = −84.8 mm。请用实物称重替换。</p>
+</div></section>
+<div id="demoNote" aria-live="polite"></div>
+<section><h2>吸力过大也会掉轮压</h2>
+<p class="tip">相同配重，用三组磁片尺寸、磁性和面距估算静止俯仰。表内为每一个接触点的法向力。出现负数时，这种六点接触姿态无法维持。</p>
+<div id="loadTable"></div>
+<div id="plot"></div>
+<p class="tip">沿曲线移动上面的滑块。曲线只比较标称磁片下的三处内支撑。实际滑移、接缝冲击、加减速、轮胎变形和横滚都没算入。</p>
+</section>
+<section><h2>起步和刹车时，哪处会离壳</h2>
+<p>按上面的配重和 14° 传动，先看水平地面。再按宽 260 mm、高 15 mm 的理想球冠，试算匀速正面上坡的入口。球冠仅供比较，灯罩形状、触发位置和过灯动量都要实测。</p>
+<div id="driveDemo"></div>
+<div class="warn">+0.8 和 −0.7 m/s² 来自固件的初始参数。它们仅用于对照。空槽可能静止就失去接触，满槽也可能在加减速时掉轮压。请先做断电测量。</div>
+</section>
+<section><h2>同一套磁片，换传动位置</h2>
+<p class="tip">旧方案和后移方案都按 10 × 10 × 2 mm 小磁片。后移版另计入传动及配重托架的紧固件。标称面距 8 mm，D1 朝前，不含相机。</p>
+<div id="comparison"></div>
+<div class="warn">旧 10 × 20 × 6 mm 长磁铁估计产生约 <strong id="barForce"></strong> 的上拉，可能让内车离开轮面。请保留原图作对照，先用无磁假块试装。</div>
+</section>
+<section><h2>外头偏离中线时</h2>
+<div class="split gap"><div><h3>沿球面向前滑</h3><div id="polar"></div><p class="tip">正偏角下，负力矩指向中间。超过一定角度后轴向吸引可能反向，不能靠表格保证不掉头。</p></div>
+<div><h3>原地偏航</h3><div id="yaw"></div><p class="tip">前两行对中，后两行加 1 mm 横移。扭矩还要克服滚珠摩擦、线束牵拉和过缝扰动。</p>
+<div class="help">桌面先用无磁试块查干涉，再用带限位的夹具测拉力。不要把强磁铁直接拿到球壳两侧试吸。</div></div></div>
+</section>
+</div>
+<div id="test" hidden>
+<section>
+<div class="step">01　/　试件</div>
+<h2>断电实测，每个试件单独保存</h2>
+<p>只适用于 240 × 2 mm、直装方片座与 14° 后移试样。按实际装入的配重称重。质量不含球壳，暂用等重、重心匹配的无电替身代替电池。</p>
+<div class="pair gap">
+<label>试件编号<input id="tag" maxlength="80" autocomplete="off" placeholder="自定编号，注明版本"></label>
+<label>已装配重所在位置<select id="stationReal"><option value="rear">后档</option><option value="center">中档</option></select></label>
+</div>
+<div class="four gap">
+<label>车架独立称重 / g<input id="inside" inputmode="decimal"></label>
+<label>外头独立称重 / g<input id="head" inputmode="decimal"></label>
+<label>秤单次误差 / g<input id="werr" inputmode="decimal"></label>
+<label>支点坐标误差 / mm<input id="serr" inputmode="decimal"></label>
+</div>
+<p class="tip">车架含传动、线束、磁座、配重和全部紧固件。外头含板、滚珠、固定件和头部电源等重替身。先把两者分开称重。</p>
+</section>
+<section class="logwrap">
+<div class="step">02　/　重心</div><h2>分开做两点称重</h2>
+<p>球心为零，前方 X 为正，向上 Z 为正。用固定夹具保持姿态，空夹具和装件后各读两只秤。换向测 Z 时把整个夹具转 90°，使 Z 轴水平。每次都要重新架设。</p>
+<p class="tip">A 的坐标小于 B。支点要分列重心两侧，坐标填 mm，四项秤读数填 g。量重心时，磁片换成等重无磁替代物。</p>
+<div id="weighLog"></div>
+<div id="weightAnswer" aria-live="polite"></div>
+</section>
+<section class="logwrap">
+<div class="step">03　/　拉力</div><h2>垂直慢拉，记录刚分离的峰值</h2>
+<p>用方片拉力夹具，先单独称上托盘、压盖、磁片与提绳。峰值含自重，页面会扣掉。五个姿态分别拆开重装三次，横移固定向左 1 mm。角度从上方看，逆时针为正。</p>
+<div class="warn">用非磁性紧固件、挡板、提绳和行程限位。先检查无磁假块与夹具，避免手指进入闭合间隙。现场有老师或实验员指导后再用真磁片。</div>
+<div class="pair gap">
+<label>实装磁片面距 / mm<input id="gap" inputmode="decimal"></label>
+<label>实装面距误差 / mm<input id="gapTol" inputmode="decimal"></label>
+<label>夹具面距误差 / mm<input id="gerr" inputmode="decimal"></label>
+<label>全表拉力单位<select id="unit"><option value="N">牛顿 N</option><option value="gf">克力 gf</option></select></label>
+<label>拉力计单次误差<input id="ferr" inputmode="decimal"></label>
+</div>
+<p class="tip">面距为下护壁厚、定距框厚和上护壁厚之和。若磁片未贴底，这组数据作废。拉力单位在录入前选定，已有读数时锁定。</p>
+<div id="pullLog"></div>
+<div id="pullAnswer" aria-live="polite"></div>
+</section>
+<section>
+<div class="step">04　/　六点接触</div><h2>手推过缝，两向都要看</h2>
+<div id="touchLog"></div><div class="checks gap" id="checkLog"></div>
+<label class="gap">证据编号与异常情况<textarea rows="3" id="notes" maxlength="1000" placeholder="填入配重克数、位置、照片与视频编号、回正偏差、异常或未完成项"></textarea></label>
+</section>
+<section><div class="step">05　/　可选试算</div><h2>把壳重和滚阻加入对照</h2>
+<div class="pair">
+<label>球壳单独称重 / g<input id="shell" maxlength="32" inputmode="decimal"></label>
+<label>前进等效滚阻上界 / N<input id="drag" maxlength="32" inputmode="decimal" placeholder="未量可留空"></label>
+</div>
+<p class="tip">滚阻取同一装配平地前进的缓拉实测上界，含误差。用等效阻力矩对比零滚阻，只在前进情况下使用。负加速度行也要比较两表，阻力大时所需制动力可能更小。没有测滚阻时只列零阻力。</p>
+<div id="driveReal" aria-live="polite"></div>
+</section>
+<section><h2>核对记录</h2><div id="actual" aria-live="polite"></div>
+<p class="tip">称重与夹具拉力分别计算。表内轮压由称重和三组假设磁场估算，夹具拉力无法单独确定侧向力和力矩。页面不会给出带电许可。</p></section>
+<div class="save">
+<div class="actions"><button class="prime" id="save">保存原始记录</button><button id="load">打开记录</button><input type="file" id="file" accept=".json" hidden>
+<button id="csv">导出复核表</button><button id="reset">清空本页</button></div>
+<div id="status" role="status">当前数据只在本页。关闭或刷新前请保存文件，未完成也能保存。</div>
+</div>
+</div>
+<details class="paper"><summary>方法与限制</summary>
+<p>静止表以球心为原点，内外六处接触均沿球面法线。令重力总力矩为零，再求外头磁力矩和重力矩相消的近中线解。横滚和偏航固定，不考虑摩擦及电机输出。只取 ±1.5° 内的局部解。</p>
+<p>起步、减速对照另加两轮等量切向力和车架平移惯性力，假定俯仰短时间近似不变。球壳质量按均匀厚壁球计算惯量。忽略电机与车轮自身旋转惯量、胎面变形、传动损耗、横向摩擦和头部摆动。未检查外壳与地面抓地力。30° 为自定俯仰提醒。</p>
+<p>三组磁场来自四块相对极性相反的方片，中心距 25 mm。背铁、近旁金属、壳缝、间隙变化与制造差异都会改变磁力。称重误差组合只抽查端点，不能覆盖所有真实变化。实物需要另外检验动态保持、滚阻及驱动能力。</p>
+<p><a href="../../先看这里.html#doc-balance">尺寸、推导和测量方法</a>　<a href="../../先看这里.html#doc-drive14">传动与轮轴说明</a>　<a href="装配透视.html#fitdrive">传动螺钉和连接座</a>　<a href="球壳与自由运动.html">球壳检查记录</a></p></details>
+</main>
+<script type="application/json" id="model">@@MODEL@@</script>
+<script>@@LOGIC@@</script><script>@@UI@@</script>
+</body></html>

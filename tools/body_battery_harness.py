@@ -44,11 +44,12 @@ def factory_lead_fits(length):
         raise ValueError('The nominal installed route exceeds the untouched factory battery lead length.')
 
 
-def battery_harness_geometry(pcb3, pcb3_front, short_balance_lead=False):
+def battery_harness_geometry(pcb3, pcb3_front, short_balance_lead=False, *, j1_pads=None):
     center = pcb3['PCB3 J401 body'].mass_center
     plug = Vec(pcb3_front + 21, center.y, center.z)
-    j1 = {pin: Vec(x + PCB_CENTER[0], y, PCB_TOP + 9.8)
-          for ref, pin, x, y, *_ in body_interface()['pads'] if ref == 'J1'}
+    if j1_pads is None:
+        j1_pads = {pin: (x, y) for ref, pin, x, y, *_ in body_interface()['pads'] if ref == 'J1'}
+    j1 = {pin: Vec(x + PCB_CENTER[0], y, PCB_TOP + 9.8) for pin, (x, y) in j1_pads.items()}
     if set(j1) != {'1', '2'} or abs((j1['1'] - j1['2']).length() - 2.5) > 0.05:
         raise ValueError('PCB1 J1 geometry changed; check the logic branch terminals.')
     balance = SHORT_BALANCE_CENTER if short_balance_lead else BALANCE_CENTER

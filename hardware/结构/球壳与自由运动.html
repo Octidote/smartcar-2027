@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>球壳与自由运动 · 硅基彼岸</title>
+<style>
+:root{--ink:#123530;--hint:#4e6c68;--green:#00694e;--line:#cedfda;--warn:#984713;--mint:#e5f4ec}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1210px,94%);margin:24px auto}header,.tools,.line{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+section,aside{border-radius:14px;background:white;border:1px solid var(--line);padding:18px;min-width:0}
+section{margin-bottom:14px}aside{position:sticky;top:10px}header{margin-bottom:15px}h1,h2,h3,p{margin:0 0 7px}
+h1{font-size:clamp(25px,3.5vw,34px)}h2{font-size:19px}h3{font-size:16px}small,.hint,label,footer{font-size:14px;color:var(--hint)}
+.flag,summary,a{color:var(--green);font-weight:650}summary{cursor:pointer}.flag{font-size:12px;letter-spacing:1.4px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:15px;align-items:start}
+.triple,.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block;min-width:0}input,select,button,textarea{border:1px solid #a5bdb6;border-radius:7px;padding:7px;color:var(--ink);background:white;font:inherit}
+input:not([type=checkbox]),select,textarea{width:100%;min-width:0;margin:3px 0 7px}input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;vertical-align:middle}
+button{font-size:14px;color:var(--green);cursor:pointer;font-weight:650}button:hover,button:focus-visible{outline:2px solid var(--green)}.primary{background:var(--green);color:white}
+.tools{justify-content:flex-start;gap:7px}#message{overflow-wrap:anywhere;font-size:13px}.banner{padding:11px 14px;border-left:4px solid var(--green);border-radius:6px;background:var(--mint);margin:10px 0}
+.warn{background:#fff1e4;color:#7f3d10;border-color:#ac531d}.warning{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:5px 6px;text-align:right;border-bottom:1px solid #d9e6e1}
+th{color:var(--hint);font-weight:550}td:first-child,th:first-child{text-align:left}td input:not([type=checkbox]),td select{margin:0;padding:5px 6px}
+#seam,#fit,#test{table-layout:fixed}#checks label{margin:8px 0}.scroll{overflow:auto}aside svg{display:block;width:100%;max-height:215px}
+#seam button{padding:1px 4px;font-weight:500;font-size:12px}#seam th:last-child{width:48px}
+#test th:first-child{width:27%}#test th:nth-child(2),#test th:nth-child(3){width:21%}
+#fit th:first-child{width:35%}#status{overflow-wrap:anywhere}ul{padding-left:21px;margin:5px 0}#metrics div{font-size:13px;border:1px solid var(--line);padding:9px;border-radius:9px}#metrics b{display:block;font-size:19px}
+#seam td:first-child input{background:#f1f7f3}.mark{background:#fff0df}details{margin:8px 0}#baseline{font-size:13px}
+@media(max-width:880px){main{margin:14px auto}.grid{display:flex;flex-direction:column}.grid>div,aside{width:100%}aside{position:static}.triple{grid-template-columns:repeat(2,minmax(0,1fr))}section,aside{padding:13px}td,th{padding:4px 2px;font-size:13px}input,select,textarea{font-size:16px}td input,td select{font-size:14px}#test{min-width:470px}#seam th:last-child{width:42px}}
+@media print{body{background:white}.grid{display:block}aside{position:static}main{width:100%}section,aside{break-inside:avoid}.tools,button,header a{display:none}*{print-color-adjust:exact}}
+</style></head><body><main>
+<header><div><div class="flag">温州大学　 /　硅基彼岸　·　断电试装</div><h1>球壳与自由运动</h1>
+<p class="hint">先量接缝，再试磁座、驱动轮和滚珠。全页长度单位为 mm，所有读数留空等实测。</p></div>
+<div><div class="tools"><button class="primary" id="save">保存进度</button><button id="open">读取进度</button>
+<button id="print">打印</button><input type="file" accept=".json" hidden id="file" style="display:none"></div>
+<div id="message" role="status">本页离线运行，关页前请保存 JSON。</div></div></header>
+<div class="grid"><div>
+<section><h2>01　确认试装件</h2>
+<p class="hint">断电试装。小磁座、后移传动只配 240 × 2 mm，刚性余量还要扣掉运行时的挠度。长座仅供旧图对照，先用无磁假块。换球或换垫片先另存本轮。<a href="磁力与轮压.html">检查磁力与轮压 ↗</a></p>
+<label>样壳编号、连接座、后滚珠垫片和配重条件<input id="label" maxlength="160" placeholder="按实物记录，可先填样壳编号"></label>
+<div class="triple">
+<label>设计外径<select id="diameter"><option>240</option><option>250</option></select></label>
+<label>设计壁厚<select id="wall"><option>2</option><option>3</option></select></label>
+<label>磁座与外侧垫片<select id="shims"><option value="small">小磁座 · 无外垫片</option><option value="0">旧长座 · 无外垫片</option><option value="1">旧长座 · 1 片 0.4 mm</option></select></label>
+<label>连接座名义预压<input id="preload" inputmode="decimal"></label>
+<label>接缝偏差测量余量 ±<input id="uncertainty" inputmode="decimal" placeholder="必填"></label>
+<label>轮胎实测压入上限<input id="limit" inputmode="decimal" placeholder="可后补"></label></div>
+<p class="hint" id="baseline"></p></section>
+<section>
+<div class="line"><h2>02　绕接缝量一圈</h2><div class="tools"><button id="add">＋ 加测点</button><button id="seamCSV">导出接缝表</button></div></div>
+<p class="hint">按顺序量 12 处，锁扣、螺钉和突变处另加行。以附近光滑球面作 0，远离球心为正。记录范围包含平滑处，外高和内高 ≥ 0，内低 ≤ 0。例外部突出填正，内部朝车架突出填负。</p>
+<table id="seam"><thead><tr><th>角度 °</th><th>外高</th><th>内低</th><th>内高</th><th></th></tr></thead><tbody></tbody></table>
+</section>
+<section><div class="line"><h2>03　有量具再补整球数据</h2><button id="fitCSV">导出尺寸表</button></div>
+<p class="hint">整组留空时只能看名义间隙。开始填表后五项要齐。内外半径必须共用球心，不能用外径和单壁厚反推。重复读数的上下界各扩大一次测量余量。</p>
+<table id="fit"><thead><tr><th>实测量</th><th>最小值</th><th>最大值</th><th>余量 ±</th></tr></thead><tbody></tbody></table>
+<div class="two"><label>带头最高点<input id="height" inputmode="decimal"></label><label>高度余量 ±<input id="heightError" inputmode="decimal"></label></div>
+<div class="triple"><label>横向投影<input id="width" inputmode="decimal"></label><label>纵向投影<input id="length" inputmode="decimal"></label><label>长宽余量 ±<input id="planError" inputmode="decimal"></label></div>
+<p class="hint">含头部、轮廓突起和最不利姿态。长宽暂以本队 250 × 250 mm 目标预警。合壳外跨距和带头高度分别按 290 和 370 mm 含公差复核。</p></section>
+<section>
+<h2>04　手动转壳，确认各点都能动</h2>
+<p class="hint">等重假块固定在车架上。托稳样车，正反慢转，观察每处接触点通过接缝。遇到卡住或擦壳马上停，勿强推。看不清的点留待复测。</p>
+<div class="scroll"><table id="test"><thead><tr><th>接触点</th><th>正向</th><th>反向</th><th>影像及时间段</th></tr></thead><tbody></tbody></table></div>
+<div id="checks"></div><label>开壳和重新合壳影像编号<input id="record" maxlength="160"></label>
+<label>备注与待处理位置<textarea id="notes" maxlength="1600" rows="3"></textarea></label>
+<div class="tools"><button id="saveBelow" class="primary">保存本轮 JSON</button><a href="#report">看本轮结果 ↓</a></div></section>
+</div>
+<aside id="report">
+<h2>本轮检查</h2>
+<svg id="plot" viewBox="0 0 388 205" role="img" aria-label="按角度展示接缝凸出和凹入"></svg>
+<div class="hint">● <span style="color:#007658">外侧最高</span>　● <span style="color:#ad571a">内侧最低</span>　● <span style="color:#325ea6">内侧最高</span></div>
+<div class="banner warn" id="status" role="status"></div>
+<div id="results" hidden>
+<div id="metrics" class="two"></div><p class="hint" id="critical"></p>
+<h3>后支撑垫片对照</h3>
+<div class="scroll"><table><thead><tr><th>垫片</th><th>硬件余量</th><th>几何压入范围</th><th>初筛</th></tr></thead><tbody id="rear"></tbody></table></div>
+<p class="hint">可试仅指这一档的后滚珠几何有接触且硬件余量足够。还没验证预压、滚阻和过缝。若上方有异常，请先排除。</p>
+</div>
+<details><summary>怎样读这些量</summary><p class="hint">接缝极值、半径偏差和轮径偏差按最不利组合相加。磁座扣除基线舍入余量 0.005 mm，后滚珠另扣 0.0005 mm。最小压入和硬件间隙须严格大于 0.05 mm，后滚珠接触下界允许为 0。这些是队内试装筛查值。</p></details>
+<p class="hint">本页无法证明全行程无干涉，也不判定官方合规、磁铁保持力或可通电。用铰接、绑带或可拆机构把内车固定在球壳上同样不行。</p>
+<a href="../PCB/PCB2-单路透光打样/球外视野检查.html">打开球外视野检查 ↗</a>
+</aside></div><footer>本地计算　·　原始照片、测量条件和失败样本需另存　·　2026 年 12 月 27 日</footer>
+</main>
+<script>const MODEL={"sha256_lf":{"tools/build_mechanical_model.py":"633e53e503f5889b775062e7239c8090d3f086368b990786fad02d0e252552c8","tools/build_bar_magnet_mount.py":"1936196747a0cd683ed6f2bb1e1bc2e3c728817a12f4ae0929a8117e756a0ae6","tools/head_mount_geometry.py":"cb173235817511cc18d51bb5fe40ea669f591bf6285f88dcc3e63d7c6e976a19","tools/rear_caster_geometry.py":"49b0cbd27d345df866dad1066c386baa3fad9ef9aa98d317bd356eb0a26d8a60","tools/check_shell_seam.py":"3302ce215e024012d72232801e15d87be72cdd493477078029c9d26b030df8e4","tools/build_shell_review.py":"31a0f5a307af9b0f7439b9192f429eab62a0d962f5e7a81ff4fef69b8b30c425","hardware/PCB/壳内主板-机械接口.json":"1080c85d1cbcc1b1ac5e4e7aa239151dd4b6d5bf423b41e018a045685a454d17","hardware/PCB/头部采样板-机械接口.json":"6dcdb48f141c38f845c71d13ecabc006bdc064260196006d2e429bc035756521","hardware/结构/小磁座试样/小磁座复核.json":"5620e6d51006be9b96c401b551f113bd60c5b02ff3496d6d54a6ecfe7e41bd70","hardware/结构/传动后移试样/后移复核.json":"619df7de93b85e030be85a1200d199b500c725546cf93552b37cbc4d164876c8"},"wheel_mm":45.0,"nominal_preload_mm":0.35,"shim_mm":0.4,"shell_limit_mm":290.0,"height_limit_mm":370.0,"options":{"240-2-0":{"inner":1.03,"outer":1.3,"rear":[{"shim":0.0,"gap":2.216,"reach":-0.897,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.78,"reach":-0.449,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.343,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.883,"reach":0.449,"part":"Rear caster cup envelope"}]},"240-2-1":{"inner":1.03,"outer":0.9,"rear":[{"shim":0.0,"gap":2.216,"reach":-0.897,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.78,"reach":-0.449,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.343,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.883,"reach":0.449,"part":"Rear caster cup envelope"}]},"240-2-small":{"inner":1.019,"outer":1.2,"rear":[{"shim":0.0,"gap":2.149,"reach":-0.897,"part":"Rear caster M2 x 14 raised head"},{"shim":0.5,"gap":1.702,"reach":-0.449,"part":"Rear caster M2 x 14 raised head"},{"shim":1.0,"gap":1.255,"reach":0.0,"part":"Rear caster M2 x 14 raised head"},{"shim":1.5,"gap":0.807,"reach":0.449,"part":"Rear caster M2 x 14 raised head"}]},"240-3-0":{"inner":1.02,"outer":1.3,"rear":[{"shim":0.0,"gap":2.212,"reach":-0.895,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.777,"reach":-0.448,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.342,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.883,"reach":0.448,"part":"Rear caster cup envelope"}]},"240-3-1":{"inner":1.02,"outer":0.9,"rear":[{"shim":0.0,"gap":2.212,"reach":-0.895,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.777,"reach":-0.448,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.342,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.883,"reach":0.448,"part":"Rear caster cup envelope"}]},"250-2-0":{"inner":1.06,"outer":1.3,"rear":[{"shim":0.0,"gap":2.233,"reach":-0.905,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.791,"reach":-0.453,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.349,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.886,"reach":0.453,"part":"Rear caster cup envelope"}]},"250-2-1":{"inner":1.06,"outer":0.9,"rear":[{"shim":0.0,"gap":2.233,"reach":-0.905,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.791,"reach":-0.453,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.349,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.886,"reach":0.453,"part":"Rear caster cup envelope"}]},"250-3-0":{"inner":1.05,"outer":1.3,"rear":[{"shim":0.0,"gap":2.229,"reach":-0.904,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.789,"reach":-0.452,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.348,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.886,"reach":0.453,"part":"Rear caster cup envelope"}]},"250-3-1":{"inner":1.05,"outer":0.9,"rear":[{"shim":0.0,"gap":2.229,"reach":-0.904,"part":"Rear caster cup envelope"},{"shim":0.5,"gap":1.789,"reach":-0.452,"part":"Rear caster cup envelope"},{"shim":1.0,"gap":1.348,"reach":0.0,"part":"Rear caster cup envelope"},{"shim":1.5,"gap":0.886,"reach":0.453,"part":"Rear caster cup envelope"}]}}};</script><script>/* All measurements use millimetres. Preserve measured extremes separately
+ * from the nominal CAD fixture, and never authorize powered tests. */
+const Shell = (()=>{
+  'use strict';
+  const dims=[
+    ['shell_span','合壳最大外跨距',100,500],
+    ['wall_thickness','平滑处单壁厚',.2,20],
+    ['smooth_inner_radius','平滑处内半径',50,250],
+    ['smooth_outer_radius','平滑处外半径',50,250],
+    ['tire_diameter','实际胎面直径',5,100],
+  ];
+  const contacts=['左驱动轮','右驱动轮','后支撑滚珠','头部滚珠 1','头部滚珠 2','头部滚珠 3'];
+  const checks=['壳内车、车轮、磁座、配重、紧固件和线束都能随车体相对球壳运动',
+    '没有任何跨壳线、固定车体的粘接、导轨、卡扣或螺丝',
+    '头部不牵制球壳滚动，没有伸到球底的包围结构',
+    '多数区域透明可检查，局部贴片未固定车架，也没有挡住器件标识',
+    '能够开壳并检查主控和自制板，装回后重复过缝，不擦碰、不卡滞',
+    '仅用等重无电配重，电池、动力和易脱落零件已移除，实物影像已留存'];
+  const titles=['angle_deg','outer_high_mm','inner_low_mm','inner_high_mm'];
+  const cols=['measurement','minimum_mm','maximum_mm','uncertainty_mm'];
+  const blank=()=>({schema:'wzu-shell-1',label:'',diameter:'240',wall:'2',shims:'0',
+    preload:'0.35',limit:'',uncertainty:'',height:'',heightError:'',width:'',length:'',planError:'',
+    seam:Array.from({length:12},(_,i)=>[String(i*30),'','','']),fit:dims.map(([k])=>[k,'','','']),
+    trial:contacts.map(()=>['','','']),checks:checks.map(()=>false),record:'',notes:''});
+  function validShape(d){
+    const keys=Object.keys(blank());
+    // A single-line input silently drops CR/LF. Reject such data before
+    // rendering so a corrupt "0\n9" cannot turn into a valid number.
+    const str=(s,n=100,multi=false)=>typeof s==='string'&&s.length<=n&&
+      !(multi?/[\x00-\x08\x0b\x0c\x0e-\x1f]/:/[\x00-\x1f]/).test(s);
+    const rows=(a,n)=>Array.isArray(a)&&a.every(r=>Array.isArray(r)&&r.length===n&&r.every(s=>str(s,160)));
+    return d&&d.schema==='wzu-shell-1'&&Object.keys(d).length===keys.length&&keys.every(k=>Object.hasOwn(d,k))&&
+      ['240','250'].includes(d.diameter)&&['2','3'].includes(d.wall)&&(['0','1'].includes(d.shims)||
+        (d.shims==='small'&&d.diameter==='240'&&d.wall==='2'))&&
+      rows(d.seam,4)&&d.seam.length>=12&&d.seam.length<=120&&rows(d.fit,4)&&d.fit.length===dims.length&&
+      d.fit.every((r,i)=>r[0]===dims[i][0])&&rows(d.trial,3)&&d.trial.length===contacts.length&&
+      d.trial.every(r=>r.slice(0,2).every(s=>['','ok','jam','rub','lift'].includes(s)))&&
+      Array.isArray(d.checks)&&d.checks.length===checks.length&&d.checks.every(v=>typeof v==='boolean')&&
+      keys.every(k=>['seam','fit','trial','checks'].includes(k)||str(d[k],k==='notes'?1600:160,k==='notes'));
+  }
+  function num(x,name,min,max){
+    if(typeof x!=='string'||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim())||!(+x>=min&&+x<=max))
+      throw Error('请核对'+name+'，范围 '+min+' 至 '+max+'。');
+    return +x;
+  }
+  function seamRows(d){
+    const values=d.seam.map((r,i)=>{
+      const a=num(r[0],'第 '+(i+1)+' 行角度',0,359.9999);
+      const [hi,low,top]=r.slice(1).map((s,k)=>num(s,a+'° 的'+['外凸','内低','内高'][k],-15,15));
+      if(low>top)throw Error(a+'° 内低不能超过内高。');
+      if(hi<0||low>0||top<0)throw Error(a+'° 要把平滑处的零基准计入高低极值。');
+      return [a,hi,low,top];
+    }).sort((a,b)=>a[0]-b[0]);
+    values.forEach(([a],i)=>{
+      const delta=(values[i+1]?.[0]??values[0][0]+360)-a;
+      if(delta<=0||delta>30.0000001)throw Error('接缝角度不可重复，相邻测点间隔不超过 30°。');
+    });
+    return values;
+  }
+  function fitRows(d){
+    return d.fit.map(([key,a,b,c],i)=>{
+      const [,name,lo,hi]=dims[i],x=num(a,name+'最小值',lo,hi),y=num(b,name+'最大值',lo,hi);
+      const error=num(c,name+'测量余量',.0001,20);
+      if(x>y||error>=x)throw Error('请核对'+name+'的上下界和误差。');
+      return [key,x,y,error];
+    });
+  }
+  function review(d,model){
+    if(!validShape(d))throw Error('记录格式不完整。');
+    const part=model.options[[d.diameter,d.wall,d.shims].join('-')];
+    if(!part)throw Error('没有这组机械基线。');
+    const thickness=+d.wall,r=+d.diameter/2;
+    const p=num(d.preload,'所装连接座的名义预压',0,1.5);
+    const u=num(d.uncertainty,'接缝测量余量',.0001,5);
+    const seam=seamRows(d);
+    const measured=d.fit.some(row=>row.slice(1).some(s=>s.trim()));
+    const fit=measured?fitRows(d):null;
+    const b=fit?Object.fromEntries(fit.map(([k,x,y,e])=>[k,[x-e,y+e]])):null;
+    const warnings=[],limits=[];
+    let ilo=0,ihi=0,outer=0,tlo=0,thi=0;
+    if(b){
+      const [a,z]=b.smooth_outer_radius,[i,j]=b.smooth_inner_radius;
+      const [thin,thick]=b.wall_thickness;
+      if(z-i<thin||a-j>thick||z<=i||b.shell_span[1]<2*a)
+        throw Error('内外半径、壁厚或外跨距互相矛盾，请复核同一球心和单位。');
+      if(thickness<thin||thickness>thick)warnings.push('实测壁厚范围未覆盖当前设计厚度，需核对安装件');
+      if(b.shell_span[1]>model.shell_limit_mm)limits.push('合壳外跨距加误差超过 '+model.shell_limit_mm+' mm');
+      ilo=i-(r-thickness);ihi=j-(r-thickness);outer=z-r;
+      tlo=(b.tire_diameter[0]-model.wheel_mm)/2;thi=(b.tire_diameter[1]-model.wheel_mm)/2;
+    } else warnings.push('平滑半径、外跨距、壁厚和轮径尚未实测，暂用名义尺寸');
+    const top=(k,sign)=>seam.reduce((a,v)=>v[k]*sign>a[k]*sign?v:a);
+    const worst=[top(1,1),top(2,-1),top(3,1)];
+    const outside=outer+worst[0][1]+u,insideMin=ilo+worst[1][2]-u,insideMax=ihi+worst[2][3]+u;
+    // The CAD exporter rounded the two magnet values to 0.01 mm and the rear
+    // caster to 0.001 mm. Subtract half a unit before any clearance decision.
+    const inner=part.inner+insideMin-.005,exterior=part.outer-outside-.005;
+    const min=p+tlo-insideMax,max=p+thi-insideMin;
+    if(d.shims==='small'&&Math.abs(p-model.nominal_preload_mm)>1e-9)
+      limits.push('后移连接座只校核过 0.35 mm 预压，请核对所装版本');
+    if(inner<=.05000001)limits.push('内磁座与球壳余量过小');
+    if(exterior<=.05000001)limits.push('头部磁座或滚珠外壳余量过小');
+    if(min<=.05000001)limits.push('驱动轮可能在局部失去接触');
+    const ceiling=d.limit.trim()?num(d.limit,'实测允许最大压入量',.0001,8):null;
+    if(ceiling===null)warnings.push('无轮胎压入上限，不能排除卡滞');
+    else if(max>ceiling+1e-9)limits.push('轮胎压入量可能超过已测上限');
+    const rear=part.rear.map(s=>{
+      const gap=s.gap+insideMin-.0005,low=s.reach-insideMax-.0005,high=s.reach-insideMin+.0005;
+      return {...s,gap,low,high,trial:gap>.05000001&&low>=0};
+    });
+    if(!rear.some(x=>x.trial))limits.push('没有同时满足后支撑接触和硬件间隙的垫片档');
+    if(!d.height.trim()&&!d.heightError.trim())warnings.push('带头部最高点还未测量');
+    else if(num(d.height,'带头最高点',100,600)+num(d.heightError,'高度误差',.0001,20)>model.height_limit_mm)
+      limits.push('装配高度加误差超过 '+model.height_limit_mm+' mm');
+    if(!d.width.trim()&&!d.length.trim()&&!d.planError.trim())warnings.push('长宽投影待量');
+    else if(Math.max(num(d.width,'横向投影',100,600),num(d.length,'纵向投影',100,600))+
+            num(d.planError,'长宽误差',.0001,20)>250)
+      warnings.push('超过本队暂用 250 mm 投影目标，需复核规则及结构');
+    const evidence=d.trial.filter(r=>r[0]==='ok'&&r[1]==='ok'&&r[2].trim()).length;
+    const fault=d.trial.flatMap((r,i)=>r.slice(0,2).some(x=>x&&x!=='ok')?[contacts[i]]:[]);
+    if(fault.length)limits.push('实物异常，检查'+fault.join('、'));
+    if(evidence!==contacts.length||!d.checks.every(Boolean)||!d.record.trim()||!d.label.trim())
+      warnings.push('断电过缝、可拆检查或原始影像记录未齐');
+    return {warnings,limits,inner,exterior,min,max,rear,worst:worst.map(r=>r[0]),
+            seam,fit,evidence,power_approved:false,official_approval:false};
+  }
+  return {blank,validShape,review,dims,contacts,checks,titles,cols,fitRows,seamRows};
+})();
+if(typeof module==='object'&&module.exports)module.exports=Shell;
+</script><script>(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const scalars=Object.keys(Shell.blank()).filter(k=>!['schema','seam','fit','checks','trial'].includes(k));
+  const grid=id=>$(id).tBodies[0];
+  let dirty=false;
+  function numeric(row,value,label){
+    const td=row.insertCell(),el=document.createElement('input');
+    el.inputMode='decimal';el.maxLength=18;el.value=value;el.setAttribute('aria-label',label);td.append(el);
+  }
+  function seamRow(values){
+    const row=grid('seam').insertRow();
+    values.forEach((v,i)=>numeric(row,v,'接缝第 '+row.rowIndex+' 行 '+['方位','外高','内低','内高'][i]));
+    const cell=row.insertCell();
+    if(row.rowIndex>12){
+      const del=document.createElement('button');del.textContent='移除';
+      del.onclick=()=>{if([...row.querySelectorAll('input')].some(x=>x.value)&&!confirm('移除这行加测点吗？'))return;row.remove();touch()};cell.append(del);
+    }
+  }
+  function render(d){
+    for(const k of scalars)$(k).value=d[k];
+    ['seam','fit','test'].forEach(k=>grid(k).replaceChildren());$('checks').replaceChildren();
+    d.seam.forEach(seamRow);
+    d.fit.forEach(([key,...ns],i)=>{
+      const row=grid('fit').insertRow(),name=Shell.dims[i][1];row.insertCell().textContent=name;
+      ns.forEach((v,j)=>numeric(row,v,name+['最小','最大','余量'][j]));
+    });
+    d.trial.forEach((r,i)=>{
+      const row=grid('test').insertRow(),name=Shell.contacts[i];row.insertCell().textContent=name;
+      for(const j of [0,1]){
+        const choice=document.createElement('select');
+        for(const [val,text] of Object.entries({'':'未测',ok:'顺畅',jam:'卡滞',rub:'擦碰',lift:'离壳'}))
+          choice.add(new Option(text,val));
+        choice.value=r[j];choice.setAttribute('aria-label',name+(j?'反向':'正向'));row.insertCell().append(choice);
+      }
+      const ref=document.createElement('input');ref.maxLength=160;ref.value=r[2];ref.setAttribute('aria-label',name+'证据');row.insertCell().append(ref);
+    });
+    d.checks.forEach((v,i)=>{
+      const el=document.createElement('input'),l=document.createElement('label');el.type='checkbox';el.checked=v;
+      l.append(el,' '+Shell.checks[i]);$('checks').append(l);
+    });
+    update();
+  }
+  function read(){
+    const d=Shell.blank();
+    for(const k of scalars)d[k]=$(k).value;
+    const values=id=>[...grid(id).rows].map(r=>[...r.querySelectorAll('input,select')].map(x=>x.value));
+    d.seam=values('seam');d.fit=values('fit').map((v,i)=>[Shell.dims[i][0],...v]);d.trial=values('test');
+    d.checks=[...$('checks').querySelectorAll('input')].map(x=>x.checked);
+    return d;
+  }
+  const colors=['#007658','#ad571a','#325ea6'];
+  function plot(rows){
+    let text='';
+    const max=rows?Math.max(.05,...rows.flatMap(r=>r.slice(1).map(Math.abs))):1;
+    for(const [y,label] of [[22,rows?max.toFixed(2):'外'],[98,'0'],[174,rows?(-max).toFixed(2):'内']]){
+      text+='<path d="M60 '+y+'H373" stroke="'+(y===98?'#8fb0a5':'#d9e6e1')+'"/><text x="49" y="'+(y+5)+'" fill="#4e6c68" text-anchor="end" font-size="13">'+label+'</text>';
+    }
+    for(const a of [0,90,180,270,360]){
+      const x=60+313*a/360;
+      text+='<path d="M'+x+' 22V174" stroke="#d9e6e1"/><text x="'+x+'" y="196" text-anchor="middle" fill="#4e6c68" font-size="12">'+a+'°</text>';
+    }
+    if(rows){
+      for(let i=0;i<3;++i){
+        const points=rows.map(r=>[60+313*r[0]/360,98-76*r[i+1]/max]);
+        text+='<polyline stroke="'+colors[i]+'" points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke-width="1.7"/>';
+        points.forEach(([x,y],j)=>text+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="'+colors[i]+'"><title>'+rows[j][0]+'°　'+rows[j][i+1]+' mm</title></circle>');
+      }
+    }else text+='<rect x="110" y="79" width="195" height="37" fill="#f2f6f3" rx="6"/><text x="207" y="103" text-anchor="middle" fill="#42625d" font-size="15">等接缝数据填完再绘图</text>';
+    $('plot').innerHTML=text;
+  }
+  function update(){
+    const allow=$('diameter').value==='240'&&$('wall').value==='2';
+    const option=$('shims').querySelector('option[value="small"]');
+    option.disabled=!allow;
+    if(!allow&&$('shims').value==='small')$('shims').value='0';
+    const d=read(),base=MODEL.options[[d.diameter,d.wall,d.shims].join('-')];
+    $('baseline').textContent=(d.shims==='small'?'方片座 · 刚性值':'旧长座 · 仅空架对照')+'　内磁座 '+base.inner.toFixed(2)+'　·　头部硬件 '+base.outer.toFixed(2)+'　·　轮径 '+MODEL.wheel_mm;
+    $('results').hidden=true;$('status').className='banner warn';
+    const failed=d.trial.flatMap((r,i)=>r.slice(0,2).some(v=>v&&v!=='ok')?[Shell.contacts[i]]:[]);
+    let seam=null;
+    try{seam=Shell.seamRows(d)}catch{/* Keep axes but erase any stale curve. */}
+    plot(seam);
+    let r;
+    try{r=Shell.review(d,MODEL)}
+    catch(e){$('status').textContent=(failed.length?'先停下检查 '+failed.join('、')+'。':'')+e.message;return}
+    const fmt=x=>x.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+    const labels=['内磁座最小余量','头部最小余量','驱动轮压入下界','驱动轮压入上界'];
+    $('metrics').innerHTML=[r.inner,r.exterior,r.min,r.max].map((n,i)=>'<div>'+labels[i]+'<b class="'+
+      (i<3&&n<=.05000001?'warning':'')+'">'+fmt(n)+'</b></div>').join('');
+    $('critical').textContent='先复量　外高 '+r.worst[0]+'°，内低 '+r.worst[1]+'°，内高 '+r.worst[2]+'°。';
+    $('rear').innerHTML=r.rear.map(s=>'<tr><td>'+s.shim+'</td><td>'+fmt(s.gap)+'</td><td>'+
+      fmt(s.low)+' – '+fmt(s.high)+'</td><td class="'+(s.trial?'':'warning')+'">'+(s.trial?'可试':'复核')+'</td></tr>').join('');
+    const messages=r.limits.concat(r.warnings);
+    if(!messages.length)$('status').className='banner';
+    const title=r.limits.length?'暂停试装，先排除干涉或超限':r.warnings.length?'还有项目待复核':'已录入本轮断电检查，仍需人工核实实物';
+    $('status').innerHTML='<b>'+title+'</b><br>双向过缝并有记录 '+r.evidence+' / 6'+
+      (messages.length?'<ul>'+messages.map(s=>'<li>'+s+'</li>').join('')+'</ul>':'');
+    $('results').hidden=false;
+  }
+  function touch(){dirty=true;$('message').textContent='有未保存的改动。';update()}
+  $('add').onclick=()=>{if(grid('seam').rows.length<120){seamRow(['','','','']);touch();grid('seam').lastElementChild.querySelector('input').focus()}};
+  function download(content,name,type){
+    const a=document.createElement('a');a.download=name;
+    a.href=URL.createObjectURL(new Blob([content],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    $('message').textContent='已请求下载，请确认文件。';
+  }
+  $('saveBelow').onclick=$('save').onclick=()=>{
+    download(JSON.stringify(read(),null,2),'球壳试装-'+new Date().toISOString().replace(/[-:.]/g,'').slice(0,15)+'.json','application/json');dirty=false;
+  };
+  for(const [id,head,fn] of [['seam',Shell.titles,Shell.seamRows],['fit',Shell.cols,Shell.fitRows]]){
+    $(id+'CSV').onclick=()=>{
+      try{const rows=fn(read());download('\ufeff'+[head,...rows].map(r=>r.join(',')).join('\r\n')+'\r\n','shell-'+id+'.csv','text/csv;charset=utf-8')}
+      catch(e){$('message').textContent=e.message;$(id+'CSV').title=e.message;alert(e.message)}
+    };
+  }
+  document.addEventListener('input',e=>{if(e.target.id!=='file')touch()});
+  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+  $('open').onclick=()=>$('file').click();
+  $('file').onchange=async()=>{
+    const f=$('file').files[0];if(!f)return;
+    try{
+      if(f.size>131072)throw Error('请选择本页下载的 JSON');
+      const d=JSON.parse(await f.text());
+      if(!Shell.validShape(d))throw Error('记录格式不匹配');
+      if(dirty&&!confirm('当前进度还未保存，读取会替换页面数据。继续吗？'))return;
+      render(d);dirty=false;$('message').textContent='已读取 '+f.name+'，结果已重新计算。';
+    }catch(e){$('message').textContent='未读取。'+e.message}
+    finally{$('file').value=''}
+  };
+  $('print').onclick=()=>window.print();
+  render({...Shell.blank(),shims:'small'});
+})();
+</script></body></html>

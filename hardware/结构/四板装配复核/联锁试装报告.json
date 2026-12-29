@@ -1,0 +1,2506 @@
+{
+  "node_major": 24,
+  "version": "3.5.5",
+  "envelope": {
+    "PCB1": {
+      "sha256": "46eba66c53199169dfd0dd649b08d7b19b958a91204368a6de1ad16cc5ef2e6b",
+      "parts": 65,
+      "heights": {
+        "1": [
+          "C2",
+          "C3",
+          "C6",
+          "C7",
+          "C8",
+          "C9",
+          "C10",
+          "C101",
+          "C102",
+          "C103",
+          "C104",
+          "C105",
+          "C106",
+          "C107",
+          "C109",
+          "C110",
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "R7",
+          "R101",
+          "R102",
+          "R103",
+          "R104",
+          "R105",
+          "R106",
+          "R107",
+          "R108",
+          "R109",
+          "R110",
+          "R111",
+          "R112",
+          "R113",
+          "R114",
+          "R115"
+        ],
+        "7": [
+          "J1",
+          "J101",
+          "J102",
+          "J103",
+          "J104",
+          "J105"
+        ],
+        "3.2": [
+          "C1",
+          "C4",
+          "C5",
+          "C11"
+        ],
+        "1.9": [
+          "C108",
+          "U1",
+          "U2",
+          "U3",
+          "U101",
+          "U102",
+          "U103",
+          "U104",
+          "U105",
+          "U106",
+          "U107"
+        ],
+        "2.8": [
+          "D201",
+          "D202",
+          "D203"
+        ],
+        "3.1": [
+          "F201"
+        ],
+        "3.6": [
+          "J106"
+        ],
+        "5.5": [
+          "L1"
+        ]
+      }
+    },
+    "PCB2": {
+      "sha256": "9cff0d4f6cc7c25874e92067fda22d76013ef9dc2c96f013c9b9053a559bb1b9",
+      "parts": 129,
+      "heights": {
+        "1": [
+          "C1",
+          "C2",
+          "C3",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C10",
+          "C11",
+          "C12",
+          "C13",
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C20",
+          "C21",
+          "C22",
+          "C23",
+          "C25",
+          "C26",
+          "C27",
+          "C28",
+          "C30",
+          "C31",
+          "C32",
+          "C33",
+          "C35",
+          "C36",
+          "C37",
+          "C38",
+          "C40",
+          "C41",
+          "C44",
+          "C45",
+          "C201",
+          "C202",
+          "C203",
+          "C204",
+          "C205",
+          "C206",
+          "C207",
+          "C208",
+          "C302",
+          "C305",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6",
+          "R7",
+          "R8",
+          "R9",
+          "R10",
+          "R11",
+          "R12",
+          "R13",
+          "R14",
+          "R15",
+          "R16",
+          "R17",
+          "R18",
+          "R19",
+          "R20",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "R25",
+          "R26",
+          "R27",
+          "R28",
+          "R29",
+          "R30",
+          "R31",
+          "R32",
+          "R33",
+          "R34",
+          "R35",
+          "R201",
+          "R202",
+          "R203",
+          "R204",
+          "R205",
+          "R206",
+          "R301",
+          "R302",
+          "R303"
+        ],
+        "3": [
+          "L301"
+        ],
+        "6": [
+          "J301"
+        ],
+        "7": [
+          "J1",
+          "J201",
+          "J202",
+          "J203"
+        ],
+        "1.9": [
+          "C4",
+          "C9",
+          "C14",
+          "C19",
+          "C24",
+          "C29",
+          "C34",
+          "C39",
+          "C42",
+          "C43",
+          "C209",
+          "C301",
+          "C303",
+          "C304",
+          "U1",
+          "U2",
+          "U3",
+          "U4",
+          "U5",
+          "U6",
+          "U7",
+          "U8",
+          "U9",
+          "U200",
+          "U301"
+        ],
+        "2.8": [
+          "Q301"
+        ]
+      }
+    },
+    "PCB3": {
+      "sha256": "7f9d4ea711b9f00ea1f4da05e28d0a1e62f3425a93c899d95a81e999d9a0ffce",
+      "parts": 53,
+      "heights": {
+        "1": [
+          "C404",
+          "C406",
+          "C407",
+          "C409",
+          "C410",
+          "C411",
+          "C412",
+          "C414",
+          "C415",
+          "C416",
+          "C417",
+          "C418",
+          "C419",
+          "C420",
+          "R401",
+          "R402",
+          "R403",
+          "R404",
+          "R405",
+          "R406",
+          "R407",
+          "R408",
+          "R409",
+          "R410",
+          "R411",
+          "R412",
+          "R413",
+          "R414",
+          "R415",
+          "R416",
+          "R417"
+        ],
+        "7": [
+          "J402",
+          "J403",
+          "J406"
+        ],
+        "9": [
+          "J404",
+          "J405"
+        ],
+        "7.7": [
+          "C401"
+        ],
+        "1.9": [
+          "C402",
+          "C403",
+          "C408",
+          "C413",
+          "U401",
+          "U403",
+          "U404",
+          "U405",
+          "U406",
+          "U407",
+          "U408",
+          "U409"
+        ],
+        "2.8": [
+          "D401",
+          "D402",
+          "Q401"
+        ],
+        "10.7": [
+          "J401"
+        ]
+      }
+    },
+    "PCB4": {
+      "sha256": "1f99a2ac18408d8c7cec87d92496539b8639d26a1fb187c1a0d59d7eb44968c0",
+      "parts": 25,
+      "heights": {
+        "1": [
+          "C501",
+          "C502",
+          "C503",
+          "C504",
+          "C505",
+          "C506",
+          "C507",
+          "C508",
+          "R501",
+          "R502",
+          "R503",
+          "R504",
+          "R505",
+          "R506",
+          "R507",
+          "R508",
+          "R509",
+          "R510",
+          "R511",
+          "R512"
+        ],
+        "6": [
+          "J503"
+        ],
+        "7": [
+          "J501",
+          "J502"
+        ],
+        "1.9": [
+          "U501",
+          "U502"
+        ]
+      }
+    }
+  },
+  "fit": {
+    "checks": [
+      [
+        "PCB3 右底脚 M3×10",
+        "主板托架 B",
+        0,
+        0.00001
+      ],
+      [
+        "PCB3 左底脚 M3×10",
+        "主板托架 B",
+        0,
+        0.00001
+      ],
+      [
+        "主板托架 B",
+        "PCB3 右底脚 M3×10",
+        0,
+        0.00001
+      ],
+      [
+        "主板托架 B",
+        "PCB3 左底脚 M3×10",
+        0,
+        0.00001
+      ],
+      [
+        "PCB1 J1",
+        "PCB1 J1 插线",
+        0,
+        0
+      ]
+    ],
+    "views": [
+      {
+        "board": "PCB1",
+        "cases": [
+          [
+            "PCB1 J1",
+            "Main PCB retainer -27/+1",
+            0.41003,
+            0
+          ],
+          [
+            "PCB1 D203",
+            "主板托架 B",
+            0.60501,
+            0
+          ],
+          [
+            "PCB1 C11",
+            "核心板 B 余量",
+            0.68399,
+            0
+          ],
+          [
+            "PCB1 J101",
+            "核心板 B 余量",
+            0.69025,
+            0
+          ],
+          [
+            "PCB1 J103",
+            "核心板 B 余量",
+            0.71014,
+            0
+          ]
+        ],
+        "pins": [
+          [
+            "PCB1 J104_1 锡",
+            "功率板竖架 B",
+            1.89305,
+            0
+          ],
+          [
+            "PCB1 J104_2 锡",
+            "功率板竖架 B",
+            1.89305,
+            0
+          ],
+          [
+            "PCB1 J104_3 锡",
+            "功率板竖架 B",
+            1.89305,
+            0
+          ],
+          [
+            "PCB1 J104_4 锡",
+            "主板托架 B",
+            1.90991,
+            0
+          ],
+          [
+            "PCB1 J104_4 锡",
+            "功率板竖架 B",
+            1.95132,
+            0
+          ]
+        ],
+        "exit": [
+          [
+            "PCB1 J103 拔出",
+            "PCB1 J105",
+            0.00987,
+            0
+          ],
+          [
+            "PCB1 J103 拔出",
+            "PCB1 J105 插线",
+            0.00987,
+            0
+          ],
+          [
+            "PCB1 J105 拔出",
+            "PCB1 J103",
+            0.00987,
+            0
+          ],
+          [
+            "PCB1 J105 拔出",
+            "PCB1 J103 插线",
+            0.00987,
+            0
+          ],
+          [
+            "PCB1 J101 拔出",
+            "PCB1 J102",
+            0.30989,
+            0
+          ]
+        ],
+        "exit_count": 7
+      },
+      {
+        "board": "PCB2",
+        "cases": [
+          [
+            "PCB2 C37",
+            "D8 side-view photodiode",
+            0.97404,
+            0
+          ],
+          [
+            "PCB2 C7",
+            "D2 side-view photodiode",
+            1.20264,
+            0
+          ],
+          [
+            "PCB2 C17",
+            "D4 side-view photodiode",
+            1.20264,
+            0
+          ],
+          [
+            "PCB2 C27",
+            "D6 side-view photodiode",
+            1.20264,
+            0
+          ],
+          [
+            "PCB2 C2",
+            "D1 side-view photodiode",
+            1.2035,
+            0
+          ]
+        ],
+        "pins": [
+          [
+            "PCB2 R206_1 锡",
+            "Head cell envelope",
+            3.44461,
+            0
+          ],
+          [
+            "PCB2 R206_2 锡",
+            "Head cell envelope",
+            3.44461,
+            0
+          ],
+          [
+            "PCB2 R206_1 锡",
+            "Head PCB standoff MH2",
+            3.7353,
+            0
+          ],
+          [
+            "PCB2 R206_2 锡",
+            "后绑带 · 单层",
+            3.76109,
+            0
+          ],
+          [
+            "PCB2 J202_1 锡",
+            "Head roller 3 upper nut seat",
+            3.99363,
+            0
+          ]
+        ],
+        "exit": [
+          [
+            "PCB2 J202 拔出",
+            "PCB2 J301 插线",
+            0.20014,
+            0
+          ],
+          [
+            "PCB2 J301 拔出",
+            "PCB2 J202",
+            0.20014,
+            0
+          ],
+          [
+            "PCB2 J301 拔出",
+            "PCB2 J202 插线",
+            0.20014,
+            0
+          ],
+          [
+            "PCB2 J202 拔出",
+            "PCB2 J301",
+            1.01983,
+            0
+          ],
+          [
+            "PCB2 J301 拔出",
+            "PCB2 Q301",
+            3.88332,
+            0
+          ]
+        ],
+        "exit_count": 3
+      },
+      {
+        "board": "PCB3",
+        "cases": [
+          [
+            "PCB3 J402",
+            "功率板竖架 B",
+            1.5862,
+            0
+          ],
+          [
+            "PCB3 R412",
+            "功率板竖架 B",
+            2.09045,
+            0
+          ],
+          [
+            "PCB3 R413",
+            "功率板竖架 B",
+            3.11568,
+            0
+          ],
+          [
+            "PCB3 U407",
+            "功率板竖架 B",
+            3.99747,
+            0
+          ],
+          [
+            "PCB3 R417",
+            "功率板竖架 B",
+            4.13108,
+            0
+          ]
+        ],
+        "pins": [
+          [
+            "PCB3 J402_1 锡",
+            "功率板竖架 B",
+            2.20763,
+            0
+          ],
+          [
+            "PCB3 J402_10 锡",
+            "功率板竖架 B",
+            2.32593,
+            0
+          ],
+          [
+            "PCB3 J402_9 锡",
+            "功率板竖架 B",
+            2.32594,
+            0
+          ],
+          [
+            "PCB3 J402_2 锡",
+            "功率板竖架 B",
+            2.32628,
+            0
+          ],
+          [
+            "PCB3 J402_3 锡",
+            "功率板竖架 B",
+            3.09926,
+            0
+          ]
+        ],
+        "exit": [
+          [
+            "PCB3 J402 拔出",
+            "PCB3 C401",
+            2.39485,
+            0
+          ],
+          [
+            "PCB3 J402 拔出",
+            "PCB3 右板面 M3×8",
+            3.70136,
+            0
+          ],
+          [
+            "PCB3 J402 拔出",
+            "PCB3 左板面 M3×8",
+            3.70136,
+            0
+          ],
+          [
+            "PCB3 J402 拔出",
+            "PCB3 J406 插线",
+            4.13002,
+            0
+          ],
+          [
+            "PCB3 J406 拔出",
+            "PCB3 J402",
+            4.13002,
+            0
+          ]
+        ],
+        "exit_count": 6
+      },
+      {
+        "board": "PCB4",
+        "cases": [
+          [
+            "PCB4 J501",
+            "Encoder adapter left retainer",
+            0.40005,
+            0
+          ],
+          [
+            "PCB4 C503",
+            "Encoder adapter left retainer",
+            0.7,
+            0
+          ],
+          [
+            "PCB4 C506",
+            "PCB4 右压条 B",
+            0.7,
+            0
+          ],
+          [
+            "PCB4 R508",
+            "PCB4 右压条 B",
+            0.89999,
+            0
+          ],
+          [
+            "PCB4 R508",
+            "PCB4 留槽托架",
+            1.12999,
+            0
+          ]
+        ],
+        "pins": [
+          [
+            "PCB4 J501_2 锡",
+            "PCB4 留槽托架",
+            0.95,
+            0
+          ],
+          [
+            "PCB4 J501_3 锡",
+            "PCB4 留槽托架",
+            0.95,
+            0
+          ],
+          [
+            "PCB4 J501_4 锡",
+            "PCB4 留槽托架",
+            0.95,
+            0
+          ],
+          [
+            "PCB4 J502_2 锡",
+            "PCB4 留槽托架",
+            0.95,
+            0
+          ],
+          [
+            "PCB4 J502_3 锡",
+            "PCB4 留槽托架",
+            0.95,
+            0
+          ]
+        ],
+        "exit": [
+          [
+            "PCB4 J502 拔出",
+            "PCB4 J503 feedback to core allowance",
+            3.65098,
+            0
+          ],
+          [
+            "PCB4 J501 拔出",
+            "Encoder M2 fastener 3",
+            4.22022,
+            0
+          ],
+          [
+            "PCB4 J501 拔出",
+            "PCB4 J503 插线",
+            4.49996,
+            0
+          ],
+          [
+            "PCB4 J503 拔出",
+            "PCB4 J501",
+            4.49996,
+            0
+          ],
+          [
+            "PCB4 J503 拔出",
+            "PCB4 J501 插线",
+            4.49996,
+            0
+          ]
+        ],
+        "exit_count": 3
+      }
+    ],
+    "excluded_head_tails": [
+      [
+        "PCB2 J1_1 锡",
+        "Head cell envelope",
+        0,
+        4.30349
+      ],
+      [
+        "PCB2 J1_2 锡",
+        "Head cell envelope",
+        0,
+        3.43762
+      ],
+      [
+        "PCB2 J1_8 锡",
+        "Head cell envelope",
+        0,
+        3.4373
+      ],
+      [
+        "PCB2 J1_3 锡",
+        "Head cell envelope",
+        0,
+        3.43668
+      ],
+      [
+        "PCB2 J1_4 锡",
+        "Head cell envelope",
+        0,
+        3.43668
+      ],
+      [
+        "PCB2 J1_5 锡",
+        "Head cell envelope",
+        0,
+        3.43668
+      ],
+      [
+        "PCB2 J1_6 锡",
+        "Head cell envelope",
+        0,
+        3.43668
+      ],
+      [
+        "PCB2 J1_7 锡",
+        "Head cell envelope",
+        0,
+        3.43668
+      ],
+      [
+        "PCB2 J201_2 锡",
+        "Head cell envelope",
+        0,
+        2.84232
+      ],
+      [
+        "PCB2 J201_1 锡",
+        "Head cell envelope",
+        0,
+        2.8423
+      ],
+      [
+        "PCB2 J201_1 锡",
+        "前绑带 · 单层",
+        0,
+        1.6633
+      ],
+      [
+        "PCB2 J1_9 锡",
+        "Head cell envelope",
+        0,
+        1.20844
+      ],
+      [
+        "PCB2 J201_2 锡",
+        "前绑带 · 单层",
+        0.32998,
+        0
+      ]
+    ],
+    "coreClashes": [
+      [
+        "旧位",
+        "PCB1 C11",
+        0,
+        0.19228
+      ],
+      [
+        "旧位",
+        "PCB1 D202",
+        0,
+        0.05587
+      ]
+    ],
+    "coreClear": [
+      [
+        "核心板 B 余量",
+        "PCB1 C11",
+        0.68399,
+        0
+      ],
+      [
+        "核心板 B 余量",
+        "PCB1 J101",
+        0.69025,
+        0
+      ],
+      [
+        "核心板 B 余量",
+        "PCB1 J101 插线",
+        0.69025,
+        0
+      ],
+      [
+        "核心板 B 余量",
+        "PCB1 J103",
+        0.71014,
+        0
+      ],
+      [
+        "核心板 B 余量",
+        "PCB1 J103 插线",
+        0.71014,
+        0
+      ]
+    ],
+    "frame": {
+      "old": [
+        [
+          "原位 M3",
+          "PCB1",
+          0,
+          0.28278
+        ],
+        [
+          "原位 M3",
+          "PCB1",
+          0,
+          0.28278
+        ]
+      ],
+      "now": [
+        [
+          "PCB3 右底脚 M3×10",
+          "PCB1",
+          0.5001,
+          0
+        ],
+        [
+          "PCB3 左底脚 M3×10",
+          "PCB1",
+          0.5001,
+          0
+        ]
+      ]
+    },
+    "r508": {
+      "old": [
+        [
+          "右压条",
+          "PCB4 R508",
+          0.14999,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 C506",
+          0.7,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 J502",
+          1.44999,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 C505",
+          1.4999,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 R510",
+          1.4999,
+          0
+        ]
+      ],
+      "now": [
+        [
+          "右压条",
+          "PCB4 C506",
+          0.7,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 R508",
+          0.89999,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 J502",
+          1.44999,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 C505",
+          1.4999,
+          0
+        ],
+        [
+          "右压条",
+          "PCB4 R510",
+          1.4999,
+          0
+        ]
+      ]
+    },
+    "pack": [
+      [
+        "65 × 32 × 25",
+        "功率板竖架 B",
+        1.9105,
+        0
+      ],
+      [
+        "65 × 32 × 25",
+        "PCB3 右底脚垫",
+        2.38799,
+        0
+      ],
+      [
+        "65 × 32 × 25",
+        "PCB3 左底脚垫",
+        2.38799,
+        0
+      ]
+    ]
+  },
+  "cables": {
+    "nominal": [
+      [
+        "PCB3 J402 control to core allowance",
+        "PCB4 留槽托架",
+        0.30173,
+        0
+      ],
+      [
+        "PCB4 J503 feedback to core allowance",
+        "Encoder adapter PCB",
+        1.19561,
+        0
+      ],
+      [
+        "PCB3 J402 control to core allowance",
+        "Encoder adapter PCB",
+        1.25217,
+        0
+      ],
+      [
+        "PCB3 J402 control to core allowance",
+        "PCB3 J401_2 锡",
+        1.30057,
+        0
+      ],
+      [
+        "PCB3 J405 to right motor",
+        "Right NFP encoder motor envelope",
+        1.36478,
+        0
+      ]
+    ],
+    "plus1": [
+      [
+        "PCB4 J503 feedback to core allowance",
+        "Encoder adapter PCB",
+        0.20699,
+        0
+      ],
+      [
+        "PCB3 J402 control to core allowance",
+        "Encoder adapter PCB",
+        0.25321,
+        0
+      ],
+      [
+        "PCB3 J402 control to core allowance",
+        "PCB3 J401_2 锡",
+        0.31293,
+        0
+      ],
+      [
+        "PCB3 J405 to right motor",
+        "Right NFP encoder motor envelope",
+        0.36517,
+        0
+      ],
+      [
+        "PCB4 J503 feedback to core allowance",
+        "PCB4 留槽托架",
+        0.39793,
+        0
+      ]
+    ],
+    "guide": [
+      [
+        "PCB3 J402 control to core allowance",
+        "4.8 mm 槽",
+        0.30173,
+        0
+      ]
+    ],
+    "pair": [
+      [
+        "Logic fuse to PCB1 J1 positive",
+        "Battery junction to PCB1 J1 return",
+        0.60639,
+        0
+      ],
+      [
+        "Battery XT30 to branch junction",
+        "Battery junction to motor fuse",
+        2.23814,
+        0
+      ],
+      [
+        "Motor fuse to PCB3 J401 positive",
+        "Battery junction to PCB3 J401 return",
+        2.40176,
+        0
+      ],
+      [
+        "Battery junction to logic fuse",
+        "Battery junction to PCB3 J401 return",
+        2.41166,
+        0
+      ],
+      [
+        "PCB3 J402 control to core allowance",
+        "PCB4 J503 feedback to core allowance",
+        2.82405,
+        0
+      ]
+    ],
+    "pair_plus1": [
+      [
+        "Motor fuse to PCB3 J401 positive",
+        "Battery junction to PCB3 J401 return",
+        0.40312,
+        0
+      ],
+      [
+        "Battery XT30 to branch junction",
+        "Battery junction to motor fuse",
+        0.4938,
+        0
+      ],
+      [
+        "Battery junction to logic fuse",
+        "Battery junction to PCB3 J401 return",
+        0.68284,
+        0
+      ],
+      [
+        "PCB3 J402 control to core allowance",
+        "PCB4 J503 feedback to core allowance",
+        0.83449,
+        0
+      ],
+      [
+        "Battery junction to PCB3 J401 return",
+        "Battery junction to PCB1 J1 return",
+        1.38322,
+        0
+      ]
+    ],
+    "outside_pair_block": [
+      [
+        "J1-1",
+        "Battery junction to PCB1 J1 return",
+        1.48035,
+        0
+      ]
+    ],
+    "shell_mm": 5.2767
+  },
+  "access": {
+    "service4": [
+      [
+        [
+          "Encoder adapter PCB",
+          "PCB4 留槽托架",
+          0,
+          0
+        ],
+        [
+          "PCB4 marking tab",
+          "PCB4 留槽托架",
+          0.47732,
+          0
+        ],
+        [
+          "PCB4 J501_2 锡",
+          "PCB4 留槽托架",
+          0.95,
+          0
+        ],
+        [
+          "PCB4 J501_3 锡",
+          "PCB4 留槽托架",
+          0.95,
+          0
+        ],
+        [
+          "PCB4 J501_4 锡",
+          "PCB4 留槽托架",
+          0.95,
+          0
+        ]
+      ],
+      [
+        [
+          "PCB4 J503",
+          "Battery junction to PCB3 J401 return",
+          2.40622,
+          0
+        ],
+        [
+          "PCB4 J503",
+          "Motor fuse to PCB3 J401 positive",
+          2.5177,
+          0
+        ],
+        [
+          "PCB4 J502",
+          "Motor fuse to PCB3 J401 positive",
+          3.61329,
+          0
+        ],
+        [
+          "PCB4 J501",
+          "Battery junction to PCB3 J401 return",
+          4.5173,
+          0
+        ],
+        [
+          "Encoder adapter PCB",
+          "Power board PCB3",
+          4.7,
+          0
+        ]
+      ],
+      [
+        [
+          "PCB4 J502",
+          "Motor fuse to PCB3 J401 positive",
+          1.40079,
+          0
+        ],
+        [
+          "PCB4 J502",
+          "Battery junction to PCB3 J401 return",
+          1.40623,
+          0
+        ],
+        [
+          "PCB4 J503",
+          "Battery junction to PCB3 J401 return",
+          2.40622,
+          0
+        ],
+        [
+          "PCB4 J503",
+          "Motor fuse to PCB3 J401 positive",
+          2.51772,
+          0
+        ],
+        [
+          "PCB4 J501",
+          "Battery junction to PCB3 J401 return",
+          4.51731,
+          0
+        ]
+      ],
+      [
+        [
+          "Encoder adapter PCB",
+          "Power board PCB3",
+          4.7,
+          0
+        ],
+        [
+          "Encoder adapter PCB",
+          "PCB3 J405",
+          5.95934,
+          0
+        ],
+        [
+          "Encoder adapter PCB",
+          "PCB3 J405_2 锡",
+          7.84817,
+          0
+        ],
+        [
+          "PCB4 R511",
+          "Power board PCB3",
+          8.30209,
+          0
+        ],
+        [
+          "PCB4 R512",
+          "Power board PCB3",
+          8.6997,
+          0
+        ]
+      ]
+    ],
+    "service1": [
+      [
+        [
+          "核心板 B 余量",
+          "PCB1 C11",
+          0.68399,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB1 J101",
+          0.69025,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB1 J103",
+          0.71014,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB1 D202",
+          0.77163,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB1 J105",
+          0.80005,
+          0
+        ]
+      ],
+      [
+        [
+          "核心板 B 余量",
+          "PCB4 留槽托架",
+          1.25,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Battery junction to PCB1 J1 return",
+          3.29014,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Logic fuse to PCB1 J1 positive",
+          3.29195,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Lower battery tray",
+          3.5,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB1 J101",
+          4.1084,
+          0
+        ]
+      ],
+      [
+        [
+          "核心板 B 余量",
+          "PCB4 留槽托架",
+          2.05,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Battery junction to PCB3 J401 return",
+          2.20732,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Logic fuse to PCB1 J1 positive",
+          2.8782,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Battery junction to PCB1 J1 return",
+          3.29014,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Lower battery tray",
+          3.5,
+          0
+        ]
+      ],
+      [
+        [
+          "核心板 B 余量",
+          "Battery junction to PCB3 J401 return",
+          2.20732,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "Logic fuse to PCB1 J1 positive",
+          2.8782,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB4 留槽托架",
+          4.2531,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB3 J401_1 锡",
+          5.7069,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB3 J401_2 锡",
+          5.7069,
+          0
+        ]
+      ],
+      [
+        [
+          "核心板 B 余量",
+          "PCB4 留槽托架",
+          4.2531,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB3 J401_1 锡",
+          5.7069,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB3 J401_2 锡",
+          5.7069,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB3 J405_1 锡",
+          5.7069,
+          0
+        ],
+        [
+          "核心板 B 余量",
+          "PCB3 J405_2 锡",
+          5.7069,
+          0
+        ]
+      ],
+      [
+        [
+          "核心板 B 余量",
+          "Power board PCB3",
+          8.77396,
+          0
+        ]
+      ]
+    ],
+    "insertion1": [
+      [
+        "Main PCB1 actual outline",
+        "主板托架 B",
+        0,
+        0
+      ],
+      [
+        "Main PCB1 actual outline",
+        "PCB3 右底脚 M3×10",
+        0.5001,
+        0
+      ],
+      [
+        "Main PCB1 actual outline",
+        "PCB3 左底脚 M3×10",
+        0.5001,
+        0
+      ],
+      [
+        "PCB1 D203",
+        "主板托架 B",
+        0.60501,
+        0
+      ],
+      [
+        "PCB1 R112",
+        "主板托架 B",
+        1.09011,
+        0
+      ]
+    ],
+    "insertion3": [
+      [
+        "Power board PCB3",
+        "功率板竖架 B",
+        0,
+        0
+      ],
+      [
+        "PCB3 J402",
+        "功率板竖架 B",
+        1.5862,
+        0
+      ],
+      [
+        "PCB3 R412",
+        "功率板竖架 B",
+        2.09045,
+        0
+      ],
+      [
+        "PCB3 J402_1 锡",
+        "功率板竖架 B",
+        2.20763,
+        0
+      ],
+      [
+        "PCB3 J402_10 锡",
+        "功率板竖架 B",
+        2.32593,
+        0
+      ]
+    ],
+    "driver": [
+      {
+        "place": [
+          [
+            "PCB3 右背面母 插入",
+            "功率板竖架 B",
+            0,
+            0
+          ],
+          [
+            "PCB3 右背面母 插入",
+            "Power board PCB3",
+            1.6,
+            0
+          ],
+          [
+            "PCB3 右背面母 插入",
+            "PCB3 J402_1 锡",
+            2.28261,
+            0
+          ],
+          [
+            "PCB3 右背面母 插入",
+            "PCB3 右底脚 M3×10",
+            2.42457,
+            0
+          ],
+          [
+            "PCB3 右背面母 插入",
+            "PCB3 J402_2 锡",
+            2.50265,
+            0
+          ]
+        ],
+        "bare": [
+          [
+            "底脚上内六角",
+            "PCB3 右底脚 M3×10",
+            0,
+            0
+          ],
+          [
+            "底脚下套筒",
+            "PCB3 右底脚垫",
+            0.05,
+            0
+          ],
+          [
+            "底脚下套筒",
+            "PCB3 右底脚母",
+            0.07108,
+            0
+          ],
+          [
+            "底脚下套筒",
+            "功率板竖架 B",
+            0.55,
+            0
+          ],
+          [
+            "底脚上内六角",
+            "功率板竖架 B",
+            1.6819,
+            0
+          ]
+        ],
+        "front": [
+          [
+            "板前内六角",
+            "PCB3 J402",
+            1.10015,
+            0
+          ]
+        ]
+      },
+      {
+        "place": [
+          [
+            "PCB3 左背面母 插入",
+            "功率板竖架 B",
+            0,
+            0
+          ],
+          [
+            "PCB3 左背面母 插入",
+            "Power board PCB3",
+            1.6,
+            0
+          ],
+          [
+            "PCB3 左背面母 插入",
+            "PCB3 左底脚 M3×10",
+            2.42457,
+            0
+          ],
+          [
+            "PCB3 左背面母 插入",
+            "PCB3 J402_10 锡",
+            2.50261,
+            0
+          ],
+          [
+            "PCB3 左背面母 插入",
+            "PCB3 J402_9 锡",
+            2.50262,
+            0
+          ]
+        ],
+        "bare": [
+          [
+            "底脚上内六角",
+            "PCB3 左底脚 M3×10",
+            0,
+            0
+          ],
+          [
+            "底脚下套筒",
+            "PCB3 左底脚垫",
+            0.05,
+            0
+          ],
+          [
+            "底脚下套筒",
+            "PCB3 左底脚母",
+            0.07108,
+            0
+          ],
+          [
+            "底脚下套筒",
+            "功率板竖架 B",
+            0.55,
+            0
+          ],
+          [
+            "底脚上内六角",
+            "功率板竖架 B",
+            1.6819,
+            0
+          ]
+        ],
+        "front": [
+          [
+            "板前内六角",
+            "PCB3 J402",
+            1.10015,
+            0
+          ],
+          [
+            "板前内六角",
+            "PCB3 J405 to right motor",
+            2.30087,
+            0
+          ]
+        ]
+      }
+    ],
+    "blocked": [
+      [
+        "底脚下套筒",
+        "Right drive yoke",
+        0,
+        311.38771
+      ],
+      [
+        "底脚下套筒",
+        "Lower battery tray",
+        0,
+        87.51928
+      ],
+      [
+        "PCB3 右背面母 插入",
+        "PCB1 J104",
+        0,
+        39.98889
+      ],
+      [
+        "底脚下套筒",
+        "右底2沉头 M3×6",
+        0,
+        21.62682
+      ],
+      [
+        "底脚上内六角",
+        "PCB3 J402 control to core allowance",
+        0,
+        20.38666
+      ],
+      [
+        "底脚上内六角",
+        "PCB1 J104 to PCB3 J403",
+        0,
+        8.15933
+      ],
+      [
+        "底脚下套筒",
+        "右底2嵌件",
+        0,
+        7.4752
+      ],
+      [
+        "底脚下套筒",
+        "Left drive yoke",
+        0,
+        311.38771
+      ],
+      [
+        "底脚下套筒",
+        "Lower battery tray",
+        0,
+        87.51928
+      ],
+      [
+        "底脚上内六角",
+        "PCB4 J503 feedback to core allowance",
+        0,
+        64.37859
+      ],
+      [
+        "底脚下套筒",
+        "左底2沉头 M3×6",
+        0,
+        21.62682
+      ],
+      [
+        "底脚下套筒",
+        "左底2嵌件",
+        0,
+        7.4752
+      ]
+    ]
+  },
+  "probes": {
+    "TP201": {
+      "net": "VBAT_PROT",
+      "at": [
+        -44.399992,
+        6.249924,
+        -29.6969
+      ],
+      "options": [
+        {
+          "axis": "垂直",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP201",
+            "PCB1 D203",
+            1.84692,
+            0
+          ]
+        },
+        {
+          "axis": "后倾",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP201",
+            "PCB1 D203",
+            1.84692,
+            0
+          ]
+        },
+        {
+          "axis": "前倾",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP201",
+            "PCB1 D201",
+            0.94118,
+            0
+          ]
+        },
+        {
+          "axis": "右倾",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP201",
+            "PCB1 D203",
+            0.46713,
+            0
+          ]
+        },
+        {
+          "axis": "左倾",
+          "on_frame": false,
+          "board_only": true,
+          "nearest": [
+            "TP201",
+            "Battery junction to PCB1 J1 return",
+            0,
+            41.79518
+          ]
+        },
+        {
+          "axis": "长嘴垂直",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP201",
+            "PCB1 D203",
+            1.84692,
+            0
+          ]
+        }
+      ]
+    },
+    "TP202": {
+      "net": "P5V",
+      "at": [
+        -44.92501,
+        -10.74928,
+        -29.6969
+      ],
+      "options": [
+        {
+          "axis": "垂直",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP202",
+            "PCB1 L1",
+            0,
+            0.46005
+          ]
+        },
+        {
+          "axis": "后倾",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP202",
+            "PCB1 L1",
+            0.8141,
+            0
+          ]
+        },
+        {
+          "axis": "前倾",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP202",
+            "PCB1 L1",
+            0,
+            8.05338
+          ]
+        },
+        {
+          "axis": "右倾",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP202",
+            "PCB1 L1",
+            0,
+            0.17063
+          ]
+        },
+        {
+          "axis": "左倾",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP202",
+            "PCB1 L1",
+            0,
+            0.9832
+          ]
+        },
+        {
+          "axis": "长嘴垂直",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP202",
+            "PCB1 L1",
+            0.68502,
+            0
+          ]
+        }
+      ]
+    },
+    "TP203": {
+      "net": "P3V3_IMU",
+      "at": [
+        -31.450056,
+        8.299958,
+        -29.6969
+      ],
+      "options": [
+        {
+          "axis": "垂直",
+          "on_frame": false,
+          "board_only": true,
+          "nearest": [
+            "TP203",
+            "核心板 B 余量",
+            0,
+            60.72162
+          ]
+        },
+        {
+          "axis": "后倾",
+          "on_frame": false,
+          "board_only": true,
+          "nearest": [
+            "TP203",
+            "核心板 B 余量",
+            0,
+            4.58283
+          ]
+        },
+        {
+          "axis": "前倾",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP203",
+            "核心板 B 余量",
+            0,
+            70.54538
+          ]
+        },
+        {
+          "axis": "右倾",
+          "on_frame": false,
+          "board_only": true,
+          "nearest": [
+            "TP203",
+            "核心板 B 余量",
+            0,
+            70.54538
+          ]
+        },
+        {
+          "axis": "左倾",
+          "on_frame": false,
+          "board_only": true,
+          "nearest": [
+            "TP203",
+            "左直套管",
+            0,
+            9.32863
+          ]
+        },
+        {
+          "axis": "长嘴垂直",
+          "on_frame": false,
+          "board_only": true,
+          "nearest": [
+            "TP203",
+            "核心板 B 余量",
+            0,
+            33.27682
+          ]
+        }
+      ]
+    },
+    "TP204": {
+      "net": "GND",
+      "at": [
+        -44.92501,
+        -7.59968,
+        -29.6969
+      ],
+      "options": [
+        {
+          "axis": "垂直",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP204",
+            "PCB1 L1",
+            0,
+            0.46005
+          ]
+        },
+        {
+          "axis": "后倾",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP204",
+            "PCB1 L1",
+            0.8141,
+            0
+          ]
+        },
+        {
+          "axis": "前倾",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP204",
+            "PCB1 L1",
+            0,
+            8.05338
+          ]
+        },
+        {
+          "axis": "右倾",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP204",
+            "PCB1 L1",
+            0,
+            0.9832
+          ]
+        },
+        {
+          "axis": "左倾",
+          "on_frame": false,
+          "board_only": false,
+          "nearest": [
+            "TP204",
+            "PCB1 L1",
+            0,
+            0.53135
+          ]
+        },
+        {
+          "axis": "长嘴垂直",
+          "on_frame": true,
+          "board_only": true,
+          "nearest": [
+            "TP204",
+            "PCB1 L1",
+            0.68502,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "models": [
+    {
+      "file": "主板托架-B.stl",
+      "id": 6,
+      "sha256": "ce2bf2501fe2793cf544a7fac54528da4142982235caa864d5c56eebc546e55d",
+      "count": 1088,
+      "volume_mm3": 4114.89817,
+      "at": [
+        -49.5,
+        -25.7,
+        -34.5
+      ],
+      "size": [
+        71.5,
+        51.4,
+        6.8031
+      ]
+    },
+    {
+      "file": "功率板竖架-B.stl",
+      "id": 161,
+      "sha256": "8d72b6acf8036a8c6e5085b93a1b9ddbf140dec0a2ce4c7459db426e6ab6ef63",
+      "count": 1606,
+      "volume_mm3": 1315.60798,
+      "at": [
+        14.9,
+        -14.4,
+        -38
+      ],
+      "size": [
+        11.3069,
+        28.8,
+        17.75
+      ]
+    },
+    {
+      "file": "PCB4-右压条-B.stl",
+      "id": 165,
+      "sha256": "8a70ada04f239b54cb9f6a22f87177253f43c506f9faccf39fc5af506e5c9309",
+      "count": 606,
+      "volume_mm3": 269.39187,
+      "at": [
+        -16.6,
+        -20.85,
+        0.5
+      ],
+      "size": [
+        27.6,
+        7.05,
+        1.8
+      ]
+    }
+  ],
+  "details": {
+    "count": 19,
+    "modelled": 34,
+    "pitch": 1.075,
+    "bundle_od": 4.04056,
+    "slot": 4.8,
+    "guide": [
+      [
+        "PCB3 J402-9 · RIGHT_A",
+        "PCB4 留槽托架",
+        0.77717,
+        0
+      ],
+      [
+        "PCB3 J402-3 · DIR_L",
+        "PCB4 留槽托架",
+        0.77789,
+        0
+      ],
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "PCB4 留槽托架",
+        0.778,
+        0
+      ],
+      [
+        "PCB3 J402-6 · DRV_PWR_GOOD",
+        "PCB4 留槽托架",
+        0.82732,
+        0
+      ],
+      [
+        "PCB3 J402-4 · PWM_R",
+        "PCB4 留槽托架",
+        0.82748,
+        0
+      ]
+    ],
+    "nominal": [
+      [
+        "PCB3 J402-9 · RIGHT_A",
+        "PCB4 留槽托架",
+        0.77717,
+        0
+      ],
+      [
+        "PCB3 J402-3 · DIR_L",
+        "PCB4 留槽托架",
+        0.77789,
+        0
+      ],
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "PCB4 留槽托架",
+        0.778,
+        0
+      ],
+      [
+        "PCB3 J402-6 · DRV_PWR_GOOD",
+        "PCB4 留槽托架",
+        0.82732,
+        0
+      ],
+      [
+        "PCB3 J402-4 · PWM_R",
+        "PCB4 留槽托架",
+        0.82748,
+        0
+      ]
+    ],
+    "plus1": [
+      [
+        "PCB1 J101-1 · GND",
+        "PCB1 J102 拔出",
+        0.18393,
+        0
+      ],
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "PCB4 J503 feedback to core allowance",
+        0.35411,
+        0
+      ],
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "PCB4 托架 · 除线槽局部",
+        0.67785,
+        0
+      ],
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "Encoder adapter PCB",
+        0.73196,
+        0
+      ],
+      [
+        "PCB3 J402-3 · DIR_L",
+        "PCB3 J401_2 锡",
+        0.73807,
+        0
+      ]
+    ],
+    "inside": [
+      [
+        "PCB3 J402-1 · PGND",
+        "PCB3 J402-2 · PWM_L",
+        0.07463,
+        0
+      ],
+      [
+        "PCB3 J402-8 · LEFT_A",
+        "PCB3 J402-9 · RIGHT_A",
+        0.07481,
+        0
+      ],
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "PCB3 J402-8 · LEFT_A",
+        0.07482,
+        0
+      ],
+      [
+        "PCB3 J402-2 · PWM_L",
+        "PCB3 J402-3 · DIR_L",
+        0.07485,
+        0
+      ],
+      [
+        "PCB3 J402-3 · DIR_L",
+        "PCB3 J402-6 · DRV_PWR_GOOD",
+        0.0796,
+        0
+      ]
+    ],
+    "different_plus1": [
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "PCB1 J101-7 · SAFE_LOOP_OK",
+        0.70227,
+        0
+      ],
+      [
+        "PCB3 J402-7 · EN_ECHO",
+        "PCB1 J101-6 · FAULT_N",
+        1.54216,
+        0
+      ]
+    ],
+    "shell_mm": 54.45025,
+    "keep_board": [
+      [
+        "Encoder adapter PCB",
+        "PCB3 J402-7 · EN_ECHO",
+        0,
+        7.80691
+      ],
+      [
+        "Encoder adapter PCB",
+        "PCB3 J402-8 · LEFT_A",
+        0,
+        7.55809
+      ],
+      [
+        "Encoder adapter PCB",
+        "PCB3 J402-9 · RIGHT_A",
+        0,
+        7.28323
+      ],
+      [
+        "Encoder adapter PCB",
+        "PCB3 J402-6 · DRV_PWR_GOOD",
+        0,
+        6.28601
+      ],
+      [
+        "Encoder adapter PCB",
+        "PCB3 J402-5 · DIR_R",
+        0,
+        5.91929
+      ]
+    ],
+    "keep_core": [
+      [
+        "核心板 B 余量",
+        "PCB3 J402-7 · EN_ECHO",
+        0,
+        15.17994
+      ],
+      [
+        "核心板 B 余量",
+        "PCB1 J101-7 · SAFE_LOOP_OK",
+        0,
+        6.66035
+      ],
+      [
+        "核心板 B 余量",
+        "PCB1 J101-6 · FAULT_N",
+        0,
+        6.35271
+      ],
+      [
+        "核心板 B 余量",
+        "PCB3 J402-1 · PGND",
+        0,
+        6.17951
+      ],
+      [
+        "核心板 B 余量",
+        "PCB3 J402-4 · PWM_R",
+        0,
+        6.1795
+      ]
+    ],
+    "leads": [
+      {
+        "name": "PCB3 J402-1",
+        "signal": "PGND",
+        "far": "FRDM J52-14",
+        "length": 151.17,
+        "diameter": 1,
+        "radius": 5.876
+      },
+      {
+        "name": "PCB3 J402-2",
+        "signal": "PWM_L",
+        "far": "FRDM J1-10",
+        "length": 152.02,
+        "diameter": 1,
+        "radius": 5.926
+      },
+      {
+        "name": "PCB3 J402-3",
+        "signal": "DIR_L",
+        "far": "FRDM J3-6",
+        "length": 152.96,
+        "diameter": 1,
+        "radius": 5.876
+      },
+      {
+        "name": "PCB3 J402-4",
+        "signal": "PWM_R",
+        "far": "FRDM J1-12",
+        "length": 160.65,
+        "diameter": 1,
+        "radius": 5.926
+      },
+      {
+        "name": "PCB3 J402-5",
+        "signal": "DIR_R",
+        "far": "FRDM J3-3",
+        "length": 161.69,
+        "diameter": 1,
+        "radius": 7
+      },
+      {
+        "name": "PCB3 J402-6",
+        "signal": "DRV_PWR_GOOD",
+        "far": "FRDM J3-4",
+        "length": 162.77,
+        "diameter": 1,
+        "radius": 5.926
+      },
+      {
+        "name": "PCB3 J402-7",
+        "signal": "EN_ECHO",
+        "far": "PCB1 J101-10",
+        "length": 201.34,
+        "diameter": 1,
+        "radius": 5.1
+      },
+      {
+        "name": "PCB3 J402-8",
+        "signal": "LEFT_A",
+        "far": "FRDM J3-1",
+        "length": 171.97,
+        "diameter": 1,
+        "radius": 6.945
+      },
+      {
+        "name": "PCB3 J402-9",
+        "signal": "RIGHT_A",
+        "far": "FRDM J3-2",
+        "length": 173.12,
+        "diameter": 1,
+        "radius": 5.972
+      },
+      {
+        "name": "PCB1 J101-1",
+        "signal": "GND",
+        "far": "FRDM J1-7",
+        "length": 16.63,
+        "diameter": 1,
+        "radius": 4
+      },
+      {
+        "name": "PCB1 J101-2",
+        "signal": "RUN_REQ",
+        "far": "FRDM J2-1",
+        "length": 17,
+        "diameter": 1,
+        "radius": 4
+      },
+      {
+        "name": "PCB1 J101-3",
+        "signal": "CTRL_HEARTBEAT",
+        "far": "FRDM J51-4",
+        "length": 17.45,
+        "diameter": 1,
+        "radius": 4
+      },
+      {
+        "name": "PCB1 J101-4",
+        "signal": "ARMED_Q",
+        "far": "FRDM J51-6",
+        "length": 17.96,
+        "diameter": 1,
+        "radius": 4
+      },
+      {
+        "name": "PCB1 J101-5",
+        "signal": "START_PERMIT",
+        "far": "FRDM J51-2",
+        "length": 18.53,
+        "diameter": 1,
+        "radius": 4
+      },
+      {
+        "name": "PCB1 J101-6",
+        "signal": "FAULT_N",
+        "far": "FRDM J51-9",
+        "length": 19.14,
+        "diameter": 1,
+        "radius": 4
+      },
+      {
+        "name": "PCB1 J101-7",
+        "signal": "SAFE_LOOP_OK",
+        "far": "FRDM J51-11",
+        "length": 19.8,
+        "diameter": 1,
+        "radius": 4
+      },
+      {
+        "name": "PCB1 J106-1",
+        "signal": "GND",
+        "far": "FRDM J51-1",
+        "length": 22.14,
+        "diameter": 0.65,
+        "radius": 3
+      },
+      {
+        "name": "PCB1 J106-2",
+        "signal": "IMU_SCL",
+        "far": "FRDM J51-12",
+        "length": 22.43,
+        "diameter": 0.65,
+        "radius": 3
+      },
+      {
+        "name": "PCB1 J106-3",
+        "signal": "IMU_SDA",
+        "far": "FRDM J51-10",
+        "length": 22.72,
+        "diameter": 0.65,
+        "radius": 3
+      }
+    ]
+  },
+  "viewer": {
+    "file": "联锁网格.json",
+    "sha256": "d595afb4b376d184d73aa818aa710c3f2e0fdd8576abdce967475b5e715b170a",
+    "total": 584,
+    "overlay": 346
+  }
+}

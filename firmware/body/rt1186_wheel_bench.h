@@ -13,6 +13,12 @@ typedef enum {
 #endif
 } WheelBenchCommand;
 
+#if defined(RT1186_INTERLOCK_C)
+/* Live inputs at the edge, in addition to the periodic guard and hardware interlock. */
+bool rt1186_bench_interlock_ready(void);
+bool rt1186_bench_output_ready(void);
+#endif
+
 bool rt1186_wheel_bench_init(void);
 bool rt1186_wheel_bench_power_good(void);
 void rt1186_wheel_bench_arm_power_trip(void);

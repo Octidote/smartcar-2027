@@ -1,0 +1,3882 @@
+{
+  "purpose": "240 × 2 mm 断电几何试装。螺纹按间隙圆柱，磁力、载荷、变形、温升、滚动与实物公差未验证。",
+  "inputSHA256": "aff3aac514d3ea709b26b969093b851581f1243cd94e6e803ecd03477cdfb11b",
+  "viewerSHA256": "f7abbef414f53ec24ce5e23f4f6180f59d2c6265ea10d7335bf6c98a78aa3975",
+  "manifold": "3.5.5",
+  "stl": {
+    "走带试片.stl": {
+      "sha256": "8d3f3ae11a806a03d2e761383b7e8976edab7593958ff3e1c191992ba2700822",
+      "faces": 72,
+      "dimensions_mm": [
+        12,
+        32,
+        2.8
+      ],
+      "volume_mm3": 749.84,
+      "rotationX": 0,
+      "rotatedOrigin_mm": [
+        -6,
+        -16,
+        0
+      ]
+    },
+    "头部穿带底板.stl": {
+      "sha256": "f4c23c3e6bf1b9c547f06405288a654d58c641015f28fd77a80e1bed9587bc12",
+      "faces": 488,
+      "dimensions_mm": [
+        64.8,
+        74.4,
+        2.8
+      ],
+      "volume_mm3": 6991.56376,
+      "rotationX": 0,
+      "rotatedOrigin_mm": [
+        -27.6,
+        -37.2,
+        132
+      ]
+    },
+    "孔槽试片.stl": {
+      "sha256": "0be9f389964c7c167d98558f7fdb6d78f2cd31d6a042dca614ff56ab3ff6c7aa",
+      "faces": 552,
+      "dimensions_mm": [
+        8,
+        8,
+        9
+      ],
+      "volume_mm3": 383.45043,
+      "rotationX": -90,
+      "rotatedOrigin_mm": [
+        -4,
+        0,
+        -4.5
+      ]
+    },
+    "右转接块.stl": {
+      "sha256": "526eb342691d3ff43eab9cfd7bc8094efc236ed841e4d95f52be6e244a64b127",
+      "faces": 1138,
+      "dimensions_mm": [
+        11,
+        30.8,
+        8.95
+      ],
+      "volume_mm3": 1746.64779,
+      "rotationX": 90,
+      "rotatedOrigin_mm": [
+        -38,
+        34.5,
+        -25.6
+      ]
+    },
+    "左转接块.stl": {
+      "sha256": "b1af0b28f2e2772a2d68a09a889cdc7c5495edc60d9b96c12757d888a70706f9",
+      "faces": 1138,
+      "dimensions_mm": [
+        11,
+        30.8,
+        8.95
+      ],
+      "volume_mm3": 1746.64779,
+      "rotationX": -90,
+      "rotatedOrigin_mm": [
+        -38,
+        -65.3,
+        -25.6
+      ]
+    },
+    "直装横梁.stl": {
+      "sha256": "91bb9467fee893f50790d4e8b0c50d91c9ba51ac4c4cfa1f3ec65854c3b2f265",
+      "faces": 1744,
+      "dimensions_mm": [
+        58.45,
+        50.8,
+        7.2
+      ],
+      "volume_mm3": 6489.12507,
+      "rotationX": 180,
+      "rotatedOrigin_mm": [
+        -39.1,
+        -25.4,
+        -105
+      ]
+    },
+    "半档横梁.stl": {
+      "sha256": "e4286afc697ed8f1ecfdd0af57c0afcb54cc869714fac917c292eda5bd55833b",
+      "faces": 1790,
+      "dimensions_mm": [
+        61.66494,
+        50.8,
+        7.2
+      ],
+      "volume_mm3": 6672.52242,
+      "rotationX": 180,
+      "rotatedOrigin_mm": [
+        -39.1,
+        -25.4,
+        -105
+      ]
+    },
+    "PCB4留槽托架.stl": {
+      "sha256": "3a559c46bb1029e4cf82f1759d97f2f7e01717f4e9a4e7aa717f0e30ba793577",
+      "faces": 2144,
+      "dimensions_mm": [
+        41.85,
+        52.2,
+        10.9969
+      ],
+      "volume_mm3": 3927.1625,
+      "rotationX": 0,
+      "rotatedOrigin_mm": [
+        -18.25,
+        -26.1,
+        -6.8969
+      ]
+    }
+  },
+  "legacyWasherOverlap": [
+    {
+      "side": -1,
+      "spacer_mm3": 5.26623,
+      "holder_mm3": 3.30556
+    },
+    {
+      "side": 1,
+      "spacer_mm3": 5.26623,
+      "holder_mm3": 3.30556
+    }
+  ],
+  "head": {
+    "bottom": {
+      "byGroup": {
+        "J1": {
+          "height": 2.2,
+          "near": [
+            [
+              "Head cell envelope",
+              0,
+              0,
+              29.57034
+            ],
+            [
+              "Head PCB standoff MH1",
+              0,
+              2.45837,
+              0
+            ],
+            [
+              "Head PCB standoff MH3",
+              0,
+              2.92109,
+              0
+            ],
+            [
+              "strap 2",
+              0,
+              4.44921,
+              0
+            ],
+            [
+              "ends 2",
+              0,
+              4.7233,
+              0
+            ],
+            [
+              "post 1",
+              0,
+              5.90761,
+              0
+            ]
+          ]
+        },
+        "J201": {
+          "height": 2.2,
+          "near": [
+            [
+              "Head cell envelope",
+              0,
+              0,
+              0.89185
+            ],
+            [
+              "strap 2",
+              0,
+              0,
+              1.90581
+            ],
+            [
+              "strap 1",
+              0,
+              6.25001,
+              0
+            ],
+            [
+              "liner",
+              0,
+              7,
+              0
+            ],
+            [
+              "deck",
+              0,
+              7.8,
+              0
+            ],
+            [
+              "左外磁座螺钉",
+              0,
+              8.25864,
+              0
+            ]
+          ]
+        },
+        "J202": {
+          "height": 2.2,
+          "near": [
+            [
+              "Head roller 3 upper nut seat",
+              0,
+              3.99614,
+              0
+            ],
+            [
+              "滚珠 3 A 螺母",
+              0,
+              4.7758,
+              0
+            ],
+            [
+              "ends 2",
+              0,
+              4.99928,
+              0
+            ],
+            [
+              "ends 1",
+              0,
+              5.00004,
+              0
+            ],
+            [
+              "滚珠 3 A 螺钉",
+              0,
+              5.56791,
+              0
+            ],
+            [
+              "滚珠 3 B 螺母",
+              0,
+              6.6712,
+              0
+            ]
+          ]
+        },
+        "J203": {
+          "height": 2.2,
+          "near": [
+            [
+              "strap 1",
+              0,
+              4.10553,
+              0
+            ],
+            [
+              "strap 2",
+              0,
+              4.10624,
+              0
+            ],
+            [
+              "Head cell envelope",
+              0,
+              5.44933,
+              0
+            ],
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              6.77785,
+              0
+            ],
+            [
+              "Head PCB standoff MH2",
+              0,
+              7.02436,
+              0
+            ],
+            [
+              "deck",
+              0,
+              7.8,
+              0
+            ]
+          ]
+        },
+        "J301": {
+          "height": 2.2,
+          "near": [
+            [
+              "D8 side-view photodiode",
+              0,
+              5.96129,
+              0
+            ],
+            [
+              "D8 850 nm window envelope",
+              0,
+              8.14015,
+              0
+            ],
+            [
+              "Head PCB standoff MH3",
+              0,
+              9.68826,
+              0
+            ],
+            [
+              "ends 2",
+              0,
+              9.96002,
+              0
+            ],
+            [
+              "deck",
+              0,
+              11.10182,
+              0
+            ],
+            [
+              "post 3",
+              0,
+              11.85932,
+              0
+            ]
+          ]
+        },
+        "R206": {
+          "height": 1,
+          "near": [
+            [
+              "Head cell envelope",
+              0,
+              3.44461,
+              0
+            ],
+            [
+              "strap 1",
+              0,
+              3.58365,
+              0
+            ],
+            [
+              "Head PCB standoff MH2",
+              0,
+              3.99051,
+              0
+            ],
+            [
+              "post 2",
+              0,
+              7.8124,
+              0
+            ],
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              8.44789,
+              0
+            ],
+            [
+              "liner",
+              0,
+              8.93102,
+              0
+            ]
+          ]
+        }
+      },
+      "pinTest": [
+        [
+          "strap 2",
+          0,
+          0,
+          0.2979
+        ],
+        [
+          "Head cell envelope",
+          0,
+          0.27993,
+          0
+        ],
+        [
+          "Head cell envelope",
+          1,
+          0.27993,
+          0
+        ],
+        [
+          "strap 2",
+          1,
+          1.42999,
+          0
+        ]
+      ],
+      "raisedPins": [
+        [
+          "strap 2",
+          0,
+          0.9062,
+          0
+        ],
+        [
+          "Head cell envelope",
+          0,
+          1.43379,
+          0
+        ],
+        [
+          "Head cell envelope",
+          1,
+          1.43379,
+          0
+        ],
+        [
+          "strap 2",
+          1,
+          1.69295,
+          0
+        ]
+      ]
+    },
+    "caster": [
+      {
+        "tag": "1 A",
+        "upper": [
+          [
+            "Head roller 1 upper nut seat",
+            0,
+            0.09999,
+            0
+          ],
+          [
+            "tape deck",
+            0,
+            2.47398,
+            0
+          ]
+        ],
+        "lower": [
+          [
+            "滚珠座简图 1",
+            0,
+            0.69394,
+            0
+          ],
+          [
+            "Head roller 1 plastic ball",
+            0,
+            0.9075,
+            0
+          ],
+          [
+            "法兰孔示意 1",
+            0,
+            1.99049,
+            0
+          ]
+        ],
+        "close": [
+          [
+            [
+              "法兰孔示意 1",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 1",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 1 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 1 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.4562,
+              0
+            ],
+            [
+              "Head roller 1 plastic ball",
+              0,
+              0.80656,
+              0
+            ]
+          ],
+          [
+            [
+              "滚珠座简图 1",
+              0,
+              0.03,
+              0
+            ],
+            [
+              "法兰孔示意 1",
+              0,
+              0.12385,
+              0
+            ],
+            [
+              "Head roller 1 plastic ball",
+              0,
+              0.2575,
+              0
+            ],
+            [
+              "Head roller 1 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 1 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.4562,
+              0
+            ]
+          ],
+          [
+            [
+              "法兰孔示意 1",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 1",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 1 plastic ball",
+              0,
+              0.4875,
+              0
+            ],
+            [
+              "Head roller 1 lower wedge",
+              0,
+              1.524,
+              0
+            ]
+          ],
+          [
+            [
+              "Head roller 1 upper nut seat",
+              0,
+              0,
+              0.00001
+            ],
+            [
+              "tape deck",
+              0,
+              2.52599,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "tag": "1 B",
+        "upper": [
+          [
+            "Head roller 1 upper nut seat",
+            0,
+            0.09999,
+            0
+          ],
+          [
+            "tape deck",
+            0,
+            2.47398,
+            0
+          ]
+        ],
+        "lower": [
+          [
+            "滚珠座简图 1",
+            0,
+            0.69394,
+            0
+          ],
+          [
+            "Head roller 1 plastic ball",
+            0,
+            0.9075,
+            0
+          ],
+          [
+            "法兰孔示意 1",
+            0,
+            1.99049,
+            0
+          ]
+        ],
+        "close": [
+          [
+            [
+              "法兰孔示意 1",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 1",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 1 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 1 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.4562,
+              0
+            ],
+            [
+              "Head roller 1 plastic ball",
+              0,
+              0.80656,
+              0
+            ]
+          ],
+          [
+            [
+              "滚珠座简图 1",
+              0,
+              0.03,
+              0
+            ],
+            [
+              "法兰孔示意 1",
+              0,
+              0.12385,
+              0
+            ],
+            [
+              "Head roller 1 plastic ball",
+              0,
+              0.2575,
+              0
+            ],
+            [
+              "Head roller 1 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 1 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.4562,
+              0
+            ]
+          ],
+          [
+            [
+              "法兰孔示意 1",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 1",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 1 plastic ball",
+              0,
+              0.4875,
+              0
+            ],
+            [
+              "Head roller 1 lower wedge",
+              0,
+              1.524,
+              0
+            ]
+          ],
+          [
+            [
+              "Head roller 1 upper nut seat",
+              0,
+              0,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              2.52599,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "tag": "2 A",
+        "upper": [
+          [
+            "Head roller 2 upper nut seat",
+            0,
+            0.09999,
+            0
+          ],
+          [
+            "tape deck",
+            0,
+            2.47398,
+            0
+          ]
+        ],
+        "lower": [
+          [
+            "滚珠座简图 2",
+            0,
+            0.69394,
+            0
+          ],
+          [
+            "Head roller 2 plastic ball",
+            0,
+            0.92022,
+            0
+          ],
+          [
+            "法兰孔示意 2",
+            0,
+            1.99049,
+            0
+          ]
+        ],
+        "close": [
+          [
+            [
+              "法兰孔示意 2",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 2",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 2 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 2 plastic ball",
+              0,
+              0.8,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "滚珠座简图 2",
+              0,
+              0.03,
+              0
+            ],
+            [
+              "法兰孔示意 2",
+              0,
+              0.12385,
+              0
+            ],
+            [
+              "Head roller 2 plastic ball",
+              0,
+              0.24521,
+              0
+            ],
+            [
+              "Head roller 2 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "法兰孔示意 2",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 2",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 2 plastic ball",
+              0,
+              0.50037,
+              0
+            ],
+            [
+              "Head roller 2 lower wedge",
+              0,
+              1.524,
+              0
+            ]
+          ],
+          [
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              0,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              2.52599,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "tag": "2 B",
+        "upper": [
+          [
+            "Head roller 2 upper nut seat",
+            0,
+            0.09999,
+            0
+          ],
+          [
+            "tape deck",
+            0,
+            2.47398,
+            0
+          ]
+        ],
+        "lower": [
+          [
+            "滚珠座简图 2",
+            0,
+            0.69394,
+            0
+          ],
+          [
+            "Head roller 2 plastic ball",
+            0,
+            0.92022,
+            0
+          ],
+          [
+            "法兰孔示意 2",
+            0,
+            1.99049,
+            0
+          ]
+        ],
+        "close": [
+          [
+            [
+              "法兰孔示意 2",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 2",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 2 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 2 plastic ball",
+              0,
+              0.79888,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "滚珠座简图 2",
+              0,
+              0.03,
+              0
+            ],
+            [
+              "法兰孔示意 2",
+              0,
+              0.12385,
+              0
+            ],
+            [
+              "Head roller 2 plastic ball",
+              0,
+              0.25735,
+              0
+            ],
+            [
+              "Head roller 2 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "法兰孔示意 2",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 2",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 2 plastic ball",
+              0,
+              0.50037,
+              0
+            ],
+            [
+              "Head roller 2 lower wedge",
+              0,
+              1.524,
+              0
+            ]
+          ],
+          [
+            [
+              "Head roller 2 upper nut seat",
+              0,
+              0,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              2.52599,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "tag": "3 A",
+        "upper": [
+          [
+            "Head roller 3 upper nut seat",
+            0,
+            0.09999,
+            0
+          ],
+          [
+            "tape deck",
+            0,
+            2.47398,
+            0
+          ]
+        ],
+        "lower": [
+          [
+            "滚珠座简图 3",
+            0,
+            0.69394,
+            0
+          ],
+          [
+            "Head roller 3 plastic ball",
+            0,
+            0.92022,
+            0
+          ],
+          [
+            "法兰孔示意 3",
+            0,
+            1.99049,
+            0
+          ]
+        ],
+        "close": [
+          [
+            [
+              "法兰孔示意 3",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 3",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 3 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 3 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 3 plastic ball",
+              0,
+              0.79888,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "滚珠座简图 3",
+              0,
+              0.03,
+              0
+            ],
+            [
+              "法兰孔示意 3",
+              0,
+              0.12385,
+              0
+            ],
+            [
+              "Head roller 3 plastic ball",
+              0,
+              0.25735,
+              0
+            ],
+            [
+              "Head roller 3 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 3 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "法兰孔示意 3",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 3",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 3 plastic ball",
+              0,
+              0.50037,
+              0
+            ],
+            [
+              "Head roller 3 lower wedge",
+              0,
+              1.524,
+              0
+            ]
+          ],
+          [
+            [
+              "Head roller 3 upper nut seat",
+              0,
+              0,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              2.52599,
+              0
+            ]
+          ]
+        ]
+      },
+      {
+        "tag": "3 B",
+        "upper": [
+          [
+            "Head roller 3 upper nut seat",
+            0,
+            0.09999,
+            0
+          ],
+          [
+            "tape deck",
+            0,
+            2.47398,
+            0
+          ]
+        ],
+        "lower": [
+          [
+            "滚珠座简图 3",
+            0,
+            0.69394,
+            0
+          ],
+          [
+            "Head roller 3 plastic ball",
+            0,
+            0.92022,
+            0
+          ],
+          [
+            "法兰孔示意 3",
+            0,
+            1.99049,
+            0
+          ]
+        ],
+        "close": [
+          [
+            [
+              "法兰孔示意 3",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 3",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 3 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 3 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 3 plastic ball",
+              0,
+              0.8,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "滚珠座简图 3",
+              0,
+              0.03,
+              0
+            ],
+            [
+              "法兰孔示意 3",
+              0,
+              0.12385,
+              0
+            ],
+            [
+              "Head roller 3 plastic ball",
+              0,
+              0.24521,
+              0
+            ],
+            [
+              "Head roller 3 lower wedge",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "Head roller 3 upper nut seat",
+              0,
+              0.3,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              0.92819,
+              0
+            ]
+          ],
+          [
+            [
+              "法兰孔示意 3",
+              0,
+              0,
+              0
+            ],
+            [
+              "滚珠座简图 3",
+              0,
+              0.27445,
+              0
+            ],
+            [
+              "Head roller 3 plastic ball",
+              0,
+              0.50037,
+              0
+            ],
+            [
+              "Head roller 3 lower wedge",
+              0,
+              1.524,
+              0
+            ]
+          ],
+          [
+            [
+              "Head roller 3 upper nut seat",
+              0,
+              0,
+              0
+            ],
+            [
+              "tape deck",
+              0,
+              2.52599,
+              0
+            ]
+          ]
+        ]
+      }
+    ],
+    "contact": [
+      38.3775,
+      44.9275
+    ],
+    "headGaps": [
+      [
+        "Head cell envelope",
+        0,
+        0,
+        0.00054
+      ],
+      [
+        "Head cell envelope",
+        1,
+        0,
+        0.00054
+      ],
+      [
+        "deck",
+        0,
+        0.35,
+        0
+      ],
+      [
+        "deck",
+        1,
+        0.35,
+        0
+      ],
+      [
+        "Head PCB2 actual drilling",
+        0,
+        0.7,
+        0
+      ],
+      [
+        "Head PCB2 actual drilling",
+        1,
+        0.7,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        0,
+        1.15,
+        0
+      ],
+      [
+        "liner",
+        0,
+        1.15,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        1,
+        1.15,
+        0
+      ],
+      [
+        "liner",
+        1,
+        1.15,
+        0
+      ],
+      [
+        "右外磁座螺钉",
+        0,
+        1.65,
+        0
+      ],
+      [
+        "左外磁座螺钉",
+        0,
+        1.65,
+        0
+      ],
+      [
+        "右外磁座螺钉",
+        1,
+        1.65,
+        0
+      ],
+      [
+        "左外磁座螺钉",
+        1,
+        1.65,
+        0
+      ]
+    ],
+    "screwLimits": [
+      [
+        "右外磁座螺钉",
+        0,
+        1.15,
+        0
+      ],
+      [
+        "左外磁座螺钉",
+        0,
+        1.15,
+        0
+      ]
+    ],
+    "underPCB": [
+      [
+        "deck",
+        0,
+        0,
+        0
+      ],
+      [
+        "deck",
+        1,
+        0,
+        0
+      ],
+      [
+        "deck",
+        2,
+        0,
+        0
+      ],
+      [
+        "deck",
+        3,
+        0,
+        0
+      ],
+      [
+        "Head PCB standoff MH1",
+        0,
+        0.04599,
+        0
+      ],
+      [
+        "Head PCB standoff MH2",
+        1,
+        0.04599,
+        0
+      ],
+      [
+        "Head PCB standoff MH3",
+        2,
+        0.04599,
+        0
+      ],
+      [
+        "Head PCB standoff MH4",
+        3,
+        0.04599,
+        0
+      ],
+      [
+        "Head roller 2 lower wedge",
+        1,
+        0.15304,
+        0
+      ],
+      [
+        "Head roller 3 lower wedge",
+        3,
+        0.15304,
+        0
+      ],
+      [
+        "Head roller 1 lower wedge",
+        0,
+        0.5997,
+        0
+      ],
+      [
+        "Head roller 1 lower wedge",
+        2,
+        0.5997,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        0,
+        0.69138,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        1,
+        0.69138,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        2,
+        0.69138,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        3,
+        0.69138,
+        0
+      ]
+    ],
+    "endGaps": [
+      [
+        "Head cell envelope",
+        0,
+        0.5,
+        0
+      ],
+      [
+        "Head cell envelope",
+        1,
+        0.5,
+        0
+      ],
+      [
+        "deck",
+        0,
+        1.3,
+        0
+      ],
+      [
+        "deck",
+        1,
+        1.3,
+        0
+      ],
+      [
+        "Head PCB2 actual drilling",
+        0,
+        2.9,
+        0
+      ],
+      [
+        "Head PCB2 actual drilling",
+        1,
+        2.9,
+        0
+      ]
+    ],
+    "driverGaps": [
+      [
+        "Head roller 2 lower wedge",
+        1,
+        1.05256,
+        0
+      ],
+      [
+        "Head roller 3 lower wedge",
+        3,
+        1.05256,
+        0
+      ],
+      [
+        "Head roller 1 lower wedge",
+        0,
+        1.4997,
+        0
+      ],
+      [
+        "Head roller 1 lower wedge",
+        2,
+        1.4997,
+        0
+      ],
+      [
+        "Head roller 2 caster flange envelope",
+        1,
+        1.50256,
+        0
+      ],
+      [
+        "Head roller 3 caster flange envelope",
+        3,
+        1.50256,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        0,
+        1.59125,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        1,
+        1.59125,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        2,
+        1.59125,
+        0
+      ],
+      [
+        "Head bar magnet holder",
+        3,
+        1.59125,
+        0
+      ],
+      [
+        "Head roller 1 caster flange envelope",
+        0,
+        1.9497,
+        0
+      ],
+      [
+        "Head roller 1 caster flange envelope",
+        2,
+        1.9497,
+        0
+      ]
+    ],
+    "deltaVolume_mm3": -416.64002
+  },
+  "printedCarrier": {
+    "marginBefore_mm": 0.1969,
+    "marginAfter_mm": 0.82387,
+    "floor_mm": 2.8469,
+    "removed_mm3": 61.7542,
+    "tailBoxes": [
+      [
+        0,
+        0,
+        20.4
+      ],
+      [
+        -8,
+        10,
+        9.9
+      ],
+      [
+        -8,
+        -10,
+        9.9
+      ]
+    ]
+  },
+  "trials": [
+    {
+      "yaw": 0,
+      "contacts": [
+        "壳内横梁 / Bar magnet spacing plate",
+        "右下转接块 / Main electronics tray",
+        "右下转接块 / Lower battery tray",
+        "右直套管 / Main electronics tray",
+        "右下短螺钉 / Lower battery tray",
+        "右内磁座螺母 / Inner bar magnet holder",
+        "右外磁座螺钉 / Head lower deck",
+        "右外磁座螺母 / Head bar magnet holder",
+        "左下转接块 / Main electronics tray",
+        "左下转接块 / Lower battery tray",
+        "左直套管 / Main electronics tray",
+        "左下短螺钉 / Lower battery tray",
+        "左内磁座螺母 / Inner bar magnet holder",
+        "左外磁座螺钉 / Head lower deck",
+        "左外磁座螺母 / Head bar magnet holder"
+      ],
+      "lowest": [
+        {
+          "part": "壳内横梁",
+          "shell_mm": 3.88358,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              1
+            ],
+            [
+              "Bar magnet spacing plate",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "右下转接块",
+          "shell_mm": 39.253,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              1.65
+            ],
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Lower battery tray",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "右直套管",
+          "shell_mm": 8.57828,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Main PCB1 actual outline",
+              1.5792
+            ],
+            [
+              "Main PCB retainer -27/-1",
+              1.75
+            ],
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "右下转接块",
+              2.4
+            ]
+          ]
+        },
+        {
+          "part": "右上拉杆",
+          "shell_mm": 2.4448,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0.25
+            ],
+            [
+              "壳内横梁",
+              0.21974
+            ],
+            [
+              "右下转接块",
+              0.21974
+            ],
+            [
+              "右直套管",
+              0.4994
+            ]
+          ]
+        },
+        {
+          "part": "右下短螺钉",
+          "shell_mm": 36.40682,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              0
+            ],
+            [
+              "右下转接块",
+              0.21974
+            ]
+          ]
+        },
+        {
+          "part": "右上侧装螺母",
+          "shell_mm": 59.16298,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              2.30734
+            ],
+            [
+              "右下转接块",
+              0
+            ],
+            [
+              "右上拉杆",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "右下侧装螺母",
+          "shell_mm": 47.03165,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              2.1
+            ],
+            [
+              "右下转接块",
+              0
+            ],
+            [
+              "右下短螺钉",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "右横梁顶螺母",
+          "shell_mm": 2.53335,
+          "near_mm": [
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "右上拉杆",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "右内磁座螺钉",
+          "shell_mm": 2.89136,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0.2
+            ],
+            [
+              "Bar magnet spacing plate",
+              0.2
+            ],
+            [
+              "壳内横梁",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "右内磁座螺母",
+          "shell_mm": 4.21712,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0
+            ],
+            [
+              "右内磁座螺钉",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "右外磁座螺钉",
+          "shell_mm": 3.6,
+          "near_mm": [
+            [
+              "Head cell envelope",
+              0.35001
+            ],
+            [
+              "Head lower deck",
+              0
+            ],
+            [
+              "Head bar magnet holder",
+              0.2
+            ]
+          ]
+        },
+        {
+          "part": "右外磁座螺母",
+          "shell_mm": 4.4,
+          "near_mm": [
+            [
+              "Head bar magnet holder",
+              0
+            ],
+            [
+              "右外磁座螺钉",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "左下转接块",
+          "shell_mm": 39.253,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              1.65
+            ],
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Lower battery tray",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "左直套管",
+          "shell_mm": 8.57828,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Main PCB1 actual outline",
+              1.5792
+            ],
+            [
+              "Main PCB retainer -27/+1",
+              1.75
+            ],
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "左下转接块",
+              2.4
+            ]
+          ]
+        },
+        {
+          "part": "左上拉杆",
+          "shell_mm": 2.4448,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0.25
+            ],
+            [
+              "壳内横梁",
+              0.21974
+            ],
+            [
+              "左下转接块",
+              0.21974
+            ],
+            [
+              "左直套管",
+              0.4994
+            ]
+          ]
+        },
+        {
+          "part": "左下短螺钉",
+          "shell_mm": 36.40682,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              0
+            ],
+            [
+              "左下转接块",
+              0.21974
+            ]
+          ]
+        },
+        {
+          "part": "左上侧装螺母",
+          "shell_mm": 59.16298,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              2.30734
+            ],
+            [
+              "左下转接块",
+              0
+            ],
+            [
+              "左上拉杆",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "左下侧装螺母",
+          "shell_mm": 47.03165,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              2.1
+            ],
+            [
+              "左下转接块",
+              0
+            ],
+            [
+              "左下短螺钉",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "左横梁顶螺母",
+          "shell_mm": 2.53335,
+          "near_mm": [
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "左上拉杆",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "左内磁座螺钉",
+          "shell_mm": 2.89136,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0.2
+            ],
+            [
+              "Bar magnet spacing plate",
+              0.2
+            ],
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "右内磁座螺钉",
+              1.3
+            ]
+          ]
+        },
+        {
+          "part": "左内磁座螺母",
+          "shell_mm": 4.21712,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0
+            ],
+            [
+              "右内磁座螺母",
+              1.5
+            ],
+            [
+              "左内磁座螺钉",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "左外磁座螺钉",
+          "shell_mm": 3.6,
+          "near_mm": [
+            [
+              "Head cell envelope",
+              0.35001
+            ],
+            [
+              "Head lower deck",
+              0
+            ],
+            [
+              "Head bar magnet holder",
+              0.2
+            ],
+            [
+              "右外磁座螺钉",
+              1.3
+            ]
+          ]
+        },
+        {
+          "part": "左外磁座螺母",
+          "shell_mm": 4.4,
+          "near_mm": [
+            [
+              "Head bar magnet holder",
+              0
+            ],
+            [
+              "右外磁座螺母",
+              1.5
+            ],
+            [
+              "左外磁座螺钉",
+              0.01998
+            ]
+          ]
+        }
+      ],
+      "audit": {
+        "max_pack": [
+          "右下转接块",
+          0,
+          0.65
+        ],
+        "strap": [
+          "Lower battery tray",
+          0,
+          0.05
+        ],
+        "strap_mast": [
+          "右下转接块",
+          4,
+          0.7
+        ],
+        "path_mm": [
+          {
+            "end": [
+              0,
+              0,
+              18
+            ],
+            "nearest": [
+              "Encoder adapter carrier",
+              0,
+              0
+            ],
+            "excluding_board_support": [
+              "Motor fuse to PCB3 J401 positive",
+              4,
+              2.41101
+            ],
+            "min_tail_to_carrier_mm": 0.82387
+          },
+          {
+            "end": [
+              11,
+              0,
+              18
+            ],
+            "nearest": [
+              "Motor fuse to PCB3 J401 positive",
+              4,
+              2.41101
+            ],
+            "excluding_board_support": [
+              "Motor fuse to PCB3 J401 positive",
+              4,
+              2.41101
+            ]
+          },
+          {
+            "end": [
+              11,
+              36,
+              18
+            ],
+            "nearest": [
+              "Motor fuse to PCB3 J401 positive",
+              3,
+              1.40079
+            ],
+            "excluding_board_support": [
+              "Motor fuse to PCB3 J401 positive",
+              3,
+              1.40079
+            ]
+          },
+          {
+            "end": [
+              11,
+              36,
+              180
+            ],
+            "nearest": [
+              "PCB3 J405 body",
+              0,
+              3.9702
+            ],
+            "excluding_board_support": [
+              "PCB3 J405 body",
+              0,
+              3.9702
+            ]
+          }
+        ],
+        "prior_route": [
+          "PCB3 J405 body",
+          0,
+          3.95
+        ],
+        "tools": [
+          {
+            "side": "右",
+            "socketGap": [
+              "右直套管",
+              0,
+              4.1
+            ],
+            "driverGap": [
+              "Lower battery tray",
+              0,
+              1.6
+            ]
+          },
+          {
+            "side": "左",
+            "socketGap": [
+              "左直套管",
+              0,
+              4.1
+            ],
+            "driverGap": [
+              "Lower battery tray",
+              0,
+              1.6
+            ]
+          }
+        ],
+        "rear": [
+          {
+            "assembled": [
+              [
+                "Main PCB retainer -27/-1",
+                0,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                1,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                0,
+                0.2,
+                0
+              ],
+              [
+                "右下转接块",
+                1,
+                1.25,
+                0
+              ],
+              [
+                "Main PCB1 actual outline",
+                0,
+                1.3999,
+                0
+              ]
+            ],
+            "subassembly": [
+              [
+                "Main electronics tray",
+                1,
+                0.1,
+                0
+              ],
+              [
+                "右下转接块",
+                1,
+                0.2,
+                0
+              ],
+              [
+                "右上侧装螺母",
+                1,
+                1.47494,
+                0
+              ],
+              [
+                "壳内横梁",
+                0,
+                1.4787,
+                0
+              ],
+              [
+                "Main PCB retainer -27/-1",
+                0,
+                1.55,
+                0
+              ]
+            ],
+            "blocked": [
+              [
+                "Lower battery tray",
+                1,
+                0,
+                80.81277
+              ]
+            ]
+          },
+          {
+            "assembled": [
+              [
+                "Main PCB retainer -27/+1",
+                0,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                1,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                0,
+                0.2,
+                0
+              ],
+              [
+                "左下转接块",
+                1,
+                1.25,
+                0
+              ],
+              [
+                "Main PCB1 actual outline",
+                0,
+                1.3999,
+                0
+              ]
+            ],
+            "subassembly": [
+              [
+                "Main electronics tray",
+                1,
+                0.1,
+                0
+              ],
+              [
+                "左下转接块",
+                1,
+                0.2,
+                0
+              ],
+              [
+                "左上侧装螺母",
+                1,
+                1.47494,
+                0
+              ],
+              [
+                "壳内横梁",
+                0,
+                1.4787,
+                0
+              ],
+              [
+                "Main PCB retainer -27/+1",
+                0,
+                1.55,
+                0
+              ]
+            ],
+            "blocked": [
+              [
+                "Battery junction to PCB1 J1 return",
+                0,
+                0,
+                4.88715
+              ],
+              [
+                "Lower battery tray",
+                1,
+                0,
+                80.81277
+              ]
+            ]
+          }
+        ],
+        "core": {
+          "stages": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8
+            ],
+            [
+              -22,
+              0,
+              8
+            ],
+            [
+              -22,
+              0,
+              35
+            ],
+            [
+              13,
+              0,
+              35
+            ],
+            [
+              13,
+              41,
+              35
+            ],
+            [
+              13,
+              41,
+              170
+            ]
+          ],
+          "route": [
+            [
+              [
+                "PCB1 J106 connector body",
+                0,
+                0.575,
+                0
+              ],
+              [
+                "PCB1 J102 connector body",
+                0,
+                0.595,
+                0
+              ],
+              [
+                "PCB1 J101 connector body",
+                0,
+                0.6651,
+                0
+              ]
+            ],
+            [
+              [
+                "Encoder adapter carrier",
+                0,
+                2.15,
+                0
+              ],
+              [
+                "Battery junction to PCB1 J1 return",
+                0,
+                2.56131,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.56272,
+                0
+              ]
+            ],
+            [
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                1.45732,
+                0
+              ],
+              [
+                "Encoder adapter carrier",
+                0,
+                1.5,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.28298,
+                0
+              ]
+            ],
+            [
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                1.45732,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.28298,
+                0
+              ],
+              [
+                "Encoder adapter carrier",
+                0,
+                3.3531,
+                0
+              ]
+            ],
+            [
+              [
+                "Encoder adapter carrier",
+                0,
+                3.3531,
+                0
+              ],
+              [
+                "Motor fuse to PCB3 J401 positive",
+                0,
+                8.74763,
+                0
+              ],
+              [
+                "Encoder upper M3 fastener 2",
+                0,
+                8.75,
+                0
+              ]
+            ],
+            [
+              [
+                "Power board PCB3",
+                0,
+                9.22387,
+                0
+              ]
+            ]
+          ],
+          "leaveAll": [
+            [
+              "PCB3 J402 control to core allowance",
+              0,
+              0,
+              98.78746
+            ],
+            [
+              "PCB4 J503 feedback to core allowance",
+              0,
+              0,
+              179.86945
+            ],
+            [
+              "PCB1 J106 connector body",
+              0,
+              0.575,
+              0
+            ]
+          ],
+          "tab": [
+            [
+              "PCB4 marking tab",
+              0,
+              0,
+              217.02599
+            ],
+            [
+              "Battery junction to PCB3 J401 return",
+              0,
+              1.45732,
+              0
+            ],
+            [
+              "Encoder adapter carrier",
+              0,
+              1.5,
+              0
+            ]
+          ],
+          "rise": [
+            [
+              "Encoder adapter carrier",
+              0,
+              0,
+              442.91112
+            ],
+            [
+              "PCB1 J106 connector body",
+              0,
+              0.575,
+              0
+            ],
+            [
+              "PCB1 J102 connector body",
+              0,
+              0.595,
+              0
+            ]
+          ],
+          "bigger": [
+            [
+              "PCB1 J1 connector body",
+              0,
+              0,
+              41.06911
+            ],
+            [
+              "PCB1 J101 connector body",
+              0,
+              0,
+              576.065
+            ],
+            [
+              "PCB1 J102 connector body",
+              0,
+              0,
+              158.09547
+            ]
+          ],
+          "legacy": [
+            [
+              [
+                "PCB1 J106 connector body",
+                0,
+                0.575,
+                0
+              ],
+              [
+                "PCB1 J102 connector body",
+                0,
+                0.595,
+                0
+              ],
+              [
+                "PCB1 J101 connector body",
+                0,
+                0.6651,
+                0
+              ]
+            ],
+            [
+              [
+                "Encoder adapter carrier",
+                0,
+                2.15,
+                0
+              ],
+              [
+                "Battery junction to PCB1 J1 return",
+                0,
+                2.56131,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.56272,
+                0
+              ]
+            ],
+            [
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                1.45732,
+                0
+              ],
+              [
+                "Encoder adapter carrier",
+                0,
+                1.5,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.28298,
+                0
+              ]
+            ],
+            [
+              [
+                "Motor fuse to PCB3 J401 positive",
+                0,
+                0,
+                211.66892
+              ],
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                0,
+                204.50808
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                1.2,
+                0
+              ]
+            ]
+          ]
+        },
+        "fixedRemote": {
+          "a": "Head roller 1 plastic ball",
+          "b": "Left crowned tread",
+          "mm": 25,
+          "cappedAt_mm": 25
+        },
+        "bearing": [
+          [
+            "壳内横梁",
+            "右横梁顶螺母"
+          ],
+          [
+            "壳内横梁",
+            "右直套管"
+          ],
+          [
+            "壳内横梁",
+            "右内磁座螺钉"
+          ],
+          [
+            "右下转接块",
+            "右上侧装螺母"
+          ],
+          [
+            "右下转接块",
+            "右下侧装螺母"
+          ],
+          [
+            "壳内横梁",
+            "左横梁顶螺母"
+          ],
+          [
+            "壳内横梁",
+            "左直套管"
+          ],
+          [
+            "壳内横梁",
+            "左内磁座螺钉"
+          ],
+          [
+            "左下转接块",
+            "左上侧装螺母"
+          ],
+          [
+            "左下转接块",
+            "左下侧装螺母"
+          ]
+        ]
+      }
+    },
+    {
+      "yaw": -22.5,
+      "contacts": [
+        "壳内横梁 / Bar magnet spacing plate",
+        "右下转接块 / Main electronics tray",
+        "右下转接块 / Lower battery tray",
+        "右直套管 / Main electronics tray",
+        "右下短螺钉 / Lower battery tray",
+        "右内磁座螺母 / Inner bar magnet holder",
+        "右外磁座螺钉 / Head lower deck",
+        "右外磁座螺母 / Head bar magnet holder",
+        "左下转接块 / Main electronics tray",
+        "左下转接块 / Lower battery tray",
+        "左直套管 / Main electronics tray",
+        "左下短螺钉 / Lower battery tray",
+        "左内磁座螺母 / Inner bar magnet holder",
+        "左外磁座螺钉 / Head lower deck",
+        "左外磁座螺母 / Head bar magnet holder"
+      ],
+      "lowest": [
+        {
+          "part": "壳内横梁",
+          "shell_mm": 3.88358,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              1
+            ],
+            [
+              "Bar magnet spacing plate",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "右下转接块",
+          "shell_mm": 39.253,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              1.65
+            ],
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Lower battery tray",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "右直套管",
+          "shell_mm": 8.57828,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Main PCB1 actual outline",
+              1.5792
+            ],
+            [
+              "Main PCB retainer -27/-1",
+              1.75
+            ],
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "右下转接块",
+              2.4
+            ]
+          ]
+        },
+        {
+          "part": "右上拉杆",
+          "shell_mm": 2.4448,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0.25
+            ],
+            [
+              "壳内横梁",
+              0.21974
+            ],
+            [
+              "右下转接块",
+              0.21974
+            ],
+            [
+              "右直套管",
+              0.4994
+            ]
+          ]
+        },
+        {
+          "part": "右下短螺钉",
+          "shell_mm": 36.40682,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              0
+            ],
+            [
+              "右下转接块",
+              0.21974
+            ]
+          ]
+        },
+        {
+          "part": "右上侧装螺母",
+          "shell_mm": 59.16298,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              2.30734
+            ],
+            [
+              "右下转接块",
+              0
+            ],
+            [
+              "右上拉杆",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "右下侧装螺母",
+          "shell_mm": 47.03165,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              2.1
+            ],
+            [
+              "右下转接块",
+              0
+            ],
+            [
+              "右下短螺钉",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "右横梁顶螺母",
+          "shell_mm": 2.53335,
+          "near_mm": [
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "右上拉杆",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "右内磁座螺钉",
+          "shell_mm": 2.89136,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0.2
+            ],
+            [
+              "Bar magnet spacing plate",
+              0.2
+            ],
+            [
+              "壳内横梁",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "右内磁座螺母",
+          "shell_mm": 4.21712,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0
+            ],
+            [
+              "右内磁座螺钉",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "右外磁座螺钉",
+          "shell_mm": 3.6,
+          "near_mm": [
+            [
+              "Head cell envelope",
+              0.35001
+            ],
+            [
+              "Head lower deck",
+              0
+            ],
+            [
+              "Head bar magnet holder",
+              0.2
+            ]
+          ]
+        },
+        {
+          "part": "右外磁座螺母",
+          "shell_mm": 4.4,
+          "near_mm": [
+            [
+              "Head bar magnet holder",
+              0
+            ],
+            [
+              "右外磁座螺钉",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "左下转接块",
+          "shell_mm": 39.253,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              1.65
+            ],
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Lower battery tray",
+              0
+            ]
+          ]
+        },
+        {
+          "part": "左直套管",
+          "shell_mm": 8.57828,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0
+            ],
+            [
+              "Main PCB1 actual outline",
+              1.5792
+            ],
+            [
+              "Main PCB retainer -27/+1",
+              1.75
+            ],
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "左下转接块",
+              2.4
+            ]
+          ]
+        },
+        {
+          "part": "左上拉杆",
+          "shell_mm": 2.4448,
+          "near_mm": [
+            [
+              "Main electronics tray",
+              0.25
+            ],
+            [
+              "壳内横梁",
+              0.21974
+            ],
+            [
+              "左下转接块",
+              0.21974
+            ],
+            [
+              "左直套管",
+              0.4994
+            ]
+          ]
+        },
+        {
+          "part": "左下短螺钉",
+          "shell_mm": 36.40682,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              0
+            ],
+            [
+              "左下转接块",
+              0.21974
+            ]
+          ]
+        },
+        {
+          "part": "左上侧装螺母",
+          "shell_mm": 59.16298,
+          "near_mm": [
+            [
+              "Tattu 3S 850 mAh reference volume",
+              2.30734
+            ],
+            [
+              "左下转接块",
+              0
+            ],
+            [
+              "左上拉杆",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "左下侧装螺母",
+          "shell_mm": 47.03165,
+          "near_mm": [
+            [
+              "Lower battery tray",
+              2.1
+            ],
+            [
+              "左下转接块",
+              0
+            ],
+            [
+              "左下短螺钉",
+              0.01837
+            ]
+          ]
+        },
+        {
+          "part": "左横梁顶螺母",
+          "shell_mm": 2.53335,
+          "near_mm": [
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "左上拉杆",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "左内磁座螺钉",
+          "shell_mm": 2.89136,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0.2
+            ],
+            [
+              "Bar magnet spacing plate",
+              0.2
+            ],
+            [
+              "壳内横梁",
+              0
+            ],
+            [
+              "右内磁座螺钉",
+              1.3
+            ]
+          ]
+        },
+        {
+          "part": "左内磁座螺母",
+          "shell_mm": 4.21712,
+          "near_mm": [
+            [
+              "Inner bar magnet holder",
+              0
+            ],
+            [
+              "右内磁座螺母",
+              1.5
+            ],
+            [
+              "左内磁座螺钉",
+              0.01998
+            ]
+          ]
+        },
+        {
+          "part": "左外磁座螺钉",
+          "shell_mm": 3.6,
+          "near_mm": [
+            [
+              "Head cell envelope",
+              0.35001
+            ],
+            [
+              "Head lower deck",
+              0
+            ],
+            [
+              "Head bar magnet holder",
+              0.2
+            ],
+            [
+              "右外磁座螺钉",
+              1.3
+            ]
+          ]
+        },
+        {
+          "part": "左外磁座螺母",
+          "shell_mm": 4.4,
+          "near_mm": [
+            [
+              "Head bar magnet holder",
+              0
+            ],
+            [
+              "右外磁座螺母",
+              1.5
+            ],
+            [
+              "左外磁座螺钉",
+              0.01998
+            ]
+          ]
+        }
+      ],
+      "audit": {
+        "max_pack": [
+          "右下转接块",
+          0,
+          0.65
+        ],
+        "strap": [
+          "Lower battery tray",
+          0,
+          0.05
+        ],
+        "strap_mast": [
+          "右下转接块",
+          4,
+          0.7
+        ],
+        "path_mm": [
+          {
+            "end": [
+              0,
+              0,
+              18
+            ],
+            "nearest": [
+              "Encoder adapter carrier",
+              0,
+              0
+            ],
+            "excluding_board_support": [
+              "Motor fuse to PCB3 J401 positive",
+              4,
+              2.41101
+            ],
+            "min_tail_to_carrier_mm": 0.82387
+          },
+          {
+            "end": [
+              11,
+              0,
+              18
+            ],
+            "nearest": [
+              "Motor fuse to PCB3 J401 positive",
+              4,
+              2.41101
+            ],
+            "excluding_board_support": [
+              "Motor fuse to PCB3 J401 positive",
+              4,
+              2.41101
+            ]
+          },
+          {
+            "end": [
+              11,
+              36,
+              18
+            ],
+            "nearest": [
+              "Motor fuse to PCB3 J401 positive",
+              3,
+              1.40079
+            ],
+            "excluding_board_support": [
+              "Motor fuse to PCB3 J401 positive",
+              3,
+              1.40079
+            ]
+          },
+          {
+            "end": [
+              11,
+              36,
+              180
+            ],
+            "nearest": [
+              "壳内横梁",
+              0,
+              3.66742
+            ],
+            "excluding_board_support": [
+              "壳内横梁",
+              0,
+              3.66742
+            ]
+          }
+        ],
+        "prior_route": [
+          "壳内横梁",
+          0,
+          0.20693
+        ],
+        "tools": [
+          {
+            "side": "右",
+            "socketGap": [
+              "右直套管",
+              0,
+              4.1
+            ],
+            "driverGap": [
+              "Lower battery tray",
+              0,
+              1.6
+            ]
+          },
+          {
+            "side": "左",
+            "socketGap": [
+              "左直套管",
+              0,
+              4.1
+            ],
+            "driverGap": [
+              "Lower battery tray",
+              0,
+              1.6
+            ]
+          }
+        ],
+        "rear": [
+          {
+            "assembled": [
+              [
+                "Main PCB retainer -27/-1",
+                0,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                1,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                0,
+                0.2,
+                0
+              ],
+              [
+                "右下转接块",
+                1,
+                1.25,
+                0
+              ],
+              [
+                "Main PCB1 actual outline",
+                0,
+                1.3999,
+                0
+              ]
+            ],
+            "subassembly": [
+              [
+                "Main electronics tray",
+                1,
+                0.1,
+                0
+              ],
+              [
+                "右下转接块",
+                1,
+                0.2,
+                0
+              ],
+              [
+                "右上侧装螺母",
+                1,
+                1.47494,
+                0
+              ],
+              [
+                "壳内横梁",
+                0,
+                1.4787,
+                0
+              ],
+              [
+                "Main PCB retainer -27/-1",
+                0,
+                1.55,
+                0
+              ]
+            ],
+            "blocked": [
+              [
+                "Lower battery tray",
+                1,
+                0,
+                80.81277
+              ]
+            ]
+          },
+          {
+            "assembled": [
+              [
+                "Main PCB retainer -27/+1",
+                0,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                1,
+                0,
+                0
+              ],
+              [
+                "Main electronics tray",
+                0,
+                0.2,
+                0
+              ],
+              [
+                "左下转接块",
+                1,
+                1.25,
+                0
+              ],
+              [
+                "Main PCB1 actual outline",
+                0,
+                1.3999,
+                0
+              ]
+            ],
+            "subassembly": [
+              [
+                "Main electronics tray",
+                1,
+                0.1,
+                0
+              ],
+              [
+                "左下转接块",
+                1,
+                0.2,
+                0
+              ],
+              [
+                "左上侧装螺母",
+                1,
+                1.47494,
+                0
+              ],
+              [
+                "壳内横梁",
+                0,
+                1.4787,
+                0
+              ],
+              [
+                "Main PCB retainer -27/+1",
+                0,
+                1.55,
+                0
+              ]
+            ],
+            "blocked": [
+              [
+                "Battery junction to PCB1 J1 return",
+                0,
+                0,
+                4.88715
+              ],
+              [
+                "Lower battery tray",
+                1,
+                0,
+                80.81277
+              ]
+            ]
+          }
+        ],
+        "core": {
+          "stages": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8
+            ],
+            [
+              -22,
+              0,
+              8
+            ],
+            [
+              -22,
+              0,
+              35
+            ],
+            [
+              13,
+              0,
+              35
+            ],
+            [
+              13,
+              41,
+              35
+            ],
+            [
+              13,
+              41,
+              170
+            ]
+          ],
+          "route": [
+            [
+              [
+                "PCB1 J106 connector body",
+                0,
+                0.575,
+                0
+              ],
+              [
+                "PCB1 J102 connector body",
+                0,
+                0.595,
+                0
+              ],
+              [
+                "PCB1 J101 connector body",
+                0,
+                0.6651,
+                0
+              ]
+            ],
+            [
+              [
+                "Encoder adapter carrier",
+                0,
+                2.15,
+                0
+              ],
+              [
+                "Battery junction to PCB1 J1 return",
+                0,
+                2.56131,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.56272,
+                0
+              ]
+            ],
+            [
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                1.45732,
+                0
+              ],
+              [
+                "Encoder adapter carrier",
+                0,
+                1.5,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.28298,
+                0
+              ]
+            ],
+            [
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                1.45732,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.28298,
+                0
+              ],
+              [
+                "Encoder adapter carrier",
+                0,
+                3.3531,
+                0
+              ]
+            ],
+            [
+              [
+                "Encoder adapter carrier",
+                0,
+                3.3531,
+                0
+              ],
+              [
+                "Motor fuse to PCB3 J401 positive",
+                0,
+                8.74763,
+                0
+              ],
+              [
+                "Encoder upper M3 fastener 2",
+                0,
+                8.75,
+                0
+              ]
+            ],
+            [
+              [
+                "壳内横梁",
+                0,
+                8.97825,
+                0
+              ],
+              [
+                "Power board PCB3",
+                0,
+                9.22387,
+                0
+              ]
+            ]
+          ],
+          "leaveAll": [
+            [
+              "PCB3 J402 control to core allowance",
+              0,
+              0,
+              98.78746
+            ],
+            [
+              "PCB4 J503 feedback to core allowance",
+              0,
+              0,
+              179.86945
+            ],
+            [
+              "PCB1 J106 connector body",
+              0,
+              0.575,
+              0
+            ]
+          ],
+          "tab": [
+            [
+              "PCB4 marking tab",
+              0,
+              0,
+              217.02599
+            ],
+            [
+              "Battery junction to PCB3 J401 return",
+              0,
+              1.45732,
+              0
+            ],
+            [
+              "Encoder adapter carrier",
+              0,
+              1.5,
+              0
+            ]
+          ],
+          "rise": [
+            [
+              "Encoder adapter carrier",
+              0,
+              0,
+              442.91112
+            ],
+            [
+              "PCB1 J106 connector body",
+              0,
+              0.575,
+              0
+            ],
+            [
+              "PCB1 J102 connector body",
+              0,
+              0.595,
+              0
+            ]
+          ],
+          "bigger": [
+            [
+              "PCB1 J1 connector body",
+              0,
+              0,
+              41.06911
+            ],
+            [
+              "PCB1 J101 connector body",
+              0,
+              0,
+              576.065
+            ],
+            [
+              "PCB1 J102 connector body",
+              0,
+              0,
+              158.09547
+            ]
+          ],
+          "legacy": [
+            [
+              [
+                "PCB1 J106 connector body",
+                0,
+                0.575,
+                0
+              ],
+              [
+                "PCB1 J102 connector body",
+                0,
+                0.595,
+                0
+              ],
+              [
+                "PCB1 J101 connector body",
+                0,
+                0.6651,
+                0
+              ]
+            ],
+            [
+              [
+                "Encoder adapter carrier",
+                0,
+                2.15,
+                0
+              ],
+              [
+                "Battery junction to PCB1 J1 return",
+                0,
+                2.56131,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.56272,
+                0
+              ]
+            ],
+            [
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                1.45732,
+                0
+              ],
+              [
+                "Encoder adapter carrier",
+                0,
+                1.5,
+                0
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                2.28298,
+                0
+              ]
+            ],
+            [
+              [
+                "Motor fuse to PCB3 J401 positive",
+                0,
+                0,
+                211.66892
+              ],
+              [
+                "Battery junction to PCB3 J401 return",
+                0,
+                0,
+                204.50808
+              ],
+              [
+                "Logic fuse to PCB1 J1 positive",
+                0,
+                1.2,
+                0
+              ]
+            ]
+          ]
+        },
+        "fixedRemote": {
+          "a": "Head roller 1 plastic ball",
+          "b": "Left crowned tread",
+          "mm": 25,
+          "cappedAt_mm": 25
+        },
+        "bearing": [
+          [
+            "壳内横梁",
+            "右横梁顶螺母"
+          ],
+          [
+            "壳内横梁",
+            "右直套管"
+          ],
+          [
+            "壳内横梁",
+            "右内磁座螺钉"
+          ],
+          [
+            "右下转接块",
+            "右上侧装螺母"
+          ],
+          [
+            "右下转接块",
+            "右下侧装螺母"
+          ],
+          [
+            "壳内横梁",
+            "左横梁顶螺母"
+          ],
+          [
+            "壳内横梁",
+            "左直套管"
+          ],
+          [
+            "壳内横梁",
+            "左内磁座螺钉"
+          ],
+          [
+            "左下转接块",
+            "左上侧装螺母"
+          ],
+          [
+            "左下转接块",
+            "左下侧装螺母"
+          ]
+        ]
+      }
+    }
+  ]
+}

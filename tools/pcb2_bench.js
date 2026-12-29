@@ -3,6 +3,8 @@
 const PCB2Bench = (() => {
   'use strict';
   const keys = ['dark','blocked','before','clear','seam','after'];
+  const sideKeys = ['dark','blocked','before','plus','minus','after'];
+  const allKeys = Array.from(new Set([...keys,...sideKeys]));
   const names = ['关灯','挡光','裸光前','光滑面','接缝','裸光后'];
   const numeric = (v) => {
     if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
@@ -17,7 +19,21 @@ const PCB2Bench = (() => {
   };
   const median = a => [...a].sort((a,b)=>a-b)[Math.floor(a.length/2)];
   const mean = a => a.reduce((s,x)=>s+x,0)/a.length;
-  const peakName = (k) => names[keys.indexOf(k)];
+  const sideLabels={before:'0° 前',plus:'+45°',minus:'−45°',after:'0° 后'};
+  const peakName=(k,kind)=>kind==='side'&&sideLabels[k]||names[keys.indexOf(k)]||sideLabels[k];
+  const samplesFor=c=>c.kind==='side'?['plus','minus']:c.seam?['clear','seam']:['clear'];
+
+  // All three source positions lie on a circle about the board axis, not D1.
+  // The ratios include path length and both angular responses, with no gain fit.
+  function sideLayout(c,lens=36.8267) {
+    if(c.seam)throw Error('三角度对照请撤去球壳和材料片。');
+    const radius=range(c.sideRadius,80,5000,'填板心到发光点的水平距离，台架范围 80–5000 mm。');
+    const drop=range(c.sideDrop,0,500,'填光窗高出发光点的距离，同高填 0，范围 0–500 mm。');
+    const x=radius/Math.SQRT2,y=x;
+    const front=Math.hypot(radius-lens,drop),side=Math.hypot(x-lens,y,drop);
+    return {radius,drop,x,y,front,side,frontAngle:Math.atan2(drop,radius-lens)*180/Math.PI,
+      sideAngle:Math.atan2(Math.hypot(y,drop),x-lens)*180/Math.PI};
+  }
 
   // The straight line joins the *lens* and the emitting point, both external
   // to an empty sphere. It does not model refraction or the lamp enclosure.
@@ -56,12 +72,13 @@ const PCB2Bench = (() => {
   }
 
   function rowsFor(seam,kind) {
+    if(kind==='side')return [...sideKeys];
     return keys.filter(k=>kind==='bare' ? !['clear','seam'].includes(k) : seam || k!=='seam');
   }
 
   // One 160-cycle window with exactly 32 interpolated samples per cycle.
   // Matches tools/check_head_analog.py measure_tone on a stable capture.
-  function trace(csv, channel, fHz) {
+  function trace(csv, channel, fHz, onWindow) {
     const f=range(fHz,38000,42000,'填入实测载频，当前工具只处理 38–42 kHz 附近的光源。');
     if (!['PD0','ADC0'].includes(channel)) throw new Error('请选择 PD0 或 ADC0。');
     if (typeof csv!=='string'||csv.length>12*1024*1024) throw new Error('单次只读 12 MiB 以内的文本 CSV。');
@@ -115,6 +132,7 @@ const PCB2Bench = (() => {
       const fraction=(t-times[cur])/(times[cur+1]-times[cur]);
       values.push(signal[cur]+fraction*(signal[cur+1]-signal[cur]));
     }
+    if(onWindow) onWindow(Int32Array.from(values,y=>Math.round(y*1e8)));
     const bias=mean(values);
     if (adc && Math.abs(bias-(refMin+refMax)/2)>.075) throw new Error('ADC0 均值偏离参考超过 75 mV。先复查放大器。');
     let I=0,Q=0,power=0;
@@ -137,15 +155,16 @@ const PCB2Bench = (() => {
   }
 
   function evaluateRow(record, cfg) {
-    const need=rowsFor(cfg.seam,cfg.kind);
+    const need=rowsFor(cfg.seam,cfg.kind),label=k=>peakName(k,cfg.kind);
+    const side=cfg.kind==='side';
     const details=record.details||{};
     const requested=need.filter(k=>String(record[k]??'').trim()!=='');
     if (requested.length<need.length) return {code:'empty',message:requested.length ?
-      '还缺'+need.filter(k=>!requested.includes(k)).map(peakName).join('、'):'等待记录'};
+      '还缺'+need.filter(k=>!requested.includes(k)).map(label).join('、'):'等待记录'};
     const v={};
     for (const k of need) {
       v[k]=numeric(record[k]);
-      if (!(v[k]>=0 && v[k]<=3500)) return {code:'bad',message:peakName(k)+'峰值无效，单位为 mV。'};
+      if (!(v[k]>=0 && v[k]<=3500)) return {code:'bad',message:label(k)+'峰值无效，单位为 mV。'};
     }
     const supply=numeric(cfg.supply), floor=numeric(cfg.floor);
     if (!(supply>=3.20 && supply<=3.40)) return {code:'bad',message:'先量 J1-1，供电须在 3.20–3.40 V 排查范围。'};
@@ -153,6 +172,8 @@ const PCB2Bench = (() => {
     if (!['PD0','ADC0'].includes(cfg.channel)||!(numeric(cfg.frequency)>=38000&&numeric(cfg.frequency)<=42000))
       return {code:'bad',message:'核对测点和实测载频。'};
     const imports=need.filter(k=>details[k]);
+    if ((cfg.mode==='wave'&&imports.length!==need.length)||(cfg.mode==='manual'&&imports.length))
+      return {code:'bad',message:'读数与采集方式不一致。'};
     if (imports.length>0 && imports.length!==need.length)
       return {code:'bad',message:'同一轮请统一导入波形或统一手填，不能混用。'};
     for(const k of imports) {
@@ -172,47 +193,80 @@ const PCB2Bench = (() => {
     if (v.blocked>Math.max(v.dark,floor)*3 && v.blocked>Math.min(v.before,v.after)*.10)
       return {...shared,code:'blocked',message:'挡光后仍有明显同频量，排查漏光、电串扰和地线。'};
     if (Math.min(v.before,v.after)<=5*noise)
-      return {...shared,code:'weak',message:'裸光不足噪声的 5 倍以上，不能据此判断透光。'};
-    if (drift>.10+1e-12) return {...shared,code:'drift',message:'前后裸光漂移超过 10%，固定灯和板后重测。'};
+      return {...shared,code:'weak',message:side?'0° 参考未超过噪声的 5 倍，先检查正向照射。':'裸光不足噪声的 5 倍以上，不能据此判断透光。'};
+    if (drift>.10+1e-12) return {...shared,code:'drift',message:side?'0° 前后漂移超过 10%，检查回位、光源和供电。':'前后裸光漂移超过 10%，固定灯和板后重测。'};
     for(const k of need.filter(k=>!['dark','blocked'].includes(k))) {
       if (details[k] && v[k]>5*noise && details[k].coherence<.90)
-        return {...shared,code:'tone',message:peakName(k)+'载频或相位不稳，核对频率并取稳定段。'};
+        return {...shared,code:'tone',message:label(k)+'载频或相位不稳，核对频率并取稳定段。'};
     }
     if (cfg.channel==='ADC0' && (Math.min(v.before,v.after)<20 ||
         imports.length && Math.min(details.before.fraction,details.after.fraction)<.54))
       return {...shared,code:'adc',message:'ADC0 裸光未达到 20 mV 和载波占比初筛条件，核对光源。'};
     const ans={...shared,code:'ok',message:'可作相对比较',ratios:{},low:[],warnings:[]};
     if(cfg.kind==='bare') return {...ans,message:'裸光可分辨，接下来可加样品'};
-    for(const k of cfg.seam?['clear','seam']:['clear']) {
+    for(const k of samplesFor(cfg)) {
       if (v[k]<=5*noise) {ans.low.push(k);continue;}
       ans.ratios[k]=v[k]/ref;
-      if(ans.ratios[k]>1) ans.warnings.push(peakName(k)+'高于裸光，检查聚光、反射与位置');
+      if(ans.ratios[k]>1) ans.warnings.push(label(k)+(side?'高于 0°，检查光轴、回位与反射':'高于裸光，检查聚光、反射与位置'));
     }
     if(ans.low.length) {
       ans.code='low';
-      ans.message=ans.low.map(peakName).join('、')+'低于可分辨门槛，保留原读数';
+      ans.message=ans.low.map(label).join('、')+'未超过可分辨门槛，保留原读数';
     }
     return ans;
+  }
+
+  function reused(records,cfg){
+    const traces=new Map(),files=new Map(),matches=[];
+    for(const [i,r] of records.entries()){
+      for(const k of rowsFor(cfg.seam,cfg.kind)){
+        const item=r.details?.[k], id=item?.windowId, raw=item?.sha256;
+        const has=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+        const place='第 '+(i+1)+' 轮'+peakName(k,cfg.kind);
+        if(has(raw)&&files.has(raw))matches.push(files.get(raw)+'和'+place+'来自同一原文件');
+        else if(has(id)&&traces.has(id))matches.push(traces.get(id)+'与'+place+'的分析窗记录相同');
+        if(has(id))traces.set(id,place);
+        if(has(raw))files.set(raw,place);
+      }
+    }
+    return matches;
   }
 
   function evaluate(records,cfg,g) {
     const rows=records.map(r=>evaluateRow(r,cfg));
     const out={rows,summary:{},reasons:[]};
     const good=rows.filter(r=>r.ratios);
+    const duplicates=reused(records,cfg);
+    if(duplicates.length)out.reasons.push('波形重复。'+duplicates[0]+'，请核对是否重复导入。相同采样不能证明两次独立测试。');
+    if (cfg.mode==='wave'&&records.some(r=>rowsFor(cfg.seam,cfg.kind).some(k=>{
+      const d=r.details?.[k];
+      if(!d&&String(r[k]??'').trim()==='')return false;
+      return ![d?.windowId,d?.sha256].every(v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v));
+    })))out.reasons.push('缺少原文件或分析窗摘要，暂不汇总。请用桌面版 Edge 或 Chrome 重新导入波形。');
     if (!cfg.checked) out.reasons.push('核对灯位、角度、量程与削顶后再确认。');
     if (!cfg.measured) out.reasons.push('先核实实际尺寸与测量条件。');
-    if (cfg.kind==='sphere') {
+    if (cfg.kind==='side') {
+      try{out.layout=sideLayout(cfg);}catch(e){out.reasons.push(e.message);}
+    } else if (cfg.kind==='sphere') {
       if (!g?.usable) out.reasons.push('当前几何位置不能区分穿壳与绕壳。');
       if (g?.code==='bypass') out.reasons.push('绕壳对照不能用作透壳数据。');
     } else if (!['sheet','bare'].includes(cfg.kind)) out.reasons.push('请选择样品类型。');
-    if(good.length!==3 || records.length!==3) out.reasons.push('需三轮有效的裸光对照。');
+    if(good.length!==3 || records.length!==3) out.reasons.push(cfg.kind==='side'?'需三轮有效的 0° 参考。':'需三轮有效的裸光对照。');
     if(new Set(good.map(x=>x.mode)).size>1) out.reasons.push('三轮数据来源需一致。');
     if (out.reasons.length) return out;
-    if(cfg.kind==='bare') {
-      out.bare=median(good.map(r=>r.ref));
+    const refs=good.map(r=>r.ref),midRef=median(refs);
+    const span=(Math.max(...refs)-Math.min(...refs))/midRef;
+    out.referenceSpread=span;
+    if(cfg.kind==='side'&&span>.15+1e-12){
+      out.reasons.push('三轮 0° 参考极差超过中位数 15%，检查灯位、环境光和电源后重测。');
       return out;
     }
-    for (const k of cfg.seam?['clear','seam']:['clear']) {
+    if(cfg.kind==='bare') {
+      if(span>.15+1e-12)out.reasons.push('三轮裸光参考的极差超过中位数 15%，检查位置、环境光和电源后重测。');
+      else out.bare=midRef;
+      return out;
+    }
+    for (const k of samplesFor(cfg)) {
       const ratios=good.map(r=>r.ratios[k]);
       if (!ratios.every(Number.isFinite)) {out.reasons.push(peakName(k)+'未得到三次可分辨读数。');continue;}
       const mid=median(ratios), min=Math.min(...ratios), max=Math.max(...ratios);
@@ -221,6 +275,34 @@ const PCB2Bench = (() => {
     if(out.summary.clear && out.summary.seam) out.relativeSeam=median(good.map(r=>r.ratios.seam/r.ratios.clear));
     return out;
   }
-  return {keys,names,numeric,geometry,trace,evaluateRow,evaluate,rowsFor,peakName};
+  // Both packs must first pass PCB2Records.restore, which replays every raw file.
+  function compareSide(sessions) {
+    if(!Array.isArray(sessions)||sessions.length!==2)throw Error('请选择同高和低位两个原始记录 ZIP。');
+    const paired=sessions.map(data=>{
+      const c=data.config;
+      if(c.kind!=='side'||c.mode!=='wave'||c.seam!==false||!Array.isArray(data.rows)||data.rows.length!==3||
+         c.checked!==true||c.measured!==true||typeof c.sample!=='string'||!c.sample.trim()||c.sample.length>72)
+        throw Error('要用同板、已核对条件并填写板号的两组三角度原始波形。');
+      if(data.rows.some(row=>sideKeys.some(k=>!row.details?.[k])))throw Error('每组需要 18 份独立波形。');
+      const result=evaluate(data.rows,c);
+      if(!Number.isFinite(result.referenceSpread)||result.referenceSpread>.15+1e-12)
+        throw Error('参考不稳定或采集无效。'+result.reasons.join(' '));
+      return {c,result,rows:data.rows};
+    }).sort((a,b)=>a.result.layout.drop-b.result.layout.drop);
+    const [same,low]=paired, a=same.c,b=low.c;
+    if(same.result.layout.drop!==0||!(low.result.layout.drop>0))throw Error('需要一组同高（填 0）和一组低位（大于 0）。');
+    if(sessions[0].revision!==sessions[1].revision||a.sample.trim()!==b.sample.trim()||a.channel!==b.channel||
+       ['sideRadius','frequency','supply','floor'].some(k=>numeric(a[k])!==numeric(b[k])))
+      throw Error('两组板号、版本、测点、水平距离、载频、供电和分辨下限需一致。请保留原条件，分组查看。');
+    if(reused([...same.rows,...low.rows],a).length)throw Error('两组出现重复波形或相同分析窗，需独立采集。');
+    const changes={};
+    for(const k of ['plus','minus']){
+      const first=same.result.summary[k],last=low.result.summary[k];
+      const stable=r=>r&&r.repeat&&!r.above;
+      changes[k]={first,last,points:stable(first)&&stable(last)?100*(last.mid-first.mid):null};
+    }
+    return {same:same.result,low:low.result,changes,sample:a.sample.trim(),channel:a.channel};
+  }
+  return {compareSide,keys,allKeys,names,numeric,geometry,sideLayout,trace,evaluateRow,evaluate,reused,rowsFor,peakName};
 })();
 if (typeof module==='object' && module.exports) module.exports=PCB2Bench;

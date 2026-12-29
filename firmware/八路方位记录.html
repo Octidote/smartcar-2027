@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>固定光电头 · 八路方位记录</title>
+<style>
+
+:root{color-scheme:light;--page:#eef2ef;--ink:#102e38;--dim:#48646a;--line:#c8d6d2;--teal:#086858;--dark:#103841;--rust:#98380c;--yellow:#ffcb72;--mint:#a0e9cf}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:auto;padding:16px 22px 56px}nav,header,.flow,.lead,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin:10px 0 20px}header strong{background:var(--teal);color:white;padding:6px 12px;font-size:14px;letter-spacing:.09em;border-radius:4px}header span{margin-left:9px;color:var(--dim);font-size:14px}a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.18em}header a{font-size:14px;text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,48px);line-height:1.16;letter-spacing:.02em}h2{font-size:23px;line-height:1.35}h3{font-size:18px}p+*,h2+*,h3+*{margin-top:9px}p{max-width:78ch}section,.paper{padding:21px 24px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:16px}.lead{justify-content:space-between;padding:0 0 2px}.lead p{margin-top:9px;color:var(--dim)}
+button,.file,select,input,textarea{font:inherit;color:inherit;border:1px solid #a2b9b4;background:white;border-radius:7px;min-height:42px;padding:7px 11px;max-width:100%}button,.file{font-weight:620;cursor:pointer;text-decoration:none;color:var(--teal);display:inline-block}button:hover,.file:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #e6a637;outline-offset:2px}button[aria-pressed=true],.prime{background:var(--teal);color:#fff;border-color:var(--teal)}label{font-size:14px;display:grid;gap:4px;font-weight:550;min-width:0}input,select,textarea{width:100%;min-width:0}input[type=range]{padding:0;border:none;accent-color:#16846f;cursor:pointer;min-height:28px}input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 20px;margin:3px 0;accent-color:var(--teal)}output{font-weight:720}
+nav{margin-top:24px;border-bottom:1px solid var(--line);padding-bottom:12px}.tag{background:#e1f2eb;color:var(--teal);font-size:13px;font-weight:bold;padding:4px 10px;border-radius:20px}.tip,small{color:var(--dim);font-size:14px}.tip{margin-top:8px}.warn,.result,.help{background:#fff4df;border-left:4px solid #ca7733;padding:12px 15px;border-radius:5px;color:#653817;margin-top:12px;font-size:15px}.help{background:#e6f3ef;border-color:#459485;color:#174e42}.grid,.pair,.four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.screen{display:grid;grid-template-columns:1.22fr 1fr;padding:0;overflow:hidden}figure{margin:0}.visual{background:var(--dark);color:#e7faf5;padding:16px 18px 10px;display:flex;flex-direction:column;justify-content:center}.visual svg{width:100%;display:block;max-height:415px}.visual figcaption{font-size:13px;color:#c3dcd9;line-height:1.5}.visual text{font-family:inherit}.controls{padding:21px 22px;display:grid;gap:14px;background:#fff}.controls .bar{display:flex;gap:8px;justify-content:space-between}.bar output{color:var(--teal)}.controls label{font-size:15px}.meter{padding-top:8px;border-top:1px solid var(--line)}.meter strong{font-size:24px;display:block;line-height:1.3}.bad{color:var(--rust);font-weight:700}.data{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:9px 10px;border-bottom:1px solid #dce5e3;white-space:nowrap}th{background:#edf4f2;font-weight:600;color:#31595d}tr:last-child td{border-bottom:none}td:first-child,th:first-child{text-align:left}tr.active{background:#f0faf6}table input{padding:5px;min-width:68px;min-height:37px;font-size:15px}table select{min-width:102px}details{margin-top:13px}summary{font-weight:650;cursor:pointer;color:var(--teal);padding:6px 0}ul,ol{padding-left:22px;margin:7px 0}.strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:11px}.actions{margin-top:12px}.actions .tip{margin-top:0}.checks label{display:flex;align-items:flex-start;gap:10px;margin:9px 0;font-weight:500}.step{color:var(--teal);letter-spacing:.1em;font-size:13px;font-weight:bold}.gap{margin-top:14px}.save{position:sticky;bottom:0;box-shadow:0 -1px 7px #34514918;background:#fff;padding:12px 15px;z-index:1;border-radius:8px;border:1px solid var(--line);margin-top:16px}.save .actions{margin-top:0}#status{font-size:14px;color:var(--dim);overflow-wrap:anywhere}.summary{display:flex;gap:8px 22px;flex-wrap:wrap}.summary span{font-size:14px}.summary strong{display:block;font-size:19px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.subtitle{font-weight:550;color:var(--dim);font-size:14px}.quote{font-size:22px;font-weight:670}.mono{font-family:Consolas,monospace;overflow-wrap:anywhere}.chart{width:100%;min-width:0;margin:8px 0 0}.cold{background:#f4f7f6;border-radius:8px;padding:12px 16px}.nudge{color:var(--rust);font-weight:620}.darkline{color:var(--teal);font-weight:670}.logwrap h3{margin-top:16px}.logwrap label+label{margin:0}.file{display:inline-block;font-size:16px}.logwrap .data:first-child{margin-top:8px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+@media(max-width:830px){.screen,.split{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.visual{padding:16px}.screen{overflow:visible}.visual{border-radius:12px 12px 0 0}.controls{border-radius:0 0 12px 12px}.save{position:static}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){body{font-size:15px}main{padding:10px 12px 40px}section,.paper,.controls{padding:14px}section.screen{padding:0}h2{font-size:20px}.visual{padding:9px 10px 14px}.pair,.four,.grid{gap:9px}.four .meter strong{font-size:20px}.controls label,input,textarea,select,table input,table select{font-size:16px}.lead{gap:5px}header{margin:7px 0 15px}header span{margin-left:6px}nav{margin-top:14px;gap:6px}button,.file{padding:7px 9px;font-size:15px}header a{font-size:13px}.controls .bar{gap:2px}.screen .controls .pair{grid-template-columns:repeat(2,minmax(0,1fr))}.data{overflow-x:visible;border:none}table.folds,table.folds tbody,table.folds tr{display:block}table.folds thead{display:none}table.folds tr{border:1px solid var(--line);margin-top:8px;padding:9px;border-radius:8px;background:#fafcfb}table.folds td{display:flex;align-items:center;justify-content:space-between;padding:4px;gap:4px;white-space:normal}table.folds td:before{content:attr(data-k);text-align:left}table.folds td:first-child{font-weight:bold;background:#e3efea;color:#17513f;padding:5px 8px;border-radius:3px}table.folds td input,table.folds td select{width:48%}.gap{margin-top:10px}.checks label{font-size:15px}.save{padding:12px}.quote{font-size:19px}.flow{gap:6px}.strip{gap:5px}}
+@media print{nav,header,.save,.actions,button,.file,.tip.no-print{display:none!important}body,main,section{background:white;padding:0;font-size:11px}section{padding:9px;border:none;break-inside:avoid}#test section{break-inside:auto}table{font-size:10px}tr{break-inside:avoid}table input,table select{min-height:20px;padding:2px;font-size:11px}.visual{print-color-adjust:exact}.warn{break-inside:avoid}}
+
+section{overflow-wrap:anywhere}
+h2{font-size:22px}h3{font-size:17px;margin-bottom:9px}.helper{color:var(--dim);font-size:14px}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+.actions>button{min-height:42px}.flow{align-items:center}
+select{max-width:100%;text-overflow:ellipsis}
+button:disabled{color:#67817d;background:#e9eeea;opacity:.72;cursor:default}
+label.tock{display:flex;flex-direction:row;gap:8px;align-items:flex-start;margin-top:12px}
+.pair,.four{margin-top:12px}#plot{width:100%;max-width:450px;display:block;margin:auto}
+#labels{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:15px 0}
+#labels button{padding:7px 2px;text-align:center;font-size:15px;min-width:0}
+#labels b,#labels small,#labels span{display:block}#labels small{font-size:12px;font-weight:400}
+#labels [aria-pressed=true]{outline:2px solid var(--dark);outline-offset:1px}
+#labels .bad{background:#fff1e6;color:#873503;border-color:#d99c72}
+#labels .good{background:#e4f4ef;color:#0a604f;border-color:#8bb8ad}
+#labels .waiting{background:#f0f4f5;color:#425d68}
+#now{background:#f0f6f4;padding:10px 15px;border-radius:10px;margin:12px 0}
+#now strong{font-size:19px}
+#now .pair{grid-template-columns:minmax(0,1fr) minmax(100px,170px)}
+#now input{max-width:100%}
+#note,#uploadNote{white-space:pre-wrap;max-height:13em;overflow:auto}
+#uploadNote:empty{display:none}#uploadNote{font-size:14px}
+.wrap{overflow:auto}
+#report td,#report th{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#report td{font-size:14px}
+#report td:last-child,#report th:last-child{text-align:left;white-space:normal;min-width:160px}
+#report tr.problem td:first-child{border-left:3px solid var(--rust)}
+a{overflow-wrap:anywhere}
+#kpi strong{display:block;font-size:19px}#kpi>div{background:#eff5f2;border-radius:8px;padding:10px}
+#name{font-size:14px;overflow-wrap:anywhere}
+#conditionInfo{white-space:pre-wrap}
+#sample[hidden],#work[hidden],[hidden]{display:none!important}
+@media(max-width:900px){#labels{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){
+  .lead h1{font-size:28px}#now .pair{grid-template-columns:1fr}#labels{grid-template-columns:repeat(3,1fr)}
+  #report td:last-child{min-width:0}#report td{padding:4px 0;text-align:right}
+  #report td:first-child{padding-left:7px}#report td:last-child span{text-align:right;max-width:65%}
+  #report td:before{white-space:nowrap}#kpi strong{font-size:16px}
+  #labels button{font-size:14px}#labels small{font-size:12px}
+}
+@media print{#work,#controls,#sample,#note,.actions,header{display:none}#plot{max-width:84mm}#report td,#report th{font-size:8pt;padding:4px}section{break-inside:auto}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div><strong>硅基彼岸</strong><span>温州大学　/　珠走玉盘</span></div>
+<div class="flow"><a href="../先看这里.html">联调入口</a>
+<a href="../先看这里.html#doc-ring">量角与导出 ↗</a>
+<a href="../hardware/PCB/PCB2-单路透光打样/PCB2首件卡.pdf#page=4">第 4 页方位纸 ↗</a></div></header>
+<div class="lead"><div><h1>八路光电头在哪些方向会漏灯</h1>
+<p>关灯一次，再移灯一圈。每次停稳后读一份 5,096 字节的静止记录。</p></div><span id="badge" class="tag">回放 · 合成数据</span></div>
+<noscript>需要在支持 JavaScript 的浏览器里打开。</noscript>
+<section id="controls">
+<p><b>只焊 D1 时先做<a href="../hardware/PCB/PCB2-单路透光打样/PCB2首件助手.html">单路测量</a>。</b> 本页供八路齐全、MCXA153VLH 和 SWD 就绪后用。全程断开驱动。本地读取，不会烧录、上传或自动保存。</p>
+<div class="actions">
+<button id="training">看合成回放</button><button id="back">回到记录</button>
+<button id="reset" class="prime">新建一组</button>
+<button id="load">恢复进度</button><input hidden type="file" id="json" accept=".json">
+</div>
+</section>
+<section id="sample">
+<div class="step">01　/　电脑练习</div>
+<h2>先看板边遮挡的影响</h2>
+<label>选择一组 M33 固件回放<select id="scenario">
+<option value="shell0">原板直装 · 300 mm 点光源</option>
+<option value="shell225">固定头转半档 · 同一光源</option>
+<option value="flat">理想无遮挡 · 标称时钟</option>
+<option value="beforefit">同一组亮灯输入 · 时钟快 1.5%</option>
+<option value="afterfit">相同输入 · 按偏差校正权重</option>
+</select></label>
+<p class="helper">这些是人工时序、光照与噪声。未测实物。两个固定角用同一块板的 Gerber 边界，±0.5° 用于演示误差计算。真实光斑、装配偏差和反射会改变结果。</p>
+</section>
+<section id="work" hidden>
+<fieldset id="editBlock">
+<div class="step">01　/　静止台架</div>
+<h2>同一组只用一块板和一个安装角</h2>
+<div class="four">
+<label>板号<input id="board" maxlength="32" placeholder="PCB2-01"></label>
+<label>采样程序<select id="kind"><option>SWC1</option><option>SWF1</option></select></label>
+<label>安装角 / °<input id="mount" maxlength="24" inputmode="decimal" placeholder="实测，可为负"></label>
+<label>角度总误差 / °<input id="margin" maxlength="24" inputmode="decimal" placeholder="合计上界"></label>
+</div>
+<div class="pair">
+<label>工况名<input id="condition" maxlength="100" placeholder="夹具、光源、距离、落差"></label>
+<label>原始证据和误差依据<input id="notes" maxlength="200" placeholder="日期、仪器、板高、供电、照片和零位"></label>
+</div>
+<p class="helper">正方向从 D1 指向 D2。安装角填 D1 相对车头的角度。夹具、安装、灯位误差合计须大于 0° 且小于 11.25°。转动光电头会改变条件，请另开一组。</p>
+<div id="fitBox" hidden>
+<button id="readFit">读取 SWF1 镜像 JSON</button><input hidden type="file" id="fit" accept=".json">
+<p id="fitNote" class="helper"></p>
+<p class="warn">这里只比对板号、记录结构和配置校验值。请先用原始三对 CLK1 数据和原镜像执行独立复核，不能拿别的板的校正数据替换。</p>
+</div>
+<label class="tock"><input type="checkbox" id="front">加测正前方两侧的 ±5°、±10°，单独看近灯时的偏差。</label>
+<hr>
+<div class="step">02　/　导入</div>
+<h2>一格一份，每次都要重新采集</h2>
+<p class="helper">先选下方角度，再读它对应的原始 BIN。整组导入时文件名按格子里的英文短名加 .bin。每份来自 SWD 的 stream_dump，不能选烧录文件。</p>
+<div class="actions">
+<button id="many" class="prime">按文件名批量读入</button><input hidden type="file" id="group" accept=".bin" multiple>
+<button id="inputs">下载清单 CSV</button><button id="save">保存当前进度</button></div>
+<div id="uploadNote" role="status"></div>
+<div id="labels"></div>
+<div id="now">
+<div class="pair"><div><strong id="position"></strong><div id="name"></div></div>
+<label>此档误差 / °<input id="specific" maxlength="24" inputmode="decimal" placeholder="空白沿用全组"></label></div>
+<div class="actions"><button id="take">读取这一档</button><input hidden type="file" id="one" accept=".bin">
+<button id="clear">移除这一档</button><button id="next">下一个空位</button></div>
+</div>
+<label class="tock"><input type="checkbox" id="confirmed">已核对原件、板号、程序、方向、工况、记录时间和参考误差。未复用同一段采集，电机全程断开。</label>
+</fieldset>
+</section>
+<div id="note" role="status"></div>
+<section>
+<div class="step" id="step">02　/　判读</div>
+<h2 id="title">各方向的结果</h2>
+<div id="conditionInfo"></div>
+<div id="kpi" class="four"></div>
+<div class="split gap"><div id="plot"></div>
+<div id="advice"></div></div>
+<div class="actions"><button id="export" class="prime">导出整组 ZIP</button><button id="print">打印结果</button></div>
+<p class="helper" id="exportNote">进度包含原始字节，恢复时重新校验。整组 ZIP 解压后有标准短名 BIN、inputs.csv、browser.json 和 progress.json。回到本页选 progress.json 就能恢复。</p>
+<details open><summary>逐档读数</summary><div class="wrap" id="report"></div></details>
+<p class="helper">检出为原始窗口数，可用要求换算后质量至少 55。暗场看误检，空窗只算亮场。连续三窗同时检查 45° 方向连续性。P95 和最大误差包含参考误差，偏差中位数保留符号。此处没有车身收包时间。4 ms 仅为标称窗长。</p>
+<p class="warn">目标取自队内静止台架。每档可用至少 245 / 250，最长连续空窗不超过 10，P95 不超过 6°，最大不超过 12°。暗场任何检出、削顶或原始角度超出扇区均保留复核。不能由此放行电机。</p>
+</section>
+</main>
+<script type="application/json" id="data">{"crc":2551283837,"samples":{"flat":{"condition":"SYNTH-flat","kind":"SWC1","board":"LAB-SYNTH","mount_deg":0.0,"valid":21,"rows":[{"hits":0.0,"usable":0.0,"longest_gap":null,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7453.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":null,"reference_margin_deg":null,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":0.0,"p95":0.58,"worst":0.62,"worst_window":63.0,"bearing_deg":0.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.57,"worst":0.61,"worst_window":129.0,"bearing_deg":22.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":0.0,"p95":0.58,"worst":0.61,"worst_window":71.0,"bearing_deg":45.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":-0.005,"p95":0.58,"worst":0.62,"worst_window":135.0,"bearing_deg":67.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":0.0,"p95":0.57,"worst":0.62,"worst_window":80.0,"bearing_deg":90.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":0.0,"p95":0.57,"worst":0.61,"worst_window":179.0,"bearing_deg":112.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.01,"p95":0.5755,"worst":0.64,"worst_window":115.0,"bearing_deg":135.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.57,"worst":0.61,"worst_window":108.0,"bearing_deg":157.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.59,"worst":0.61,"worst_window":48.0,"bearing_deg":180.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.5855,"worst":0.61,"worst_window":5.0,"bearing_deg":-157.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.58,"worst":0.64,"worst_window":121.0,"bearing_deg":-135.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7451.0,"median_error":0.0,"p95":0.58,"worst":0.62,"worst_window":75.0,"bearing_deg":-112.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.5855,"worst":0.63,"worst_window":4.0,"bearing_deg":-90.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.58,"worst":0.6,"worst_window":13.0,"bearing_deg":-67.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.005,"p95":0.58,"worst":0.65,"worst_window":191.0,"bearing_deg":-45.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":0.01,"p95":0.58,"worst":0.63,"worst_window":7.0,"bearing_deg":-22.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7452.0,"median_error":0.31,"p95":0.8755,"worst":0.95,"worst_window":10.0,"bearing_deg":-10.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":0.23,"p95":0.8,"worst":0.85,"worst_window":218.0,"bearing_deg":-5.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":-0.23,"p95":0.81,"worst":0.86,"worst_window":110.0,"bearing_deg":5.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":-0.31,"p95":0.8755,"worst":0.92,"worst_window":141.0,"bearing_deg":10.0,"reference_margin_deg":0.5,"issues":[]}],"flagged":0},"shell0":{"condition":"SYNTH-shell0","kind":"SWC1","board":"LAB-SYNTH","mount_deg":0.0,"valid":21,"rows":[{"hits":0.0,"usable":0.0,"longest_gap":null,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":null,"reference_margin_deg":null,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":0.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":-0.01,"p95":0.6,"worst":0.69,"worst_window":102.0,"bearing_deg":22.5,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":45.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":-0.005,"p95":0.59,"worst":0.64,"worst_window":8.0,"bearing_deg":67.5,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":90.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":0.0,"p95":0.6,"worst":0.66,"worst_window":45.0,"bearing_deg":112.5,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":135.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.6,"worst":0.64,"worst_window":134.0,"bearing_deg":157.5,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":180.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.0,"p95":0.6055,"worst":0.67,"worst_window":116.0,"bearing_deg":-157.5,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-135.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.6055,"worst":0.63,"worst_window":70.0,"bearing_deg":-112.5,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-90.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.59,"worst":0.65,"worst_window":64.0,"bearing_deg":-67.5,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-45.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":0.01,"p95":0.6055,"worst":0.68,"worst_window":32.0,"bearing_deg":-22.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":-5.71,"p95":6.2855,"worst":6.36,"worst_window":205.0,"bearing_deg":-10.0,"reference_margin_deg":0.5,"issues":["p95"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":-8.11,"p95":8.69,"worst":8.72,"worst_window":199.0,"bearing_deg":-5.0,"reference_margin_deg":0.5,"issues":["p95"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":8.11,"p95":8.69,"worst":8.72,"worst_window":107.0,"bearing_deg":5.0,"reference_margin_deg":0.5,"issues":["p95"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":5.71,"p95":6.29,"worst":6.35,"worst_window":8.0,"bearing_deg":10.0,"reference_margin_deg":0.5,"issues":["p95"]}],"flagged":12},"shell225":{"condition":"SYNTH-shell225","kind":"SWC1","board":"LAB-SYNTH","mount_deg":-22.5,"valid":21,"rows":[{"hits":0.0,"usable":0.0,"longest_gap":null,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":null,"reference_margin_deg":null,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":0.0,"p95":0.6055,"worst":0.67,"worst_window":131.0,"bearing_deg":0.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":22.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.6,"worst":0.65,"worst_window":85.0,"bearing_deg":45.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":67.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":0.0,"p95":0.59,"worst":0.64,"worst_window":41.0,"bearing_deg":90.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":112.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":-0.005,"p95":0.5955,"worst":0.64,"worst_window":115.0,"bearing_deg":135.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7452.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":157.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7449.0,"median_error":0.0,"p95":0.6,"worst":0.65,"worst_window":30.0,"bearing_deg":180.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-157.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":-0.01,"p95":0.6,"worst":0.63,"worst_window":193.0,"bearing_deg":-135.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-112.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.0,"p95":0.6055,"worst":0.69,"worst_window":227.0,"bearing_deg":-90.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-67.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.0,"p95":0.6,"worst":0.67,"worst_window":63.0,"bearing_deg":-45.0,"reference_margin_deg":0.5,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-22.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":4.55,"p95":5.13,"worst":5.18,"worst_window":190.0,"bearing_deg":-10.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":2.26,"p95":2.8455,"worst":2.89,"worst_window":9.0,"bearing_deg":-5.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":-2.26,"p95":2.86,"worst":2.95,"worst_window":41.0,"bearing_deg":5.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":-4.54,"p95":5.12,"worst":5.17,"worst_window":87.0,"bearing_deg":10.0,"reference_margin_deg":0.5,"issues":[]}],"flagged":8},"beforefit":{"condition":"SYNTH-beforefit","kind":"SWC1","board":"LAB-SYNTH","mount_deg":0.0,"valid":21,"rows":[{"hits":0.0,"usable":0.0,"longest_gap":null,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":null,"reference_margin_deg":null,"issues":[]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7453.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":0.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":22.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":45.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7450.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":67.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7454.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":90.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":112.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":135.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":157.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":180.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-157.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-135.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-112.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-90.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-67.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-45.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-22.5,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-10.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":-5.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":5.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]},{"hits":0.0,"usable":0.0,"longest_gap":250.0,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":10.0,"reference_margin_deg":0.5,"issues":["low_detection","long_gap","no_chain"]}],"flagged":20},"afterfit":{"condition":"SYNTH-afterfit","kind":"SWF1","board":"LAB-SYNTH","mount_deg":0.0,"valid":21,"rows":[{"hits":0.0,"usable":0.0,"longest_gap":null,"longest_chain":0.0,"first_chain_end":null,"candidate_windows":0.0,"clipped":0.0,"interference":1.0,"delay_ticks":7458.0,"median_error":null,"p95":null,"worst":null,"worst_window":null,"bearing_deg":null,"reference_margin_deg":null,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.0,"p95":0.6455,"worst":0.69,"worst_window":9.0,"bearing_deg":0.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.0,"p95":0.6,"worst":0.68,"worst_window":90.0,"bearing_deg":22.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":-0.01,"p95":0.6,"worst":0.66,"worst_window":143.0,"bearing_deg":45.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.01,"p95":0.6,"worst":0.65,"worst_window":83.0,"bearing_deg":67.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.0,"p95":0.6055,"worst":0.66,"worst_window":29.0,"bearing_deg":90.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":0.0,"p95":0.6155,"worst":0.65,"worst_window":88.0,"bearing_deg":112.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7444.0,"median_error":0.0,"p95":0.6,"worst":0.64,"worst_window":31.0,"bearing_deg":135.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":0.0,"p95":0.61,"worst":0.66,"worst_window":179.0,"bearing_deg":157.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.01,"p95":0.5955,"worst":0.67,"worst_window":46.0,"bearing_deg":180.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.0,"p95":0.6,"worst":0.67,"worst_window":34.0,"bearing_deg":-157.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7454.0,"median_error":-0.01,"p95":0.61,"worst":0.67,"worst_window":208.0,"bearing_deg":-135.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7454.0,"median_error":-0.01,"p95":0.6,"worst":0.63,"worst_window":67.0,"bearing_deg":-112.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":0.0,"p95":0.61,"worst":0.65,"worst_window":79.0,"bearing_deg":-90.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7457.0,"median_error":0.0,"p95":0.6,"worst":0.68,"worst_window":119.0,"bearing_deg":-67.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":0.0,"p95":0.65,"worst":0.7,"worst_window":104.0,"bearing_deg":-45.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7456.0,"median_error":0.0,"p95":0.6755,"worst":0.78,"worst_window":209.0,"bearing_deg":-22.5,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7454.0,"median_error":0.33,"p95":0.98,"worst":1.06,"worst_window":106.0,"bearing_deg":-10.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7459.0,"median_error":0.25,"p95":0.9,"worst":0.99,"worst_window":43.0,"bearing_deg":-5.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7458.0,"median_error":-0.265,"p95":0.87,"worst":1.0,"worst_window":119.0,"bearing_deg":5.0,"reference_margin_deg":0.5,"issues":[]},{"hits":250.0,"usable":250.0,"longest_gap":0.0,"longest_chain":250.0,"first_chain_end":3.0,"candidate_windows":248.0,"clipped":0.0,"interference":0.0,"delay_ticks":7455.0,"median_error":-0.33,"p95":0.92,"worst":0.99,"worst_window":168.0,"bearing_deg":10.0,"reference_margin_deg":0.5,"issues":[]}],"flagged":0}}}</script>
+<script>/* Offline stationary optical screening only. One immutable input per angle. */
+const SWCRing=(()=>{
+  'use strict';
+  const messages={
+    clipped:'有削顶',dark_detection:'暗场有检出',false_chain:'暗场连续误检',
+    low_detection:'可用率不足 98%',long_gap:'连续空窗超 10',no_chain:'没有连续三窗',
+    p95:'P95 超 6°',peak:'最大误差超 12°',sector:'原始读数超出 22.5°'
+  };
+  const labels=['dark',...Array.from({length:16},(_,i)=>'a'+String(i).padStart(2,'0')),'m10','m05','p05','p10'];
+  const grid=[null,...Array.from({length:16},(_,i)=>22.5*(i>8?i-16:i)),-10,-5,5,10];
+  const text=new TextEncoder();
+  const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+  const shape=(d,fields)=>d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(d).length===fields.length&&
+    fields.every(k=>Object.hasOwn(d,k));
+  const plain=(s,n)=>typeof s==='string'&&s.length<=n&&!/[\x00-\x1f]/.test(s);
+  const wrap=a=>a+180-360*Math.floor((a+180)/360)-180;
+  const f=Math.fround,scale=f(18000/f(Math.PI));
+  const by32=Uint32Array.from({length:256},(_,c)=>{
+    for(let i=0;i<8;i++)c=c&1?(c>>>1)^0xedb88320:c>>>1;
+    return c>>>0;
+  });
+  function crc(bytes){
+    let c=-1;
+    for(const b of bytes)c=(c>>>8)^by32[(c^b)&255];
+    return (c^0xffffffff)>>>0;
+  }
+  async function sha(bytes){
+    check(globalThis.crypto?.subtle,'请在新版 Edge 或 Chrome 中打开');
+    const result=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(result),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  function quant(values,fraction){
+    const list=values.slice().sort((a,b)=>a-b);
+    if(!list.length)return null;
+    const i=(list.length-1)*fraction,k=Math.floor(i);
+    return list[k]+(i-k)*(list[Math.min(k+1,list.length-1)]-list[k]);
+  }
+  const goodId=s=>plain(s,32)&&/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(s);
+  const digest=s=>typeof s==='string'&&/^[0-9a-f]{64}$/.test(s);
+  function metadata(doc,board){
+    check(doc?.target==='MCXA153VLH SWF1 measured clock direct 3V3 J201 SWD only'&&
+      digest(doc?.image_sha256)&&digest(doc?.elf_sha256)&&doc?.swd?.bytes===5096,'请选择同一块板生成的 SWF1 镜像 JSON');
+    const q=doc.calibration;
+    check(goodId(board)&&q?.board===board,'校正板号必须与当前试件逐字相同');
+    const m=q.limits;
+    check(q.trim===false&&q.radio===false&&q.power_approved===false&&q.nominal_timer_hz===12000000&&
+      Number.isInteger(q.profile_crc)&&q.profile_crc>=0&&q.profile_crc<=4294967295&&
+      Number.isInteger(q.estimate_ppm)&&Math.abs(q.estimate_ppm)<=30500&&
+      Number.isFinite(q.max_deviation_ppm)&&q.max_deviation_ppm>=0&&q.max_deviation_ppm<=100&&
+      digest(q.weights_sha256)&&digest(q.rotation_sha256)&&Number.isSafeInteger(q.q5_abs_bound)&&q.q5_abs_bound>0&&
+      [m?.sample_msps,m?.edge_ns,m?.reference_ppm].every(Number.isFinite)&&m.sample_msps>=20&&m.sample_msps<=4000&&
+      m.edge_ns>=1000/m.sample_msps&&m.edge_ns<=60&&m.reference_ppm>0&&m.reference_ppm<=1000,
+      'SWF1 记录参数不完整');
+    check(Array.isArray(q.records)&&q.records.length===3&&['swd_sha256','csv_sha256','interval_sha256'].every(k=>{
+      const values=q.records.map(r=>r?.[k]);return values.every(digest)&&new Set(values).size===3;
+    }),'需三组不同的 CLK1 记录');
+    return q;
+  }
+  function parse(bytes,baseline,profile=null){
+    check(bytes instanceof Uint8Array&&bytes.length===5096,'应为 5,096 字节的 SWD 记录');
+    const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const u=i=>dv.getUint32(i,true),h=Array.from({length:24},(_,i)=>u(4*i));
+    const [tag,version,error,index,start,first,last,end,made,done,windows,hits,clip,noise,
+      highest,copy,wait,process,delay,weights,adc,trigger,dma,sum]=h;
+    const id=profile===null?'SWC1':'SWF1';
+    if(tag===(profile===null?0x45435753:0x45465753))throw Error(id+' 采集已停止，错误 '+error+'，批次 '+index);
+    check(tag===(profile===null?0x31435753:0x31465753)&&version===1&&!error&&index===4294967295,'需要正常结束的 '+id+' 记录');
+    const data=Uint8Array.from(bytes);data.fill(0,0,4);data.fill(0,92,96);
+    check(crc(data)===sum,'校验码不符，重读原件');
+    check(weights===(profile===null?baseline:profile),'权重或校正版本不一致');
+    check(made===2000&&done===2000&&windows===250&&!(adc&2)&&!(trigger&15)&&dma===0,'采集不全或外设异常');
+    const elapsed=(a,b)=>(a-b)>>>0;
+    check(elapsed(first,start)>=12&&elapsed(first,start)<78&&elapsed(last,first)===12000000-78,'起止时刻不符');
+    check(highest>0&&highest<=3&&copy>0&&copy<5840&&wait>0&&wait<18000&&process>0&&
+      process<18000&&delay>28&&delay<18000,'队列或计算时间越界');
+    let count=0,c=0,n=0,peakDelay=0,maxDepth=0;
+    const rows=[];
+    for(let k=0;k<250;k++){
+      const ptr=96+20*k,t=u(ptr),d=dv.getUint16(ptr+4,true),flags=bytes[ptr+6],depth=bytes[ptr+7];
+      const a=dv.getFloat32(ptr+8,true),amplitude=dv.getFloat32(ptr+12,true),q=dv.getFloat32(ptr+16,true);
+      const seen=flags===4;
+      check(elapsed(t,first)===(k+1)*48000-78&&d>28&&d<=delay&&depth>0&&depth<=highest&&flags<=4,
+        '第 '+(k+1)+' 窗的时间或状态不符');
+      check(Math.abs(a)<=Math.PI+1e-6&&amplitude>=0&&amplitude<=4095&&q>=0&&q<=1&&
+        (seen?amplitude>0&&q>0:a===0&&amplitude===0&&q===0),'第 '+(k+1)+' 窗的判决字段异常');
+      const val=f(a*scale);
+      check(Math.abs(val)<=18000.5,'方位超过协议范围');
+      const raw=a*180/Math.PI;
+      const cdeg=Math.min(18000,Math.round(Math.abs(val)))*Math.sign(val);
+      const quality=seen?Math.max(1,Math.round(f(100*q))):0;
+      rows.push({cdeg,quality,delay:d,raw,seen});
+      count+=+seen;c+=flags&1;n+=(flags>>1)&1;
+      peakDelay=Math.max(peakDelay,d);maxDepth=Math.max(maxDepth,depth);
+    }
+    check(clip===c&&noise===n&&hits===count&&peakDelay===delay&&highest===maxDepth,'汇总计数与各窗不符');
+    check(elapsed(end,last)>=rows.at(-1).delay&&elapsed(end,last)<24000,'停机时间不符');
+    return {rows,hits,clipped:clip,interference:noise,delay_ticks:delay};
+  }
+
+  function score(parsed,angle,margin,mount){
+    const {rows,hits,clipped,interference,delay_ticks}=parsed,dark=angle===null;
+    check(Number.isFinite(mount)&&Math.abs(mount)<=180,'请填实测安装角，正负 180° 内');
+    check(dark?margin===null:grid.includes(angle)&&Number.isFinite(margin)&&margin>0&&margin<11.25,
+      '亮场参考角误差应大于 0° 且小于 11.25°');
+    let usable=0,run=0,gap=0,maximum=0,longest_chain=0,candidate_windows=0;
+    let last=null,first_chain_end=null,segment=null,worst_window=null,worst=null,sector=false;
+    const errors=[],absolute=[],issues=[];
+    rows.forEach(({cdeg,quality,raw,seen},i)=>{
+      const k=i+1;
+      if(!dark&&seen&&Math.abs(wrap(raw+mount-angle))>22.50001)sector=true;
+      if(quality<55){
+        gap++;last=null;run=0;
+        if(gap>maximum){maximum=gap;segment=[k-gap+1,k]}
+        return;
+      }
+      usable++;gap=0;
+      run=last!==null&&Math.abs(wrap((cdeg-last)/100))<=45?run+1:1;
+      last=cdeg;longest_chain=Math.max(longest_chain,run);
+      if(run>=3){candidate_windows++;first_chain_end??=k}
+      if(!dark){
+        const value=wrap(cdeg/100+mount-angle),q=Math.min(180,Math.abs(value)+margin);
+        errors.push(value);absolute.push(q);
+        if(worst===null||q>worst+1e-10){worst=q;worst_window=k}
+      }
+    });
+    const p95=quant(absolute,.95);
+    if(clipped)issues.push('clipped');
+    if(dark){
+      if(hits)issues.push('dark_detection');
+      if(longest_chain>=3)issues.push('false_chain');
+    }else{
+      if(usable<245)issues.push('low_detection');
+      if(maximum>10)issues.push('long_gap');
+      if(!first_chain_end)issues.push('no_chain');
+      if(p95!==null&&p95>6+1e-9)issues.push('p95');
+      if(worst!==null&&worst>12+1e-9)issues.push('peak');
+      if(sector)issues.push('sector');
+    }
+    return {windows:250,hits,usable,longest_gap:dark?null:maximum,gap_windows:dark?null:segment,
+      longest_chain,first_chain_end,candidate_windows,clipped,interference,delay_ticks,
+      median_error:quant(errors,.5),p95,worst,worst_window,issues};
+  }
+  const blank=()=>({schema:'wzu-ring-progress-1',board:'',condition:'',mount:'',margin:'',notes:'',
+    front:true,kind:'SWC1',confirmed:false,calibration:null,
+    rows:labels.map(()=>({name:'',margin:'',hex:'',sha:''}))});
+  const decimal=(s,places=6)=>plain(s,24)&&/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s.trim())&&
+    (s.trim().split('.')[1]?.length||0)<=places?Number(s):NaN;
+  function validate(d){
+    check(shape(d,Object.keys(blank()))&&d.schema===blank().schema&&plain(d.board,32)&&
+      plain(d.condition,100)&&plain(d.notes,200)&&plain(d.mount,24)&&plain(d.margin,24)&&
+      ['SWC1','SWF1'].includes(d.kind)&&typeof d.confirmed==='boolean'&&typeof d.front==='boolean'&&
+      (d.calibration===null||d.kind==='SWF1'&&typeof d.calibration==='object')&&
+      Array.isArray(d.rows)&&d.rows.length===labels.length,'记录格式不符');
+    if(d.calibration!==null){
+      check(JSON.stringify(d.calibration).length<=40000,'镜像描述过大');
+      metadata(d.calibration,d.board);
+    }
+    const used=new Set();
+    for(const [i,row] of d.rows.entries()){
+      check(shape(row,['name','margin','hex','sha'])&&plain(row.name,260)&&plain(row.margin,24)&&
+        (row.hex===''&&row.name===''&&row.sha===''||
+         row.name.trim()&&typeof row.hex==='string'&&row.hex.length===10192&&
+          /^[a-f0-9]+$/.test(row.hex)&&digest(row.sha)),'文件信息不完整');
+      if(row.hex){
+        check(!used.has(row.sha),'同一份原始数据不能用于多个角度');used.add(row.sha);
+        check(goodId(d.board),'原始数据缺板号');
+        const slot=labels.findIndex(n=>n+'.bin'===row.name.toLowerCase());
+        check(slot===-1||slot===i,'文件名与记录所属档位不符');
+      }
+      check(i!==0||!row.margin,'暗场不用误差');
+      check(d.front||i<=16||!row.hex,'已加载四个补测角之一，请保留补测');
+    }
+  }
+  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const unhex=value=>Uint8Array.from(value.match(/../g),s=>parseInt(s,16));
+  function profile(d){
+    if(d.kind==='SWC1')return null;
+    return metadata(d.calibration,d.board).profile_crc;
+  }
+  async function insert(d,i,name,bytes,base){
+    check(Number.isInteger(i)&&i>=0&&i<(d.front?21:17),'档位不在当前计划中');
+    check(plain(name,260)&&name.trim(),'原始文件名无效');
+    parse(bytes,base,profile(d));
+    const slot=labels.findIndex(n=>n+'.bin'===name.toLowerCase());
+    check(slot===-1||slot===i,'文件名表示另一档，请先核实');
+    const sum=await sha(bytes),dup=d.rows.findIndex((x,j)=>j!==i&&x.sha===sum);
+    check(dup===-1,'内容与 '+labels[dup]+'.bin 重复，请重新采集');
+    d.rows[i]={name,sha:sum,hex:hex(bytes),margin:d.rows[i].margin};
+  }
+  async function restore(d,base){
+    validate(d);
+    const out={...d,rows:blank().rows};
+    for(const [i,r] of d.rows.entries()){
+      out.rows[i].margin=r.margin;
+      if(!r.hex)continue;
+      await insert(out,i,r.name,unhex(r.hex),base);
+      check(out.rows[i].sha===r.sha,'原始字节摘要与记录不符');
+    }
+    return out;
+  }
+  const csvCell=s=>'"'+String(s).replaceAll('"','""')+'"';
+  function evaluate(d,base){
+    validate(d);
+    const mount=decimal(d.mount),config=profile(d);
+    check(goodId(d.board),'板号填 2 到 32 个英文字母、数字、下划线或短横线，首位为字母或数字');
+    check(d.condition.trim()&&!/^[=+\-@＝＋－＠]/u.test(d.condition.trim()),'填写本组固定条件，首字不要用公式符号');
+    check(Number.isFinite(mount)&&Math.abs(mount)<=180,'请填实测安装角');
+    const used=new Set();
+    const rows=d.rows.slice(0,d.front?21:17).map((r,i)=>{
+      const angle=grid[i],margin=i?decimal((r.margin.trim()||d.margin).trim()):null;
+      const header={bearing_deg:angle,capture:labels[i]+'.bin',reference_margin_deg:margin};
+      if(!r.hex)return {...header,problem:'待采集'};
+      try{
+        check(!used.has(r.sha),'内容重复');used.add(r.sha);
+        return {...header,sha256:r.sha,...score(parse(unhex(r.hex),base,config),angle,margin,mount)};
+      }catch(e){return {...header,problem:e.message}}
+    });
+    const valid=rows.filter(q=>!q.problem).length,flagged=rows.filter(q=>q.issues?.length).length;
+    const status=valid<rows.length||!d.confirmed||!d.notes.trim()?'incomplete':flagged?'review':'within_targets';
+    return {schema:'wzu-swc-ring-1',condition:d.condition.trim(),board:d.board,kind:d.kind,profile_crc:config,
+      mount_deg:mount,include_front:d.front,policy:{min_fraction:.98,max_gap:10,p95:6,worst:12,quality:55,lock:3,change_cdeg:4500},
+      rows,valid,flagged,status,radio_verified:false,clock_verified:false,power_approved:false};
+  }
+  function manifest(d){
+    const csv=['condition,bearing_deg,capture,reference_margin_deg'];
+    const condition=d.condition.trim();
+    check(condition&&!/^[=+\-@＝＋－＠]/u.test(condition),'先填工况名，开头不能写公式符号');
+    d.rows.slice(0,d.front?21:17).forEach((r,i)=>{
+      const margin=i?decimal(r.margin.trim()||d.margin):null;
+      check(!i||margin>0&&margin<11.25,'先填角度误差');
+      csv.push([csvCell(condition),grid[i],labels[i]+'.bin',margin===null?'':String(margin)].join(','));
+    });
+    return '\ufeff'+csv.join('\r\n')+'\r\n';
+  }
+
+  async function pack(d,base){
+    d=await restore(d,base);
+    const report=evaluate(d,base);
+    check(report.status!=='incomplete','补齐记录和条件才能导出整组，缺项时先存进度');
+    // Store plain, bounded files under generated ASCII names. Never process user paths.
+    const files=new Map([
+      ['inputs.csv',text.encode(manifest(d))],
+      ['progress.json',text.encode(JSON.stringify(d)+'\n')],
+      ['browser.json',text.encode(JSON.stringify(report,null,2)+'\n')],
+    ]);
+    if(d.calibration)files.set('calibration-copy.json',text.encode(JSON.stringify(d.calibration,null,2)+'\n'));
+    d.rows.forEach((r,i)=>{if(r.hex)files.set(labels[i]+'.bin',unhex(r.hex))});
+    const body=[],central=[];
+    let cursor=0,total=0;
+    for(const [name,content] of files){
+      const title=text.encode(name),sum=crc(content);
+      for(const main of [true,false]){
+        const prefix=main?30:46,pad=main?0:2;
+        const header=new Uint8Array(prefix+title.length);
+        const dv=new DataView(header.buffer);
+        dv.setUint32(0,main?0x04034b50:0x02014b50,true);
+        if(!main){dv.setUint16(4,20,true);dv.setUint32(42,cursor,true)}
+        dv.setUint16(4+pad,20,true);dv.setUint16(12+pad,33,true);
+        dv.setUint32(14+pad,sum,true);
+        for(const pos of [18,22])dv.setUint32(pos+pad,content.length,true);
+        dv.setUint16(26+pad,title.length,true);
+        header.set(title,prefix);
+        if(main)body.push(header,content);
+        else{central.push(header);total+=header.length}
+      }
+      cursor+=30+title.length+content.length;
+    }
+    const bytes=new Uint8Array(22),dv=new DataView(bytes.buffer);
+    dv.setUint32(0,0x06054b50,true);dv.setUint16(8,files.size,true);dv.setUint16(10,files.size,true);
+    dv.setUint32(12,total,true);dv.setUint32(16,cursor,true);
+    return new Blob([...body,...central,bytes],{type:'application/zip'});
+  }
+  return {grid,labels,messages,blank,validate,decimal,sha,parse,score,metadata,manifest,evaluate,pack,insert,restore};
+})();
+if(typeof module==='object')module.exports=SWCRing;
+</script>
+<script>(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id),write=(id,s)=>$(id).textContent=s;
+  const R=SWCRing,{samples,crc}=JSON.parse($('data').textContent);
+  const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[c]);
+  const fmt=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—';
+  const sign=n=>n===null?'关灯':(n>0?'+':'')+n+'°';
+  const item=(t,s)=>'<div>'+esc(t)+'<strong>'+esc(s)+'</strong></div>';
+  const note=(s,caution=false)=>{$('note').className=caution?'warn':'help';write('note',s)};
+  const total=()=>d.front?21:17;
+  const state=q=>!q||q.problem?'waiting':q.issues.length?'bad':'good';
+  const covers=['board','kind','mount','margin','condition','notes','front','confirmed'];
+  let d=R.blank(),index=0,training=true,active=false,dirty=false,running=false,report;
+  function plot(data){
+    const colors={waiting:'#9eb2b1',bad:'#b64815',good:'#08705f'};
+    let html='<svg viewBox="0 0 388 384" role="img" aria-label="顶视图，车头向右。绿色实心为达标，橙色有叉为需复核，灰色为空。">';
+    const xy=(a,r)=>[194+r*Math.cos(a*Math.PI/180),180-r*Math.sin(a*Math.PI/180)];
+    const label=(x,y,s,c='#25455a',size=12)=>
+      `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="middle">${esc(s)}</text>`;
+    const line=(p,q,c,w=1)=>`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="${c}" stroke-width="${w}"/>`;
+    for(const radius of [74,124])html+=`<circle cx="194" cy="180" r="${radius}" fill="none" stroke="#b7c9c5"/>`;
+    html+=line([64,180],[324,180],'#aac9c5')+line([194,54],[194,304],'#aac9c5');
+    for(let i=0;i<8;i++){
+      const a=(data.mount_deg||0)+45*i,p=xy(a,74),t=xy(a,87);
+      html+=line(xy(a,60),p,'#3d5e70',2)+label(t[0],t[1]+4,'D'+(i+1),'#27464d',12);
+    }
+    for(let i=0;i<=16;i++){
+      const q=data.rows[i],a=R.grid[i],s=state(q);
+      const [x,y]=i?xy(a,124):[194,180],t=xy(a,154);
+      const shape=s==='bad'?line([x-4,y-4],[x+4,y+4],'white',2)+line([x+4,y-4],[x-4,y+4],'white',2):
+        s==='waiting'?`<circle cx="${x}" cy="${y}" r="5" fill="#f2f5f4"/>`:'';
+      html+=`<circle cx="${x}" cy="${y}" r="10" fill="${colors[s]}"/>`+shape;
+      html+=i?label(t[0],t[1]+4,sign(a)):label(x,y+29,'关灯',colors[s]);
+    }
+    html+=label(194,145,'车头向右 →','#183c48',13)+label(194,357,'俯视 · 16 档与关灯','#123c42',14);
+    html+=label(194,379,'实心  达标　　  ×  复核　　 ○  待测','#455f65',13);
+    return html+'</svg>';
+  }
+  function show(data){
+    const rows=data.rows;
+    const light=rows.slice(1).filter(q=>!q.problem);
+    const dark=rows[0];
+    const qualified=rows.slice(1,17).filter(q=>state(q)==='good').length;
+    const focus=rows.slice(1).filter(q=>Math.abs(q.bearing_deg)<=10).sort((a,b)=>a.bearing_deg-b.bearing_deg);
+    const judged=focus.filter(q=>state(q)==='good').length;
+    const marked=data.flagged;
+    const pending=rows.length-data.valid;
+    write('step',training?'02　/　判读':'03　/　判读');
+    const darkText=dark.problem?'未录':dark.hits+' / 250';
+    const header=training?'合成示例':data.status==='incomplete'?'记录未完成':marked?'静态结果有异常':'已记录各档达到静态目标';
+    write('title',header+' · '+data.kind);
+    write('conditionInfo',data.board+'　'+data.condition+'　安装角 '+fmt(data.mount_deg)+'°'+(!training?'\n'+d.notes:''));
+    $('plot').innerHTML=plot(data);
+    $('kpi').innerHTML=item('全圈达标',qualified+' / 16')+item('正前附近',judged+' / '+focus.length)+
+      item('关灯检出',darkText)+item('还需复核',pending?pending+' 档缺读数':data.status==='incomplete'?'核对条件':marked+' 档异常');
+    const describe=q=>q.problem?esc(q.problem):q.issues.length?q.issues.map(k=>esc(R.messages[k])).join('、'):'达标';
+    const failed=light.filter(q=>q.issues.length),missed=failed.filter(q=>!q.usable);
+    const worst=light.filter(q=>q.p95!==null).sort((a,b)=>b.p95-a.p95)[0];
+    const text=[];
+    if(!dark.problem&&dark.hits)text.push('关灯出现检出，先检查遮光和背景源。最长连续 '+dark.longest_chain+' 窗。');
+    if(missed.length)text.push('整档没有可用方向的角度有 '+missed.map(q=>sign(q.bearing_deg)).join('、')+'。先查光窗和相邻两路。');
+    if(worst)text.push('可用窗中，'+sign(worst.bearing_deg)+' 这一档的 P95 最大，约 '+fmt(worst.p95)+'°。请结合可用率看。');
+    if(pending)text.push('还有 '+pending+' 档待补。请核对原始 BIN、档位和误差依据。');
+    if(!training&&!pending&&data.status==='incomplete')text.push('补齐证据说明，检查原始记录并勾选条件后才能导出整组。');
+    const interference=rows.reduce((s,q)=>s+(q.interference||0),0);
+    if(interference)text.push('共 '+interference+' 个窗口标为干扰。信号被拦下时可能没有方位报告。');
+    const details=focus.map(q=>'<p><b>'+sign(q.bearing_deg)+'</b>　'+(q.problem?'待测':
+      q.usable+' 窗　'+(q.p95===null?'无可用角':'P95 '+fmt(q.p95)+'°')+'　'+(q.issues.length?'复核':'达标'))+'</p>').join('');
+    $('advice').innerHTML='<h3>车头附近</h3>'+details+text.map(s=>'<p class="helper">'+esc(s)+'</p>').join('');
+    const headers=['方向','检出','可用','最长空窗','最长连续','偏差 °','P95 °','最大 °','干扰','结论'];
+    $('report').innerHTML='<table class="folds"><thead><tr>'+headers.map(q=>'<th>'+q+'</th>').join('')+'</tr></thead><tbody>'+
+      rows.map(q=>{
+        const cells=q.problem?[sign(q.bearing_deg),...Array(8).fill('—'),describe(q)]:
+          [sign(q.bearing_deg),q.hits,q.usable,q.longest_gap??'—',q.longest_chain,fmt(q.median_error),fmt(q.p95),fmt(q.worst),q.interference,describe(q)];
+        return '<tr class="'+(state(q)==='bad'?'problem':'')+'">'+cells.map((v,j)=>'<td data-k="'+headers[j]+'"><span>'+v+'</span></td>').join('')+'</tr>';
+      }).join('')+'</tbody></table>';
+  }
+
+  function targets(){
+    $('labels').replaceChildren();
+    for(let i=0;i<total();i++){
+      const b=document.createElement('button');
+      b.type='button';
+      b.dataset.slot=String(i);
+      const r=d.rows[i],q=report?.rows[i];
+      b.className=state(q);
+      b.setAttribute('aria-pressed',String(i===index));
+      b.innerHTML='<b>'+sign(R.grid[i])+'</b><small>'+R.labels[i]+'</small><small>'+
+        (q&&!q.problem?(q.issues.length?'复核':'达标'):r.hex?'补条件':'待测')+'</small>';
+      b.onclick=()=>{index=i;syncSlot();targets()};
+      $('labels').append(b);
+    }
+  }
+  function syncSlot(){
+    const r=d.rows[index],q=report?.rows[index];
+    const tail=q&&!q.problem?(q.gap_windows?'　最长空窗在 '+q.gap_windows.join(' 到 '):'')+
+      (q.worst_window?'　最大误差第 '+q.worst_window+' 窗':''):'';
+    write('position',sign(R.grid[index])+'　'+R.labels[index]+'.bin');
+    write('name',(r.hex?r.name+'　摘要前 12 位 '+r.sha.slice(0,12):'还没有原件')+tail);
+    $('specific').disabled=index===0;
+    $('specific').value=r.margin;
+    $('clear').disabled=!r.hex;
+  }
+  function update(){
+    $('work').hidden=training;
+    $('sample').hidden=!training;
+    $('back').hidden=!training||!active;
+    $('training').hidden=training;
+    $('export').disabled=true;
+    $('exportNote').hidden=training;
+    write('badge',training?'回放 · 合成数据':'静止记录 · 本地');
+    report=null;
+    if(training){
+      show(samples[$('scenario').value]);
+      return;
+    }
+    $('fitBox').hidden=d.kind!=='SWF1';
+    const any=d.rows.some(r=>r.hex);
+    $('kind').disabled=any||!!d.calibration;
+    $('board').disabled=any||!!d.calibration;
+    $('readFit').disabled=any;
+    $('front').disabled=d.rows.slice(17).some(q=>q.hex);
+    const ready=d.kind==='SWC1'||d.calibration!==null;
+    $('take').disabled=$('many').disabled=!ready||!/^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$/.test(d.board);
+    const fit=d.calibration?.calibration;
+    write('fitNote',fit?'板号 '+fit.board+'　'+fit.estimate_ppm+' ppm　CRC '+fit.profile_crc:'先填板号，再选镜像 JSON。');
+    try{report=R.evaluate(d,crc)}
+    catch(e){
+      for(const id of ['kpi','advice','conditionInfo','plot','report'])write(id,'');
+      write('title',e.message);
+    }
+    if(report){
+      show(report);
+      $('export').disabled=running||report.status==='incomplete';
+    }
+    targets();syncSlot();
+  }
+  function change(confirmed=false){
+    dirty=true;
+    if(!confirmed){d.confirmed=false;$('confirmed').checked=false}
+    write('uploadNote','');note('已更新，记得保存进度。');
+    update();
+  }
+  function fresh(q){
+    write('uploadNote','');training=false;dirty=false;active=true;index=0;d=q;
+    for(const k of covers){
+      const p=$(k);p[p.type==='checkbox'?'checked':'value']=d[k];
+    }
+    update();
+  }
+  for(const k of covers)$(k).oninput=()=>{
+    const el=$(k);
+    d[k]=el[el.type==='checkbox'?'checked':'value'];
+    if(index>=total())index=0;
+    change(k==='confirmed');
+  };
+  $('specific').oninput=()=>{
+    d.rows[index].margin=$('specific').value;
+    change();
+  };
+  const discard=()=>!dirty||confirm('这组记录还没有保存。确定替换？');
+  $('reset').onclick=()=>{if(discard()){fresh(R.blank());note('填板号、采样程序、工况和实测角度。先选关灯格。')}};
+  $('training').onclick=()=>{training=true;update();note('电脑回放。原始进度仍保留在本页。')};
+  $('scenario').onchange=update;
+  $('back').onclick=()=>{training=false;update();note('已回到刚才的记录。')};
+  $('next').onclick=()=>{
+    for(let j=1;j<=total();j++){
+      const i=(index+j)%total();if(!d.rows[i].hex){index=i;syncSlot();targets();return}
+    }
+    note('每档已有原件。检查误差、日志和判读结果。');
+  };
+  $('clear').onclick=()=>{
+    if(!confirm('从当前进度移除这份记录？磁盘上的原件会保留。'))return;
+    d.rows[index]=R.blank().rows[index];change();
+  };
+  function lock(on){
+    running=on;$('editBlock').disabled=on;
+    for(const id of ['training','load','back','reset','print'])$(id).disabled=on;
+    $('export').disabled=on||training||!report||report.status==='incomplete';
+  }
+  const job=fn=>async(...args)=>{
+    if(running)return;
+    lock(true);
+    try{await fn(...args)}catch(e){note('操作没有完成。'+e.message,true)}
+    finally{lock(false)}
+  };
+  async function json(file){
+    if(file.size>400000)throw Error('文件超过 400 kB');
+    return JSON.parse(await file.text());
+  }
+  for(const [btn,field,op] of [
+    ['load','json',async([file])=>{
+      const q=await R.restore(await json(file),crc);
+      if(discard()){fresh(q);note('已重新核对原始数据。请保留各份 BIN 和实物记录。')}
+    }],
+    ['readFit','fit',async([file])=>{
+      if(file.size>40000)throw Error('镜像描述过大');
+      const meta=await json(file);
+      R.metadata(meta,d.board);
+      d.calibration=meta;change();
+    }],
+    ['take','one',async([file])=>{await addFiles([file],false)}],
+    ['many','group',async files=>{await addFiles(files,true)}],
+  ]){
+    $(btn).onclick=()=>$(field).click();
+    $(field).onchange=job(async()=>{
+      const files=Array.from($(field).files);$(field).value='';
+      if(files.length)await op(files);
+    });
+  }
+  async function addFiles(files,batch){
+    if(files.length>42)throw Error('一次只选本组的原件');
+    const slots=files.map(f=>batch?R.labels.findIndex(n=>n+'.bin'===f.name.toLowerCase()):index);
+    let added=0;
+    const errors=[];
+    for(const [i,file] of files.entries()){
+      const slot=slots[i];
+      try{
+        if(slot===-1||slot>=total())throw Error('文件名不在本组清单中');
+        if(slots.indexOf(slot)!==slots.lastIndexOf(slot))throw Error('存在同名的多份记录，均未导入');
+        if(batch&&d.rows[slot].hex)throw Error('已有记录，需单格手动替换');
+        if(!batch&&d.rows[slot].hex&&!confirm('确认替换这一档的原始数据？'))return;
+        if(file.size!==5096)throw Error('需要调试器读出的 5,096 字节');
+        const other=R.labels.findIndex(n=>n+'.bin'===file.name.toLowerCase());
+        if(other>=0&&other!==slot)throw Error('文件名表示另一档，请先核实');
+        await R.insert(d,slot,file.name,new Uint8Array(await file.arrayBuffer()),crc);
+        added++;
+      }catch(e){errors.push(file.name+'　'+e.message)}
+    }
+    if(added)change();
+    note(['新读取 '+added+' 份。原件请另行保留。',...errors].join('\n'),!!errors.length);
+    write('uploadNote',$('note').textContent);$('uploadNote').className=$('note').className;
+  }
+  function download(blob,name){
+    const a=document.createElement('a'),url=URL.createObjectURL(blob);
+    a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+    note('已请求保存 '+name+'，请在下载文件夹确认。');
+  }
+  $('inputs').onclick=job(()=>download(new Blob([R.manifest(d)],{type:'text/csv;charset=utf-8'}),'inputs.csv'));
+  $('save').onclick=job(async()=>{
+    R.validate(d);
+    download(new Blob([JSON.stringify(d)+'\n'],{type:'application/json'}),'硅基彼岸-八路进度.json');
+    dirty=false;
+  });
+  $('export').onclick=job(async()=>{
+    if(!training&&report&&report.status!=='incomplete'){
+      download(await R.pack(d,crc),d.board+'-'+d.kind+'-八路方位.zip');dirty=false;
+    }
+  });
+  $('print').onclick=()=>window.print();
+  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+  update();
+})();
+</script>
+</body>
+</html>

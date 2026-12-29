@@ -58,17 +58,18 @@ def belt_center():
 
 def wheel_datum(spec, side):
     normal = normal_at(spec.inside, spec.front_contact_x, side * spec.wheel_contact_y, False)
-    forward = (X - normal * X.dot(normal)).unit()
+    forward = spec.wheel_tangent(normal)
     axle = forward.cross(normal).unit() * side
     hub = normal * (spec.inside - spec.wheel_radius + spec.tire_preload)
     return normal, forward, axle, hub
 
 
-def side_drive(spec, side, center, body_mm, tail_mm, diameter_mm=MOTOR_BODY_DIAMETER_MM, *, pulley_fit=None):
+def side_drive(spec, side, center, body_mm, tail_mm, diameter_mm=MOTOR_BODY_DIAMETER_MM, *,
+               pulley_fit=None, motor_angle_deg=MOTOR_ANGLE_DEG):
     label = 'Left' if side == 1 else 'Right'
     group = f'{label} drive'
     normal, forward, axle, hub = wheel_datum(spec, side)
-    angle = radians(MOTOR_ANGLE_DEG)
+    angle = radians(motor_angle_deg)
     along_belt = forward * sin(angle) - normal * cos(angle)
     nominal_wheel_center = hub + axle * BELT_AXIAL_MM
     nominal_pinion_center = nominal_wheel_center + along_belt * center
@@ -131,11 +132,12 @@ def without_legacy_drive(assembly):
 
 
 def side_belt_assembly(assembly, spec, body=MOTOR_FACE_TO_REAR_MM, tail=MOTOR_WIRE_TAIL_MM,
-                       diameter=MOTOR_BODY_DIAMETER_MM, *, pulley_fit=None):
+                       diameter=MOTOR_BODY_DIAMETER_MM, *, pulley_fit=None, motor_angle_deg=MOTOR_ANGLE_DEG):
     parts = without_legacy_drive(assembly)
     parts.append(box('PCB3 power board nominal space', 'Inner chassis', 'board', Vec(27, 0, -8), (1.6, 52, 40), 14))
     for side in (1, -1):
-        parts.extend(side_drive(spec, side, belt_center(), body, tail, diameter, pulley_fit=pulley_fit))
+        parts.extend(side_drive(spec, side, belt_center(), body, tail, diameter, pulley_fit=pulley_fit,
+                                motor_angle_deg=motor_angle_deg))
     return parts
 
 

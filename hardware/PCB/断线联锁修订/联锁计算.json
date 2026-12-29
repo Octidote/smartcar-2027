@@ -1,0 +1,89 @@
+{
+  "revision": "C",
+  "hardware_verified": false,
+  "assembly_released": false,
+  "model_only": true,
+  "rc": {
+    "tau_us": [
+      41.87700000000001,
+      52.217
+    ],
+    "trigger_conditional_us": [
+      11.839371601106048,
+      103.89209195204369
+    ],
+    "release_conditional_us": [
+      10.21153731580225,
+      74.39071861683989
+    ],
+    "steady_bleed_max_v": 0.473505433601391,
+    "discharge_peak_bound_ma": 16.52892561983471,
+    "disconnected_input_max_v": 0.0505,
+    "link_decay_conditional_us": {
+      "permit": {
+        "30": 0.45545814471647444,
+        "100": 1.5181938157215815,
+        "300": 4.554581447164744,
+        "1000": 15.181938157215814
+      },
+      "echo": {
+        "30": 0.5652626358516367,
+        "100": 1.8842087861721224,
+        "300": 5.6526263585163665,
+        "1000": 18.84208786172122
+      }
+    },
+    "permit_high_min_v": 2.5829435346660996,
+    "echo_high_min_v": 2.3462291893066727,
+    "pg_raw_high_min_v": 2.4151559597386543,
+    "pg_required_supply_given_assumptions_v": 2.336510165484634,
+    "screening_clear_us_with_300pf_and_5us_logic_allowance": 119.09929975772481,
+    "initial_and_clamped_v": [
+      0.0,
+      0.5
+    ],
+    "threshold_reference_supply_v": 3.0,
+    "assumed_rc_leakage_abs_ua": 15.0,
+    "assumed_effective_nf": [
+      4.23,
+      5.17
+    ],
+    "assumed_drive_high_v": [
+      2.7,
+      3.6
+    ],
+    "assumed_drive_low_v": [
+      0.0,
+      0.1
+    ],
+    "reference_rising_v": [
+      1.3,
+      2.2
+    ],
+    "reference_falling_v": [
+      0.6,
+      1.3
+    ],
+    "corners_after_hysteresis_filter": 256,
+    "times_evaluated": 512
+  },
+  "logic": {
+    "truth_rows": 256,
+    "steady_outcomes": {
+      "off": 240,
+      "trip": 15,
+      "enabled": 1
+    },
+    "valid_command_single_opens": 18,
+    "invalid_command": "brake",
+    "uncovered": [
+      "brief_reconnect",
+      "stuck_high",
+      "ground_loss",
+      "open_fault_return",
+      "shorted_direction",
+      "motor_voltage_and_torque",
+      "partial_power"
+    ]
+  }
+}

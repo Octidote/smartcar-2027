@@ -29,7 +29,8 @@ def encode(seq, detected, age, angle, quality):
     return packet + struct.pack("<H", binascii.crc_hqx(packet, 0xffff))
 
 
-def inspect(bench, queue, head, rx, trace, bearing=None, channel=42):
+def inspect(bench, queue, head, rx, trace, bearing=None, channel=42, *, diagnostic=False):
+    check(not diagnostic or bearing is None, "Changing light has no fixed reference")
     check(bearing is None or math.isfinite(bearing) and -180 <= bearing <= 180, "Invalid reference")
     check(2 <= channel <= 80, "Invalid channel")
     check([len(d) for d in (bench, queue, head, rx, trace)] ==
@@ -71,8 +72,9 @@ def inspect(bench, queue, head, rx, trace, bearing=None, channel=42):
         expected = min(3, 1 + (prior_lock if continuous else 0)) if seen and quality >= 55 else 0
         check(lock == expected, f"Lock state disagrees at {i}")
         if seen:
-            check(bearing is not None, f"False detection in darkness at {i}")
-            offsets.append(abs(math.remainder(degrees/100 - bearing, 360)))
+            check(diagnostic or bearing is not None, f"False detection in darkness at {i}")
+            if bearing is not None:
+                offsets.append(abs(math.remainder(degrees/100 - bearing, 360)))
             detected_count += 1
         if lock == 3:
             if first_lock is None:
@@ -90,7 +92,8 @@ def inspect(bench, queue, head, rx, trace, bearing=None, channel=42):
     check(detected_count == hits and stream_check == stream, "Head and body payloads differ")
     check(bearing is None or locked_count, "No stable optical lock in light")
     check(not offsets or max(offsets) <= 22.5, "Observation outside the stationary 22.5 degree sector")
-    return dict(channel=ch, packets=frames, detections=detected_count, locked=locked_count,
+    return dict(**({"diagnostic_only": True} if diagnostic else {}),
+                channel=ch, packets=frames, detections=detected_count, locked=locked_count,
                 first_lock=first_lock, longest_unlocked_frames=longest, duration_ms=duration,
                 max_gap_ms=max_gap, max_error_deg=max(offsets, default=None), idle_ms=idle,
                 queue_depth=depth, max_packet_cycles=cost)

@@ -64,6 +64,7 @@ def estimate(wall, shims, yaw_deg, extra_gap_mm, shift_y_mm, panels=4):
 
 
 def main():
+    print('Historical layout only. Use check_head_balance.py for the load and pitch screen.')
     print(f'Bar magnets, Br={REMANENCE_T:.2f} T. Positive yaw should produce negative torque.')
     print('Wall    Shims    Yaw    Added gap    Side offset    Pull      Torque')
     print('mm                deg       mm           mm           N         N.mm')

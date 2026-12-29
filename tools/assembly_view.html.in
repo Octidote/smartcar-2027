@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>装配透视 · 硅基彼岸</title>
+<style>
+*{box-sizing:border-box}html{background:#f2f4f2;color:#142d35;font:15px/1.58 'Microsoft YaHei',system-ui,sans-serif}
+body{max-width:1620px;margin:auto;padding:22px clamp(12px,3.6vw,52px)}
+h1,h2,h3,p{margin:0}header,.bar,.line,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header{margin-bottom:18px}h1{font-size:clamp(25px,3vw,34px);letter-spacing:.02em}
+.eyebrow{font-size:12px;letter-spacing:.17em;font-weight:800;color:#116655}
+.brand{display:inline-block;color:white;background:#0a594d;padding:2px 8px;letter-spacing:.12em;margin-right:12px}
+button,select,.link{font:inherit;font-size:14px;background:white;border:1px solid #bdcfc9;border-radius:7px;cursor:pointer;color:#15493f;padding:7px 12px;min-height:36px;text-decoration:none;touch-action:manipulation}
+button:hover,.link:hover{background:#deeee7;border-color:#97bbae}button[aria-pressed=true]{background:#096453;border-color:#096453;color:white;font-weight:700}
+:focus-visible{outline:3px solid #fcac4e;outline-offset:2px}button:disabled{cursor:default;opacity:.55}
+#presets,.buttons,#shellbar,#views{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#presets{margin:0 0 12px}#presets button{padding:7px 10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+figure,aside{border-radius:14px;border:1px solid #cfdcd7;background:white;margin:0;overflow:hidden}
+figure{position:sticky;top:8px;min-width:0}
+.bar{padding:10px 14px;border-bottom:1px solid #dce5e3;font-size:13px}
+.bar button{min-height:32px;padding:5px 10px;font-size:13px}
+#stage{height:clamp(392px,64vh,820px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#25455380,transparent 80%),linear-gradient(165deg,#12242f,#0c202a);touch-action:none;isolation:isolate}
+#stage:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#608ba219 1px,transparent 1px),linear-gradient(90deg,#608ba219 1px,transparent 1px);background-size:36px 36px;background-position:center;mask-image:radial-gradient(ellipse,#0009,#000)}
+canvas,#labels{width:100%;height:100%;position:absolute;inset:0;display:block}
+#labels{pointer-events:none}
+canvas{cursor:grab}canvas:active{cursor:grabbing}#stage.measuring canvas{cursor:crosshair}
+#zoom{display:flex;gap:4px;align-items:center;position:absolute;right:14px;bottom:14px}
+#zoom button,#zoom span{padding:4px 10px;background:#112734df;color:white;border:1px solid #52707d;border-radius:6px;font-size:18px}
+#zoom span{font-size:12px;border:0;font-variant-numeric:tabular-nums}
+#zoom button:hover{background:#316556}
+#tag{position:absolute;left:18px;top:15px;color:#ddf1ef;pointer-events:none}
+#tag b{font-size:16px;display:block;letter-spacing:.08em}#tag span{font-size:11px;color:#a0c6ce}
+#driver{color:#536e69;font-size:12px}
+figcaption{padding:10px 16px;background:#f9fbfa;border-top:1px solid #dce5e3;font-size:13px}
+aside section{padding:15px 17px;border-bottom:1px solid #dae4df}
+section:last-child{border:0}h2{font-size:18px;line-height:1.4;margin:5px 0;overflow-wrap:anywhere}
+h3{font-size:14px}select{width:100%;max-width:100%;margin-top:9px;min-width:0}optgroup{font-style:normal}
+small,.small{display:block;color:#536b70;font-size:12px;overflow-wrap:anywhere}#note{font-size:14px;margin:8px 0}
+#name{color:#0b6d5b}.data{font-size:14px;line-height:1.8;text-align:right;font-variant-numeric:tabular-nums;font-family:Consolas,monospace}
+td,th{padding:3px 1px;font-weight:400}th{text-align:left;color:#496067;font-size:13px}
+table{width:100%;border-spacing:0;margin:6px 0 8px}tr+tr td,tr+tr th{border-top:1px solid #eef3f1}
+#measurement{background:#edf6f3;color:#184b43;font-size:13px;border-left:3px solid #118473;padding:9px 11px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#context{background:#f3f8f6}
+#checklist{display:flex;gap:4px;flex-direction:column;font-size:13px}input{accent-color:#0a6e5b}
+label{display:flex;align-items:center;gap:5px;cursor:pointer}label input{height:15px;width:15px}
+#intro{display:flex;align-items:center;gap:8px;font-size:13px;color:#445e5e}#intro a{font-size:13px}
+footer{padding:15px 3px;align-items:baseline;font-size:12px;color:#52696f}
+footer a{color:#0b5a50}details{max-width:100%;overflow-wrap:anywhere}summary{cursor:pointer}
+#problem{position:absolute;inset:30% 10% auto;background:#fffbe8;padding:20px;border-radius:8px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 280px}.bar{padding:8px}.bar button{padding:5px 7px}}
+@media(max-width:800px){body{padding-top:14px}header{gap:6px;margin-bottom:10px}main{display:block}
+figure{position:relative;top:0}aside{margin-top:10px}#stage{height:clamp(340px,53svh,540px)}#tag{top:10px;left:12px}
+#tag b{font-size:14px}#tag span{font-size:10px}#zoom{bottom:9px;right:9px}
+#intro{flex-wrap:wrap}#presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#presets button{font-size:12px;white-space:nowrap;padding:5px 1px;min-height:32px}
+.bar{gap:6px}.bar button{font-size:12px}.bar div{gap:4px}figcaption{padding:9px 10px;font-size:12px}
+#shellbar,#views{gap:4px}#intro a{min-height:32px;padding:4px 8px}.eyebrow{font-size:11px}}
+#fit{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;padding:9px 12px;margin-bottom:12px;border-radius:10px;background:#e2ece7;color:#174938;font-size:13px}
+#fit select{flex:0 1 auto;width:auto;margin:0;padding:6px 9px}#fit b{letter-spacing:.05em}
+#fit span{flex:1 1 240px}#fit a{color:#03654e}
+#fit[data-mode=original]{background:#f5ead7;color:#704319}
+#steps{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;background:#f4f9f6;font-size:13px}
+ label[hidden],#steps[hidden],#fit button[hidden],#fit select[hidden]{display:none}
+#steps button{font-size:13px;padding:6px 8px}
+</style>
+<header><div><div class="eyebrow"><span class="brand">硅基彼岸</span>温州大学　/　珠走玉盘</div><h1>装配透视</h1></div>
+<div id="intro"><span>240 mm 球壳　·　2 mm 壁厚</span><a class="link" href="球壳与自由运动.html">断电试装 ↗</a>
+<a class="link" href="../PCB/PCB2-单路透光打样/球外视野检查.html">光路检查 ↗</a></div></header>
+<nav id="presets" aria-label="组件视图"></nav>
+<div id="fit" data-mode="original"><b>固定头</b>
+<select id="setup" aria-label="选择固定头装配方式" autocomplete="off">
+<option value="original">原图 · 斜杆对照</option><option value="straight">直杆 · D1 朝前</option><option value="half">直杆 · D1 与 D2 中线朝前</option>
+</select>
+<select id="coupler" hidden aria-label="选择磁座试样" autocomplete="off">
+<option value="small">10 × 10 × 2 假块</option><option value="long">旧长槽 · 仅对照</option>
+</select>
+<select id="powertrain" hidden aria-label="选择传动位置" autocomplete="off">
+<option value="rear">14° 后移 · 配重在后</option><option value="center">14° 后移 · 配重居中</option><option value="old">26° 原传动对照</option></select>
+<button id="fitB" aria-pressed="false" title="切换装配间距修订稿与旧布置">装配 B</button>
+<button id="fitC" aria-pressed="false" title="仅适合成套联锁修订的 PCB1 与 PCB3">联锁 C</button>
+<button id="echo" aria-pressed="false" hidden>看回读线</button>
+<button id="rearCaster" hidden>后滚珠</button><button id="axle" hidden>看隔套</button>
+<button id="fitdrive" hidden>看紧固件</button><button id="balance" hidden>看配重</button>
+<button id="small" hidden>看小磁座</button><button id="mast" hidden>看支架</button><button id="tape" hidden>看穿带</button><button id="underside" hidden>看板底</button><button id="caster" hidden>看滚珠</button><button id="service" hidden>拆 PCB4</button><button id="core" hidden>取核心板占位</button>
+<span id="warning" aria-live="polite">原图只作对照。旧长磁铁可能把内车提离轮面，旧垫圈与绑带会碰到磁座。切换直杆看小磁座试样。</span>
+<a href="../PCB/装配间距修订/四板焊点查找.html">焊点图 ↗</a>
+<a href="../../先看这里.html#doc-mast">试装说明 ↗</a>
+<a href="磁力与轮压.html">磁力与轮压 ↗</a></div>
+<main>
+<figure>
+<div id="steps" hidden aria-label="拆板步骤">断电开壳后依次看</div>
+<div class="bar"><div id="shellbar">球壳</div><div id="views">视角</div></div>
+<div id="stage">
+<canvas id="render" tabindex="0" aria-label="三维装配。方向键旋转，正负键缩放，按零复位。"></canvas>
+<svg id="labels" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+<div id="tag"><b id="scene">装配模型</b><span id="count">正在加载本地几何</span></div>
+<div id="zoom"><button id="minus" aria-label="缩小">−</button><span id="ratio"></span><button id="plus" aria-label="放大">+</button><button id="home" aria-label="还原视图" style="font-size:13px;min-height:36px">复位</button></div>
+<div hidden id="problem" role="alert"></div></div>
+<div class="bar"><div class="buttons"><button id="measure" aria-pressed="false">两点量距</button><button id="clear" disabled>清除点</button><button id="pan" aria-pressed="false">平移</button></div>
+<label><input type="checkbox" id="named" checked>显示标注</label><span id="driver"></span></div>
+<figcaption id="tip">拖动旋转，滚轮或双指缩放，点选零件。按住 Shift 拖动可平移。</figcaption>
+</figure>
+<aside>
+<section id="context"><div class="eyebrow">图中位置</div><p id="note"></p>
+<label><input type="checkbox" id="reserve">显示相机预留空间</label></section>
+<section>
+<div class="line"><h3>零件</h3><span class="small" id="group"></span></div>
+<select id="part" aria-label="选择当前视图的零件"></select>
+<h2 id="name"></h2><span class="small" id="rawname"></span>
+<table><tbody><tr><th>外包尺寸</th><td class="data" id="size"></td></tr>
+<tr><th>包围盒中心</th><td class="data" id="center"></td></tr>
+<tr><th>最低点离地</th><td class="data" id="floor"></td></tr></tbody></table>
+<small>单位 mm，按前、左、上依次排列。中心相对球心，地面取球壳底端。尺寸按整车坐标轴包络，斜件读数会随方向变化。</small>
+<div class="buttons" style="margin-top:10px"><button id="focus">居中放大</button><button id="isolate" aria-pressed="false">只看这件</button></div>
+</section>
+<section>
+<h3>模型量距</h3><div id="measurement" aria-live="polite">开启量距，再依次点两个可见表面。</div>
+<small>取网格表面两点的直线距离，壳体默认可穿透选择。换视角可继续点第二点。不能据此推算最小净空。</small>
+<label style="margin-top:6px"><input type="checkbox" id="shellhit">量距时允许选中壳面</label>
+</section>
+<section><h3>试装前记住</h3><div id="checklist">电池、电机、核心板和部分线束仅预留体积。板上焊点、插拔行程和受力变形仍要用实物检查。图中颜色与透明效果只供识别。</div></section>
+</aside>
+</main>
+<footer><div>硅基彼岸 · 四板扩边装配　/　<a href="四板扩边装配-240mm-2mm.glb">原始 GLB</a>　<a href="../PCB/赛用说明书底稿/index.html">电路与板图</a></div><details><summary>模型校验值</summary>SHA-256　@@SHA256@@</details></footer>
+<noscript>请在允许本地 JavaScript 的浏览器打开。</noscript>
+<script type="application/octet-stream" id="binary">@@MODEL@@</script>
+<script type="application/json" id="trialGeom">@@TRIAL@@</script>
+<script type="application/json" id="revisionGeom">@@REVISION@@</script>
+<script type="application/json" id="interlockGeom">@@INTERLOCK@@</script>
+<script type="application/json" id="driveGeom">@@DRIVE@@</script>
+<script type="application/json" id="flatGeom">@@FLAT@@</script>
+<script>@@CORE@@</script>
+<script>@@UI@@</script>
+</html>

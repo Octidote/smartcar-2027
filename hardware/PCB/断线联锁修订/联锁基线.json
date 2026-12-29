@@ -1,0 +1,98 @@
+{
+  "revision": "C",
+  "review_only": true,
+  "project": "珠走玉盘-硅基彼岸-断线联锁C.eprj2",
+  "portable": "四板联锁回读.epro2",
+  "files": {
+    "PCB1-原理图1.png": "ed41942e01feb878596880c726f2c3f428e0177e4effa4c779be07cdc6c48c2f",
+    "PCB1-原理图2.png": "4dbb10e2d24f93ce84f58ae6002c7dbf401b734453431962348a8755e0555aec",
+    "PCB1-原理图3.png": "a775b6fc3d636c520db65f43027df0be4ae2513a567edc3ea1c44a4f94374a59",
+    "PCB1.zip": "46eba66c53199169dfd0dd649b08d7b19b958a91204368a6de1ad16cc5ef2e6b",
+    "PCB2.zip": "9cff0d4f6cc7c25874e92067fda22d76013ef9dc2c96f013c9b9053a559bb1b9",
+    "PCB3-原理图1.png": "3d2a70814bae824c0a3728f8904520d2f840a1e78ff63b26156ad6583a843054",
+    "PCB3-原理图2.png": "ad9fdd656374be7eadcca153179bafe1294e0627d4fad1e8337622f431474095",
+    "PCB3-原理图3.png": "c8a1f3c4584f1f938d0c7944f308161f303024593e72e05b8fc611773aa0ca0b",
+    "PCB3.zip": "7f9d4ea711b9f00ea1f4da05e28d0a1e62f3425a93c899d95a81e999d9a0ffce",
+    "PCB4.zip": "1f99a2ac18408d8c7cec87d92496539b8639d26a1fb187c1a0d59d7eb44968c0",
+    "原理图网络.json": "20cb91c1673db529877d7701939b90faf70694cd9eb391117964df48824a77a8",
+    "四板联锁回读.epro2": "be95acfe8e1fde29b4f11e3a500d59048be89c5ff78cd82450ed61e06f81e53c",
+    "珠走玉盘-硅基彼岸-断线联锁C.eprj2": "1be69ee91c6f1a4c67fc77dec1da2b7a740b77dcdc9ba87ab635999c24c4162a"
+  },
+  "layouts": {
+    "unmarked": {
+      "PCB1": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "948b76d2a374a7470aacf3c0eac9bb9bc52409157103c571a3f9fe9da6455c77",
+        "LAYER_PHYS": "7ec8aa54446d079c7006caaec4f667c927b886760ce03cbd579a70a817b405a0",
+        "COMPONENT": "6dec711149236bd72ae7cf5e2f5644febd88dc89962e0f42b8824efda45e1e5b",
+        "POLY": "a65e0c527611740775a8bfae9180275ca99ec10050c78173bc99b3acd287ece5",
+        "VIA": "501c47ee1402a4f233afdec2807e5641f3a6a1f6b0703cca3b4ab8627235f42b",
+        "PAD": "94f97d8984f4e808284f18d4dbb5c72b80e38c9afc0363582adc267616a2850f",
+        "PAD_NET": "519371a8071bff9d3e02f6f233452ac18ad9df9adbc4389de7e098a18405f6e9",
+        "POUR": "cc14c37bc92a549fac254d2c2cc556a168bc27deb16382410277b41c38ce575c",
+        "POURED": "bcd682bb5f69e9237e62c4763f4e653219c5dcf3b79e095869724c87319fa45f",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "77a1597c947fa797983c602f9cc797b8ee35fe68eaec64826fb1ed7a58737eb5",
+        "footprints": "c991f07a759accdb73623f389844c94078c450944e6f9dea264be87dd3688c5c"
+      },
+      "PCB2": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "948b76d2a374a7470aacf3c0eac9bb9bc52409157103c571a3f9fe9da6455c77",
+        "LAYER_PHYS": "7ec8aa54446d079c7006caaec4f667c927b886760ce03cbd579a70a817b405a0",
+        "COMPONENT": "7bb28e5596589fb000d47cdf46bf720e88e0f588ef4c17122d6760d33a9ebd67",
+        "POLY": "ccc5f47ce0bcc7906ec1c7128e11abb010d08ef8587fe4c4ff4aac30b9d08e47",
+        "VIA": "70cad3a469b46ac30b1583b3412881e5af33e5b20624fdf844259342ae4ebfab",
+        "PAD": "63e52e8924a91750a1230f3276a55d8fe9746e6ec8102fbfd5515d99cde053fa",
+        "PAD_NET": "1a6185e42b96e68320369fd033a4fb9a4a46386d4a0b4f2be93bb538eb5716d6",
+        "POUR": "235954e0d9ba8198828ed2466860a59e06d5451c5bf46adbdfff31c2cb6c362c",
+        "POURED": "78086c590b096bf082aba9e63a44bf3682b286a6c4c0f88e1934b37ec313afa8",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "95a0732475d0b1ad529f5046ed737a193948db4f904219700d8b659e64b4de02",
+        "footprints": "69900b2226bfcd72b5d3a38c765bba684f7de764f2bae39be6bb6998c7cbf2eb"
+      },
+      "PCB3": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "948b76d2a374a7470aacf3c0eac9bb9bc52409157103c571a3f9fe9da6455c77",
+        "LAYER_PHYS": "7ec8aa54446d079c7006caaec4f667c927b886760ce03cbd579a70a817b405a0",
+        "COMPONENT": "b0ce913b9c79256a79b608972c2bfd205b6347f223a38be9e16ac14ffb499873",
+        "POLY": "25edc745b6fae064476b312bc9fa82eb834c9c6506439571212b0ab53fe092ea",
+        "VIA": "b9aa6f0808da3818285b58d8273aea0fd8f95281f6a97191e1c846890ba253cc",
+        "PAD": "0f8ef2e4f193c26fd370bbaffa1da595abb6a72da7eee45123222ec5b3d5648b",
+        "PAD_NET": "0c82cd55cc4c2ba140458c03c8939ad446d7a414ae7d6d4b0937c4f959d06d99",
+        "POUR": "d566c35a011f92c18786752d8f150fd13f8fff2739e299cd76bebf3d849605b2",
+        "POURED": "b42b266c84260a9a2ec5bd4e38124826784db12fc609dd3b4e3fd64230020553",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "0ae06bf2cae0d291faf3198effb63016768c7a765b183d03d1a2872346a23f68",
+        "footprints": "0dd177cc13bb72e7bab18f59b023cbe672b869a014432cd169ad66d1396def4a"
+      },
+      "PCB4": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "e04da30ea45a1afaf2ec09701b5ff406300208fb0def1a38aa6e9c1ad973e2d8",
+        "LAYER_PHYS": "c6a9136cdd473c1e56d01ed688afa4f637b8826231d177edab2b950ab67529f8",
+        "COMPONENT": "4f0862ab54cce672ef73ab6dc20bd7b72443390fc26c62773506a93dcea44c8b",
+        "POLY": "19304aa89ef4701b0eec34ba604b0179d5848cd7744113048ebdf4826cf5cf51",
+        "VIA": "950676a958f65d5a724fd4837659d37d2f04404563423a7ef46d37ec9d123a6c",
+        "PAD": "aedd5f74359983e23a08b85428118f54d8ae289e9ce0df222435be5ff305c471",
+        "PAD_NET": "49c9af22b57860c862b396e853538527356a15a3eecb05c61d9d2644a33d0767",
+        "POUR": "6bae6d1eb9f2c8eefbc472a13ae4cc9249f7f1d7caf2686d51baa80c0902b349",
+        "POURED": "db4ab644784b3dcc84235b2815e95cc01c8a900d65df786969bba74356dfe2b3",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "05497e2087886694a20e445b62320429a854a09b8ea24fece285d5f75b2ce72a",
+        "footprints": "1303e7f8dcfbc64a196a3cdf8fd5d6508779ba089dcb1c796a2ed9f12c314f4c"
+      }
+    },
+    "pcb4_date_cutout": {
+      "POURED": "79fc049319d5ecd37d515ded5917d16fe66756de7533c12ae66c6a02dc7d160d",
+      "REGION": "7d7d73dbea86874227b2650eec1e2fe1b63ebd9d527266ca24781a4db3dbf0cf",
+      "pour_geometry_sha256": "3ef81329c1c12c3b3d36f2dc5c0c8afa739a6bef2655b00daf3a93bfc0ccd7bb"
+    }
+  }
+}

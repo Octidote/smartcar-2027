@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>硅基彼岸 · PCB2 首件</title>
+<style>
+:root{color-scheme:light;--paper:#f4f5f0;--pale:#e4f1e8;--ink:#123932;--muted:#506e65;--green:#00694f;--burnt:#8f400a;--line:#d1ded6}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.68 "Microsoft YaHei",system-ui,sans-serif}
+main,header,footer{width:min(1140px,93%);margin:auto}
+header,footer,nav,.row,.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 20px}
+header{padding:22px 0}
+header a{text-decoration:none;color:var(--ink)}
+header strong{font-size:18px;letter-spacing:.1em}
+header span,.caption,small{font-size:13px;color:var(--muted)}
+nav{font-size:14px}
+nav a:hover,header a:focus{color:var(--green);text-decoration:underline}
+h1,h2,h3,p,figure{margin:0}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c77b10;outline-offset:3px}
+#intro{display:grid;grid-template-columns:1.35fr minmax(285px,1fr);align-items:center;gap:20px;background:#0f3934;color:white;border-radius:22px;overflow:hidden;position:relative}
+.headline{padding:35px 0 37px 38px}
+.eyebrow{color:#b2dcca;letter-spacing:.15em;font-size:13px;font-weight:bold}
+h1{font-size:clamp(29px,3.1vw,43px);letter-spacing:.015em;line-height:1.27;margin:12px 0 15px}
+.headline p:not(.eyebrow){color:#e0efe7;max-width:580px}
+.tools{margin-top:25px;justify-content:flex-start;gap:10px}
+.btn,button{background:white;border:1px solid var(--line);color:var(--ink);font:inherit;font-weight:bold;font-size:14px;padding:9px 15px;cursor:pointer;border-radius:9px;text-decoration:none}
+.btn:hover,button:hover{background:#e1f0e4;border-color:#afcebf}
+.headline .btn{color:#f5fff9;border-color:#8eb5aa;background:transparent}
+.headline .primary{color:#0c3932;border-color:#ffd78b;background:#ffd78b}
+.headline .btn:hover{background:white;border-color:white;color:#0f3934}
+figure{padding:3px 10px 10px}
+svg{display:block;margin:auto;width:100%;height:auto;max-width:414px}
+figcaption{color:#acd0c4;text-align:center;font-size:12px}
+.notice{background:#fff5e0;padding:14px 20px;color:#783909;font-size:14px;border-radius:13px;margin:16px 0 26px}
+.notice a{color:inherit;font-weight:bold}
+h2{font-size:23px;line-height:1.42;margin:23px 0 13px}
+h3{font-size:17px;line-height:1.5}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps>section,.tablebox,.card{padding:20px 21px;background:white;border:1px solid var(--line);border-radius:16px}
+.steps section{display:flex;flex-direction:column;align-items:flex-start}
+.steps p{font-size:14px;flex-grow:1;margin:8px 0 14px;color:var(--muted)}
+.steps b{letter-spacing:.065em;display:inline-block;margin-bottom:8px;font-size:12px;color:var(--green)}
+.steps a{font-size:14px;font-weight:bold}
+.tablebox{margin-top:15px}.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:10px 13px 10px 0;border-bottom:1px solid #dee8e2;text-align:left}
+th{font-size:13px;font-weight:500;color:var(--muted)}
+#parts td:first-child{font-weight:bold;color:var(--green)}
+#parts td:last-child,#parts th:last-child{color:var(--muted)}
+#parts{font-size:14px;margin:8px 0 13px}
+#parts td:nth-child(3){font-family:Consolas,monospace}
+#library{margin-top:24px;background:#e5ede6;border-radius:18px;padding:3px 20px 20px}
+#links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#links a{color:var(--ink);background:white;padding:14px 15px;border-radius:12px;text-decoration:none;min-width:0}
+#links a strong{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#links a strong:after{content:"↗";color:#317b61}
+#links a:hover{box-shadow:inset 0 0 0 1.5px #599e88}
+#links a small{display:block;margin-top:4px}
+.foot{margin:21px 0;color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted);padding:15px 0 32px;margin-top:24px}
+[hidden]{display:none!important}
+#read{max-width:950px;margin:0 auto}
+#read .row{position:sticky;top:0;padding:10px 6px;background:var(--paper);z-index:2}
+#article{border-radius:15px;padding:clamp(20px,4vw,48px);background:white;border:1px solid var(--line);overflow-wrap:anywhere}
+#article h1{font-size:clamp(24px,3vw,34px);margin-top:0;line-height:1.4}
+#article h2,#article h3,#article h4{scroll-margin:86px;margin:1.4em 0 .55em}
+#article h2{font-size:21px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+#article p,#article ol,#article ul,#article table,#article pre,#article blockquote{margin:12px 0}
+#article ol,#article ul{padding-left:24px}
+#article li{padding-left:5px;margin:7px 0}
+#article blockquote{margin-left:0;border-left:4px solid #3a856f;padding:8px 18px;background:#edf6ef;border-radius:0 12px 12px 0}
+#article blockquote p{margin:6px 0}
+#article img{max-width:100%}
+#article td,#article th{min-width:85px;vertical-align:top;font-size:14px}
+#article td:nth-child(n+2){min-width:124px}
+#article code{font:14px/1.6 Consolas,"Microsoft YaHei",monospace;color:#245342;background:#eff5f1;padding:2px 4px;border-radius:4px}
+#article pre{padding:13px;background:#153f3a;border-radius:10px;overflow-x:auto}
+#article pre code{background:none;color:#f0f8f2;padding:0}
+#article .omitted{color:#526b64}
+#article button.copy{display:block;padding:3px 9px;margin-top:7px;color:var(--green);font-size:13px}
+#toc{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;padding:14px 0}
+#toc a{white-space:normal}
+@media(max-width:840px){.headline{padding:25px 0 25px 25px}
+#intro{grid-template-columns:1fr .9fr;gap:0}
+.steps{grid-template-columns:1fr}.steps p{margin-bottom:8px}#links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){header{padding:15px 0}#intro{display:flex;flex-direction:column;align-items:stretch}.headline{padding:23px 21px 0}.headline .tools{margin-top:15px}.headline .btn{padding:9px 12px}
+figure{padding:0 6px 14px}svg{max-width:303px}figcaption{font-size:11px}
+#links{grid-template-columns:1fr}.tablebox{padding:17px 12px}#library{padding:2px 12px 12px}
+#parts td,#parts th{padding:8px 9px 8px 0}#parts td{font-size:13px}#parts td:last-child,#parts th:last-child{display:none}
+#parts td:nth-child(2){overflow-wrap:anywhere}h2{font-size:21px}#article{padding:17px}#read .row{padding:6px 0}
+header nav{gap:8px 13px}#read .row .btn{font-size:13px;padding:6px 9px}}
+@media print{body{background:white;font-size:10.5pt}nav,.tools,#toc,#read .row,button,footer,header span,#article .copy{display:none!important}
+#article{padding:0;border:0}#intro{display:block;color:var(--ink);background:none}.headline{padding:0}.headline p:not(.eyebrow),.eyebrow{color:var(--ink)}figure{display:none}
+#article h2,#article h3{break-after:avoid}pre,blockquote,tr{break-inside:avoid}#article pre{white-space:pre-wrap;overflow-wrap:anywhere}#article pre code{color:var(--ink)}.scroll{overflow:visible}a{color:var(--ink)}}
+</style>
+</head><body>
+<header><a href="#home"><strong>硅基彼岸</strong>　<span>温州大学　/　珠走玉盘</span></a>
+<nav><a href="#doc-school">校内与借用</a><a href="#doc-first">到货先读</a><a href="#library">工具与说明</a></nav></header>
+<main>
+<div id="home">
+<section id="intro">
+<div class="headline"><p class="eyebrow">2026.12.28　 /　 @@VERSION@@</p>
+<h1>收到 PCB2，<wbr><span style="white-space:nowrap">先测 D1</span></h1>
+<p>先借仪器和已知光源。取一片原板，核对八个侧窗，只焊四件，先看球外直射信号。首轮不用球壳、主控板或电池。</p>
+<div class="tools"><a class="btn primary" href="@@ROOT@@PCB2首件助手.html">打开首件助手　↗</a>
+<a class="btn" href="@@ROOT@@原版接线.html">翻面找接线孔</a>
+<a class="btn" href="@@ROOT@@PCB2首件卡.pdf">打印四页首件卡</a></div>
+</div>
+<figure>@@FIGURE@@<figcaption>原板顶面　/　高亮为四件初筛　/　示意图不作钻孔依据</figcaption></figure>
+</section>
+<div class="notice"><b>先核对校内报名。</b> 温大预报名 12 月 15 日截止，队伍的登记情况尚未确认。已有回执按老师通知走。尚未确认时可用<a href="#doc-school">询问稿和借用清单</a>。未代发消息。</div>
+<h2>按手上的东西往下做</h2>
+<div class="steps">
+<section><b>01　/　等板时</b><h3>先问实验室能借什么</h3><p>限流电源、万用表、焊接工具、带 10× 探头的示波器、850 nm 调制光源。缺料按可用数量扣减。</p><a href="hardware/BOM/PCB2单路与球壳透光核价.html">按库存核价　↗</a></section>
+<section><b>02　/　收到裸板</b><h3>拍正反面，断电对照孔位</h3><p>顶面朝上，J1 方焊盘朝下，D1 光窗朝右。只做 A 组。这批全部插座留空，J201 仅接固定测试线或夹具。先查极性与短路。</p><a href="#doc-first">看每步接法和测点　→</a></section>
+<section><b>03　/　能测信号</b><h3>先做三轮同高直射</h3><p>关灯、亮灯挡光、裸光前后对照。测 R1 上端 PD0。确认可重复后再测球外遮挡，别用 D1 电压判断灭灯。</p><a href="#doc-range">看如何摆灯与记录　→</a></section>
+</div>
+<section class="tablebox"><div class="row"><h3>一片板，先各用 1 件</h3><a href="@@ROOT@@PCB2分步备料.csv">分步备料 CSV ↓</a></div>
+<div class="scroll"><table id="parts"><thead><tr><th>位号</th><th>规格</th><th>立创料号</th><th>上板核对</th></tr></thead><tbody>@@PARTS@@</tbody></table></div>
+<div class="caption">按 12 月 26 日留存报价，四件按包装约 6.80 元。若实验室配齐三件阻容，只缺 D1 约 2.40 元。未计裸板、运杂费、仪器和光源。价格与库存待确认。</div></section>
+<section id="library"><h2>工具与说明</h2><div id="links">@@TILES@@</div></section>
+<div class="foot">@@LIMIT@@　完整解压后双击使用。网页不向外发送实测数据，查官方资料时需联网。关闭前导出进度和原始波形，换工况另建记录。</div>
+</div>
+<div id="read" hidden><div class="row"><a class="btn" href="#home">← 回到首页</a><a class="btn" href="#library">全部工具</a><button onclick="print()">打印本页</button></div>
+<nav id="toc"></nav><article id="article"></article></div>
+</main>
+<footer><span>固定八路头　·　先测原版　·　不开动力</span><span>板卡核对件　3546ba2c65a70acb</span></footer>
+@@PAGES@@
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ function route(){
+  let hash;
+  try{hash=decodeURIComponent(location.hash.substring(1))}catch{hash="home"}
+  const parts=hash.split('/'),doc=parts[0],item=$('template-'+doc);
+  $('home').hidden=!!item;$('read').hidden=!item;
+  if(!item){
+    $('article').replaceChildren();$('toc').replaceChildren();document.title='硅基彼岸 · PCB2 首件';
+    if(hash==='library')$('library').scrollIntoView();else window.scrollTo(0,0);return;
+  }
+  const article=$('article');
+  article.replaceChildren(item.content.cloneNode(true));$('toc').replaceChildren();
+  document.title=(article.querySelector('h1')?.innerText||'操作记录')+' · 硅基彼岸';
+  for(const h of article.querySelectorAll('h2')){
+    const a=document.createElement('a');a.textContent=h.innerText;a.href='#'+doc+'/'+h.id;$('toc').append(a);
+  }
+  if(doc==='doc-school')for(const quote of article.querySelectorAll('blockquote')){
+    const btn=document.createElement('button');btn.className='copy';btn.textContent='复制这一段';
+    const text=quote.innerText;
+    btn.onclick=async()=>{
+      try{await navigator.clipboard.writeText(text);btn.textContent='已复制';}
+      catch{const r=document.createRange();r.selectNodeContents(quote.querySelector('p'));
+        const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);btn.textContent='已选中，按 Ctrl+C 复制';}
+    };quote.append(btn);
+  }
+  if(parts[1]&&article.contains($(parts[1])))$(parts[1]).scrollIntoView();else window.scrollTo(0,0);
+ }
+ window.addEventListener('hashchange',route);route();
+})();
+</script></body></html>

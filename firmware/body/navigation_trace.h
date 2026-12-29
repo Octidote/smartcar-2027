@@ -4,7 +4,9 @@
 #include <stdint.h>
 
 enum {
-    NAV_TRACE_CAPACITY = 960,
+    /* Retain the v6 wire format. The decoder uses the capacity in each dump.
+     * 64 fewer records free 8448 bytes for the M33 stack and nested IRQs. */
+    NAV_TRACE_CAPACITY = 896,
     NAV_TRACE_POST_SAMPLES = 80,
     NAV_TRACE_VERSION = 6,
 };

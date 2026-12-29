@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>球壳与自由运动 · 硅基彼岸</title>
+<style>
+:root{--ink:#123530;--hint:#4e6c68;--green:#00694e;--line:#cedfda;--warn:#984713;--mint:#e5f4ec}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1210px,94%);margin:24px auto}header,.tools,.line{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+section,aside{border-radius:14px;background:white;border:1px solid var(--line);padding:18px;min-width:0}
+section{margin-bottom:14px}aside{position:sticky;top:10px}header{margin-bottom:15px}h1,h2,h3,p{margin:0 0 7px}
+h1{font-size:clamp(25px,3.5vw,34px)}h2{font-size:19px}h3{font-size:16px}small,.hint,label,footer{font-size:14px;color:var(--hint)}
+.flag,summary,a{color:var(--green);font-weight:650}summary{cursor:pointer}.flag{font-size:12px;letter-spacing:1.4px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:15px;align-items:start}
+.triple,.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block;min-width:0}input,select,button,textarea{border:1px solid #a5bdb6;border-radius:7px;padding:7px;color:var(--ink);background:white;font:inherit}
+input:not([type=checkbox]),select,textarea{width:100%;min-width:0;margin:3px 0 7px}input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;vertical-align:middle}
+button{font-size:14px;color:var(--green);cursor:pointer;font-weight:650}button:hover,button:focus-visible{outline:2px solid var(--green)}.primary{background:var(--green);color:white}
+.tools{justify-content:flex-start;gap:7px}#message{overflow-wrap:anywhere;font-size:13px}.banner{padding:11px 14px;border-left:4px solid var(--green);border-radius:6px;background:var(--mint);margin:10px 0}
+.warn{background:#fff1e4;color:#7f3d10;border-color:#ac531d}.warning{color:var(--warn);font-weight:650}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:5px 6px;text-align:right;border-bottom:1px solid #d9e6e1}
+th{color:var(--hint);font-weight:550}td:first-child,th:first-child{text-align:left}td input:not([type=checkbox]),td select{margin:0;padding:5px 6px}
+#seam,#fit,#test{table-layout:fixed}#checks label{margin:8px 0}.scroll{overflow:auto}aside svg{display:block;width:100%;max-height:215px}
+#seam button{padding:1px 4px;font-weight:500;font-size:12px}#seam th:last-child{width:48px}
+#test th:first-child{width:27%}#test th:nth-child(2),#test th:nth-child(3){width:21%}
+#fit th:first-child{width:35%}#status{overflow-wrap:anywhere}ul{padding-left:21px;margin:5px 0}#metrics div{font-size:13px;border:1px solid var(--line);padding:9px;border-radius:9px}#metrics b{display:block;font-size:19px}
+#seam td:first-child input{background:#f1f7f3}.mark{background:#fff0df}details{margin:8px 0}#baseline{font-size:13px}
+@media(max-width:880px){main{margin:14px auto}.grid{display:flex;flex-direction:column}.grid>div,aside{width:100%}aside{position:static}.triple{grid-template-columns:repeat(2,minmax(0,1fr))}section,aside{padding:13px}td,th{padding:4px 2px;font-size:13px}input,select,textarea{font-size:16px}td input,td select{font-size:14px}#test{min-width:470px}#seam th:last-child{width:42px}}
+@media print{body{background:white}.grid{display:block}aside{position:static}main{width:100%}section,aside{break-inside:avoid}.tools,button,header a{display:none}*{print-color-adjust:exact}}
+</style></head><body><main>
+<header><div><div class="flag">温州大学　 /　硅基彼岸　·　断电试装</div><h1>球壳与自由运动</h1>
+<p class="hint">先量接缝，再试磁座、驱动轮和滚珠。全页长度单位为 mm，所有读数留空等实测。</p></div>
+<div><div class="tools"><button class="primary" id="save">保存进度</button><button id="open">读取进度</button>
+<button id="print">打印</button><input type="file" accept=".json" hidden id="file" style="display:none"></div>
+<div id="message" role="status">本页离线运行，关页前请保存 JSON。</div></div></header>
+<div class="grid"><div>
+<section><h2>01　确认试装件</h2>
+<p class="hint">断电试装。小磁座、后移传动只配 240 × 2 mm，刚性余量还要扣掉运行时的挠度。长座仅供旧图对照，先用无磁假块。换球或换垫片先另存本轮。<a href="磁力与轮压.html">检查磁力与轮压 ↗</a></p>
+<label>样壳编号、连接座、后滚珠垫片和配重条件<input id="label" maxlength="160" placeholder="按实物记录，可先填样壳编号"></label>
+<div class="triple">
+<label>设计外径<select id="diameter"><option>240</option><option>250</option></select></label>
+<label>设计壁厚<select id="wall"><option>2</option><option>3</option></select></label>
+<label>磁座与外侧垫片<select id="shims"><option value="small">小磁座 · 无外垫片</option><option value="0">旧长座 · 无外垫片</option><option value="1">旧长座 · 1 片 0.4 mm</option></select></label>
+<label>连接座名义预压<input id="preload" inputmode="decimal"></label>
+<label>接缝偏差测量余量 ±<input id="uncertainty" inputmode="decimal" placeholder="必填"></label>
+<label>轮胎实测压入上限<input id="limit" inputmode="decimal" placeholder="可后补"></label></div>
+<p class="hint" id="baseline"></p></section>
+<section>
+<div class="line"><h2>02　绕接缝量一圈</h2><div class="tools"><button id="add">＋ 加测点</button><button id="seamCSV">导出接缝表</button></div></div>
+<p class="hint">按顺序量 12 处，锁扣、螺钉和突变处另加行。以附近光滑球面作 0，远离球心为正。记录范围包含平滑处，外高和内高 ≥ 0，内低 ≤ 0。例外部突出填正，内部朝车架突出填负。</p>
+<table id="seam"><thead><tr><th>角度 °</th><th>外高</th><th>内低</th><th>内高</th><th></th></tr></thead><tbody></tbody></table>
+</section>
+<section><div class="line"><h2>03　有量具再补整球数据</h2><button id="fitCSV">导出尺寸表</button></div>
+<p class="hint">整组留空时只能看名义间隙。开始填表后五项要齐。内外半径必须共用球心，不能用外径和单壁厚反推。重复读数的上下界各扩大一次测量余量。</p>
+<table id="fit"><thead><tr><th>实测量</th><th>最小值</th><th>最大值</th><th>余量 ±</th></tr></thead><tbody></tbody></table>
+<div class="two"><label>带头最高点<input id="height" inputmode="decimal"></label><label>高度余量 ±<input id="heightError" inputmode="decimal"></label></div>
+<div class="triple"><label>横向投影<input id="width" inputmode="decimal"></label><label>纵向投影<input id="length" inputmode="decimal"></label><label>长宽余量 ±<input id="planError" inputmode="decimal"></label></div>
+<p class="hint">含头部、轮廓突起和最不利姿态。长宽暂以本队 250 × 250 mm 目标预警。合壳外跨距和带头高度分别按 290 和 370 mm 含公差复核。</p></section>
+<section>
+<h2>04　手动转壳，确认各点都能动</h2>
+<p class="hint">等重假块固定在车架上。托稳样车，正反慢转，观察每处接触点通过接缝。遇到卡住或擦壳马上停，勿强推。看不清的点留待复测。</p>
+<div class="scroll"><table id="test"><thead><tr><th>接触点</th><th>正向</th><th>反向</th><th>影像及时间段</th></tr></thead><tbody></tbody></table></div>
+<div id="checks"></div><label>开壳和重新合壳影像编号<input id="record" maxlength="160"></label>
+<label>备注与待处理位置<textarea id="notes" maxlength="1600" rows="3"></textarea></label>
+<div class="tools"><button id="saveBelow" class="primary">保存本轮 JSON</button><a href="#report">看本轮结果 ↓</a></div></section>
+</div>
+<aside id="report">
+<h2>本轮检查</h2>
+<svg id="plot" viewBox="0 0 388 205" role="img" aria-label="按角度展示接缝凸出和凹入"></svg>
+<div class="hint">● <span style="color:#007658">外侧最高</span>　● <span style="color:#ad571a">内侧最低</span>　● <span style="color:#325ea6">内侧最高</span></div>
+<div class="banner warn" id="status" role="status"></div>
+<div id="results" hidden>
+<div id="metrics" class="two"></div><p class="hint" id="critical"></p>
+<h3>后支撑垫片对照</h3>
+<div class="scroll"><table><thead><tr><th>垫片</th><th>硬件余量</th><th>几何压入范围</th><th>初筛</th></tr></thead><tbody id="rear"></tbody></table></div>
+<p class="hint">可试仅指这一档的后滚珠几何有接触且硬件余量足够。还没验证预压、滚阻和过缝。若上方有异常，请先排除。</p>
+</div>
+<details><summary>怎样读这些量</summary><p class="hint">接缝极值、半径偏差和轮径偏差按最不利组合相加。磁座扣除基线舍入余量 0.005 mm，后滚珠另扣 0.0005 mm。最小压入和硬件间隙须严格大于 0.05 mm，后滚珠接触下界允许为 0。这些是队内试装筛查值。</p></details>
+<p class="hint">本页无法证明全行程无干涉，也不判定官方合规、磁铁保持力或可通电。用铰接、绑带或可拆机构把内车固定在球壳上同样不行。</p>
+<a href="../PCB/PCB2-单路透光打样/球外视野检查.html">打开球外视野检查 ↗</a>
+</aside></div><footer>本地计算　·　原始照片、测量条件和失败样本需另存　·　2026 年 12 月 27 日</footer>
+</main>
+<script>const MODEL=@@MODEL@@;</script><script>@@LOGIC@@</script><script>@@UI@@</script></body></html>

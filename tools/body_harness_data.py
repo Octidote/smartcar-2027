@@ -5,7 +5,7 @@ import json
 from math import acos, ceil, cos, pi, sin, tan
 
 from build_mechanical_model import PCB_TOP, ROOT, Part, Vec, X, basis, box, pcb_prism
-from check_motor_packaging import MotorEnvelope, belt_center, side_drive, wheel_datum
+from check_motor_packaging import MOTOR_ANGLE_DEG, MotorEnvelope, belt_center, side_drive, wheel_datum
 
 
 CONTROLLER_POWER_LEAD = 'PCB3 J402 control to core allowance'
@@ -109,7 +109,7 @@ def encoder_adapter_geometry(host_ph=False, marking_tabs=False):
 
 
 def harness_geometry(spec, pcb1, pcb3, pcb3_front, encoder_ports=None, with_encoder_carrier=False,
-                     motor=MotorEnvelope()):
+                     motor=MotorEnvelope(), motor_angle_deg=MOTOR_ANGLE_DEG):
     def pcb1_port(ref):
         center = pcb1[f'PCB1 {ref} connector body'].mass_center
         return Vec(center.x, center.y, PCB_TOP + 9.8)
@@ -119,7 +119,8 @@ def harness_geometry(spec, pcb1, pcb3, pcb3_front, encoder_ports=None, with_enco
         return Vec(pcb3_front + height, center.y, center.z)
 
     def motor_port(side, dx):
-        allowance = side_drive(spec, side, belt_center(), motor.body_mm, motor.tail_mm, motor.diameter_mm)[1]
+        allowance = side_drive(spec, side, belt_center(), motor.body_mm, motor.tail_mm, motor.diameter_mm,
+                               motor_angle_deg=motor_angle_deg)[1]
         _, _, axle, _ = wheel_datum(spec, side)
         return allowance.mass_center + axle * 2.5 + X * dx
 

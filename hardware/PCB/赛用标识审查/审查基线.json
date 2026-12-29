@@ -1,0 +1,18 @@
+{
+  "review_only": true,
+  "project": "珠走玉盘-硅基彼岸-四板2027审查版.eprj2",
+  "portable": "四板2027回读.epro2",
+  "pcb4_unmarked": {
+    "POURED": "3effb228a54e466e8bb1e0304fa26d947d7fdbac5e0b7e30f0a43cb315db0475",
+    "STRING": "14d41a22753f0f6989c5b45cc91af1e8a3e1f630a92f2c81471ccd8267365fe0"
+  },
+  "pcb4_date_poured": "a0b77a249501be8a89b438579768cdd37a912afafa265a1c59df2501b8a5bc91",
+  "files": {
+    "PCB1.zip": "e77b39c7a3934771b85c9e31d1e5a23f0a7606eb17b538d9a30f670f14c4b75c",
+    "PCB2.zip": "01d2c892eb44a39459a438588ed05f2b174d9b50b5aa7779abb9bb783d086ae5",
+    "PCB3.zip": "ad452034db39adbc2d712078faa4ad67bcaff4feacacafe0ddf49d34be4e66b7",
+    "PCB4.zip": "794d5dc42a5c5d278522b1140bf20393591d5dab73851f8d94d4ebee8f4a3261",
+    "四板2027回读.epro2": "43b9bc57d396cf441ffbb8c2495fa96297910f15dbbae08f21295f0f61d6e191",
+    "珠走玉盘-硅基彼岸-四板2027审查版.eprj2": "cc4a8567973f224bda8d645a36d1028622a9a0c654e0fefa37181fc0b144dd67"
+  }
+}

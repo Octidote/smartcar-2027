@@ -153,7 +153,9 @@ int main(void)
                         for (unsigned m=0;m<3;++m) drive_trial(totals[m],series[m],angle,lamp>0);
 #endif
                     }
-#ifdef TEST_WEAK_GUARD
+#if defined(TEST_SWEEP_RESPONSE)
+                    const char *names[]={"fixed","restored","restored18"};
+#elif defined(TEST_WEAK_GUARD)
                     const char *names[]={"guard12","guard18","guard24"};
 #else
                     const char *names[]={"original","nominal","calibrated"};

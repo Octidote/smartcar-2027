@@ -126,6 +126,9 @@ class Spec:
     magnet_radius: float = 5.0
     magnet_thickness: float = 3.0
 
+    def wheel_tangent(self, normal):
+        return (X - normal * X.dot(normal)).unit()
+
     @property
     def outside(self):
         return self.diameter / 2
@@ -729,7 +732,7 @@ def drive(parts, s, side):
     label = 'Left' if side == 1 else 'Right'
     group = f'{label} drive'
     n = normal_at(s.inside, s.front_contact_x, side * s.wheel_contact_y, False)
-    forward = (X - n * X.dot(n)).unit()
+    forward = s.wheel_tangent(n)
     axle = forward.cross(n).unit() * side
     hub = n * (s.inside - s.wheel_radius + s.tire_preload)
     width = s.wheel_half_width

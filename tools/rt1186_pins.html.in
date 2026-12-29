@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none'">
+<title>RT1186 接点核对 · 硅基彼岸</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.6 'Microsoft YaHei',system-ui;color:#142d35;background:#f3f5f3;margin:16px auto;padding:8px clamp(12px,3vw,44px);max-width:1550px}
+p,h1,h2,h3{margin:0 0 9px}h2{font-size:18px}h3{font-size:15px}small,.hint{color:#4e656b;font-size:13px}
+b,a{color:#096454}header,.buttons,.label,.spaced{display:flex;gap:8px;flex-wrap:wrap;align-items:center}header,.spaced{justify-content:space-between}header{margin-bottom:10px}
+button,input,select,textarea{font:inherit;max-width:100%;min-width:0;border:1px solid #b8cdc6;border-radius:6px;background:white;padding:7px 9px;color:#143c37}
+button{cursor:pointer;color:#065b4b;font-size:14px;font-weight:600}button:hover{background:#e1f0eb}
+[aria-pressed=true],#save,#save2{color:white;background:#096454}
+input,select,textarea{display:block;width:100%;font-size:14px;margin-top:4px}input[type=checkbox]{width:17px;height:17px;accent-color:#096454;flex:none;margin:2px}
+section,article{background:white;border:1px solid #d0ded9;border-radius:12px;padding:16px 18px;margin-bottom:12px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+#summary{position:sticky;top:0;z-index:2;background:#15333b;color:white;padding:10px 15px;margin:10px 0;border-radius:9px}
+#summary b{color:#baf0da}#summary .hint{color:#e3f1ec}#summary.block b,.issue{color:#ffce90}
+.result{border-radius:6px;background:#edf3f1;padding:3px 8px;font-size:13px;color:#4e656b}
+.warn .result{color:#803c08;background:#fff1dc}.good .result{color:#075747;background:#e2f3ee}
+article .pin{font:14px/1.55 Consolas,monospace;overflow-wrap:anywhere}article .sig{font-weight:bold;color:#115448}
+.inputs{display:grid;grid-template-columns:1fr 1.8fr 1.85fr .85fr 1.3fr 1.6fr;gap:9px;margin-top:6px;font-size:13px}
+#checklist label{display:flex;gap:8px;margin-bottom:6px;align-items:center}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{border-bottom:1px solid #dce5e0;padding:7px}
+#notice{margin-bottom:12px;border-left:4px solid #cc802d;background:#fff8e9;padding:12px 16px;color:#684520}
+#status{font-size:13px;overflow-wrap:anywhere}#controls{margin-bottom:12px}summary{cursor:pointer;color:#116555;font-weight:bold}details{margin:8px 0}
+:focus-visible{outline:3px solid #e5ac50;outline-offset:2px}
+@media(max-width:960px){.inputs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.two{grid-template-columns:1fr}.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}section,article{padding:12px}
+#summary{position:static}h1{font-size:26px}button{padding:7px;font-size:13px}table{font-size:12px}th,td{padding:4px 2px}body{font-size:14px;margin-top:8px}}
+@media print{body{font-size:10pt;background:white;padding:0}.buttons,#controls,#status{display:none}#summary{position:static}article{break-inside:avoid;border-radius:0;padding:6px}
+.inputs{grid-template-columns:repeat(3,1fr)}input,textarea,select{font-size:9pt;padding:2px}#summary,#summary .hint,#summary b{color:#162c33}}
+</style>
+<header><div><b>温州大学　/　硅基彼岸</b><h1>RT1186 接点核对</h1></div>
+<div class="buttons"><button id="save">保存进度</button><button id="load">读取记录</button><button id="csv">导出核对表</button><input type="file" hidden id="file" accept=".json" style="display:none"></div></header>
+<p id="status" role="status">数据仅在当前页面处理。换方案或关闭前请下载 JSON。</p>
+<section>
+<div class="buttons" id="controls"><button id="wireless">无线装车候选 · 22 路</button><button id="uart">有线台架 · 18 路</button></div>
+<div id="notice"></div>
+<div class="two"><label>候选板完整型号和版本<input id="name" maxlength="140" placeholder="按供应商图纸填写"></label>
+<label>图纸版本、来源或文件名<input id="source" maxlength="500"></label></div>
+<details id="out"><summary>对照壳外发射端的独立模块</summary>
+<p>PCB2 上的 J203 接头部本地模块。壳内另一只接收模块接 RT1186。两个表中同名的信号各在本端接线，两端只走无线。J203-7 和两端模块 IRQ 悬空，J2-2 只接车身 CE。两端供电另查，先辨实物引脚。</p>
+<table><thead><tr><th>功能</th><th>PCB2</th><th>头部芯片</th><th>端口</th><th>网络</th></tr></thead><tbody id="ext"></tbody></table></details>
+<details><summary>核对方法和原始依据</summary>
+<p>先看 <a href="@@QSG@@#page=5">NXP FRDM 快速指南</a> 第 5、7、9 页及实际板卡跳线。下方接点以 FRDM 为例，候选板必须逐项核对。复用栏只填第一个功能名，例如 XBAR1_XBAR_INOUT06。候选接点请统一用 J2-12 一类的写法。电压栏填数字 3.3，不带单位。</p>
+<p>核对固件分支时，22 路是整车接口的并集。无线观察程序不驱动电机。J101-9 只用作测量，不从这里取电。J104 与 J403 的硬件使能回路独立，不能改接 MCU 代替。先看 <a href="发车与硬件关断.md">接线说明</a> 和 <a href="头部光电前端.md">无线口转接</a>。</p></details>
+</section>
+<div id="summary" aria-live="polite"><b id="count"></b><div class="hint" id="issue"></div></div>
+<div class="spaced"><h2>逐个核对壳内主控信号</h2><label class="label"><input type="checkbox" id="filter">只看待复核</label></div>
+<div class="hint" style="margin-bottom:10px">参考行依次为对端、板内网络、方向、FRDM 接点、芯片焊盘及复用。GND、电源和调试口另核，表内相符也不代表可接电。</div>
+<div id="rows"></div>
+<section><h2>核对资料与实物</h2><div id="checklist"></div><label>备注与需向供应商确认的项目<textarea id="notes" rows="4" maxlength="1800"></textarea></label>
+<div class="buttons" style="margin-top:10px"><button id="save2">保存进度</button><button id="csv2">导出核对表</button><a href="../结构/装配透视.html">看核心板占位</a></div></section>
+<script>
+const model=@@DATA@@;
+@@SCRIPT@@
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),el=t=>document.createElement(t),Pin=PinCheck;
+let data,dirty=false;
+for(const r of model.external){
+ const tr=$('ext').insertRow();for(const v of r)tr.insertCell().textContent=v;
+}
+function render(d){
+ data=d;
+ const wireless=d.mode==='wireless';
+ $('wireless').setAttribute('aria-pressed',wireless);$('uart').setAttribute('aria-pressed',!wireless);
+ $('out').hidden=!wireless;
+ $('notice').textContent=wireless?'17 路共用信号加壳内本地模块的 5 路信号。两只模块分别接自己的主控。头部和壳内禁止跨壳拉线，J2-2 只接 CE。':'只供分开放置的有线台架使用。J202-7 送至 FRDM J1-2。无线装车方案另看 22 路表。';
+ for(const k of ['name','source','notes'])$(k).value=d[k];
+ $('filter').checked=false;$('rows').replaceChildren();$('checklist').replaceChildren();
+ d.rows.forEach((row,i)=>{
+   const r=model[d.mode][i],a=el('article'),top=el('div'),title=el('div'),msg=el('span'),base=el('div'),input=el('div');
+   top.className='spaced';title.className='sig';title.textContent=String(i+1).padStart(2,'0')+'　'+r[0];msg.className='result';
+   top.append(title,msg);base.className='pin';base.textContent=r.slice(1,5).join(' · ')+'　|　'+[r[7],r[5],r[6]].join(' · ');
+   input.className='inputs';
+   ['候选接点','候选焊盘','复用','I/O 电压 V','复位及冲突','资料页码或出处'].forEach((name,j)=>{
+     const label=el('label'),e=el(j===4?'select':'input');label.textContent=name;
+     if(j===4)for(const v of Pin.choices)e.add(new Option(v||'待查',v));
+     else {e.maxLength=140;if(j===3)e.inputMode='decimal'}
+     e.value=row[j+1];e.setAttribute('aria-label',r[0]+' '+name);label.append(e);input.append(label);
+   });
+   a.append(top,base,input);$('rows').append(a);
+ });
+ Pin.extras.forEach((t,i)=>{
+   const l=el('label'),e=el('input');e.type='checkbox';e.checked=d.checks[i];l.append(e,t);$('checklist').append(l);
+ });
+ update();
+}
+function read(){
+ const d=Pin.blank(model,data.mode);
+ for(const k of ['name','source','notes'])d[k]=$(k).value;
+ d.checks=[...$('checklist').querySelectorAll('input')].map(e=>e.checked);
+ [...$('rows').children].forEach((a,i)=>{d.rows[i]=[d.rows[i][0],...[...a.querySelectorAll('input,select')].map(e=>e.value)]});
+ return d;
+}
+function update(){
+ const report=Pin.analyze(model,read());
+ report.rows.forEach((r,i)=>{
+   const a=$('rows').children[i];a.querySelector('.result').textContent=r.msg;
+   const bad=!!(r.errors.length||r.review.length),good=!bad&&!r.missing.length;
+   a.className=bad?'warn':good?'good':'';
+   a.hidden=$('filter').checked&&good&&!a.contains(document.activeElement);
+ });
+ $('summary').className=report.hard?'block':'';
+ $('count').textContent='表内相符　'+report.ready+' / '+report.rows.length+'　·　仅供选型复核';
+ $('issue').textContent=report.issues.join('。')||'已记录全部项目，待人工复核图纸、线束与实物。';
+}
+function save(csv){
+ const d=read(),a=el('a'),blob=new Blob([csv?Pin.csv(model,d):JSON.stringify(d,null,2)],{type:csv?'text/csv;charset=utf-8':'application/json'});
+ a.href=URL.createObjectURL(blob);a.download='RT1186-'+d.mode+'-'+new Date().toISOString().replace(/[-:.]/g,'').slice(0,15)+(csv?'.csv':'.json');
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ $('status').textContent='已请求下载，请在下载目录确认。恢复进度用 JSON。';if(!csv)dirty=false;
+}
+const confirmLoss=()=>!dirty||confirm('当前记录尚未保存，切换后会被替换。继续吗？');
+for(const k of ['wireless','uart'])$(k).onclick=()=>{if(k!==data.mode&&confirmLoss()){render(Pin.blank(model,k));dirty=false;$('status').textContent='已切换到新的空表。'}};
+$('save').onclick=$('save2').onclick=()=>save(false);
+$('csv').onclick=$('csv2').onclick=()=>save(true);
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return;
+ try{
+   if(f.size>180000)throw Error('文件过大');
+   const d=JSON.parse(await f.text());if(!Pin.sane(model,d))throw Error('记录版本或信号不匹配');
+   if(!confirmLoss())return;
+   render(d);dirty=false;$('status').textContent='已读取 '+f.name+'，判断已重算。';
+ }catch(e){$('status').textContent='没有读取。'+e.message}
+ finally{$('file').value=''}
+};
+document.addEventListener('input',e=>{
+ if(e.target===$('file'))return;
+ if(e.target!==$('filter')){dirty=true;$('status').textContent='有未保存的改动。'}
+ update();
+});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+render(Pin.blank(model));
+})();
+</script></html>

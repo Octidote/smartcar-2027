@@ -101,8 +101,8 @@
     "title": "珠走玉盘提问与回答",
     "url": "https://zhuoqing.blog.csdn.net/article/details/171081574",
     "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171081574?sharetype=blogdetail",
-    "revision_cst": "2026-12-25 12:11:40",
-    "text_sha256": "5dbb3e4eceae1df0d6da2beb7510037b86c9781307d7f60b0e44088eee909d3f",
+    "revision_cst": "2026-12-27 17:36:14",
+    "text_sha256": "94416b6f0585d3f4086f4a4f0afcf2dd391d96ae1615f6769950a28df952e836",
     "references": [
       {
         "kind": "link",
@@ -176,6 +176,11 @@
     "section_sha256": {
       "intro": "19b03bcf82c85673c0454e4730b9215b78f8c528b0d00fc81e5a7d34b4805e60",
       "section-01": "7e347a472e7cb70945c3dd179e4354bceb7d96702cbfb75b9cdab280e577b29e",
+      "m12/Q075": "66cddace3676eca539017a6a9543f63e1a7d0d4aed546ed9c8b32bff0a4c8138",
+      "m12/Q074": "e6828ae026948d46bfef69578f106ea391dce02b062bca592d6359246a7a4106",
+      "m12/Q073": "3894838310b61850470ca19ba981e680326c978ee90ab6fecf005732ac69cff0",
+      "m12/Q072": "ac10068c50013e62644f7770978828faa34bfaa446e46791fad592e95e1f85a8",
+      "m12/Q071": "e08bbf1538d3fd07786b5871b5c2d9ab75eb30748a95b48221bea8160c0c4f4f",
       "m12/Q070": "3bb433a6db265b8c84a1194275dc91222cd5f6c52b71e8b6316d828b6e55fc87",
       "m12/Q069": "84a51c55fdcca6a3c800be4971552294d1769103857971dff58ccafd6f7c60a9",
       "m12/Q068": "044ae7ed2a82406ddb1adeb614bfee0904d6a2d39fe630327a21ed7470f2e6b3",
@@ -426,6 +431,687 @@
       "section-10": "86cc73dbc689688df860d220e0fbc936cfdb6134e7cf09f0ebe47e3e9f78ef5d",
       "section-11": "e38d166f8b21beaca885e83b3130ead55325192c4d8ad40cbaa5affd2a504d07",
       "section-12": "d716653c7bdb53a2e9620f384734f900900275efc81c9b9388b20869b3561322"
+    }
+  },
+  {
+    "title": "嘉立创赞助说明",
+    "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/173151502",
+    "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/173151502?sharetype=blogdetail",
+    "revision_cst": "2026-12-27 17:26:54",
+    "text_sha256": "d6d5b22dce53a6dab7d5110b51350629de7cd4dfe817031371385c22eea4dad3",
+    "references": [
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/28574a85f84f47b18521a4883872f60c.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/b2590f8e79ce4818bbf3fb06daa6d670.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/ac3e12a85b6648058c1e3e3f191ef9d5.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/366da5fc95ac43158ebb5a28a1c88abf.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/106307d511cd406c8d69277186dc3ab0.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/1f682cd43dff4afa877f65153bd4e38b.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/8585be9ff1274cb485e3bb286841d3a2.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/4c3d461df21c480eba083d29fb2aa266.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/7ca55af9bc434128a4de2df3d31fa10d.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/262cf5f213894a7b9cfa0713f2465b90.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/724bfa8584ff40e49fde0bec5b487078.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/cf67161c3a874761b607302d54413af2.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/7dada433802a4a4c8be18fe47b00b977.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/e6bd82ad5e98418e9a777e0f4e1f4b58.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/0532f8d8740242659ecd9e1899f48b9b.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/219e2b0c0b9f43d7bbaeb43cb13ac152.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.jlc.com/newOrder/#/collectCoupons"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.jlc.com/newOrder/#/collectCoupons"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.jlc.com/newOrder/#/collectCoupons"
+      }
+    ],
+    "image_sha256": {
+      "https://i-blog.csdnimg.cn/direct/0532f8d8740242659ecd9e1899f48b9b.png": "1a3c7bd719e69049802d260fc9aa76189b89623a5c1404e8b80a25965d00b8c1",
+      "https://i-blog.csdnimg.cn/direct/106307d511cd406c8d69277186dc3ab0.png": "cc14e8227e4676e61a64b519cd6e4a113168bd6641f485c066a56e4c442289ee",
+      "https://i-blog.csdnimg.cn/direct/1f682cd43dff4afa877f65153bd4e38b.png": "9d8b8bd052b89c8f6a327cd7ebc1fa33673c632fc171fcadc7ea25338b26e6f8",
+      "https://i-blog.csdnimg.cn/direct/219e2b0c0b9f43d7bbaeb43cb13ac152.png": "a25c04d0423006e8aec84febcf7ea3dae4fb87f2262a8ac862c4867750fa679f",
+      "https://i-blog.csdnimg.cn/direct/262cf5f213894a7b9cfa0713f2465b90.png": "830abb4d0209be98fae72c033fb50c28c72f018f5717e398a3e847e0e5622ec9",
+      "https://i-blog.csdnimg.cn/direct/28574a85f84f47b18521a4883872f60c.png": "50614d1ddf0bae69a435ee208706a2f6514dac28a5eda9ddf82f0b8306f3920d",
+      "https://i-blog.csdnimg.cn/direct/366da5fc95ac43158ebb5a28a1c88abf.png": "0652990c4cdabebeb08575a2d3e0ceb719aaebcdfb59625eace12e2fc334ba6b",
+      "https://i-blog.csdnimg.cn/direct/4c3d461df21c480eba083d29fb2aa266.png": "51cfb9b6e545cea0fee39f107263f4e303a85a7afe2a2674939b4830ccd1a961",
+      "https://i-blog.csdnimg.cn/direct/724bfa8584ff40e49fde0bec5b487078.png": "e4f07f21a51c2d18c7defea8122110c63f946676588ba273a467ca828112fc8b",
+      "https://i-blog.csdnimg.cn/direct/7ca55af9bc434128a4de2df3d31fa10d.png": "65272487147cc641f14ffaf6664e22b6822c5c4f95a4c1833f1731e30d761663",
+      "https://i-blog.csdnimg.cn/direct/7dada433802a4a4c8be18fe47b00b977.png": "b1623acd98e455d61a9dde7ba5d989c37d3bc1e7983d79b4b47f55c461a720b2",
+      "https://i-blog.csdnimg.cn/direct/8585be9ff1274cb485e3bb286841d3a2.png": "0d3ce3a8759b44b693e891d3f1c01765d38562c980faa83bf8f1c08224e83c48",
+      "https://i-blog.csdnimg.cn/direct/ac3e12a85b6648058c1e3e3f191ef9d5.png": "9b691907358b242446c95090dfab0d86277da35ae08bc419cd5825fbba542122",
+      "https://i-blog.csdnimg.cn/direct/b2590f8e79ce4818bbf3fb06daa6d670.png": "bbef9965bf18c6f9b1fa463a30dd90daee936c4f1fc7b803a7922c4a1924d159",
+      "https://i-blog.csdnimg.cn/direct/cf67161c3a874761b607302d54413af2.png": "62b8754b8e26487bab95ec35435f5c92942c84663ee2d587cbfa1c2cb4136523",
+      "https://i-blog.csdnimg.cn/direct/e6bd82ad5e98418e9a777e0f4e1f4b58.png": "9e51d9826f33eb97391ecc15bc8bba0ff23ed0ad1b20e8a47e19ce74de434b53"
+    },
+    "section_sha256": {
+      "section-01": "caa69dd4308531293db42b906d9c1e4fa6f38b66bf459fd03d4f03fa73ec1125",
+      "section-02": "2a5b0ebaad40d3ca9acd40c729d32619b963c8f04483b72139cbbccd679d1936",
+      "section-03": "5b8ad590db6f64f99199e8887fee417666953a9c5a73f7784598c08b8c544055",
+      "section-04": "e11153b1b277c7c85964fff46ded3a713711f1ed81a80fff2e0bd881b72516cd",
+      "section-05": "9a4a29bfe4fbae70e41c0263cef2232a1ebbc46090ca4450e58bf2c48d08b536",
+      "section-06": "046315af0312978b4602110e9cbb5c9576bd550a074df83eea7671df01d47993",
+      "section-07": "3cc824614ffb60d7c1d3907362e5e9a9c3e52540632520f7f0f4653b4c3042da",
+      "section-08": "529b85cabe25bc177b1a0e6b63fe4fd640cd32ae7e70fef36d2f180aab49ff10"
+    }
+  },
+  {
+    "title": "第二十二届全国大学生智能汽车竞赛比赛规则",
+    "url": "https://zhuoqing.blog.csdn.net/article/details/171017946",
+    "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171017946?sharetype=blogdetail",
+    "revision_cst": "2026-12-18 11:52:32",
+    "text_sha256": "36ff0aa1e4884b0034c6eb2918aa4b9ca01ae5aafe9213cd36a0fc49ca02c225",
+    "references": [
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/2e65174bae98453aaab0cc722c4b5dcb.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171409579"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/162473034"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/163742862"
+      },
+      {
+        "kind": "link",
+        "url": "https://mp.weixin.qq.com/s/Jd6Ilq8vf6pXZGHBjldWLg"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171038777"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/107256496"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171038334"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171039247"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/168342349"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171189832"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/154598625"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/163742862"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/172158819"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171098039"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/107256496"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/107256496"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/5329fe3043c646b0b4a3662de422b86c.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/168342349"
+      },
+      {
+        "kind": "link",
+        "url": "https://mp.weixin.qq.com/s/yyzS2rBYA4fAJQFXI56xRA"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080730"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171078834"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081037"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079380"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081120"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079634"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081178"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079716"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081224"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079810"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081574"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080032"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081620"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080086"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081668"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080124"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081716"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080166"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081758"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080233"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081809"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080441"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081865"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080480"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081915"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171080539"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171038777"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171081516"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171411637"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171435581"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171408899"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171410310"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171410702"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171078834"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079380"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079634"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079716"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171079810"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080032"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080086"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080124"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080166"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080233"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080441"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080480"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171080539"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/172435992"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.bilibili.com/opus/1277476024395759625"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171435581"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/160226074"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171038334"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171038334"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171039247"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/154938803"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171228549"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171228299"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.nuist.edu.cn/"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171195256"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171228465"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171228383"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.sdmu.edu.cn/"
+      },
+      {
+        "kind": "link",
+        "url": "http://www.sriit.cn/"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.huznu.edu.cn/"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/154939018"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/154938803"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171038334"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/162473034"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/163742862"
+      },
+      {
+        "kind": "link",
+        "url": "https://mp.weixin.qq.com/s/Jd6Ilq8vf6pXZGHBjldWLg"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171038777"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/107256496"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171038334"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171039247"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/168342349"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/154598625"
+      },
+      {
+        "kind": "link",
+        "url": "https://mp.weixin.qq.com/s/yyzS2rBYA4fAJQFXI56xRA"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/160226074"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171039247"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/154938803"
+      },
+      {
+        "kind": "link",
+        "url": "https://www.nuist.edu.cn/"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/154939018"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/156752907"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/161763290"
+      }
+    ],
+    "image_sha256": {
+      "https://i-blog.csdnimg.cn/direct/2e65174bae98453aaab0cc722c4b5dcb.png": "411d5b8912a3b2ff413b0022216ef3dd373353e562dc6e6700b7cfc3767f30cb",
+      "https://i-blog.csdnimg.cn/direct/5329fe3043c646b0b4a3662de422b86c.png": "e1a7cbaa4bc9238de2ff28198420ed88b9b78a0c77a14e501abd704d9e5af041"
+    },
+    "section_sha256": {
+      "intro": "8f9ea47c9ad1cbd20e0d58332ba2a35f81aabef14821c16741073f482905b59c",
+      "section-01": "34a2019a47c9e9c3b08693f6b82b529238225dc9107e0052ab798fe426276b45",
+      "section-02": "240b03027e3f7e66b66176118cef04a2d386eae0651e3b56c734f763fe588fc4",
+      "section-03": "eb3cc0ed79ae49ba83cabbb013df800d4b1396cc5e13acabc4af7ab8d3ce6aa8",
+      "section-04": "d18e673883cd5c0b35eedb99d60913970a5bcc75158d8b3431c0bdcbaed24fdd",
+      "section-05": "8d9c3687fb495b0c66560a39400004a4e0d384f0113b6147155377372ea3a304",
+      "section-06": "37ccb378150956ea344b8bd15ce76e45a433dd885d2bb7a04d7300ba663002d9",
+      "section-07": "481324fba053001b6cd63537ab0e995d07c7f4517f65dc776f3de5fa1a830824",
+      "section-08": "db8d46ce4a8791d9b1b5e2cd45dd6d71ea48a3cf0b515d5867673557ad42a67b",
+      "section-09": "15176c3dabfbba670a90de468577d7bec898fbc673e465a9576a755131707ffd",
+      "section-10": "2f4874672e65df276f047195be3daf1c0e3dd3dc454a1bbc2fad1cd0ed6f7325",
+      "section-11": "e6b2436ad4b7c2595fb88e86178bc186d0985f0d71bea8b26be06f668d5e4ba6",
+      "section-12": "98b40c89c0eceac710df02d49ca0cd393089de9cb72c958f704d6f625d613eca",
+      "section-13": "bf434633b5f72f4c5d0ca0af32d746aafb96889aef0a3da4d35c9e69a83b2cae",
+      "section-14": "4e3739c456440afa064e56ebdf2d16ce2e639a3040ece48a797740be003183fe",
+      "section-15": "5382c08e51d06eacb1404bd691452892fcf68bd3d0f6aca179e67d55d0a043a2",
+      "section-16": "6ebc99cb90597503f990967971e129fb39500374291d4a0255ff062c221d8bf7",
+      "section-17": "d21840a2cc1aaad216a9dbeec8f33042978bf60235921c1f20a324db8dcff7a5",
+      "section-18": "777fa36a8ac0da2efa264f60d899d8156d00b592def45b7fd2166600787054c0",
+      "section-19": "26f6eabcd7c2d7b066d1b0c17bea938aa54fcc1b09bb3d2ac81dfd94c5adad3d",
+      "section-20": "2ef2224632101561a501cdf1a29d2ddeaeb46fcd8d6441d932ea933cb82c7da8",
+      "section-21": "e7a9dcd8a1b646489314ae450f0d457d5edd5371ad98599569d7268006b3eb21",
+      "section-22": "83f7b09467d59fa9807b15e554da35d54530dd659cd3b90ef17dac11f725eef6",
+      "section-23": "961394b2efdbe6f4e8ac33c1f97c6db4323df7f83e3fe90084caf8801dc5fb4d",
+      "section-24": "af0f52bc43c689337a359da40a5bba2f5d3aa2a7bb797e877166c2ebc61d742e",
+      "section-25": "bf7c1b5198c711517091540ec5a494eaa2489b7f1c94ecc3c9583301477ebf7f",
+      "section-26": "2a4c704c02f4237bb6c50af392660186dd8e7aa749c4ac859acc69610d85db50",
+      "section-27": "900b31e8a32b4077590a9e96add6349a96322d62f7dc33a1361d73d6d69af760",
+      "section-28": "78bde5fd531819374e8907bd810a572f51cfb0b19b3882dea3c1c3b2bc8c8b65",
+      "section-29": "ef84eff7271e0fc5ed57b9aff0a284a82d3bb11db797b1dbd2666e50ed5b60bd",
+      "section-30": "45cb42675a09d9bcb5c3f1cfddb3582f02024ccdd8e7c718b6e32691efd4fb07",
+      "section-31": "fbce0c53ccb9c62bb31d2b0f46b8850b73af462703d3ea82a1b1f267d4e37d54",
+      "section-32": "4a482d5cf482428fb4d19250e7a7edbdf674fa863ad807f955ce45aa7919739f",
+      "section-33": "ffd3b88ed52dd0efa5ebf12816c50cd1ac6a9c700d5e5911ffe2115d0c2cbfb4",
+      "section-34": "0e35f3ef2a058cac446dda5873e40a6cd4e5f820c0f3d52fc4b97f89cf2c53f7",
+      "section-35": "2d9273e06e5ea8b792e4c13a8c7405506fd570f1eb4a1715e3014e2daca4044d"
+    }
+  },
+  {
+    "title": "芯片支持计划",
+    "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171435581",
+    "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171435581?sharetype=blogdetail",
+    "revision_cst": "2026-12-13 14:26:19",
+    "text_sha256": "039c4f68ebd712c4367e20c335ace2024a8891b43a94424bc921be7300817950",
+    "references": [
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171017946"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/6ae9a96d02f849a48276e10eeea6ada4.png#pic_center"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/b7e05db706aa428d90c8b0efbd46c11a.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://zhuoqing.blog.csdn.net/article/details/171080032"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171080539"
+      },
+      {
+        "kind": "link",
+        "url": "https://wj.qq.com/s2/17330911/ulku/"
+      }
+    ],
+    "image_sha256": {
+      "https://i-blog.csdnimg.cn/direct/6ae9a96d02f849a48276e10eeea6ada4.png": "5dadc3455ea936a9bcaac18bed1a27ef938e3ef3dfbf90efe7b6df69074d4fe2",
+      "https://i-blog.csdnimg.cn/direct/b7e05db706aa428d90c8b0efbd46c11a.png": "0348a91dd758ceeda50193ed5cd8a430464939c44681bcf6c36b65b55de66a37"
+    },
+    "section_sha256": {
+      "intro": "fa08afc74a758b9c8e3020f8da9559b83953a779853500333064ab45964b3bca",
+      "section-01": "3907469a897482727066ee6ba3ce6d451fcc61ee95c89cea9cade0e9b2f7ed3d",
+      "section-02": "a55245aa8a8a433acd3a4c14434b2e8e13aae126d02cbc2ba331a5bde8486c60",
+      "section-03": "a6da6c30450b1b6be8fac8e80a596466fa5f2d2ddaa15193458efba1cfaabd60",
+      "section-04": "b139fa4fc438d4cb3c41d91502a2c4a1a04ea5c39dd163c8fe5a39619f0fe32f",
+      "section-05": "7659585e419a33796e169ba142e77eff8dd8386f595e0505f8ed42b0ccbfbb30"
+    }
+  },
+  {
+    "title": "竞赛网络报名方法",
+    "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171039247",
+    "linked_url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171039247?sharetype=blogdetail",
+    "revision_cst": "2026-12-14 19:37:15",
+    "text_sha256": "3f93525284f49b679985c79e8e63ac65f15bba015f1b7d6a9e8cdcb103e6c16a",
+    "references": [
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/6013c3eb533347baa9cd0e2108dbd59b.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171017946"
+      },
+      {
+        "kind": "link",
+        "url": "https://cloud.tsinghua.edu.cn/d/99b5e3566fe047acb1af/"
+      },
+      {
+        "kind": "link",
+        "url": "https://blog.csdn.net/zhuoqingjoking97298/article/details/171017946"
+      },
+      {
+        "kind": "link",
+        "url": "https://cloud.tsinghua.edu.cn/d/99b5e3566fe047acb1af/"
+      },
+      {
+        "kind": "link",
+        "url": "https://cloud.tsinghua.edu.cn/f/8f383631f287458f9029/?dl=1"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/5b24cce288f3458185f2694f19c69733.png#pic_center"
+      },
+      {
+        "kind": "link",
+        "url": "https://cloud.tsinghua.edu.cn/u/d/4fdcc76d0db4489cb62d/"
+      },
+      {
+        "kind": "image",
+        "url": "https://i-blog.csdnimg.cn/direct/66223c6386b647ccbfc30fffaa7eaa83.png#pic_center"
+      }
+    ],
+    "image_sha256": {
+      "https://i-blog.csdnimg.cn/direct/5b24cce288f3458185f2694f19c69733.png": "cc6e92c90a6709bff87050760a60e38e6ade5ba419f288a0a28771116236bcac",
+      "https://i-blog.csdnimg.cn/direct/6013c3eb533347baa9cd0e2108dbd59b.png": "d5af8692db5ecebee31e4184b5f9455365a97523ccd4e2f3700bc145cc0d25e8",
+      "https://i-blog.csdnimg.cn/direct/66223c6386b647ccbfc30fffaa7eaa83.png": "8b4bf9066ca660532e19fc5c58b0baee2a9e284c80eaf8a03952653bfe6a149c"
+    },
+    "section_sha256": {
+      "intro": "084330a1e6ee744112f16e43b6040d37bc7e0e8f025db27b981b422cbe0684db",
+      "section-01": "8926ba587999143427aa0de1f6b9f353064ee80767807d60352b811c418b86de",
+      "section-02": "a491a2e7514658f5f054a07fa58d447c02e058e605d5aaf03a6e4c7d8258d5c9",
+      "section-03": "65c86363e3a8f8332da9ee95a68f04a343fd9035858d7ff3260db93ee414c261",
+      "section-04": "8d7a5f92c838ec5d0533b7a69c7a448957aa2d53cc4d39c6a8d6b6232d0b0b7c",
+      "section-05": "4b634de9ca4fd335509b8c165bf854fe1c94d5686a6f82bd442c6bd6a2a83f90",
+      "section-06": "d10bde2bad0345f7e6da3f695b6d93b9d4ff5f841336bd66b2cbeedc8466d3b9",
+      "section-07": "17ec56d3d762806b291ecc2cde3274b8fabcfe1090e9b4abe3cb2e26f9ff0de6"
     }
   }
 ]

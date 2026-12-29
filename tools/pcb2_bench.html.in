@@ -21,16 +21,23 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 @media(max-width:840px){.cols,.pair,.checks{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}header{gap:12px}nav{gap:10px 18px}h2{font-size:20px}.title{align-items:flex-start;gap:10px}.num{width:35px;height:35px}#board{max-height:435px}button{min-height:42px}.sub{font-size:13px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.box{padding:12px}th,td{padding:5px}}
 @media(max-width:640px){table,tbody,tr{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;padding:10px;background:#f2f6f3;border-radius:10px}td,th{border:none;padding:2px}td:before{content:attr(data-label);font-size:13px;display:block;color:var(--muted)}tbody th{grid-column:1/-1}.btns{gap:6px}.btns button{padding:6px 9px}main,header,footer,nav{width:95%}h2{font-size:19px}.num{font-size:13px}.part button span{max-width:100%}}
 @media print{@page{size:A4;margin:13mm}body{font-size:10pt;background:#fff}main,header,footer{width:100%}header{padding:0 0 10px}nav,.noprint,button.primary,.button{display:none!important}section{border:0;margin:0;padding:7px 0;break-inside:auto}#light,#captures{break-before:page}#assembly{break-after:page}.part{padding:0}.part button{min-height:auto}h1{font-size:23px}input,select{border:0!important;padding:3px;min-height:24px}.cols,.pair,.checks{grid-template-columns:1fr 1fr;gap:10px}#board{max-height:310px}svg{print-color-adjust:exact}td input{min-width:0}th,td{padding:2px}button,select,input{color:var(--ink)!important}button[aria-pressed=true]{background:#e1f4e9}.notice,.danger,.good,.box{padding:8px}details:not([open]){display:none}h2{font-size:18px}p,.sub,figcaption,.result,.tick,label{font-size:10pt}.fields{grid-template-columns:repeat(4,1fr)}}
+#scopeBox{background:#f0f6f2;border-radius:12px;padding:12px 15px;margin:14px 0}
+#scopeBox summary{font-weight:600;color:var(--teal);cursor:pointer}#scopeBox code{overflow-wrap:anywhere}
+#scopePreview{max-height:12em;overflow:auto;white-space:pre;font:13px/1.6 Consolas,monospace;background:white;padding:10px;border-radius:7px}
+#scopeBox .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin:12px 0}
+#scopeBox .mapping>*{min-width:0}#scopeBox input,#scopeBox select{max-width:100%;padding:7px 8px}
+#scopeBox .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#scopeStatus,#scopeName{overflow-wrap:anywhere}
+#scopePlot{border-radius:9px;background:#fff;max-width:800px;display:block;margin-top:7px}
 </style>
 </head>
 <body>
 <header><div><div class="eyebrow">温州大学　/　硅基彼岸　·　PCB2</div><h1>从第一颗 D1 开始</h1><p class="sub">原版光电接收板　·　先焊一片，先测一路　·　仅供台架验证</p></div>
-<div class="row noprint"><a class="button" href="PCB2首件卡.pdf">打印焊接卡 ↗</a><button id="open">读取记录</button><button id="export" class="primary">保存进度</button><input id="load" type="file" accept=".json,application/json" hidden></div>
+<div class="row noprint"><a class="button" href="PCB2首件卡.pdf">打印焊接卡 ↗</a><button id="open">读取记录</button><button id="export" class="primary">保存进度</button><input id="load" type="file" accept=".json,.zip,application/json,application/zip" hidden></div>
 </header>
 <noscript>请在本地浏览器启用 JavaScript，或直接打开同目录的 PCB2首件卡.pdf。</noscript>
-<nav><a href="#assembly">01　找焊盘</a><a href="#power">02　上电前</a><a href="#light">03　摆光路</a><a href="#captures">04　记数据</a><span class="badge">离线可用</span></nav>
+<nav><a href="#assembly">01　找焊盘</a><a href="#power">02　上电前</a><a href="原版接线.html" target="_blank" rel="noopener">正反面接线 ↗</a><a href="#light">03　摆光路</a><a href="#captures">04　记数据</a><a href="球外视野检查.html">八路视野 ↗</a><span class="badge">离线可用</span></nav>
 <main>
-<div id="saveInfo" class="status" role="status">数据只在本页内存中。离开前点“保存进度”，下次可从 JSON 恢复。</div>
+<div id="saveInfo" class="status" role="status">进度 JSON 可恢复读数。导入波形后，另存原始记录 ZIP 可连同原始文件一起恢复并复算。</div>
 <section id="assembly">
 <div class="title"><span class="num">01</span><div><h2>先找方向，再找焊盘</h2><p class="sub">顶面朝上，J1 竖排的方焊盘在最下端，D1 朝右。灰色位置先留空。</p></div></div>
 <div class="cols">
@@ -40,7 +47,7 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <div class="row btns mt"><button data-focus="J201_1">J201 正极</button><button data-focus="J1_2">GND</button><button data-focus="R1_1">PD0</button><button data-focus="C42_1">REF165</button><button data-focus="J1_3">ADC0</button></div>
 </div>
 <div>
-<div id="stages" class="btns"><button data-stage="0">A　先焊 4 件</button><button data-stage="1">B　再加 9 件</button><button data-stage="2">C　再加 8 件</button><button data-stage="3">选装座</button></div>
+<div id="stages" class="btns"><button data-stage="0">A　先焊 4 件</button><button data-stage="1">B　再加 9 件</button><button data-stage="2">C　再加 8 件</button><button data-stage="3">J201 留空</button></div>
 <div class="row spread mt"><b id="stageIntro"></b><span class="sub" id="progress"></span></div>
 <p id="stageNote" class="sub"></p><div id="parts"></div>
 <div class="box mt"><h3 id="focusTitle"></h3><p id="focusNote"></p><div class="pins" id="pins"></div><p class="sub pad" id="position"></p></div>
@@ -49,7 +56,7 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 </div>
 </section>
 <section id="power">
-<div class="title"><span class="num">02</span><div><h2>先断电核对</h2><p class="sub">只用 J201 一处供电。板上电池、主控、无线和开关稳压支路全部留空。</p></div></div>
+<div class="title"><span class="num">02</span><div><h2>先断电核对</h2><p class="sub">只用 J201 一处供电。这批板全部插座留空，板上电池、主控、无线和开关稳压支路全部留空。</p></div></div>
 <div class="notice"><b>J201 的两个孔都是圆的。</b> 按图摆正后，左孔 2 接地，右孔 1 接限流稳压 3.3 V。先断电固定绝缘线并做应力释放。禁止接 5 V、锂电池或双路电源。</div>
 <div id="checks" class="checks mt"></div>
 <div class="pair mt">
@@ -62,14 +69,42 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <li>没有裸光信号先查光源频率、探头倍率、照射方向和遮挡。开灯但遮光仍有载波，先排查串扰。确认仪器量不到微弱信号时再考虑补焊 B、C。</li></ul></details>
 </section>
 <section id="light">
-<div class="title"><span class="num">03</span><div><h2>让光路真正穿过样壳</h2><p class="sub">先做裸光。条件具备后再测材料片或完整空壳。每个灯位、测点和样品单独保存。</p></div></div>
+<div class="title"><span class="num">03</span><div><h2>先测球外直射，再查杂光</h2><p class="sub">答疑第 71 条要求追灯光电管在球外。按球壳不透光设计，穿壳试验只作杂光对照。灭灯看实灯。<a href="球外视野检查.html" target="_blank" rel="noopener">打开八路视野检查 ↗</a></p></div></div>
 <div class="fields">
-<label>测试类型<select id="kind" class="setting"><option value="bare">先测裸光</option><option value="sphere">完整空球壳</option><option value="sheet">单层材料片</option></select></label>
+<label>测试类型<select id="kind" class="setting"><option value="bare">先测裸光</option><option value="side">D1 三角度（无壳）</option><option value="sphere">空球壳对照（选做）</option><option value="sheet">材料片对照（选做）</option></select></label>
 <label>测点<select id="channel" class="setting"><option>PD0</option><option>ADC0</option></select></label>
 <label>板号 / 样品名<input class="setting" id="sample" maxlength="72" placeholder="例　02-A / PC 壳"></label>
 <label>实测载频 Hz<input id="frequency" class="setting" value="40000" inputmode="decimal"></label>
 </div>
 <div class="mt good" id="method"></div>
+<div id="side" hidden>
+<div class="cols mt">
+<div>
+<div class="fields">
+<label>板心到灯水平距离 mm<input class="setting" id="sideRadius" inputmode="decimal" placeholder="例　300"></label>
+<label>D1 高出灯多少 mm<input class="setting" id="sideDrop" inputmode="decimal" placeholder="同高填 0"></label>
+</div>
+<div class="box mt" id="sideText" aria-live="polite"></div>
+<p class="sub mt">用首件卡第 4 页定方向，打印后核对 100 mm 刻度。沿射线延长，用尺从板心量到发光点的桌面投影。先做同高，保存后另开一组模拟低灯。低灯高度差按实物量，示例 266.9 − 15 ≈ 251.9 mm。</p>
+</div>
+<figure class="mapbox">
+<svg viewBox="0 0 340 213" role="img" aria-label="顶视图。D1 朝右。灯依次移到正右、右上、右下并回到正右。">
+<path d="M196 23A116 116 0 0 1 196 187" fill="none" stroke="#86a59e" stroke-width="1.5" stroke-dasharray="4 4"/>
+<circle cx="114" cy="105" r="39" fill="#d5e9e1" stroke="#577d72"/>
+<path d="M114 105L196 23M114 105L196 187M114 105H230" fill="none" stroke="#126d5c" stroke-width="1.6"/>
+<path d="M153 105L196 23M153 105L196 187" stroke="#ae5b35" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>
+<circle cx="114" cy="105" r="3.7" fill="#224948"/><rect x="147" y="99" width="9" height="12" rx="2" fill="#036859"/>
+<g fill="#b54628"><circle cx="196" cy="23" r="5"/><circle cx="196" cy="187" r="5"/><circle cx="230" cy="105" r="5"/></g>
+<g font-size="14" font-weight="700" fill="#254742"><text x="208" y="28">② +45°</text><text x="241" y="110">① ④ 0°</text><text x="208" y="192">③ −45°</text><text x="79" y="110">板心</text><text x="135" y="129">D1</text></g>
+</svg>
+<figcaption>俯视示意，尺寸未按比例。绿线从板心量，虚线指向 D1。全程测同一只 D1。</figcaption>
+</figure>
+</div>
+<details class="mt"><summary>如何避免把灯位误差当成板边遮挡</summary>
+<p>关灯与挡光都在 0° 做。移动发光点时保持高度、板心水平半径、光源电流和光束朝向规则一致，每次都对准同一板心。固定板子、探头和导线，断电后再调整夹具或接线。不要直视红外光源。每次移动后等待信号稳定再保存独立波形。</p>
+<p>只比较这一块板上 D1 的相对响应。斜距、光源方向性、器件角度、支架和反射都会影响结果，没有做增益或距离补偿。方向差异不能单独归因于板边，也不能直接替代 D2、D8 或整车测试。</p>
+</details>
+</div>
 <div id="sphere" class="cols mt" hidden>
 <div>
 <div class="row spread"><h3>侧视 · 同一桌面零线</h3><span class="sub">设计示例，可改成实测尺寸</span></div>
@@ -94,20 +129,56 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <div class="notice mt" id="manualInfo">统一填同一频点的正弦基波峰值，单位 mV。不要用整段峰峰值或直流读数。若仪器只给单频有效值，先乘 √2。不会读频谱时，改用 CSV 模式。</div>
 <div id="wavePanel" hidden class="box mt">
 <h3>一次导入一段稳定波形</h3>
+<p class="sub">若示波器表头不同，使用下方的“按原始列导入”，无需手改原件。两种方式共用轮次和场景，写入后自动切换到下一格。</p>
+<p>每个工况单独采一次，不能用同一文件的不同片段代替不同轮次。</p>
 <p>示波器另存逗号分隔的纯数字 CSV，第一行为 <code id="headerFields"></code>。单位为秒和伏，约 1 MS/s 或更高，建议留 5 ms 以上。取开头连续 160 周期，先裁去开关瞬态。</p>
-<div class="row mt"><label>轮次<select id="trial"><option value="0">第 1 轮</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option></select></label><label>场景<select id="point"></select></label><label>选取本地波形<input id="traceFile" type="file" accept=".csv,text/csv"></label></div>
-<div class="status mt" id="fileInfo" role="status"></div><p class="sub">保存进度包含提取值和文件名。另存示波器原始文件，便于重新分析。请勿把导出的汇总 CSV 当作原波形导入。</p>
+<div class="row mt"><label>轮次<select id="trial"><option value="0">第 1 轮</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option></select></label><label>场景<select id="point"></select></label><label>选取已整理的标准 CSV<input id="traceFile" type="file" accept=".csv,text/csv"></label></div>
+<details class="noprint" id="scopeBox">
+<summary>按原始列导入 · 示波器表头和单位不同</summary>
+<p class="sub mt">先选上面的轮次和场景。文件须有逐点时间列，使用小数点。探头倍率须已换算为实际电压，支持 UTF-8 或纯数字文本。仅在当前页面内处理。</p>
+<label class="mt">选择示波器导出的原始 CSV 或 TSV<input id="scopeFile" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv"></label>
+<p class="sub" id="scopeName"></p>
+<div id="scopeOptions" hidden>
+<pre id="scopePreview"></pre>
+<p class="sub">左侧是原始行号。先跳过文字表头和不稳定段。列号从 1 开始。读取行数填 0 表示一直读到文件末尾，只分析开头 160 周期。</p>
+<div class="mapping">
+<label>分隔符<select id="scopeSep"><option value="comma">逗号</option><option value="tab">制表符</option><option value="semi">分号</option></select></label>
+<label>从第几行读<input id="scopeStart" type="number" min="1" step="1" placeholder="含表头数行"></label>
+<label>读取行数<input id="scopeCount" type="number" min="0" step="1" value="0"></label></div>
+<div class="mapping" id="scopeMaps"></div>
+<p class="sub">各通道分别选单位。us 为微秒，uV 为微伏。PD0 没有同步供电通道时留空，仍需填写实测供电。ADC0 需要同步的参考和供电。</p>
+<div class="btns mt"><button id="scopeTest">预览这一段</button><button id="scopeWrite" class="primary" disabled>写入当前格</button><button id="scopeExport" disabled>另存标准 CSV</button><button id="scopeDrop">清除预览</button></div>
+</div>
+<p id="scopeStatus" class="status mt" role="status"></p>
+<div id="scopeGraphs" hidden><svg viewBox="0 0 740 185" id="scopePlot" role="img" aria-label="前五周期波形和分析窗口的最小最大值"></svg>
+<p class="sub">左图为前五个周期，右图为整段分析窗的最小与最大值，两图共用电压范围。请核实单位、时间、探头倍率、量程与削顶。预览不写入结果。</p></div>
+</details>
+<div class="status mt" id="fileInfo" role="status"></div><p class="sub">保存进度 JSON 包含提取值和文件名。另存示波器原始文件，便于重新分析。请勿把导出的汇总 CSV 当作原波形导入。</p>
 </div>
 <div class="tablewrap mt"><table aria-label="三轮载波峰值，单位毫伏"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
 <div class="row spread mt"><span class="frozen" id="lock"></span><button type="button" id="restart" class="noprint">清空本组读数，换条件</button></div>
 <div class="checks mt">
 <label class="tick"><input type="checkbox" id="measured"><span id="measureText"></span></label>
-<label class="tick"><input type="checkbox" id="checked">已固定灯与板，确认测点、载频、探头倍率及量程一致，供电稳定、无削顶，挡光有效。</label>
+<label class="tick"><input type="checkbox" id="checked"><span id="checkText">已固定灯与板，确认测点、载频、探头倍率及量程一致，供电稳定、无削顶，挡光有效。</span></label>
 </div>
 <div class="mt" id="rowResults"></div>
 <div id="output" aria-live="polite"></div>
 <label class="mt">实验备注<textarea id="memo" maxlength="2000" rows="3" placeholder="记录板号、日期、发光点高度、光源电流、量程、环境光、接缝位置和异常情况。"></textarea></label>
 <div class="row mt noprint"><button class="primary" id="save">保存进度 JSON</button><button id="csvExport">导出读数 CSV</button><button id="print">打印当前记录</button></div>
+<div id="rawBox" class="box mt noprint" hidden>
+<h3>把波形和记录一起带走</h3>
+<p id="rawCount" class="sub"></p>
+<div class="row mt"><button id="rawSave" class="primary">保存原始记录 ZIP</button><button id="rawLoad">读取 ZIP 复算</button></div>
+<p class="sub mt">每轮每格单独导出一个文件。保存前逐份复算，允许中途存档。恢复时直接选本页导出的原包，不要解压后重打包。读入 JSON 仅恢复统计，补回原件后才能再打包。</p>
+<p class="sub">原文件包括未选择的列和文件头，可能含实验室与仪器信息。只在本机保存，分享前先检查。另行保留示波器原始文件。</p>
+</div>
+<details id="sidePair" class="mt" hidden>
+<summary>已有同高和低位两包波形，展开比较</summary>
+<p class="mt">同一块板做两组，板号填写相同，每组 18 份独立原件。保持水平半径、测点、载频、实测供电、分辨下限相同，核实光源、量程和光轴。条件不同请分别看各组结果，保留实际读数。</p>
+<label class="mt">一次选择两份助手导出的 ZIP<input type="file" id="pairFiles" multiple accept=".zip"></label>
+<p class="sub mt">仅复算所选的文件，不覆盖当前记录。逐侧比较低位与同高的相对响应，差值单位是百分点。低于门槛、重复性差或高于正向时该侧只看原结果。</p>
+<div id="pairInfo" role="status"></div>
+</details>
 <div class="status mt" id="resultInfo" role="status"></div>
 <details class="noprint"><summary>无法下载时，复制或粘贴备份</summary>
 <p class="sub">点“生成备份文本”，复制到记事本并保存。恢复时将完整文本粘贴到下方，再点“从文本恢复”。每次修改记录后需重新生成。</p>
@@ -115,8 +186,9 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <textarea rows="5" id="backupText" maxlength="1048576" spellcheck="false" aria-label="记录备份文本"></textarea>
 </details>
 <details><summary>查看计算依据和使用边界</summary>
-<p class="mt">每轮参考取裸光前后均值。相对响应等于加样后的载波峰值除以本轮参考。三轮取中位数与最小、最大值。接缝对光滑面按每轮相除再取中位数。保留超过 100% 的读数并检查聚光或偏移。</p>
-<p>若前后裸光变化超过均值的 10%，或任一次裸光不超过噪声的 5 倍，本轮暂停比较。噪声取关灯、挡光、分辨下限的最大值，导波形时另计关灯和挡光的交流有效值。样品低于门槛只记录“未分辨”。三轮极差超过中位数 15% 时建议重测。</p>
+<p class="mt">三角度模式的每轮参考是两次 0° 的均值。左右分别除以本轮参考，只有该方向三轮都可分辨才汇总。缺测或低于门槛不填零。</p>
+<p>其余模式每轮参考取裸光前后均值。相对响应等于加样后的载波峰值除以本轮参考。三轮取中位数与最小、最大值。接缝对光滑面按每轮相除再取中位数。保留超过 100% 的读数并检查聚光或偏移。</p>
+<p>若前后裸光变化超过均值的 10%，或任一次裸光不超过噪声的 5 倍，本轮暂停比较。噪声取关灯、挡光、分辨下限的最大值，导波形时另计关灯和挡光的交流有效值。样品低于门槛只记录“未分辨”。三轮裸光参考极差超过中位数 15% 时暂不认定可重复。相对响应极差超过中位数 15% 时提示复查。</p>
 <p>CSV 模式以实际载频同步检波，检查波形连续性、同频相位稳定性。ADC0 另查参考电压、供电和余量，裸光至少 20 mV，CSV 额外检查载波能量占比 ≥ 54%。手填模式不自动检查波形。以上均为组内排查线。结果是本台架相对响应，不能代表材料绝对透射率、比赛达标、最远距离或八路定位性能。</p>
 </details>
 </section>
@@ -124,6 +196,9 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <footer><b>硅基彼岸　/　原版 PCB2</b><p class="sub" id="revision"></p><p class="sub">本页不联网、不保存浏览器缓存。断电后再换接线，操作红外光源时按实验室防护要求执行。</p></footer>
 <script>const BOARD=@@DATA@@;</script>
 <script>@@LOGIC@@</script>
+<script>@@SCOPE@@</script>
+<script>@@RECORDS@@</script>
+<script>@@SCOPE_UI@@</script>
 <script>@@UI@@</script>
 </body>
 </html>

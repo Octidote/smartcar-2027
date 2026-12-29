@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PCB2 原版接线 · 硅基彼岸</title>
+<style>
+:root{--ink:#142e3b;--mid:#48626b;--sea:#00685e;--pale:#dbf3ea;--line:#c9d9db;--paper:#f0f4f4;--warm:#fff0d8;--rust:#914309}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,header>div{max-width:1200px;margin:auto;padding:0 20px}
+header{background:#102f3b;color:#f9fbf9}header>div{padding-block:20px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,31px);font-weight:730;line-height:1.3}
+h2{font-size:18px}h3{font-size:16px}p+p{margin-top:6px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.apart{justify-content:space-between}
+.eyebrow{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.1em;color:#86ddc1;margin-bottom:3px}
+a{color:var(--sea);text-underline-offset:3px}header a{color:#b1f0dc;font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;border:1px solid var(--line);background:white;border-radius:8px;min-height:39px;padding:6px 11px;font-weight:600}
+button:hover{border-color:#007968}
+[aria-pressed=true],button.on{background:var(--sea);border-color:var(--sea);color:white}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #de891e;outline-offset:2px}
+small,.note{font-size:13px;color:var(--mid)}
+.box{background:white;padding:16px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.warn{background:var(--warm);border-left:4px solid #cf7113;padding:10px 13px;color:#70330a;border-radius:5px;line-height:1.55}
+.topnote{margin:14px 0}
+#stage{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#stage button{text-align:left;padding:9px 12px;font-size:14px}
+#stage b{display:block;font-size:12px;opacity:.86}
+#summary{margin:11px 0;padding:12px 15px;background:var(--pale);border-radius:10px}
+#summary span{display:inline-block;background:var(--sea);color:white;font-size:13px;font-weight:650;margin-right:8px;border-radius:5px;padding:1px 7px}
+.twins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:12px;align-items:start}
+.stack{display:grid;gap:12px;min-width:0}
+#board{display:block;width:100%;height:auto;max-height:530px;aspect-ratio:1;margin:8px auto;border-radius:12px;background:#edf4f2}
+#board text{font-family:ui-monospace,monospace;font-weight:bold}
+#board .hit{cursor:pointer}#board .hit:hover .metal{stroke:#fff;stroke-width:.3}
+#board .tag{cursor:pointer}
+#orient{color:var(--sea);font-weight:700;font-size:14px;margin-top:10px}
+#locate{padding:10px 12px;background:#edf3f6;border-radius:9px}
+#locate b{font-size:16px}
+#location{margin-top:4px;font-size:14px}
+#socket{width:100%;margin-bottom:8px}
+#strip{display:grid;gap:3px;padding:12px 0}
+#strip button{border-radius:6px;min-height:46px;min-width:0;padding:3px;font:700 16px/1.3 ui-monospace,monospace}
+#strip .pair{display:flex;align-items:center;justify-content:center;gap:8px}
+#strip .pair small{color:inherit;font-family:system-ui,sans-serif}
+#strip .dot{display:inline-block;background:#dce6e6;border:2px solid currentColor;width:11px;height:11px;border-radius:50%;vertical-align:baseline}
+#strip .sq{border-radius:1px}
+#strip .inline{display:grid;grid-template-columns:22px 28px 1fr;text-align:left;gap:6px;align-items:center;padding-inline:12px;min-height:34px;font-size:14px}
+#strip .inline small{font-weight:500;color:inherit}
+#strip [aria-pressed=true]{color:#fff3c9;background:#163e48;border-color:#153746;box-shadow:inset 0 -4px #efb647}
+#strip button:not([aria-pressed=true]).use{background:#d9f4e9;color:#076750}
+#strip button:not([aria-pressed=true]).spare{color:#5e717b;background:#f3f5f6}
+#strip button:not(.pair) .dot{display:block;margin:auto auto 5px}
+#strip button.inline .dot{margin:0}
+#pinInfo{margin:4px 0 8px;padding:12px 14px;background:#e9f3f1;border-radius:10px}
+#pinInfo strong{font-size:17px}#pinInfo p{margin-top:4px}
+#pinInfo.off{background:#f6ede0}#pinInfo .note{margin-top:6px}
+#holeHint{line-height:1.5}
+.case{display:grid;grid-template-columns:1fr 86px;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid #e1e9e9}
+.case:last-child{border:0}.case button{padding:4px 8px;text-align:left;line-height:1.35;font-size:14px}
+.case button small{display:block;margin-top:3px;font-size:12.5px;font-weight:450}
+.case button.on small{color:#e7f8f2}
+.case select{width:100%;font-size:14px;padding:4px}
+.case select[data-state="异常"]{background:#fee0d8;color:#85251a}
+.case select[data-state="已核"]{background:var(--pale);color:#09584b}
+#meter{margin-block:7px}
+#status{color:var(--rust);font-weight:700;font-size:14px}
+#results{margin-top:10px}
+#batch{border-radius:7px;border:1px solid var(--line);padding:7px;width:148px}
+#comment{width:100%;margin-top:8px;border-radius:7px;border:1px solid var(--line);padding:8px}
+#items,#extra{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+#items button,#extra button{padding:5px 8px;font:600 13px/1.4 system-ui,sans-serif}
+#items button small{display:block;font-size:12px;font-weight:450}
+details{margin-top:13px}summary{cursor:pointer;font-weight:680}
+#legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:7px 0}
+#legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle;border:1px solid #5f756e}
+.foot{margin:14px 0 36px}.foot p{margin-top:5px}
+@media(min-width:900px){.map{position:sticky;top:8px}}
+@media(max-width:899px){main,header>div{max-width:720px;padding-inline:13px}.twins{grid-template-columns:1fr}.box{padding:12px}#stage{grid-template-columns:repeat(3,1fr)}.map{position:static}#board{max-width:480px}}
+@media(max-width:460px){main,header>div{padding-inline:8px}header>div{padding-block:14px}#stage{gap:4px}#stage button{padding:6px;font-size:13px}.row{gap:5px}.box{padding:10px}.topnote{margin:9px 0}.warn{font-size:14px;padding:8px}#strip{gap:2px}#strip button{padding-inline:0}#strip button.pair{font-size:14px;gap:4px}.case{grid-template-columns:minmax(0,1fr) 76px}.case button{font-size:13.5px}.case select{font-size:13px}#summary{font-size:14px;padding:8px 10px}}
+@page{size:A4 portrait;margin:10mm}
+@media print{header,body{color:#152d38;background:white;font-size:10pt}.noprint,#stage,header a,.eyebrow,#extra,details,#results,.foot,.map>.note{display:none}main,header>div{padding:0;max-width:none}.twins{display:grid;grid-template-columns:46% 1fr;gap:3mm}.map{position:static}h1{font-size:16pt}h2{font-size:12pt}.box{padding:6px;break-inside:avoid}#board{print-color-adjust:exact}.case{padding-block:4px}.case select,.case button{font-size:9pt;min-height:25px}.case button small{font-size:8pt}.note,small,#orient,#location,#status,#pinInfo strong{font-size:9pt}#summary{margin:6px 0}.foot{margin:4mm 0;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="row apart"><div><p class="eyebrow">硅基彼岸　/　珠走玉盘　/　PCB2 · A</p><h1>原版接线与断电核对</h1></div><div class="row noprint"><a href="PCB2首件助手.html">首件助手</a>　<a href="PCB2首件卡.pdf">打印焊点卡</a></div></div></header>
+<main>
+<noscript>请在浏览器中打开并启用 JavaScript。可直接阅读同目录的到货先读.md。</noscript>
+<div class="warn topnote"><strong>只适用于已下单原版。</strong> 拔掉全部电源、调试器、串口和模块再动线或量通断。五个插座都不装，J301、R301 和电池支路全空。供电只用 J201 上的两根固定绝缘线或可靠夹具。</div>
+<nav id="stage" aria-label="装配或测试阶段"></nav>
+<p id="summary"></p>
+<div class="twins">
+<section class="map box">
+<div class="row apart"><h2 id="viewTitle">找焊盘</h2><div class="row noprint"><button id="front">正面</button><button id="back">背面</button><button id="zoom">放大</button></div></div>
+<p id="orient"></p>
+<svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按收到的 PCB2 生产资料重绘的铜焊盘位置"></svg>
+<div id="locate" aria-live="polite"><b id="where"></b><p id="location"></p></div>
+<div id="legend"><span><i style="background:#ffc145"></i>所选点</span><span><i style="background:#76e3c3"></i>对照点</span><span><i style="background:#f0dba5"></i>本阶段装件</span><span>虚线圈为另一面的投影</span></div>
+<p class="note">点下方位号或右侧核对项，选“放大”查看细节。浅色小圆点是过孔。图中略去走线与阻焊，不能当作焊接尺寸模板。</p>
+<div id="extra"></div>
+<details id="partsDetail"><summary id="partsTitle"></summary><p class="note" id="itemsHint"></p><div id="items"></div></details>
+</section>
+<div class="stack">
+<section class="box">
+<h2><label for="socket">对针号</label></h2>
+<select id="socket"><option value="J201">J201　唯一的台架电源入口</option><option value="J1">J1　模拟端测点</option><option value="J202">J202　下载与测时</option><option value="J203">J203　无线转接</option><option value="J301">J301　电池口留空</option></select>
+<div id="holeHint" class="note"></div>
+<div id="strip" aria-label="与当前板面同向的针序"></div>
+<div id="pinInfo"></div>
+<p class="note" id="pinNote"></p>
+</section>
+<section class="box">
+<div class="row apart"><h2>断电逐项核对</h2><span id="status" role="status"></span></div>
+<p class="note" id="meter">点项目可在图上看两端。“已核”只代表你确认了本项要求。发现异常先停，换挡、换线或挪探头前均需关输出。</p>
+<div id="checks"></div>
+<p id="after" class="warn"></p>
+<div id="results" class="noprint"><div class="row apart"><label>板号 <input id="batch" maxlength="36" placeholder="如 A01" autocomplete="off"></label><button id="save">导出核对 CSV</button></div>
+<input id="comment" maxlength="240" aria-label="本阶段备注" placeholder="本阶段备注，如实际阻值、异常引脚、照片编号">
+<p class="note" id="saveHint">数据只留在本页内存。每片板单独开页，关闭或刷新前导出。表内保留已查看阶段的记录和未核项。</p></div>
+</section>
+</div>
+</div>
+<section class="box foot note">
+<strong>生产文件指纹 · PCB2.zip</strong><p id="proof"></p>
+<p>用飞针表和钻孔坐标核对了 34 个接线通孔、215 个过孔、4 个安装孔及两面焊盘。程序无法判断实物通断、焊接质量、供电能力或仪器隔离。先看实物丝印、光窗与孔位是否匹配。B、C 改版另查各自文件。</p>
+<p>依据　<a href="https://www.vishay.com/docs/84171/vemd10940f.pdf#page=4" target="_blank" rel="noreferrer">Vishay 光电管封装</a> · <a href="https://www.nxp.com/docs/en/data-sheet/MCXAP64M96FS3-DS.pdf#page=59" target="_blank" rel="noreferrer">NXP 64 引脚表</a> · <a href="https://kb.segger.com/VTref" target="_blank" rel="noreferrer">调试器 VTref</a> · <a href="https://www.silicontra.com/Uploads/litpic/download6/65a0de2f8e4bf0.36357035.pdf#page=7" target="_blank" rel="noreferrer">候选 SI24R1-Z 针序</a></p>
+</section>
+</main>
+<script>
+"use strict";
+const data=@@BOARD@@;
+const $=id=>document.getElementById(id);
+const pads=data.pads;
+const stages=[
+ ["A　首焊","测 D1 裸光","只焊 4 件","从 D1、R1、C5、R201 开始。先查通断，再接限流稳压 3.3 V。J1-3 此时没有放大信号。","J201_1",0],
+ ["B　参考","测 1.65 V","再焊 9 件","A 组通过后才补 U9 及分压、滤波。10× 高阻探头短地接 J1-2，测 C42-1 的基准。","C42_1",1],
+ ["C　放大","测 ADC0","再焊 8 件","参考源稳定后补 U1 和 D1 放大网络。用 J1-3 看直流工作点、载波和有无削顶。","J1_3",2],
+ ["D　数字","SWD 下载","再焊 13 件","前三组通过后再考虑 U200。先检查 C201-2 附近过孔与背面空焊的 R206-2。核对 MCXA153VLH 的 1 脚标记。","J202_2",3],
+ ["E　观测","串口或 CLK1","不加板上器件","J202-7 两个用途互斥。串口只接 3.3 V 电平接收端，CLK1 仅接高阻探头。切换前断电拆旧线。","J202_7",3],
+ ["F　无线","核对 SPI","模块确认后","先核对独立模块针序及复位电平。按轮询接法核对 R205 上拉，背面 R206 继续空焊。先做单端寄存器检查。","J203_3",4]
+];
+const safety=[
+ ["J201_2 J1_2","地线标记与地网","J201-2 ↔ J1-2 应通"],
+ ["J201_1 J1_1","正线经过 0 Ω 跨接","J201-1 ↔ J1-1 应通，经过 R201"],
+ ["J201_1 J201_2","正负间无持续短路","观察充电过程，别凭一声蜂鸣判定"],
+];
+const swd=[
+ ["J202_1 J201_1","1 脚仅接 VTref 输入","确认与 J201-1 通，调试器不供电"],
+ ["J202_2 U200_49","2 脚 SWDIO ↔ U200-49","双向，线端按信号名核对"],
+ ["J202_3 J201_2","3 脚 GND ↔ J201-2","调试器共地，确认地电位安全"],
+ ["J202_4 U200_50","4 脚 SWCLK ↔ U200-50","确认没有和 SWDIO 对调"],
+ ["J202_5 U200_8","5 脚复位 ↔ U200-8","接 nRESET 前先核对调试器输出形式"]
+];
+const checks=[
+ [...safety,["D1_2 J1_1","D1 阴极朝上","正面 2 脚 ↔ J1-1 应通，光窗向右"],
+ ["D1_1 R1_1","D1 阳极朝下","正面 1 脚 ↔ R1 上端 PD0 应通"],
+ ["R1_2 J1_2","R1 下端接地","R1-2 ↔ J1-2 应通，检查 C5 极间无桥连"],
+ ["R1_1 J1_2","测点与短地分开","探头尖接 R1-1，地夹仅接 J1-2。确认共地安全"]],
+ [...safety,["U9_5 J1_1","U9 供电","5 脚 ↔ J1-1 应通"],
+ ["U9_2 J1_2","U9 接地","2 脚 ↔ J1-2 应通"],
+ ["R35_2 C42_1","基准输出","R35-2 ↔ C42-1 应通"],
+ ["C42_1 J1_2","基准未被短接","核对极间无持续短路，探头尖接 C42-1"]],
+ [...safety,["U1_5 J1_1","U1 供电","5 脚 ↔ J1-1 应通"],
+ ["U1_2 J1_2","U1 接地","2 脚 ↔ J1-2 应通"],
+ ["U1_3 C42_1","确认基准到达","U1-3 ↔ C42-1 应通"],
+ ["R4_2 J1_3","滤波后的测点","R4-2 ↔ J1-3 应通，别把 U1 输出短到地"],
+ ["J1_3 J1_2","ADC0 与地无持续短路","尖端接 3，短地接 2"]],
+ [...safety,["C201_2 R206_2","正面 C201-2 与背面 R206-2","只目检两处，查吸锡、桥连与露铜。R206 不焊"],
+ ["U200_1 U200_2","1 脚方向与桥连","1 在正面芯片下边最左，沿四周放大查连锡"],
+ ...Object.entries(data.power).flatMap(([net,nums])=>nums.map(n=>[`U200_${n} ${net==="GND"?"J201_2":net==="V3V3_A"?"J1_1":"J201_1"}`,`U200-${n} · ${net}`,"应通。检查同侧相邻引脚没有意外桥连"])),
+ ["U200_25 R204_1","不用 USB 时核对 R204","25 脚 ↔ R204-1 应通，R204 为 10 kΩ 下拉"],
+ ["J1_3 U200_14","D1 到 MCU","J1-3 ↔ U200-14 应通"],
+ ...swd,["J202_9 U200_32","9 脚启动脚","应通，不接外线。确认 R203 上拉"] ],
+ [...safety,["J202_6 J201_2","6 脚观测地","仅与安全共地的设备相连"],
+ ["J202_7 U200_52","7 脚双用途","确认与 U200-52 通。串口 RX 或 CLK1 探头仅选一项"],
+ ["J202_8 U200_51","8 脚不接","核对 8 到 U200-51 导通，外部 TX、VCC 悬空并绝缘"]],
+ [...safety,["J203_1 R206_2","无线供电隔离","1 脚到 R206-2 应通，R206 仍留空"],
+ ["J203_1 J201_1","两个电源网分离","R206 两侧不应短接，J203-1 不接模块电源线"],
+ ["J203_2 J203_9","两个地脚应通","模块 GND 选 2 或 9，另外一端绝缘"],
+ ...[3,4,5,6,7,8].map(i=>{
+ const k=`J203_${i}`,net=pads[k].net,pin=data.mcu[net][0];
+ return [`${k} U200_${pin}`,`${i} 脚 ${net} ↔ U200-${pin}`,i===7?"板内应通，轮询时 IRQ 外部不接":"应通，按已核实模块引脚名对线"];
+ }),
+ ["J203_6 R205_2","检查 CSN 上拉","确认 R205-2 到 6 脚导通，R205 为 10 kΩ 上拉"],
+ ["J203_8 J203_7","CE 与 IRQ 分开","两者不可短接。复位时 CE 低、CSN 高需另行实测"]]
+];
+const after=[
+ "再开输出，先看 J1-1 对 J1-2 是否约为 3.3 V。关输出固定好 10× 直流耦合探头，再测 PD0。触发限流、发热或松动立即断电。",
+ "仅在 A 组通过后，用 J201 单独供电。测 C42-1 对 J1-2，预计接近实测 J1-1 电压的一半。异常先停。",
+ "先复测参考，再测 J1-3。只有一路，不能用来判八路方向。先记录无光、遮光、裸光三类波形。",
+ "先不接调试器，单独给 J201 供电，核对电压、复位和启动电平。断电后接 SWD。直供镜像用 --direct-3v3，电池读数无效。只有 D1 时不用方向判定。",
+ "断电切换。UART 采用 3.3 V 逻辑，仅接适配器 RX、GND。CLK1 须完全拆掉串口，只接独立时基的高阻仪器。SWD 另按 D 组核对。",
+ "模块与本端共地，独立限流 3.3 V 先断开信号验证。未核对供电时序、复位电平和反灌风险前不连信号。禁用单边带电相连、跨球接线或接电机。"
+];
+const heads={
+ J201:"两孔都是圆焊盘，中心距 2.50 mm。钻孔约 1.0 mm。相邻小过孔不接线。",
+ J1:"竖排 10 孔，中心距 2.50 mm。最下面方焊盘为 1。仅作测点，不能从这里送电。",
+ J202:"横排 10 孔，中心距 2.50 mm。方焊盘为 1。按线端功能逐根接，不能按调试器针号顺接。",
+ J203:"横排 10 孔，中心距 2.50 mm。方焊盘为 1。与 J202 分别贴签。模块自身的针序不同。",
+ J301:"靠近板边的两孔中心距 2.00 mm。电池支路全空，两个孔都不接线。"
+};
+const notes={
+ J201:"正面 D1 朝右、J1 方焊盘在下时，左 2 地、右 1 正。保持上边不动左右翻，背面变为左 1 正、右 2 地。",
+ J1:"正面、背面看，1 脚都在下方。只有已装好并验证对应的放大通道，才测该路 ADC。不得用地夹碰相邻信号。",
+ J202:"6、7 脚只用于对应观测镜像。VTref 只能接目标电压检测输入，禁止调试器或串口向板供电。",
+ J203:"下列模块针号只对应 SI24R1-Z V2.1 的轮询接法。先核对实际模块、电平与规则。背面 R206 不装，模块另接本端已核实的 3.3 V。禁止给未上电设备的 IO 送信号。",
+ J301:"此口在原理图上接 HEAD_BAT_RAW。台架中禁接电池、充电器或电源。"
+};
+const usable=[["J201_1","J201_2","J1_1","J1_2"],[],["J1_3"],["J202_1","J202_2","J202_3","J202_4","J202_5"],["J202_6","J202_7"],["J203_2","J203_3","J203_4","J203_5","J203_6","J203_8","J203_9"]];
+function enabled(k){
+ return usable[0].includes(k)||stage>=2&&usable[2].includes(k)||stage>=3&&usable[3].includes(k)||usable[stage].includes(k);
+}
+function functionName(ref,pin){
+ if(ref==="J201")return pin===1?"限流 3.3 V 正线":"电源负线 · GND";
+ if(ref==="J1")return pin===1?"模拟 3.3 V 测点":pin===2?"探头短地":`D${pin-2} · ADC${pin-3} 测点`;
+ if(ref==="J202")return ["","VTref 检测输入","SWDIO","SWD 共地","SWCLK","nRESET","串口或测时地","板 TX → RX 或 CLK1","板 RX 留空","ISP 留空","备用地留空"][pin];
+ if(ref==="J203")return ["","本轮隔离留空","模块 2 · GND","模块 5 · SCK","模块 6 · MOSI","模块 7 · MISO","模块 4 · CSN","IRQ 留空","模块 3 · CE","模块 2 · 备选地","NC 留空"][pin];
+ return "电池口留空";
+}
+const keyLabel=k=>k.replace("_","-");
+const netLabel=k=>({"J301_1":"HEAD_BAT_RAW","D1_3":"仅固定","J203_10":"NC","U200_25":"VDD_USB"}[k]||pads[k].net);
+const refKeys=r=>Object.keys(pads).filter(k=>pads[k].ref===r).sort((a,b)=>pads[a].pin-pads[b].pin);
+let stage=0,back=false,zoom=false,pick="J201_1",mate="",socket="J201",socketKey="J201_1",caseNumber=-1;
+const visited=new Set(),memos=stages.map(()=>""),logs=checks.map(group=>group.map(()=>"未核"));
+const button=(text,fn)=>{const el=document.createElement("button");el.type="button";el.textContent=text;el.onclick=fn;return el};
+const pressed=(el,on)=>el.setAttribute("aria-pressed",String(on));
+function stageRefs(){return data.groups.slice(0,stages[stage][5]+1).flat()}
+function showPin(k){
+ const p=pads[k];
+ socket=p.ref;socketKey=k;
+}
+function choose(k,other="",caseId=-1){
+ if(!Object.hasOwn(pads,k))return;
+ pick=k;mate=other;caseNumber=caseId;
+ const p=pads[k],net=p.net;
+ if(p.drill)showPin(k);
+ else if(other&&pads[other].drill)showPin(other);
+ else{
+ const linked=Object.keys(pads).find(key=>pads[key].drill&&pads[key].net===net&&pads[key].ref!=="J301");
+ if(linked)showPin(linked);
+ }
+ renderAll();
+}
+function setStage(i){
+ stage=i;visited.add(i);zoom=false;
+ const k=stages[i][4];
+ showPin(pads[k].drill?k:"J1_2");
+ $("comment").value=memos[i];$("saveHint").textContent="只保存在页面内存。每片板单独开页，刷新或关闭前导出记录。";
+ choose(k);
+}
+function renderBoard(){
+ const s=back?-1:1,p=pads[pick],svg=$("board");
+ const active=new Set(stageRefs()),sx=p.x*s,sy=-p.y,opposite=q=>!q.drill&&q.back!==back;
+ const suffix=back?"背面":"正面";
+ const width=zoom?(p.ref==="U200"?7:p.drill?13:10):86;
+ const vb=zoom?[sx-width/2,sy-width/2,width,width]:[-43,-43,86,86];
+ svg.setAttribute("viewBox",vb.join(" "));
+ svg.setAttribute("aria-label",`${suffix} · ${keyLabel(pick)} · ${opposite(p)?"另一面投影":netLabel(pick)}`);
+ const parts=[`<path fill="${back?"#294b66":"#124d4e"}" stroke="#102e37" stroke-width=".22" d="M${data.outline.map(([x,y])=>[x*s,-y].join(",")).join("L")}Z"/>`];
+ for(const [,x,y,d] of data.mounts)parts.push(`<circle cx="${x*s}" cy="${-y}" r="${d/2}" fill="#edf4f2" stroke="#719d99" stroke-width=".25"/>`);
+ for(const [x,y,d] of data.holes)parts.push(`<circle cx="${x*s}" cy="${-y}" r="${d/2}" fill="#8bb1b3" opacity=".73"/>`);
+ for(const [k,q] of Object.entries(pads)){
+ if(opposite(q))continue;
+ const color=k===pick?"#ffc145":k===mate?"#76e3c3":q.drill?"#bbcdd3":active.has(q.ref)?"#f0dba5":"#6e989b";
+ const rad=q.shape==="R"?0:Math.min(q.w,q.h)/2;
+ const title=keyLabel(k)+" · "+netLabel(k);
+ const select=q.drill||active.has(q.ref)||q.ref==="R206"||q.ref==="U200";
+ parts.push(`<g transform="translate(${q.x*s} ${-q.y}) rotate(${-q.a*s})" ${select?`class="hit" data-pick="${k}"`:""}><title>${title}</title><rect class="metal" x="${-q.w/2}" y="${-q.h/2}" width="${q.w}" height="${q.h}" rx="${rad}" fill="${color}"/>`);
+ if(q.drill)parts.push(`<circle r="${q.drill/2}" fill="#132e38"/><circle r="1.18" fill="transparent"/>`);
+ parts.push("</g>");
+ }
+ if(!zoom){
+ const mark=(x,y,r,caption,w)=>`<g class="tag" data-pick="${r}"><rect fill="#0f2d3a" x="${x*s-w/2}" y="${-y-2.1}" width="${w}" height="4.2" rx=".9"/><text text-anchor="middle" fill="#f6fffb" font-size="2.6" x="${x*s}" y="${-y+.85}">${caption}</text></g>`;
+ for(const [ref,x,y,ax,ay,w] of [["J201",-6.8,11.8,1.45,10.6,9.6],["J1",25,8,17.4,8,6],["J202",-22,-21.1,-15.6,-21.1,9.6],["J203",-19.7,16.5,-12.95,16.5,9.6],["J301",24,-25.1,18,-25.1,9.6]]){
+ parts.push(`<line x1="${x*s}" y1="${-y}" x2="${ax*s}" y2="${-ay}" stroke="#d9edeb" stroke-width=".22"/>`,mark(x,y,ref+"_1",ref,w));
+ }
+ parts.push(mark(39.8,4.7,"D1_2","D1",5.9));
+ parts.push(`<text x="0" y="-39.25" text-anchor="middle" fill="#145e5c" font-size="2.65">D3 ▲</text><text x="0" y="41.6" text-anchor="middle" fill="#145e5c" font-size="2.65">D7 ▼</text>`);
+ if(!back)parts.push(`<text x="-12.5" y="0" text-anchor="middle" fill="#f6fffb" font-size="2.5">U200</text>`);
+ }
+ function ring(k,clr){
+ if(!k)return;
+ const q=pads[k],off=opposite(q),radius=zoom?Math.max(q.h,q.w)*.56+.22:1.55;
+ const stroke=zoom ? .10 : .43;
+ const dash=off?`stroke-dasharray="${zoom?".35 .22":".9 .52"}"`:"";
+ parts.push(`<g transform="translate(${q.x*s} ${-q.y})" pointer-events="none" fill="none"><circle r="${radius}" stroke="#10222d" stroke-width="${stroke*1.8}" ${dash}/><circle r="${radius}" stroke="${clr}" stroke-width="${stroke}" ${dash}/>`);
+ if(zoom||off)parts.push(`<circle r="${zoom ? .065 : .23}" fill="${clr}"/>`);
+ if(k===pick&&!zoom)parts.push(`<path stroke="${clr}" stroke-width=".5" d="M0 -2.1v-1.25 M0 2.1v1.25"/>`);
+ parts.push("</g>");
+ }
+ ring(mate,"#76e3c3");ring(pick,"#ffc145");
+ if(zoom){
+ parts.push(`<g pointer-events="none"><rect x="${sx-width*.46}" y="${sy-width*.46}" width="${width*.56}" height="${width*.10}" rx="${width*.02}" fill="#0c2d38"/><text x="${sx-width*.43}" y="${sy-width*.392}" fill="#ffe7ae" font-size="${width*.055}">${keyLabel(pick)}${opposite(p)?" · 投影":""}</text></g>`);
+ }
+ svg.innerHTML=parts.join("");
+ $("viewTitle").textContent=`${suffix} · ${zoom?"局部放大":"全板"}`;
+ $("orient").textContent=back?"D3 仍在上，D1 在左。J1 方焊盘仍在下。":"D3 在上，D1 在右。J1 方焊盘在下。";
+ $("where").textContent=`${keyLabel(pick)} · ${netLabel(pick)}${mate?"　/　"+keyLabel(mate)+" · "+netLabel(mate):""}`;
+ const info=opposite(p)?`此面仅示投影，须翻到${p.back?"背":"正"}面。禁止在投影处落针。`:p.drill?`通孔，两面可见。钻孔约 ${p.drill.toFixed(1)} mm。`:`${suffix}贴片焊盘。`;
+ $("location").textContent=info+`以板心为原点，当前视角向右、向上为正，位置 (${sx.toFixed(2)}, ${p.y.toFixed(2)}) mm。`+(mate&&opposite(pads[mate])?`对照点 ${keyLabel(mate)} 也需在${pads[mate].back?"背":"正"}面查看。`:"");
+ $("zoom").textContent=zoom?"看全板":"放大";
+ pressed($("front"),!back);pressed($("back"),back);
+}
+function renderPins(){
+ const strip=$("strip"),keys=refKeys(socket),vert=socket==="J1";
+ keys.sort((a,b)=>vert?pads[b].y-pads[a].y:(pads[a].x-pads[b].x)*(back?-1:1));
+ $("socket").value=socket;
+ $("holeHint").textContent=(back?"背面 · ":"正面 · ")+heads[socket]+(vert?" 从上往下读。":" 按当前视角从左往右读。");
+ strip.replaceChildren();strip.style.gridTemplateColumns=`repeat(${vert?1:keys.length},minmax(0,1fr))`;
+ for(const k of keys){
+ const p=pads[k],el=button("",()=>choose(k)),name=functionName(socket,p.pin);
+ el.dataset.key=k;el.className=(vert?"inline ":keys.length===2?"pair ":"")+(enabled(k)?"use":"spare");
+ el.setAttribute("aria-label",`${keyLabel(k)} · ${name}`);
+ el.innerHTML=`<span aria-hidden="true" class="dot ${p.shape==="R"?"sq":""}"></span><b>${p.pin}</b>${vert||keys.length===2?`<small>${name}</small>`:""}`;
+ pressed(el,k===socketKey);strip.append(el);
+ }
+ const k=socketKey,p=pads[k],m=data.mcu[p.net],use=enabled(k);
+ const panel=$("pinInfo");
+ panel.classList.toggle("off",!use);
+ const descriptor=use?(socket==="J1"?"只测电压或波形":socket==="J203"?"候选模块功能":socket==="J202"?"按需接测试设备":"台架供电"):"本阶段不接外线";
+ panel.innerHTML=`<strong>${keyLabel(k)} · ${netLabel(k)}</strong><p>${descriptor}　${functionName(socket,p.pin)}</p>`+
+ (m?`<p class="note">板内接 U200-${m[0]}　${m[1]}${p.ref==="J1"&&p.pin>3?"，其余七路需另装相应器件。":""}</p>`:"")+
+ (pick!==socketKey?`<p class="note">针序栏当前指 ${keyLabel(k)}。图上选中 ${keyLabel(pick)}，点上方针号可切回。</p>`:"");
+ if(m)panel.append(button(`对照 U200-${m[0]}`,()=>choose(k,`U200_${m[0]}`)));
+ $("pinNote").textContent=notes[socket];
+}
+function updateStatus(){
+ const f=logs[stage],bad=f.filter(x=>x==="异常").length,done=f.filter(x=>x==="已核").length;
+ const other=logs.some((s,i)=>i!==stage&&s.includes("异常"));
+ $("status").textContent=`${done} / ${f.length} 已核${bad?` · ${bad} 异常，停测`:other?" · 其他阶段有异常":""}`;
+ $("after").textContent=bad||other?"有项目标为异常。关输出，断开所有接口，排查并重新核对。":`后续步骤需先通过本阶段核对。${after[stage]}`;
+}
+function renderCases(){
+ const root=$("checks");root.replaceChildren();
+ checks[stage].forEach(([pair,label,hint],i)=>{
+ const row=document.createElement("div"),[k,v]=pair.split(" ");
+ row.className="case";
+ const el=button("",()=>choose(k,v,i));
+ el.innerHTML=`${label}<small>${hint}</small>`;
+ el.classList.toggle("on",caseNumber===i);row.append(el);
+ const state=document.createElement("select");state.setAttribute("aria-label",label+" 记录");
+ ["未核","已核","异常"].forEach(x=>state.add(new Option(x,x)));
+ state.value=state.dataset.state=logs[stage][i];
+ state.onchange=()=>{logs[stage][i]=state.dataset.state=state.value;updateStatus();$("saveHint").textContent="核对记录已变更，关闭前记得重新导出。"};
+ row.append(state);root.append(row);
+ });
+ updateStatus();
+}
+function renderAll(){
+ const [title,mode,count,desc]=stages[stage];
+ Array.from($("stage").children).forEach((b,i)=>pressed(b,i===stage));
+ $("summary").innerHTML=`<span>${title} · ${mode}</span><b>${count}。</b>${desc}`;
+ $("extra").replaceChildren();
+ const shortcuts=[["J201_1","3.3 V"],["J201_2","GND"],["J1_2","短地"],["R1_1","PD0"]];
+ if(stage>=1)shortcuts.push(["C42_1","基准"]);
+ if(stage>=2)shortcuts.push(["J1_3","ADC0"]);
+ if(stage>=3)shortcuts.push(["U200_1","MCU 1 脚"],["C201_2","C201-2"],["R206_2","空 R206-2"]);
+ if(mate)shortcuts.unshift([mate,`看 ${keyLabel(mate)}`]);
+ for(const [k,t] of shortcuts){
+ const el=button(t,()=>{if(k===mate){[pick,mate]=[mate,pick];renderAll()}else choose(k)});
+ pressed(el,pick===k);$("extra").append(el);
+ }
+ const n=stages[stage][5],r=data.groups[n];
+ $("partsTitle").textContent=`${stage===4?"数字部分沿用":"本步装件"} ${r.length} 件　·　累计 ${stageRefs().length} 件`;
+ $("itemsHint").textContent="点位号定位 1 脚。料号用于对照，装配方向需核对器件资料与首件卡。";
+ $("items").replaceChildren();
+ for(const ref of r){
+ const b=button("",()=>choose(ref+"_1")),[v,sku]=data.parts[ref];
+ b.innerHTML=`${ref} · ${v}<small>${sku}</small>`;$("items").append(b);
+ }
+ renderBoard();renderPins();renderCases();
+}
+function csvCell(v){
+ const t=String(v);return '"'+(/^\s*[=+\-@\t\r\n]/.test(t)?"'":"")+t.replaceAll('"','""')+'"';
+}
+function csvRows(){
+ const rows=[["PCB2.zip SHA256","板号","阶段","正面基准","序号","点一","网络一","点二","网络二","项目","核对要求","人工记录","阶段备注"]];
+ for(const i of [...visited].sort())checks[i].forEach(([pair,label,hint],j)=>{
+ const [a,b]=pair.split(" ");
+ rows.push([data.digest,$("batch").value.trim(),stages[i][0],"D1右 D3上 J1-1下",j+1,keyLabel(a),netLabel(a),keyLabel(b),netLabel(b),label,hint,logs[i][j],memos[i]]);
+ });
+ return "\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")+"\r\n";
+}
+$("save").onclick=()=>{
+ const id=$("batch").value.trim();
+ if(!id){$("batch").focus();$("saveHint").textContent="请先填板号，避免混用两片板的记录。";return}
+ const a=document.createElement("a"),blob=new Blob([csvRows()],{type:"text/csv;charset=utf-8"});
+ a.href=URL.createObjectURL(blob);a.download=`PCB2-原版核对-${id.replace(/[^\w\u4e00-\u9fff-]/g,"_")}.csv`;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ $("saveHint").textContent="已请求导出，关闭前请核对下载目录。CSV 是人工核对记录，不代表实测通过。";
+};
+$("batch").oninput=()=>{$("saveHint").textContent="板号已修改，整页记录归同一片板。换板请用新页面。"};
+$("comment").oninput=()=>{memos[stage]=$("comment").value;$("saveHint").textContent="备注已变更，关闭前记得重新导出。"};
+$("front").onclick=()=>{back=false;renderAll()};
+$("back").onclick=()=>{back=true;renderAll()};
+$("zoom").onclick=()=>{zoom=!zoom;renderBoard()};
+$("socket").onchange=()=>choose($("socket").value+"_1");
+$("board").addEventListener("click",e=>{const k=e.target.closest("[data-pick]")?.dataset.pick;if(k)choose(k)});
+stages.forEach(([name,desc],i)=>{
+ const el=button("",()=>setStage(i));el.innerHTML=`<b>${name}</b>${desc}`;$("stage").append(el);
+});
+$("proof").textContent=data.digest;
+setStage(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>C 版四板分步缺料 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--ink:#143c36;--dim:#4d6761;--line:#cddbd4;--accent:#006c52;--sand:#fff0da;--rust:#8a3905}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f0;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{width:min(1250px,94%);margin:0 auto 48px}
+header{display:flex;align-items:center;justify-content:space-between;margin:20px 0;gap:14px;flex-wrap:wrap}
+header strong{font-size:13px;letter-spacing:.15em}
+nav,.actions,.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+h1{font-size:clamp(25px,3vw,36px);line-height:1.35;margin:0 0 5px;letter-spacing:.03em}
+h2{font-size:19px;line-height:1.5;margin:0 0 9px}
+p{margin:5px 0}
+a{color:var(--accent);text-underline-offset:4px}
+button,select,input{font:inherit;max-width:100%;color:inherit;border:1px solid #98afa5;border-radius:8px;background:white;padding:7px 10px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button:disabled{color:#526862;background:#e8eeea;cursor:not-allowed}
+button:not(:disabled):hover{box-shadow:0 0 0 2px #0f876e50}
+:is(a,button,input,select):focus-visible{outline:3px solid #e58f46;outline-offset:2px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+input[aria-invalid=true]{background:#fff0e6;outline:2px solid #9e3a11}
+label.tick{display:flex;align-items:center;gap:7px;min-height:34px}
+label:has(input:disabled){color:#74827d}
+small,.muted,.help{color:var(--dim);font-size:13px}
+.panel,.hero{padding:clamp(15px,2vw,25px);border-radius:16px;border:1px solid var(--line);background:white;margin:16px 0}
+.hero{background:#083e35;color:white;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.hero p{color:#cde8dd}
+.hero b{display:block;color:#ffe1ac;font-size:37px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.hero small{color:#d7e5dc}
+.g2{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.g2 .panel{margin:0;min-width:0}
+.stack{display:grid;gap:5px}
+.stack select{width:100%;margin-bottom:4px}
+.tag{font-size:12px;border-radius:5px;padding:3px 7px;color:var(--accent);background:#e1f1e9;font-weight:600;display:inline-block}
+.tag.warn,.warn{color:var(--rust);background:var(--sand)}
+.info{font-size:14px;background:#ecf5ef;border-left:4px solid var(--accent);padding:10px 12px;border-radius:4px;margin:9px 0}
+.info.warn{background:var(--sand);border-color:var(--rust)}
+.chips{display:flex;gap:6px 12px;flex-wrap:wrap;margin:8px 0}
+.chips label{border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:13px}
+#extra{width:104px}
+.line{justify-content:space-between}
+.tools{margin:16px 0 8px}
+#message:empty{display:none}
+#message{margin-bottom:12px}
+#summary{font-size:16px;font-weight:bold}
+#list{display:grid;gap:10px}
+.part{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(310px,1fr) minmax(0,.57fr);gap:10px 20px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow-wrap:anywhere;break-inside:avoid}
+.part h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font-size:16px}
+.part p{font-size:13px}
+.part h3 span:first-child{font-family:Consolas,monospace;font-size:18px;letter-spacing:.01em}
+.part .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:var(--dim)}
+.slots input{width:100%;font-variant-numeric:tabular-nums;padding:6px 7px;font-size:16px;color:var(--ink);margin-top:4px}
+input::placeholder{color:#6c7c76;opacity:1}
+.part .amount{font-size:15px;font-weight:700}
+.part .sub{display:block;color:var(--dim);font-size:13px}
+.part .hint{font-size:13px;padding:4px 8px;border-radius:6px}
+.part .calc{border-left:1px solid var(--line);padding-left:18px}
+.part .chip{min-width:0}
+footer{color:var(--dim);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:980px){
+.part{grid-template-columns:1fr 1fr}.part .calc{border:0;padding:0;grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+}
+@media(max-width:735px){
+.g2,.hero,.part{grid-template-columns:1fr}.hero{gap:10px}.hero b{font-size:30px}.part{padding:12px}.part .slots{gap:5px}.part input{padding:6px 4px}
+header{margin:15px 0 10px}.line{align-items:flex-start}.tools{margin-top:18px}button{padding:8px;font-size:14px}
+}
+@media print{body{font-size:11px;background:white}main{width:100%}header,.actions,.tools,footer,#message{display:none}.panel,.part{border-radius:0;padding:8px}.hero,.hero p,.hero small,.hero b{background:white;color:black}.hero{padding:10px}.part{grid-template-columns:1fr 1fr}.part input{padding:3px}.hero,.g2{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>硅基彼岸　/　温州大学</strong><nav><a href="../../../先看这里.html">联调首页</a><a href="../../BOM/PCB2单路与球壳透光核价.html">首件单独核价</a><a href="../PCB2-单路透光打样/PCB2首件助手.html">首件助手</a></nav></header>
+<div class="hero"><div><h1>C 版四板分步缺料</h1><p id="summary">每板一片，按料号合并</p><p id="breakdown"></p></div><div><small id="caption"></small><b id="sum">—</b><small id="totalNote"></small></div></div>
+<p class="muted"><b>C 版估价专用。</b> PCB1 C 与 PCB3 C 成套核对。PCB2 的首测仍按已下单原板。新加芯片 C7849 × 1、C68245 × 3，未填价格均为待询价。 <a href="README.md">核对版次与适用范围</a></p><div class="g2">
+<section class="panel"><h2>1　这次准备做到哪一步</h2>
+<div class="stack">
+<label class="tick"><input type="checkbox" id="review">对照完整设计用量（含后续插座，仅估价）</label>
+<label for="head">PCB2　球外光电头</label><select id="head">
+<option value="0">暂不备料</option>
+<option value="1" selected>A　只测 D1 直射 · 4 件</option>
+<option value="2">B　补参考源 · 累计 13 件</option>
+<option value="3">C　补放大器 · 累计 21 件</option>
+<option value="4">单路与主控 · 累计 34 件</option>
+<option value="5">完整八路与主控 · 累计 111 件</option>
+<option value="6">加无线无源件 · 累计 113 件</option>
+</select>
+<div class="line"><label class="tick"><input type="checkbox" id="socket">另备 J201 插座</label>
+<label class="tick"><input type="checkbox" id="battery">另计电池供电支路 12 件</label></div>
+<label for="body">PCB1　球内主板</label><select id="body"><option value="0">暂不备料</option><option value="1">先测联锁 · 59 件</option><option value="2">加惯导 · 累计 65 件</option></select>
+<div class="line"><label class="tick"><input type="checkbox" id="power">PCB3 功率板 · 51 件</label>
+<label class="tick"><input type="checkbox" id="encoder">PCB4 编码器 · 25 件</label></div>
+</div>
+<div id="advice" class="info"></div>
+<small>已下单 PCB2 全部插座留空，J201 用夹具或固定绝缘线。J202 会盖住贴片。PCB1、3、4 和头部后续阶段只估价，先别下单。PCB3 的 C412、C417 暂空。</small>
+</section>
+<section class="panel"><h2>2　扣掉整组已焊的料</h2>
+<p class="muted">只有整组已焊才勾。切换目标时保留已焊状态。同一颗零件别再记作散件。</p>
+<div class="chips" id="fitted"></div>
+<p id="count"></p><div class="info" id="next"></div>
+<label class="tick"><input id="history" type="checkbox" checked>四件初筛沿用 12 月 26 日旧报价</label>
+<p class="muted">只给这 4 种料号提供灰字参考，改填即覆盖。清空输入会回到灰字。取消勾选可清掉全部旧报价。</p>
+<label for="extra">另计费用（元）　</label><input id="extra" inputmode="decimal" placeholder="待填">
+<p class="muted">板上件之外的运费、裸板、线束、模块、工具等自行合计。没有额外费用时填 0。PCB2 已订，勿重复计算。</p>
+</section>
+</div>
+<section class="tools">
+<div class="line"><h2>3　点料与询价</h2><div class="actions">
+<button type="button" id="save">保存计划</button><button type="button" id="load">读取计划</button><input type="file" id="file" accept=".json,application/json" hidden>
+<button type="button" class="primary" id="csv">导出缺料 CSV</button></div></div>
+<p class="help">散件填可用于本次的总数，包装填购买倍数，单价按每颗元计，最多四位小数。缺包装或单价时只算已知部分。实际阶梯价、最低起订和货期还要复核。询价单不会下单。</p>
+<p class="help">每次调整后请保存计划 JSON，换机可读取。不会自动上传或保存。导出按整份计划计算，搜索不改变采购量。</p>
+<p role="status" id="message" class="info"></p>
+<div class="line"><input type="search" id="find" placeholder="料号、型号或位号" aria-label="搜索料号、型号或位号"><label class="tick"><input type="checkbox" id="only">只看有缺口或待核项</label><small id="visible"></small></div>
+</section>
+<div id="list"></div>
+<footer><p>按 <a href="联锁版四板按位号.csv">272 个位置</a>、<a href="联锁版用料变更.csv">68 种料号的变化</a>和 <a href="../PCB2-单路透光打样/PCB2分步备料.csv">首件分步表</a>核对。按相同料号合并，未将替代品或未获批的样片计作库存。详细价格依据见<a href="../../BOM/PCB2单路与球壳透光核价.html">首件核价页</a>。</p></footer>
+</main>
+<script type="application/json" id="catalog">{"version":1,"digest":"df0a5f8dfd1aaba96cb8ebd7bad13c3171aac175a74b9c701f8258c66c1c1cfd","parts":[{"code":"C2103","model":"BZT52C10","value":"","package":"SOD-123_L2.8-W1.8-LS3.7-RD","places":[["power","PCB3","D401","顶面"]]},{"code":"C7849","model":"SN74LVC2G07DCKR","value":"","package":"SC-70-6_L2.2-W1.3-P0.65-LS2.2-BR","places":[["safety","PCB1","U107","顶面"]]},{"code":"C14663","model":"CC0603KRX7R9BB104","value":"100nF","package":"C0603","places":[["safety","PCB1","C2","顶面"],["safety","PCB1","C3","顶面"],["imu","PCB1","C9","顶面"],["imu","PCB1","C10","顶面"],["safety","PCB1","C101","顶面"],["safety","PCB1","C102","顶面"],["safety","PCB1","C103","顶面"],["safety","PCB1","C104","顶面"],["safety","PCB1","C105","顶面"],["safety","PCB1","C109","顶面"],["safety","PCB1","C110","顶面"],["a","PCB2","C5","顶面"],["eight","PCB2","C10","顶面"],["eight","PCB2","C15","顶面"],["eight","PCB2","C20","顶面"],["eight","PCB2","C25","顶面"],["eight","PCB2","C30","顶面"],["eight","PCB2","C35","顶面"],["eight","PCB2","C40","顶面"],["b","PCB2","C41","顶面"],["b","PCB2","C44","顶面"],["b","PCB2","C45","顶面"],["mcu","PCB2","C201","顶面"],["mcu","PCB2","C202","顶面"],["mcu","PCB2","C203","顶面"],["mcu","PCB2","C204","顶面"],["mcu","PCB2","C206","顶面"],["mcu","PCB2","C208","顶面"],["battery","PCB2","C302","顶面"],["battery","PCB2","C305","顶面"],["power","PCB3","C404","顶面"],["power","PCB3","C406","顶面"],["power","PCB3","C407","顶面"],["power","PCB3","C409","顶面"],["power","PCB3","C410","顶面"],["power","PCB3","C414","顶面"],["power","PCB3","C415","顶面"],["power","PCB3","C418","顶面"],["power","PCB3","C419","顶面"],["power","PCB3","C420","顶面"],["encoder","PCB4","C503","顶面"],["encoder","PCB4","C506","顶面"]],"old":[100,256]},{"code":"C14675","model":"RC0603FR-07100KL","value":"100kΩ","package":"R0603","places":[["safety","PCB1","R2","顶面"]]},{"code":"C15127","model":"AO3401A","value":"","package":"SOT-23_L2.9-W1.3-P1.90-LS2.4-BR","places":[["battery","PCB2","Q301","顶面"]]},{"code":"C15516","model":"TPS63031DSKR","value":"","package":"SON-10_L2.5-W2.5-P0.50-TL-EP","places":[["battery","PCB2","U301","顶面"]]},{"code":"C15849","model":"CL10A105KB8NNNC","value":"1uF","package":"C0603","places":[["safety","PCB1","C7","顶面"],["safety","PCB1","C8","顶面"],["safety","PCB1","C107","顶面"],["mcu","PCB2","C205","顶面"],["mcu","PCB2","C207","顶面"],["encoder","PCB4","C507","顶面"],["encoder","PCB4","C508","顶面"]]},{"code":"C15850","model":"CL21A106KAYNNNE","value":"10uF","package":"C0805","places":[["b","PCB2","C42","顶面"],["b","PCB2","C43","顶面"],["mcu","PCB2","C209","顶面"],["battery","PCB2","C301","顶面"]]},{"code":"C16036","model":"4.7nF(472) ±10% 50V","value":"4.7nF","package":"C0805","places":[["safety","PCB1","C108","顶面"],["c","PCB2","C4","顶面"],["eight","PCB2","C9","顶面"],["eight","PCB2","C14","顶面"],["eight","PCB2","C19","顶面"],["eight","PCB2","C24","顶面"],["eight","PCB2","C29","顶面"],["eight","PCB2","C34","顶面"],["eight","PCB2","C39","顶面"]]},{"code":"C21122","model":"CL10B223KB8NNNC","value":"22nF","package":"C0603","places":[["c","PCB2","C2","顶面"],["eight","PCB2","C7","顶面"],["eight","PCB2","C12","顶面"],["eight","PCB2","C17","顶面"],["eight","PCB2","C22","顶面"],["eight","PCB2","C27","顶面"],["eight","PCB2","C32","顶面"],["eight","PCB2","C37","顶面"],["power","PCB3","C411","顶面"],["power","PCB3","C416","顶面"]]},{"code":"C21189","model":"0603WAF0000T5E","value":"0Ω","package":"R0603","places":[["a","PCB2","R201","顶面"],["radio","PCB2","R206","背面"],["battery","PCB2","R301","顶面"]],"old":[100,84]},{"code":"C21190","model":"0603WAF1001T5E","value":"1kΩ","package":"R0603","places":[["safety","PCB1","R109","顶面"],["safety","PCB1","R110","顶面"],["encoder","PCB4","R501","顶面"],["encoder","PCB4","R502","顶面"],["encoder","PCB4","R507","顶面"],["encoder","PCB4","R508","顶面"]]},{"code":"C22962","model":"0603WAF2200T5E","value":"220Ω","package":"R0603","places":[["safety","PCB1","R111","顶面"],["safety","PCB1","R112","顶面"],["safety","PCB1","R115","顶面"],["power","PCB3","R414","顶面"],["power","PCB3","R415","顶面"],["encoder","PCB4","R505","顶面"],["encoder","PCB4","R506","顶面"],["encoder","PCB4","R511","顶面"],["encoder","PCB4","R512","顶面"]]},{"code":"C22978","model":"0603WAF3301T5E","value":"3.3kΩ","package":"R0603","places":[["power","PCB3","R408","顶面"],["power","PCB3","R410","顶面"]]},{"code":"C23260","model":"0603WAF9101T5E","value":"9.1kΩ","package":"R0603","places":[["battery","PCB2","R302","顶面"],["battery","PCB2","R303","顶面"]]},{"code":"C25804","model":"0603WAF1002T5E","value":"10kΩ","package":"R0603","places":[["imu","PCB1","R6","顶面"],["imu","PCB1","R7","顶面"]]},{"code":"C25819","model":"0603WAF4702T5E","value":"47kΩ","package":"R0603","places":[["power","PCB3","R403","顶面"],["encoder","PCB4","R503","顶面"],["encoder","PCB4","R504","顶面"],["encoder","PCB4","R509","顶面"],["encoder","PCB4","R510","顶面"]]},{"code":"C35740","model":"SN74LVC1G14DCKR","value":"","package":"SC-70-5_L2.1-W1.3-P0.65-LS2.1-BR","places":[["safety","PCB1","U105","顶面"]]},{"code":"C37361","model":"SN74LVC2G14DCKR","value":"","package":"SC-70-6_L2.2-W1.3-P0.65-LS2.2-BR","places":[["safety","PCB1","U106","顶面"]]},{"code":"C43698","model":"TPS3808G33DBVR","value":"","package":"SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR","places":[["safety","PCB1","U101","顶面"]]},{"code":"C45783","model":"CL21A226MAQNNNE","value":"22uF","package":"C0805","places":[["battery","PCB2","C303","顶面"],["battery","PCB2","C304","顶面"]]},{"code":"C50714","model":"SN74LVC2G17DCKR","value":"","package":"SOT-363_L2.0-W1.3-P0.65-LS2.1-BR","places":[["encoder","PCB4","U501","顶面"],["encoder","PCB4","U502","顶面"]]},{"code":"C68245","model":"SN74LVC3G17DCUR","value":"","package":"VSSOP-8_L2.1-W2.4-P0.50-LS3.2-BR","places":[["power","PCB3","U407","顶面"],["power","PCB3","U408","顶面"],["power","PCB3","U409","顶面"]]},{"code":"C70285","model":"SN74LVC1G74DCUR","value":"","package":"SSOP-8_L2.0-W2.3-P0.50-LS3.1-BR","places":[["safety","PCB1","U104","顶面"]]},{"code":"C77102","model":"GRM32ER71H106KA12L","value":"10uF","package":"C1210","places":[["safety","PCB1","C1","顶面"],["safety","PCB1","C11","顶面"]]},{"code":"C85979","model":"GRM1885C1H471JA01D","value":"470pF","package":"C0603","places":[["c","PCB2","C1","顶面"],["c","PCB2","C3","顶面"],["eight","PCB2","C6","顶面"],["eight","PCB2","C8","顶面"],["eight","PCB2","C11","顶面"],["eight","PCB2","C13","顶面"],["eight","PCB2","C16","顶面"],["eight","PCB2","C18","顶面"],["eight","PCB2","C21","顶面"],["eight","PCB2","C23","顶面"],["eight","PCB2","C26","顶面"],["eight","PCB2","C28","顶面"],["eight","PCB2","C31","顶面"],["eight","PCB2","C33","顶面"],["eight","PCB2","C36","顶面"],["eight","PCB2","C38","顶面"]]},{"code":"C95684","model":"RC0603FR-0744K2L","value":"44.2kΩ","package":"R0603","places":[["c","PCB2","R3","顶面"],["eight","PCB2","R7","顶面"],["eight","PCB2","R11","顶面"],["eight","PCB2","R15","顶面"],["eight","PCB2","R19","顶面"],["eight","PCB2","R23","顶面"],["eight","PCB2","R27","顶面"],["eight","PCB2","R31","顶面"]]},{"code":"C98220","model":"RC0603FR-0710KL","value":"10kΩ","package":"R0603","places":[["safety","PCB1","R101","顶面"],["safety","PCB1","R102","顶面"],["safety","PCB1","R103","顶面"],["safety","PCB1","R104","顶面"],["safety","PCB1","R105","顶面"],["safety","PCB1","R106","顶面"],["safety","PCB1","R107","顶面"],["safety","PCB1","R108","顶面"],["safety","PCB1","R113","顶面"],["safety","PCB1","R114","顶面"],["a","PCB2","R1","顶面"],["eight","PCB2","R5","顶面"],["eight","PCB2","R9","顶面"],["eight","PCB2","R13","顶面"],["eight","PCB2","R17","顶面"],["eight","PCB2","R21","顶面"],["eight","PCB2","R25","顶面"],["eight","PCB2","R29","顶面"],["b","PCB2","R33","顶面"],["b","PCB2","R34","顶面"],["mcu","PCB2","R202","顶面"],["mcu","PCB2","R203","顶面"],["mcu","PCB2","R204","顶面"],["radio","PCB2","R205","顶面"],["power","PCB3","R401","顶面"],["power","PCB3","R402","顶面"],["power","PCB3","R404","顶面"],["power","PCB3","R405","顶面"],["power","PCB3","R406","顶面"],["power","PCB3","R407","顶面"],["power","PCB3","R409","顶面"],["power","PCB3","R411","顶面"],["power","PCB3","R412","顶面"],["power","PCB3","R413","顶面"],["power","PCB3","R416","顶面"],["power","PCB3","R417","顶面"]],"old":[100,100]},{"code":"C100042","model":"CC0603KRX7R9BB103","value":"10nF","package":"C0603","places":[["leave","PCB3","C412","顶面"],["leave","PCB3","C417","顶面"]]},{"code":"C105199","model":"1206B475K500CT","value":"4.7uF","package":"C1206","places":[["power","PCB3","C402","顶面"],["power","PCB3","C403","顶面"],["power","PCB3","C408","顶面"],["power","PCB3","C413","顶面"]]},{"code":"C105576","model":"RC0603FR-072KL","value":"2kΩ","package":"R0603","places":[["c","PCB2","R2","顶面"],["eight","PCB2","R6","顶面"],["eight","PCB2","R10","顶面"],["eight","PCB2","R14","顶面"],["eight","PCB2","R18","顶面"],["eight","PCB2","R22","顶面"],["eight","PCB2","R26","顶面"],["eight","PCB2","R30","顶面"]]},{"code":"C107701","model":"RC0603FR-0722RL","value":"22Ω","package":"R0603","places":[["b","PCB2","R35","顶面"]]},{"code":"C112310","model":"RC0603FR-07680RL","value":"680Ω","package":"R0603","places":[["c","PCB2","R4","顶面"],["eight","PCB2","R8","顶面"],["eight","PCB2","R12","顶面"],["eight","PCB2","R16","顶面"],["eight","PCB2","R20","顶面"],["eight","PCB2","R24","顶面"],["eight","PCB2","R28","顶面"],["eight","PCB2","R32","顶面"]]},{"code":"C114625","model":"RC0603FR-0749R9L","value":"49.9Ω","package":"R0603","places":[["safety","PCB1","R1","顶面"]]},{"code":"C114633","model":"RC0603FR-0768KL","value":"68kΩ","package":"R0603","places":[["safety","PCB1","R5","顶面"]]},{"code":"C123942","model":"SS36B","value":"","package":"SMB_L4.6-W3.6-LS5.3-RD","places":[["safety","PCB1","D201","顶面"],["safety","PCB1","D203","顶面"]]},{"code":"C144395","model":"B4B-XH-A(LF)(SN)","value":"","package":"CONN-TH_B4B-XH-A-LF-SN","places":[["safety","PCB1","J104","顶面"],["power","PCB3","J403","顶面"],["power","PCB3","J406","顶面"],["encoder","PCB4","J501","顶面"],["encoder","PCB4","J502","顶面"]]},{"code":"C144400","model":"B10B-XH-A(LF)(SN)","value":"","package":"CONN-TH_10P-P2.50_B10B-XH-A-LF-SN","places":[["safety","PCB1","J101","顶面"],["leave","PCB2","J1","顶面"],["mcu","PCB2","J202","顶面"],["radio","PCB2","J203","顶面"],["power","PCB3","J402","顶面"]]},{"code":"C158012","model":"B2B-XH-A(LF)(SN)","value":"","package":"CONN-TH_B2B-XH-A-LF-SN","places":[["safety","PCB1","J1","顶面"],["safety","PCB1","J102","顶面"],["safety","PCB1","J103","顶面"],["safety","PCB1","J105","顶面"],["socket","PCB2","J201","顶面"]]},{"code":"C158038","model":"B10B-PH-K-S(LF)(SN)","value":"","package":"CONN-TH_B10B-PH-K-S-LF-SN","places":[["encoder","PCB4","J503","顶面"]]},{"code":"C160315","model":"B2P-VH(LF)(SN)","value":"","package":"CONN-TH_B2P-VH-LF-SN","places":[["power","PCB3","J404","顶面"],["power","PCB3","J405","顶面"]]},{"code":"C160390","model":"BM04B-SRSS-TB(LF)(SN)","value":"","package":"CONN-SMD_BM04B-SRSS-TB","places":[["imu","PCB1","J106","顶面"]]},{"code":"C181239","model":"TPS7A1633DGNR","value":"","package":"MSOP-8_L3.0-W3.0-P0.65-LS5.0-BL-EP","places":[["power","PCB3","U401","顶面"]]},{"code":"C185113","model":"045101.5MRL","value":"","package":"FUSE-SMD_L6.1-W2.7","places":[["safety","PCB1","F201","顶面"]]},{"code":"C185373","model":"RC0603FR-0713K3L","value":"13.3kΩ","package":"R0603","places":[["safety","PCB1","R3","顶面"]]},{"code":"C188257","model":"RC0603FR-07511KL","value":"511kΩ","package":"R0603","places":[["safety","PCB1","R4","顶面"]]},{"code":"C190577","model":"0603CG331J500NT","value":"330pF","package":"C0603","places":[["safety","PCB1","C106","顶面"]]},{"code":"C191884","model":"TPS54202DDCR","value":"","package":"SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL","places":[["safety","PCB1","U1","顶面"]]},{"code":"C352973","model":"SN74LVC2G08DCTR","value":"","package":"SSOP-8_L3.0-W2.8-P0.65-LS4.0-BL","places":[["power","PCB3","U404","顶面"]]},{"code":"C376776","model":"TCC0603COG221J500CT","value":"220pF","package":"C0603","places":[["encoder","PCB4","C501","顶面"],["encoder","PCB4","C502","顶面"],["encoder","PCB4","C504","顶面"],["encoder","PCB4","C505","顶面"]]},{"code":"C404027","model":"TLV75533PDBVR","value":"","package":"SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR","places":[["safety","PCB1","U3","顶面"]]},{"code":"C408334","model":"MWSA0402S-1R5MT","value":"","package":"IND-SMD_L4.4-W4.2","places":[["battery","PCB2","L301","顶面"]]},{"code":"C426100","model":"GRM1885C1H750JA01D","value":"75pF","package":"C0603","places":[["safety","PCB1","C6","顶面"]]},{"code":"C428721","model":"XT30UPB-M","value":"","package":"CONN-TH_XT30UPB-M","places":[["power","PCB3","J401","顶面"]]},{"code":"C461089","model":"DMP4015SK3Q-13","value":"","package":"TO-252-2_L6.6-W6.1-P4.58-LS9.9-TL","places":[["power","PCB3","Q401","顶面"]]},{"code":"C465737","model":"SN74LVC08APWR","value":"","package":"TSSOP-14_L5.0-W4.4-P0.65-LS6.4-BL","places":[["power","PCB3","U403","顶面"]]},{"code":"C515687","model":"1210B226K250CT","value":"22uF","package":"C1210","places":[["safety","PCB1","C4","顶面"],["safety","PCB1","C5","顶面"]]},{"code":"C702145","model":"TPS3431SDRBR","value":"","package":"VSON-8_L3.0-W3.0-P0.65-TL-EP","places":[["safety","PCB1","U102","顶面"]]},{"code":"C1509120","model":"SMBJ15CA","value":"","package":"SMB_L4.3-W3.6-LS5.4-BI","places":[["safety","PCB1","D202","顶面"],["power","PCB3","D402","顶面"]]},{"code":"C1855818","model":"DRV8874PWPR","value":"","package":"HTSSOP-16_L5.0-W4.4-P0.65-LS6.4-BL-EP","places":[["power","PCB3","U405","顶面"],["power","PCB3","U406","顶面"]]},{"code":"C2045384","model":"SRP7050TA-150M","value":"15uH","package":"IND-SMD_L7.3-W6.6","places":[["safety","PCB1","L1","顶面"]]},{"code":"C2868022","model":"SN74HCS08PWR","value":"","package":"TSSOP-14_L5.0-W4.4-P0.65-LS6.4-BL","places":[["safety","PCB1","U103","顶面"]]},{"code":"C3211032","model":"VEMD10940F","value":"","package":"LED-SMD_L3.0-W2.0-R-RD_12-21UYC-S530-A3-TR8","places":[["a","PCB2","D1","顶面"],["eight","PCB2","D2","顶面"],["eight","PCB2","D3","顶面"],["eight","PCB2","D4","顶面"],["eight","PCB2","D5","顶面"],["eight","PCB2","D6","顶面"],["eight","PCB2","D7","顶面"],["eight","PCB2","D8","顶面"]],"old":[1,24000]},{"code":"C5267406","model":"LSM6DSV16XTR","value":"","package":"LGA-14_L3.0-W2.5-P0.50-BR","places":[["imu","PCB1","U2","顶面"]]},{"code":"C5268455","model":"TSV771ILT","value":"","package":"SOT-23-5_L3.0-W1.5-P0.95-LS2.8-BL","places":[["c","PCB2","U1","顶面"],["eight","PCB2","U2","顶面"],["eight","PCB2","U3","顶面"],["eight","PCB2","U4","顶面"],["eight","PCB2","U5","顶面"],["eight","PCB2","U6","顶面"],["eight","PCB2","U7","顶面"],["eight","PCB2","U8","顶面"],["b","PCB2","U9","顶面"]]},{"code":"C20504437","model":"B2B-PH-K-S","value":"","package":"CONN-TH_B2B-PH-K-S","places":[["battery","PCB2","J301","顶面"]]},{"code":"C22420077","model":"MCXA153VLH","value":"","package":"LQFP-64_L10.0-W10.0-P0.50-LS12.0-BL","places":[["mcu","PCB2","U200","顶面"]]},{"code":"C53237859","model":"R6RL035101C077MH0XX","value":"100uF","package":"CAP-SMD_BD6.3-L6.6-W6.6-FD","places":[["power","PCB3","C401","顶面"]]}],"revision":"C"}</script>
+<script>
+/* Prices are integer ten-thousandths of a yuan. The quantity is for one
+   prototype per chosen board. Inventory is shared across all four boards. */
+'use strict';
+const PartsPlan = (() => {
+    const stages = {
+        a:'PCB2 · A 直射初筛', b:'PCB2 · B 参考源', c:'PCB2 · C 单路放大',
+        socket:'PCB2 · J201 插座', mcu:'PCB2 · 主控与调试', eight:'PCB2 · 其余七路',
+        radio:'PCB2 · 无线接口', battery:'PCB2 · 电池供电',
+        safety:'PCB1 · 电源与联锁', imu:'PCB1 · 惯导补件',
+        power:'PCB3 · 双路功率', encoder:'PCB4 · 编码器转接'
+    };
+    const steps=['a','b','c','mcu','eight','radio'];
+    const warnings={
+        C16036:'原设计料号待核。C50131 仅是旧报价候选，未自动替换。',
+        C5268455:'TSV771ILT 需复查现货和型号。未自动选用替代料。',
+        C5267406:'ST 样片实际拿到后才计入库存。'
+    };
+    const isObject=v=>!!v && Object.getPrototypeOf(v)===Object.prototype;
+    const exact=(o,keys)=>isObject(o) && Object.keys(o).length===keys.length && keys.every(k=>Object.hasOwn(o,k));
+    const ensure=(ok,why)=>{if(!ok) throw new Error(why)};
+    const defaults=()=>({head:1,body:0,review:false,socket:false,battery:false,power:false,encoder:false,history:true,
+        fitted:[],stock:{},extra:''});
+    const blank=()=>({have:'',pack:'',price:''});
+    const available=g=>Object.hasOwn(stages,g);
+    function active(s) {
+        const set = new Set(steps.slice(0,s.head));
+        if(s.review && s.head && s.socket) set.add('socket');
+        if(s.review && s.head>=5 && s.battery) set.add('battery');
+        if(s.body>0) set.add('safety');
+        if(s.body>1) set.add('imu');
+        if(s.power) set.add('power');
+        if(s.encoder) set.add('encoder');
+        return set;
+    }
+    function quantity(text,atLeast) {
+        if(typeof text!=='string'||! /^\d{1,6}$/.test(text)) return null;
+        const n=Number(text);
+        return n>=atLeast && n<=99999 ? n : null;
+    }
+    function price(text) {
+        if(typeof text!=='string'||! /^\d{1,4}(?:\.\d{1,4})?$/.test(text)) return null;
+        const [int,fraction='']=text.split('.');
+        return Number(int)*10000+Number(fraction.padEnd(4,'0'));
+    }
+    function yuan(n) {
+        ensure(Number.isSafeInteger(n)&&n>=0,'金额超出范围');
+        return (Math.round(n/100)/100).toFixed(2);
+    }
+    function product(part,s,groups) {
+        const all=part.places.filter(([key,board,ref])=>groups.has(key) &&
+            (s.review || board!=='PCB2' || !ref.startsWith('J')));
+        if(!all.length) return null;
+        const work=all.filter(([key])=>!s.fitted.includes(key));
+        const n=work.length;
+        const raw=s.stock[part.code]||blank();
+        const old=s.history && part.old;
+        const have=raw.have===''?0:quantity(raw.have,0);
+        const pack=raw.pack===''?(old?old[0]:null):quantity(raw.pack,1);
+        const unit=raw.price===''?(old?old[1]:null):price(raw.price);
+        const fault=[['库存',raw.have,have],['包装',raw.pack,pack],['单价',raw.price,unit]]
+            .filter(([,raw,val])=>raw!=='' && val===null).map(x=>x[0]);
+        const missing=have===null?null:Math.max(0,n-have);
+        const buy=missing===0?0:missing===null||pack===null?null:Math.ceil(missing/pack)*pack;
+        const cost=buy===0?0:buy===null||unit===null?null:buy*unit;
+        const pending=fault.length || (missing!==0 && cost===null);
+        const history=!!(old && missing && (raw.pack===''||raw.price===''));
+        return {...part,all,work,n,have,pack,unit,missing,buy,cost,pending:!!pending,history,
+            surplus:buy===null?null:have+buy-n,fault,warning:warnings[part.code]||''};
+    }
+    function calculate(data,s) {
+        const groups=active(s);
+        const rows=data.parts.map(p=>product(p,s,groups)).filter(Boolean);
+        const sum=f=>rows.reduce((a,row)=>a+f(row),0);
+        const qty=Object.fromEntries([...groups].map(k=>[k,0]));
+        for(const r of rows) for(const [k] of r.all) qty[k]++;
+        const extra=s.extra===''?null:price(s.extra);
+        const wrong=rows.some(r=>r.fault.length) || (s.extra!=='' && extra===null);
+        const n=sum(r=>r.n);
+        const planned=sum(r=>r.all.length);
+        const pending=rows.filter(r=>r.pending).length;
+        const known=sum(r=>r.pending?0:r.cost);
+        const enough=rows.filter(r=>r.n && r.missing===0).length;
+        const history=rows.some(r=>r.history);
+        const missing=rows.filter(r=>r.missing>0).length;
+        ensure(Number.isSafeInteger(known),'合计金额超出范围');
+        return {groups,qty,rows,n,planned,pending,known,history,wrong,enough,missing,extra,
+            total:wrong||pending||extra===null||!n?null:known+extra};
+    }
+    function status(r) {
+        if(r.fault.length) return '请检查'+r.fault.join('、');
+        if(!r.n) return '已焊完';
+        if(r.missing===0) return '库存够';
+        if(r.pending) return [r.pack===null?'包装':'',r.unit===null?'单价':''].filter(Boolean).join('、')+'待填';
+        return r.history?'含旧报价':'已填报价';
+    }
+    function validate(data,s) {
+        ensure(exact(s,Object.keys(defaults())) && Number.isInteger(s.head) && s.head>=0 && s.head<=steps.length &&
+            Number.isInteger(s.body) && s.body>=0 && s.body<=2 &&
+            ['review','socket','battery','power','encoder','history'].every(k=>typeof s[k]==='boolean') &&
+            (!s.socket||(s.review&&s.head>0)) && (!s.battery||(s.review&&s.head>=5)) &&
+            Array.isArray(s.fitted) && s.fitted.every(available) && new Set(s.fitted).size===s.fitted.length &&
+            isObject(s.stock) && (s.extra===''||price(s.extra)!==null),'计划格式或阶段有误');
+        for(const [sku,raw] of Object.entries(s.stock)){
+            ensure(data.parts.some(p=>p.code===sku) && exact(raw,['have','pack','price']) &&
+                (raw.have===''||quantity(raw.have,0)!==null) &&
+                (raw.pack===''||quantity(raw.pack,1)!==null) &&
+                (raw.price===''||price(raw.price)!==null),'请核对库存、包装和单价');
+        }
+        return s;
+    }
+    function exportPlan(data,s) {
+        return JSON.stringify({format:'parts-plan-v1',digest:data.digest,plan:validate(data,s)},null,2);
+    }
+    function loadPlan(data,text) {
+        ensure(typeof text==='string' && text.length<=50000,'计划文件过大');
+        const value=JSON.parse(text);
+        ensure(exact(value,['format','digest','plan']) && value.format==='parts-plan-v1' &&
+            value.digest===data.digest,'请选择同一版四板备料计划 JSON');
+        const plan=value.plan;
+        // Retain useful inventory from pre-clearance reports, never opt in by migration.
+        if(isObject(plan) && !Object.hasOwn(plan,'review')){
+            validate(data,{...plan,review:true});
+            return validate(data,{...plan,review:false,battery:false,socket:false});
+        }
+        return validate(data,plan);
+    }
+    const labels=places=>places.map(([,board,ref,side])=>board+' '+ref+(side==='背面'?'(背)':'')).join('、');
+    function csv(data,s) {
+        validate(data,s);
+        const plan=calculate(data,s);
+        const list=plan.rows.filter(r=>r.missing>0);
+        ensure(list.length,'当前没有要询价的料号');
+        const out=[['立创料号','厂商型号','值','封装','待焊用量','已有散件','净缺件','包装倍数','按包装询价数量',
+            '每颗元','本行估算元','价格依据','待焊位置（含库存覆盖）','复核提醒']];
+        for(const r of list){
+            out.push([r.code,r.model,r.value,r.package,r.n,r.have,r.missing,r.pack,r.buy,
+                r.unit===null?null:(r.unit/10000).toFixed(4),r.cost===null?null:yuan(r.cost),status(r),
+                labels(r.work),[data.revision==='C'?'PCB1及PCB3按C版计，候选用料':'',r.warning,s.review?'审查版估算，勿按此下单':r.work.some(x=>x[1]!=='PCB2'||!['a','b','c'].includes(x[0]))?'仅估算，首测先不买':'原板首件，不装座'].filter(Boolean).join(' ')]);
+        }
+        return '\ufeff'+out.map(row=>row.map(val=>'"'+String(val??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+    }
+    return {stages,steps,defaults,blank,active,quantity,price,yuan,calculate,status,exportPlan,loadPlan,csv,labels};
+})();
+if(typeof module!=='undefined') module.exports=PartsPlan;
+
+(() => {
+    const M=PartsPlan, get=id=>document.getElementById(id);
+    const catalog=JSON.parse(get('catalog').textContent);
+    let plan=M.defaults(),shown=new Map();
+    function text(id,value){get(id).textContent=value}
+    function make(tag,cls,value){
+        const el=document.createElement(tag);
+        if(cls) el.className=cls;
+        if(value!==undefined) el.textContent=value;
+        return el;
+    }
+    function message(value,warning=false){
+        text('message',value);
+        get('message').classList.toggle('warn',warning);
+    }
+    function inform(value,warning){
+        text('advice',value);
+        get('advice').classList.toggle('warn',warning);
+    }
+    function form(){
+        for(const id of ['head','body','extra']) get(id).value=plan[id];
+        for(const id of ['power','encoder','history','battery','socket','review']) get(id).checked=plan[id];
+        get('socket').disabled=!plan.review||!plan.head;
+        get('battery').disabled=!plan.review||plan.head<5;
+        const labels=plan.review?['35','112','115']:['34','111','113'];
+        ['单路与主控','完整八路与主控',plan.review?'加无线接口':'加无线无源件'].forEach((name,i)=>{
+            get('head').options[i+4].textContent=name+' · 累计 '+labels[i]+' 件';
+        });
+    }
+    function card(row){
+        const item=make('article','part'),name=make('div','chip'),title=make('h3');
+        item.id='row-'+row.code;
+        const state=make('span','tag');
+        title.append(make('span',null,row.code),state);
+        name.append(title,make('p',null,[row.value,row.model,row.package].filter(Boolean).join(' · ')));
+        name.append(make('p','muted',row.work.length?'待焊　'+M.labels(row.work):'已焊　'+M.labels(row.all)));
+        if(row.warning) name.append(make('p','hint warn',row.warning));
+        const slots=make('div','slots'),calc=make('div','calc'),fields={};
+        const previous=plan.stock[row.code]||M.blank();
+        const ref=plan.history && row.old;
+        const placeholders=['0',ref?String(ref[0]):'待核',ref?(ref[1]/10000).toFixed(4):'待询'];
+        ['have','pack','price'].forEach((key,i)=>{
+            const label=['散件数量','包装倍数','每颗元'][i],box=make('label',null,label);
+            const input=make('input');
+            input.inputMode=i===2?'decimal':'numeric';
+            input.id=key+'-'+row.code;
+            input.setAttribute('aria-label',row.code+' '+label);
+            input.autocomplete='off';input.placeholder=placeholders[i];
+            input.value=previous[key];
+            input.addEventListener('input',()=>{
+                const info=plan.stock[row.code]||M.blank();
+                info[key]=input.value.trim();
+                plan.stock[row.code]=info;
+                recalc(false,true);
+            });
+            input.addEventListener('change',()=>recalc(false,false));
+            box.append(input);slots.append(box);fields[key]=input;
+        });
+        const amount=make('div','amount'),cost=make('div','sub'),left=make('div','sub');
+        calc.append(amount,cost,left);
+        item.append(name,slots,calc);get('list').append(item);
+        const query=[row.code,row.value,row.package,row.model,M.labels(row.all)].join(' ').toLowerCase();
+        return {item,query,state,fields,amount,cost,left};
+    }
+    function groups(summary){
+        const target=get('fitted');
+        target.replaceChildren();
+        for(const [key,label] of Object.entries(M.stages)){
+            if(!summary.groups.has(key)) continue;
+            const box=make('label','tick'),input=make('input');
+            input.type='checkbox';input.checked=plan.fitted.includes(key);input.id='fit-'+key;
+            input.addEventListener('change',()=>{
+                if(input.checked) plan.fitted.push(key);
+                else plan.fitted=plan.fitted.filter(x=>x!==key);
+                recalc(true,false,false);
+            });
+            box.append(input,document.createTextNode(label+' × '+summary.qty[key]));target.append(box);
+        }
+        if(!summary.planned)target.append(make('p','muted','先选计划中的板子。'));
+    }
+    function recalc(rebuild=true,editing=false,replaceGroups=rebuild){
+        message('');
+        const q=M.calculate(catalog,plan);
+        const warnings=plan.review?['完整设计对照。勿照此购买或装配原板。']:[];
+        if(plan.battery) warnings.push('电池供电支路仅作估料。J201 外供与 R301 接通后的电池支路不得并接。');
+        if(plan.head===6) warnings.push(plan.review?'无线只计接口 3 件。模块、线束和电池另计。':'原板无线只计 R205、R206。先检查 R206 与过孔。');
+        if(catalog.revision==='C' && (plan.body || plan.power)) warnings.push('C 版计价预研。成套复查 PCB1 C、PCB3 C 和新线束。');
+        if(plan.power) warnings.push('PCB3 不含电机，先查联锁和关断。');
+        if(!plan.head && !plan.power && !plan.body && !plan.encoder) warnings.push('尚未选板。');
+        if(plan.head&&plan.socket)warnings.push('原板 J201 压到 R201 焊盘，并与 J203 交叠。');
+        else if(plan.head===1)warnings.push('先测 D1。J201 两孔用固定绝缘线或可靠夹具。');
+        inform(warnings.join(' ')||'一块板的目标已包含前面的步骤。后面只勾整组已经焊完的部分。',!!(plan.review || plan.power || plan.head>3));
+        if(replaceGroups) groups(q);
+        text('count','计划 '+q.planned+' 个位置，已焊 '+(q.planned-q.n)+' 个，还需装 '+q.n+' 件。');
+        const codes=q.rows.filter(r=>r.missing>0).map(r=>r.code);
+        const note=q.wrong?'有无效输入，先核对标记的数字。':
+            !q.n?'当前没有待焊位置。':!codes.length?'已有散件覆盖本次待焊量。':
+            '还缺 '+codes.length+' 种料号'+(codes.length<=5?'　'+codes.join('、'):'')+'。'+
+            (q.pending?'其中 '+q.pending+' 种包装或价格待填。':'');
+        text('next',note);
+        get('next').classList.toggle('warn',!!(q.wrong||q.pending));
+        get('extra').setAttribute('aria-invalid',String(plan.extra!=='' && q.extra===null));
+        text('summary','待装 '+q.n+' 件　·　库存够用 '+q.enough+' 种　·　'+(q.wrong?'需核对数字':'还缺 '+q.missing+' 种'));
+        text('breakdown',q.wrong?'有无效数值，暂不合计。':
+            !q.n?'暂不估价。':'已知元件 ¥'+M.yuan(q.known)+(q.pending?'，另有 '+q.pending+' 种待核价':'')+
+            (q.extra===null?'，额外费用未填。':'，另计 ¥'+M.yuan(q.extra)+'。'));
+        text('caption',q.total===null?'已知元件小计':'本次合计估算');
+        text('sum',q.wrong||!q.n||q.pending===q.rows.filter(r=>r.missing>0).length && q.pending>0?'—':'¥'+M.yuan(q.total??q.known));
+        text('totalNote',q.wrong?'先核对输入':q.history?'含 12 月 26 日参考价':q.n?'按所填库存和报价':'没有待焊项');
+        if(rebuild){get('list').replaceChildren();shown=new Map(q.rows.map(r=>[r.code,card(r)]))}
+        let visible=0;
+        for(const r of q.rows){
+            const c=shown.get(r.code);
+            c.state.textContent=M.status(r);
+            c.state.classList.toggle('warn',r.pending||r.history);
+            c.amount.textContent='用 '+r.n+'　缺 '+(r.missing??'—');
+            c.cost.textContent='按包询 '+(r.buy??'—')+' 件　'+(r.cost===null?'待核价':'¥'+M.yuan(r.cost));
+            c.left.textContent=r.surplus===null?'余量待算':'装完余 '+r.surplus+' 件';
+            for(const [i,field] of Object.values(c.fields).entries())
+                field.setAttribute('aria-invalid',String(r.fault.includes(['库存','包装','单价'][i])));
+            const cutoff=get('only').checked && !r.pending && r.missing===0;
+            const filtered=!c.query.includes(get('find').value.trim().toLowerCase());
+            if(!editing) c.item.hidden=filtered||cutoff;
+            if(!c.item.hidden) visible++;
+        }
+        text('visible','显示 '+visible+' / '+q.rows.length+' 种');
+        get('csv').disabled=!!q.wrong||!q.missing;
+        get('save').disabled=!!q.wrong;
+    }
+    function download(name,body,type){
+        const url=URL.createObjectURL(new Blob([body],{type})), link=make('a');
+        link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),15000);
+    }
+    for(const id of ['head','body','review','socket','battery','power','encoder','history']){
+        get(id).addEventListener('change',()=>{
+            plan[id]=['head','body'].includes(id)?Number(get(id).value):get(id).checked;
+            if(!plan.review||!plan.head) plan.socket=false;
+            if(!plan.review||plan.head<5) plan.battery=false;
+            form();recalc();
+        });
+    }
+    get('extra').addEventListener('input',()=>{plan.extra=get('extra').value.trim();recalc(false)});
+    get('find').addEventListener('input',()=>recalc(false));
+    get('only').addEventListener('change',()=>recalc(false));
+    for(const id of ['save','csv']){
+        get(id).addEventListener('click',()=>{
+            try{
+                if(id==='save')download(catalog.revision==='C'?'硅基彼岸-C版四板计划.json':'硅基彼岸-四板计划.json',M.exportPlan(catalog,plan),'application/json');
+                else download(catalog.revision==='C'?'硅基彼岸-C版缺料询价.csv':'硅基彼岸-缺料询价.csv',M.csv(catalog,plan),'text/csv;charset=utf-8');
+                message(id==='save'?'已请求下载计划，请确认文件已保存。':'已请求下载缺料询价单，请核对包装、单价和待核料号。');
+            }catch(e){message('请检查所有阶段的输入。'+e.message,true)}
+        });
+    }
+    get('load').addEventListener('click',()=>get('file').click());
+    get('file').addEventListener('change',async()=>{
+        const file=get('file').files[0];get('file').value='';
+        if(!file)return;
+        try{
+            if(file.size>50000)throw new Error('文件过大');
+            const next=M.loadPlan(catalog,await file.text());
+            plan=next;get('find').value='';get('only').checked=false;
+            form();recalc();message('已恢复计划、整组进度、库存和报价。旧版计划按原板免插座处理，请复核。');
+        }catch{message('无法读取，原计划已保留。请选择同一版本保存的有效 JSON。',true)}
+    });
+    form();recalc();
+})();
+
+</script>
+</body>
+</html>

@@ -51,12 +51,18 @@ const otherSide = (solid) => solid.mirror([0, 1, 0]);
 const { plateLo, plateHi, earSlots, boltSpacing, motorScrewSlot, driveBore, adjust, pilotSlot } = geometry;
 const plateCenter = (plateLo + plateHi) / 2;
 const plateThickness = plateHi - plateLo;
+// Trial only. A 90-degree seat swept along the motor travel keeps the
+// fastener head behind the rotating pulley. Add material at the slot edges.
+const slots = [-boltSpacing / 2, boltSpacing / 2];
+const seats = scene.flush_drive ? slots.map(v => hull(...[-adjust, adjust].map(du =>
+  taper(pitch + du, v, plateLo - .10, plateLo + 1.55, 3.35, 1.70)))) : [];
 const plate = subtract(union(
+  ...(scene.flush_drive ? [block(pitch, 0, plateCenter, [13, 27, plateThickness])] : []),
   block(20.5, 0, plateCenter, [63, 24, plateThickness]),
   block(-0.5, 0, plateCenter, [21, 29, plateThickness]),
   block(24.5, -14.0, plateCenter, [17, 10, plateThickness])),
 slot(pitch, 0, adjust, plateLo - 1, plateHi + 1, pilotSlot / 2),
-...[-boltSpacing / 2, boltSpacing / 2].map((v) => slot(pitch, v, adjust, plateLo - 1, plateHi + 1, motorScrewSlot / 2)),
+...seats, ...slots.map((v) => slot(pitch, v, adjust, plateLo - 1, plateHi + 1, motorScrewSlot / 2)),
 circle(0, 0, plateLo - 1, plateHi + 1, driveBore / 2),
 ...[-10, 10].flatMap((v) => [circle(0, v, plateLo - 1, plateHi + 1, 1.7),
   taper(0, v, plateLo - 0.10, plateLo + 1.75, 3.55, 1.70)]),
@@ -80,8 +86,15 @@ const upright = block(21.5, 12, trayBottom + 4.0, [4, 4.5, 14]);
 const webs = [19.5, 30].map((u) => hull(
   block(21.5, 13.0, trayBottom + 9.4, [4.5, 4, 3.0]),
   toWorld(block(u, -17.4, plateLo - 3.35, [5.0, 2.6, 2.2]))));
-const yoke = subtract(union(foot, shelf, rail, upright, ...webs),
-  ...trayHoles.map((x) => circle(x, 11, trayBottom - 6, trayBottom + 1, 1.7)),
+// A shallow relief in the web for the same 25 degree ball-end driver.
+// Keep it clear of the insert bores. Mirror the complete left part.
+const clip = scene.encoder_carrier;
+const relief = scene.flush_drive && clip ?
+  [Manifold.cylinder(75, 3.05, 3.05, 48).rotate([0, 205, 0])
+   .translate([clip.clip_x, clip.clip_y, clip.frame_bottom - 2.30])] : [];
+const yoke = subtract(union(foot, shelf, rail, upright, ...webs), ...relief,
+  ...(scene.flush_drive ? [block(-20,0,-39.8,[70,34.8,52])] : []),
+  ...trayHoles.map((x) => circle(x, 11, trayBottom - 6, trayBottom + 1, scene.flush_drive ? geometry.insertDiameter / 2 : 1.7)),
   ...earSlots.map(([u, v]) => toWorld(circle(u, v, plateLo - 8, plateLo + 1, geometry.insertDiameter / 2))));
 
 const oldTray = fromMesh(scene.tray);
@@ -231,6 +244,34 @@ if (scene.rear_caster) {
 const meshMap = (parts) => Object.fromEntries(Object.entries(parts).map(([name, mesh]) => [name, fromMesh(mesh)]));
 const services = meshMap(scene.services ?? {});
 const motorOverlaps = [];
+const clearances = {};
+if (scene.flush_drive) {
+  function measure(key,a,b) {
+    const gap = a.minGap(b,12);
+    const overlap = gap < 0.0001 ? Math.abs(a.intersect(b).volume()) : 0;
+    if (overlap > 0.0001) motorOverlaps.push({ name:key, volume:overlap });
+    clearances[key]=+gap.toFixed(5);
+  }
+  // Distances from the maximum pack, enlarged motor slot, housing and
+  // straight end of its cable. Exclude the nominally seated mating faces.
+  const pack=obstacleSolids['Tattu 3S 850 mAh reference volume'];
+  const tool=encoderCarrier.tools['Encoder lower M3 ball-end approach 2'];
+  for (const label of ['Left','Right']) {
+    const approach=label==='Left'?tool:otherSide(tool);
+    const y=world[label+' drive yoke'];
+    measure(label+' yoke to battery',y,pack);
+    measure(label+' yoke to lower driver',y,approach);
+    measure(label+' plate to pack',world[label+' motor side plate'],pack);
+    for(const [name,solid] of Object.entries(obstacleSolids)) {
+      if(!name.startsWith(label+' '))continue;
+      if(/16T pulley|6 mm belt|4 mm gearbox shaft|NFP encoder motor/.test(name)){
+        measure(name+' to lower driver',solid,approach);
+        measure(name+' to pack',solid,pack);
+        measure(name+' to yoke',solid,y);
+      }
+    }
+  }
+}
 const pulleyFitOverlaps = [];
 if (scene.motor_screen) {
   for (const name of scene.motor_screen) {
@@ -354,6 +395,7 @@ const serialize = (parts) => Object.fromEntries(Object.entries(parts).map(([name
 const plateContours = plate.slice(plateHi - 0.1).toPolygons();
 fs.writeFileSync(output, JSON.stringify({ bench: serialize(bench), world: serialize(world), overlaps,
   harness_overlaps: harnessOverlaps, power_probe_access: powerProbeAccess,
+  ...(scene.flush_drive ? {drive_clearances:clearances} : {}),
   ...(scene.motor_screen ? { motor_overlaps: motorOverlaps } : {}),
   ...(scene.pulley_fit_keepouts ? { pulley_fit_overlaps: pulleyFitOverlaps } : {}),
   ballast_tie_overlaps: ballastTieOverlaps, core_screen_overlaps: coreScreenOverlaps, plate_contours: plateContours }));

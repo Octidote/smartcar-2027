@@ -1,0 +1,90 @@
+{
+  "review_only": true,
+  "revision": "B",
+  "project": "珠走玉盘-硅基彼岸-四板装配复核版.eprj2",
+  "portable": "四板装配回读.epro2",
+  "files": {
+    "珠走玉盘-硅基彼岸-四板装配复核版.eprj2": "47cf4032ae90b6246eea3641ed984b4a81a280eb91779e70d7f41b6b92d9d1d3",
+    "四板装配回读.epro2": "9b2b7d4882e72b0fa396260a2ab0879d3cb639c376dcf3e40b46bfa90162eb02",
+    "PCB1.zip": "936e83a203ef08a017ed70865f73f90064b03b180c0a10bf5c98a29dee05cbdb",
+    "PCB2.zip": "1a0a408e8d9e6bae30e44fcd08b54e6facae3d7a8f4d31839e62019dfb8541b5",
+    "PCB3.zip": "b86ebce392f80491aea8bea6e86d17bda0ee1e128d2a8fb187b4447ea2958e38",
+    "PCB4.zip": "2eefc00ddfc9fd11e01654904ed5a100500cd31d483b8f15fb4f1a7c818d2a26"
+  },
+  "layouts": {
+    "unmarked": {
+      "PCB1": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "948b76d2a374a7470aacf3c0eac9bb9bc52409157103c571a3f9fe9da6455c77",
+        "LAYER_PHYS": "7ec8aa54446d079c7006caaec4f667c927b886760ce03cbd579a70a817b405a0",
+        "COMPONENT": "654d50d4f3d9439d22a35685c29e25dc8c790e617b35683db511e92c3083e388",
+        "POLY": "322f26a8ee86c1444fd6b883b540b73e1b7a679d9c1868a02bbf516ac732e727",
+        "VIA": "723fc1c4d5c503eded74645f36dcc2207c88a0c10d2031bf321a7926cba4ef1d",
+        "PAD": "94f97d8984f4e808284f18d4dbb5c72b80e38c9afc0363582adc267616a2850f",
+        "PAD_NET": "d42089a2809bb8050ce6fa3683782ad4effe6fea6372695190a94e1ba67f442e",
+        "POUR": "cc14c37bc92a549fac254d2c2cc556a168bc27deb16382410277b41c38ce575c",
+        "POURED": "2c2d7bf18ea1cd653c338986faacdfef110e00553109d7d380946f875d125e93",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "6c8b2cfea89308146caccfc3a7fd0e600d26c2adec744a78dc2881072550c8ae",
+        "footprints": "85490605c5db3a8417055749b56d70c552d994ab9657abcbe1470e40c97e4110"
+      },
+      "PCB2": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "948b76d2a374a7470aacf3c0eac9bb9bc52409157103c571a3f9fe9da6455c77",
+        "LAYER_PHYS": "7ec8aa54446d079c7006caaec4f667c927b886760ce03cbd579a70a817b405a0",
+        "COMPONENT": "7bb28e5596589fb000d47cdf46bf720e88e0f588ef4c17122d6760d33a9ebd67",
+        "POLY": "ccc5f47ce0bcc7906ec1c7128e11abb010d08ef8587fe4c4ff4aac30b9d08e47",
+        "VIA": "70cad3a469b46ac30b1583b3412881e5af33e5b20624fdf844259342ae4ebfab",
+        "PAD": "63e52e8924a91750a1230f3276a55d8fe9746e6ec8102fbfd5515d99cde053fa",
+        "PAD_NET": "1a6185e42b96e68320369fd033a4fb9a4a46386d4a0b4f2be93bb538eb5716d6",
+        "POUR": "235954e0d9ba8198828ed2466860a59e06d5451c5bf46adbdfff31c2cb6c362c",
+        "POURED": "78086c590b096bf082aba9e63a44bf3682b286a6c4c0f88e1934b37ec313afa8",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "95a0732475d0b1ad529f5046ed737a193948db4f904219700d8b659e64b4de02",
+        "footprints": "69900b2226bfcd72b5d3a38c765bba684f7de764f2bae39be6bb6998c7cbf2eb"
+      },
+      "PCB3": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "948b76d2a374a7470aacf3c0eac9bb9bc52409157103c571a3f9fe9da6455c77",
+        "LAYER_PHYS": "7ec8aa54446d079c7006caaec4f667c927b886760ce03cbd579a70a817b405a0",
+        "COMPONENT": "79e992cf5ce7b1f05777ddfa6cbf11966cf48bccd2c999437c330cdb364c5378",
+        "POLY": "9738ca3715cb0e20aaa2894c5d2aae6832575b52e65c8fb03503b3d313440357",
+        "VIA": "3d2b54948e66257f409986ca213700928a342df44b2692539d2e367881e558fc",
+        "PAD": "0f8ef2e4f193c26fd370bbaffa1da595abb6a72da7eee45123222ec5b3d5648b",
+        "PAD_NET": "d9318048cb60c39069fab91328eb368f1e582ac2a39f47fd214e04f6a4a86d30",
+        "POUR": "d566c35a011f92c18786752d8f150fd13f8fff2739e299cd76bebf3d849605b2",
+        "POURED": "a201637bf70219138d0c884bfedc2d251f4e1662ca2610180de1519e4f807d8b",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "0ce830b390aecbcae17926ac9f4d85891a34dc91d94dd76d3d290377caa4bc4b",
+        "footprints": "641257d00ab46980792df7495bfdae1f1c677fd0761fb7533bd04dfd906343ca"
+      },
+      "PCB4": {
+        "CANVAS": "e4c2c4a7df0fb7ce33b80c66fdcde2fbdb3f86567d63550d258ae6c0d96a366e",
+        "LAYER": "e04da30ea45a1afaf2ec09701b5ff406300208fb0def1a38aa6e9c1ad973e2d8",
+        "LAYER_PHYS": "c6a9136cdd473c1e56d01ed688afa4f637b8826231d177edab2b950ab67529f8",
+        "COMPONENT": "4f0862ab54cce672ef73ab6dc20bd7b72443390fc26c62773506a93dcea44c8b",
+        "POLY": "19304aa89ef4701b0eec34ba604b0179d5848cd7744113048ebdf4826cf5cf51",
+        "VIA": "950676a958f65d5a724fd4837659d37d2f04404563423a7ef46d37ec9d123a6c",
+        "PAD": "aedd5f74359983e23a08b85428118f54d8ae289e9ce0df222435be5ff305c471",
+        "PAD_NET": "49c9af22b57860c862b396e853538527356a15a3eecb05c61d9d2644a33d0767",
+        "POUR": "6bae6d1eb9f2c8eefbc472a13ae4cc9249f7f1d7caf2686d51baa80c0902b349",
+        "POURED": "db4ab644784b3dcc84235b2815e95cc01c8a900d65df786969bba74356dfe2b3",
+        "PRIMITIVE": "dd13aba5a9372e441cb9b0c173109483848050f1ee2d0396069301c0f33c31a8",
+        "REGION": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "FILL": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "STRING": "05497e2087886694a20e445b62320429a854a09b8ea24fece285d5f75b2ce72a",
+        "footprints": "1303e7f8dcfbc64a196a3cdf8fd5d6508779ba089dcb1c796a2ed9f12c314f4c"
+      }
+    },
+    "pcb4_date_cutout": {
+      "POURED": "79fc049319d5ecd37d515ded5917d16fe66756de7533c12ae66c6a02dc7d160d",
+      "REGION": "7d7d73dbea86874227b2650eec1e2fe1b63ebd9d527266ca24781a4db3dbf0cf"
+    }
+  }
+}

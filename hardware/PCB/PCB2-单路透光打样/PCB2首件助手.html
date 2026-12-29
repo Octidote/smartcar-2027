@@ -21,16 +21,23 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 @media(max-width:840px){.cols,.pair,.checks{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}header{gap:12px}nav{gap:10px 18px}h2{font-size:20px}.title{align-items:flex-start;gap:10px}.num{width:35px;height:35px}#board{max-height:435px}button{min-height:42px}.sub{font-size:13px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.box{padding:12px}th,td{padding:5px}}
 @media(max-width:640px){table,tbody,tr{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;padding:10px;background:#f2f6f3;border-radius:10px}td,th{border:none;padding:2px}td:before{content:attr(data-label);font-size:13px;display:block;color:var(--muted)}tbody th{grid-column:1/-1}.btns{gap:6px}.btns button{padding:6px 9px}main,header,footer,nav{width:95%}h2{font-size:19px}.num{font-size:13px}.part button span{max-width:100%}}
 @media print{@page{size:A4;margin:13mm}body{font-size:10pt;background:#fff}main,header,footer{width:100%}header{padding:0 0 10px}nav,.noprint,button.primary,.button{display:none!important}section{border:0;margin:0;padding:7px 0;break-inside:auto}#light,#captures{break-before:page}#assembly{break-after:page}.part{padding:0}.part button{min-height:auto}h1{font-size:23px}input,select{border:0!important;padding:3px;min-height:24px}.cols,.pair,.checks{grid-template-columns:1fr 1fr;gap:10px}#board{max-height:310px}svg{print-color-adjust:exact}td input{min-width:0}th,td{padding:2px}button,select,input{color:var(--ink)!important}button[aria-pressed=true]{background:#e1f4e9}.notice,.danger,.good,.box{padding:8px}details:not([open]){display:none}h2{font-size:18px}p,.sub,figcaption,.result,.tick,label{font-size:10pt}.fields{grid-template-columns:repeat(4,1fr)}}
+#scopeBox{background:#f0f6f2;border-radius:12px;padding:12px 15px;margin:14px 0}
+#scopeBox summary{font-weight:600;color:var(--teal);cursor:pointer}#scopeBox code{overflow-wrap:anywhere}
+#scopePreview{max-height:12em;overflow:auto;white-space:pre;font:13px/1.6 Consolas,monospace;background:white;padding:10px;border-radius:7px}
+#scopeBox .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin:12px 0}
+#scopeBox .mapping>*{min-width:0}#scopeBox input,#scopeBox select{max-width:100%;padding:7px 8px}
+#scopeBox .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#scopeStatus,#scopeName{overflow-wrap:anywhere}
+#scopePlot{border-radius:9px;background:#fff;max-width:800px;display:block;margin-top:7px}
 </style>
 </head>
 <body>
 <header><div><div class="eyebrow">温州大学　/　硅基彼岸　·　PCB2</div><h1>从第一颗 D1 开始</h1><p class="sub">原版光电接收板　·　先焊一片，先测一路　·　仅供台架验证</p></div>
-<div class="row noprint"><a class="button" href="PCB2首件卡.pdf">打印焊接卡 ↗</a><button id="open">读取记录</button><button id="export" class="primary">保存进度</button><input id="load" type="file" accept=".json,application/json" hidden></div>
+<div class="row noprint"><a class="button" href="PCB2首件卡.pdf">打印焊接卡 ↗</a><button id="open">读取记录</button><button id="export" class="primary">保存进度</button><input id="load" type="file" accept=".json,.zip,application/json,application/zip" hidden></div>
 </header>
 <noscript>请在本地浏览器启用 JavaScript，或直接打开同目录的 PCB2首件卡.pdf。</noscript>
-<nav><a href="#assembly">01　找焊盘</a><a href="#power">02　上电前</a><a href="#light">03　摆光路</a><a href="#captures">04　记数据</a><span class="badge">离线可用</span></nav>
+<nav><a href="#assembly">01　找焊盘</a><a href="#power">02　上电前</a><a href="原版接线.html" target="_blank" rel="noopener">正反面接线 ↗</a><a href="#light">03　摆光路</a><a href="#captures">04　记数据</a><a href="球外视野检查.html">八路视野 ↗</a><span class="badge">离线可用</span></nav>
 <main>
-<div id="saveInfo" class="status" role="status">数据只在本页内存中。离开前点“保存进度”，下次可从 JSON 恢复。</div>
+<div id="saveInfo" class="status" role="status">进度 JSON 可恢复读数。导入波形后，另存原始记录 ZIP 可连同原始文件一起恢复并复算。</div>
 <section id="assembly">
 <div class="title"><span class="num">01</span><div><h2>先找方向，再找焊盘</h2><p class="sub">顶面朝上，J1 竖排的方焊盘在最下端，D1 朝右。灰色位置先留空。</p></div></div>
 <div class="cols">
@@ -40,7 +47,7 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <div class="row btns mt"><button data-focus="J201_1">J201 正极</button><button data-focus="J1_2">GND</button><button data-focus="R1_1">PD0</button><button data-focus="C42_1">REF165</button><button data-focus="J1_3">ADC0</button></div>
 </div>
 <div>
-<div id="stages" class="btns"><button data-stage="0">A　先焊 4 件</button><button data-stage="1">B　再加 9 件</button><button data-stage="2">C　再加 8 件</button><button data-stage="3">选装座</button></div>
+<div id="stages" class="btns"><button data-stage="0">A　先焊 4 件</button><button data-stage="1">B　再加 9 件</button><button data-stage="2">C　再加 8 件</button><button data-stage="3">J201 留空</button></div>
 <div class="row spread mt"><b id="stageIntro"></b><span class="sub" id="progress"></span></div>
 <p id="stageNote" class="sub"></p><div id="parts"></div>
 <div class="box mt"><h3 id="focusTitle"></h3><p id="focusNote"></p><div class="pins" id="pins"></div><p class="sub pad" id="position"></p></div>
@@ -49,7 +56,7 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 </div>
 </section>
 <section id="power">
-<div class="title"><span class="num">02</span><div><h2>先断电核对</h2><p class="sub">只用 J201 一处供电。板上电池、主控、无线和开关稳压支路全部留空。</p></div></div>
+<div class="title"><span class="num">02</span><div><h2>先断电核对</h2><p class="sub">只用 J201 一处供电。这批板全部插座留空，板上电池、主控、无线和开关稳压支路全部留空。</p></div></div>
 <div class="notice"><b>J201 的两个孔都是圆的。</b> 按图摆正后，左孔 2 接地，右孔 1 接限流稳压 3.3 V。先断电固定绝缘线并做应力释放。禁止接 5 V、锂电池或双路电源。</div>
 <div id="checks" class="checks mt"></div>
 <div class="pair mt">
@@ -62,14 +69,42 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <li>没有裸光信号先查光源频率、探头倍率、照射方向和遮挡。开灯但遮光仍有载波，先排查串扰。确认仪器量不到微弱信号时再考虑补焊 B、C。</li></ul></details>
 </section>
 <section id="light">
-<div class="title"><span class="num">03</span><div><h2>让光路真正穿过样壳</h2><p class="sub">先做裸光。条件具备后再测材料片或完整空壳。每个灯位、测点和样品单独保存。</p></div></div>
+<div class="title"><span class="num">03</span><div><h2>先测球外直射，再查杂光</h2><p class="sub">答疑第 71 条要求追灯光电管在球外。按球壳不透光设计，穿壳试验只作杂光对照。灭灯看实灯。<a href="球外视野检查.html" target="_blank" rel="noopener">打开八路视野检查 ↗</a></p></div></div>
 <div class="fields">
-<label>测试类型<select id="kind" class="setting"><option value="bare">先测裸光</option><option value="sphere">完整空球壳</option><option value="sheet">单层材料片</option></select></label>
+<label>测试类型<select id="kind" class="setting"><option value="bare">先测裸光</option><option value="side">D1 三角度（无壳）</option><option value="sphere">空球壳对照（选做）</option><option value="sheet">材料片对照（选做）</option></select></label>
 <label>测点<select id="channel" class="setting"><option>PD0</option><option>ADC0</option></select></label>
 <label>板号 / 样品名<input class="setting" id="sample" maxlength="72" placeholder="例　02-A / PC 壳"></label>
 <label>实测载频 Hz<input id="frequency" class="setting" value="40000" inputmode="decimal"></label>
 </div>
 <div class="mt good" id="method"></div>
+<div id="side" hidden>
+<div class="cols mt">
+<div>
+<div class="fields">
+<label>板心到灯水平距离 mm<input class="setting" id="sideRadius" inputmode="decimal" placeholder="例　300"></label>
+<label>D1 高出灯多少 mm<input class="setting" id="sideDrop" inputmode="decimal" placeholder="同高填 0"></label>
+</div>
+<div class="box mt" id="sideText" aria-live="polite"></div>
+<p class="sub mt">用首件卡第 4 页定方向，打印后核对 100 mm 刻度。沿射线延长，用尺从板心量到发光点的桌面投影。先做同高，保存后另开一组模拟低灯。低灯高度差按实物量，示例 266.9 − 15 ≈ 251.9 mm。</p>
+</div>
+<figure class="mapbox">
+<svg viewBox="0 0 340 213" role="img" aria-label="顶视图。D1 朝右。灯依次移到正右、右上、右下并回到正右。">
+<path d="M196 23A116 116 0 0 1 196 187" fill="none" stroke="#86a59e" stroke-width="1.5" stroke-dasharray="4 4"/>
+<circle cx="114" cy="105" r="39" fill="#d5e9e1" stroke="#577d72"/>
+<path d="M114 105L196 23M114 105L196 187M114 105H230" fill="none" stroke="#126d5c" stroke-width="1.6"/>
+<path d="M153 105L196 23M153 105L196 187" stroke="#ae5b35" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>
+<circle cx="114" cy="105" r="3.7" fill="#224948"/><rect x="147" y="99" width="9" height="12" rx="2" fill="#036859"/>
+<g fill="#b54628"><circle cx="196" cy="23" r="5"/><circle cx="196" cy="187" r="5"/><circle cx="230" cy="105" r="5"/></g>
+<g font-size="14" font-weight="700" fill="#254742"><text x="208" y="28">② +45°</text><text x="241" y="110">① ④ 0°</text><text x="208" y="192">③ −45°</text><text x="79" y="110">板心</text><text x="135" y="129">D1</text></g>
+</svg>
+<figcaption>俯视示意，尺寸未按比例。绿线从板心量，虚线指向 D1。全程测同一只 D1。</figcaption>
+</figure>
+</div>
+<details class="mt"><summary>如何避免把灯位误差当成板边遮挡</summary>
+<p>关灯与挡光都在 0° 做。移动发光点时保持高度、板心水平半径、光源电流和光束朝向规则一致，每次都对准同一板心。固定板子、探头和导线，断电后再调整夹具或接线。不要直视红外光源。每次移动后等待信号稳定再保存独立波形。</p>
+<p>只比较这一块板上 D1 的相对响应。斜距、光源方向性、器件角度、支架和反射都会影响结果，没有做增益或距离补偿。方向差异不能单独归因于板边，也不能直接替代 D2、D8 或整车测试。</p>
+</details>
+</div>
 <div id="sphere" class="cols mt" hidden>
 <div>
 <div class="row spread"><h3>侧视 · 同一桌面零线</h3><span class="sub">设计示例，可改成实测尺寸</span></div>
@@ -94,20 +129,56 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <div class="notice mt" id="manualInfo">统一填同一频点的正弦基波峰值，单位 mV。不要用整段峰峰值或直流读数。若仪器只给单频有效值，先乘 √2。不会读频谱时，改用 CSV 模式。</div>
 <div id="wavePanel" hidden class="box mt">
 <h3>一次导入一段稳定波形</h3>
+<p class="sub">若示波器表头不同，使用下方的“按原始列导入”，无需手改原件。两种方式共用轮次和场景，写入后自动切换到下一格。</p>
+<p>每个工况单独采一次，不能用同一文件的不同片段代替不同轮次。</p>
 <p>示波器另存逗号分隔的纯数字 CSV，第一行为 <code id="headerFields"></code>。单位为秒和伏，约 1 MS/s 或更高，建议留 5 ms 以上。取开头连续 160 周期，先裁去开关瞬态。</p>
-<div class="row mt"><label>轮次<select id="trial"><option value="0">第 1 轮</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option></select></label><label>场景<select id="point"></select></label><label>选取本地波形<input id="traceFile" type="file" accept=".csv,text/csv"></label></div>
-<div class="status mt" id="fileInfo" role="status"></div><p class="sub">保存进度包含提取值和文件名。另存示波器原始文件，便于重新分析。请勿把导出的汇总 CSV 当作原波形导入。</p>
+<div class="row mt"><label>轮次<select id="trial"><option value="0">第 1 轮</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option></select></label><label>场景<select id="point"></select></label><label>选取已整理的标准 CSV<input id="traceFile" type="file" accept=".csv,text/csv"></label></div>
+<details class="noprint" id="scopeBox">
+<summary>按原始列导入 · 示波器表头和单位不同</summary>
+<p class="sub mt">先选上面的轮次和场景。文件须有逐点时间列，使用小数点。探头倍率须已换算为实际电压，支持 UTF-8 或纯数字文本。仅在当前页面内处理。</p>
+<label class="mt">选择示波器导出的原始 CSV 或 TSV<input id="scopeFile" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv"></label>
+<p class="sub" id="scopeName"></p>
+<div id="scopeOptions" hidden>
+<pre id="scopePreview"></pre>
+<p class="sub">左侧是原始行号。先跳过文字表头和不稳定段。列号从 1 开始。读取行数填 0 表示一直读到文件末尾，只分析开头 160 周期。</p>
+<div class="mapping">
+<label>分隔符<select id="scopeSep"><option value="comma">逗号</option><option value="tab">制表符</option><option value="semi">分号</option></select></label>
+<label>从第几行读<input id="scopeStart" type="number" min="1" step="1" placeholder="含表头数行"></label>
+<label>读取行数<input id="scopeCount" type="number" min="0" step="1" value="0"></label></div>
+<div class="mapping" id="scopeMaps"></div>
+<p class="sub">各通道分别选单位。us 为微秒，uV 为微伏。PD0 没有同步供电通道时留空，仍需填写实测供电。ADC0 需要同步的参考和供电。</p>
+<div class="btns mt"><button id="scopeTest">预览这一段</button><button id="scopeWrite" class="primary" disabled>写入当前格</button><button id="scopeExport" disabled>另存标准 CSV</button><button id="scopeDrop">清除预览</button></div>
+</div>
+<p id="scopeStatus" class="status mt" role="status"></p>
+<div id="scopeGraphs" hidden><svg viewBox="0 0 740 185" id="scopePlot" role="img" aria-label="前五周期波形和分析窗口的最小最大值"></svg>
+<p class="sub">左图为前五个周期，右图为整段分析窗的最小与最大值，两图共用电压范围。请核实单位、时间、探头倍率、量程与削顶。预览不写入结果。</p></div>
+</details>
+<div class="status mt" id="fileInfo" role="status"></div><p class="sub">保存进度 JSON 包含提取值和文件名。另存示波器原始文件，便于重新分析。请勿把导出的汇总 CSV 当作原波形导入。</p>
 </div>
 <div class="tablewrap mt"><table aria-label="三轮载波峰值，单位毫伏"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
 <div class="row spread mt"><span class="frozen" id="lock"></span><button type="button" id="restart" class="noprint">清空本组读数，换条件</button></div>
 <div class="checks mt">
 <label class="tick"><input type="checkbox" id="measured"><span id="measureText"></span></label>
-<label class="tick"><input type="checkbox" id="checked">已固定灯与板，确认测点、载频、探头倍率及量程一致，供电稳定、无削顶，挡光有效。</label>
+<label class="tick"><input type="checkbox" id="checked"><span id="checkText">已固定灯与板，确认测点、载频、探头倍率及量程一致，供电稳定、无削顶，挡光有效。</span></label>
 </div>
 <div class="mt" id="rowResults"></div>
 <div id="output" aria-live="polite"></div>
 <label class="mt">实验备注<textarea id="memo" maxlength="2000" rows="3" placeholder="记录板号、日期、发光点高度、光源电流、量程、环境光、接缝位置和异常情况。"></textarea></label>
 <div class="row mt noprint"><button class="primary" id="save">保存进度 JSON</button><button id="csvExport">导出读数 CSV</button><button id="print">打印当前记录</button></div>
+<div id="rawBox" class="box mt noprint" hidden>
+<h3>把波形和记录一起带走</h3>
+<p id="rawCount" class="sub"></p>
+<div class="row mt"><button id="rawSave" class="primary">保存原始记录 ZIP</button><button id="rawLoad">读取 ZIP 复算</button></div>
+<p class="sub mt">每轮每格单独导出一个文件。保存前逐份复算，允许中途存档。恢复时直接选本页导出的原包，不要解压后重打包。读入 JSON 仅恢复统计，补回原件后才能再打包。</p>
+<p class="sub">原文件包括未选择的列和文件头，可能含实验室与仪器信息。只在本机保存，分享前先检查。另行保留示波器原始文件。</p>
+</div>
+<details id="sidePair" class="mt" hidden>
+<summary>已有同高和低位两包波形，展开比较</summary>
+<p class="mt">同一块板做两组，板号填写相同，每组 18 份独立原件。保持水平半径、测点、载频、实测供电、分辨下限相同，核实光源、量程和光轴。条件不同请分别看各组结果，保留实际读数。</p>
+<label class="mt">一次选择两份助手导出的 ZIP<input type="file" id="pairFiles" multiple accept=".zip"></label>
+<p class="sub mt">仅复算所选的文件，不覆盖当前记录。逐侧比较低位与同高的相对响应，差值单位是百分点。低于门槛、重复性差或高于正向时该侧只看原结果。</p>
+<div id="pairInfo" role="status"></div>
+</details>
 <div class="status mt" id="resultInfo" role="status"></div>
 <details class="noprint"><summary>无法下载时，复制或粘贴备份</summary>
 <p class="sub">点“生成备份文本”，复制到记事本并保存。恢复时将完整文本粘贴到下方，再点“从文本恢复”。每次修改记录后需重新生成。</p>
@@ -115,19 +186,22 @@ label{font-size:14px;display:block;font-weight:600}label input:not([type=checkbo
 <textarea rows="5" id="backupText" maxlength="1048576" spellcheck="false" aria-label="记录备份文本"></textarea>
 </details>
 <details><summary>查看计算依据和使用边界</summary>
-<p class="mt">每轮参考取裸光前后均值。相对响应等于加样后的载波峰值除以本轮参考。三轮取中位数与最小、最大值。接缝对光滑面按每轮相除再取中位数。保留超过 100% 的读数并检查聚光或偏移。</p>
-<p>若前后裸光变化超过均值的 10%，或任一次裸光不超过噪声的 5 倍，本轮暂停比较。噪声取关灯、挡光、分辨下限的最大值，导波形时另计关灯和挡光的交流有效值。样品低于门槛只记录“未分辨”。三轮极差超过中位数 15% 时建议重测。</p>
+<p class="mt">三角度模式的每轮参考是两次 0° 的均值。左右分别除以本轮参考，只有该方向三轮都可分辨才汇总。缺测或低于门槛不填零。</p>
+<p>其余模式每轮参考取裸光前后均值。相对响应等于加样后的载波峰值除以本轮参考。三轮取中位数与最小、最大值。接缝对光滑面按每轮相除再取中位数。保留超过 100% 的读数并检查聚光或偏移。</p>
+<p>若前后裸光变化超过均值的 10%，或任一次裸光不超过噪声的 5 倍，本轮暂停比较。噪声取关灯、挡光、分辨下限的最大值，导波形时另计关灯和挡光的交流有效值。样品低于门槛只记录“未分辨”。三轮裸光参考极差超过中位数 15% 时暂不认定可重复。相对响应极差超过中位数 15% 时提示复查。</p>
 <p>CSV 模式以实际载频同步检波，检查波形连续性、同频相位稳定性。ADC0 另查参考电压、供电和余量，裸光至少 20 mV，CSV 额外检查载波能量占比 ≥ 54%。手填模式不自动检查波形。以上均为组内排查线。结果是本台架相对响应，不能代表材料绝对透射率、比赛达标、最远距离或八路定位性能。</p>
 </details>
 </section>
 </main>
 <footer><b>硅基彼岸　/　原版 PCB2</b><p class="sub" id="revision"></p><p class="sub">本页不联网、不保存浏览器缓存。断电后再换接线，操作红外光源时按实验室防护要求执行。</p></footer>
-<script>const BOARD={"revision":"3546ba2c65a70acb576afc82f7749635e22f9adc5d179a9337652e6c2909b84e","outline":[[37.9802,-1.2273],[37.9262,-2.3673],[37.838,-3.505],[37.7157,-4.6397],[37.5594,-5.7701],[37.3692,-6.8954],[37.1452,-8.0144],[36.8878,-9.1262],[36.5972,-10.2298],[36.2735,-11.3241],[35.9171,-12.4083],[35.5283,-13.4812],[35.1074,-14.542],[34.6549,-15.5896],[34.1712,-16.6232],[33.6566,-17.6418],[33.1116,-18.6445],[32.5368,-19.6304],[31.9327,-20.5986],[31.2998,-21.5482],[30.6386,-22.4784],[29.9498,-23.3883],[29.234,-24.2771],[28.4918,-25.144],[27.7239,-25.9882],[26.9037,-25.7831],[26.8522,-25.768],[26.8022,-25.7486],[26.7539,-25.7252],[26.7077,-25.6979],[26.6639,-25.6669],[26.6228,-25.6324],[26.4507,-25.4751],[26.3826,-25.4175],[26.3076,-25.3691],[26.2271,-25.3309],[26.1423,-25.3034],[26.0546,-25.287],[25.9656,-25.2821],[25.8766,-25.2887],[25.7893,-25.3067],[25.705,-25.3358],[25.6252,-25.3756],[25.5511,-25.4253],[25.4841,-25.4841],[25.4253,-25.5511],[25.3756,-25.6252],[25.3358,-25.705],[25.3067,-25.7893],[25.2887,-25.8766],[25.2821,-25.9656],[25.287,-26.0546],[25.3034,-26.1423],[25.3309,-26.2271],[25.3691,-26.3076],[25.4175,-26.3826],[25.4751,-26.4507],[25.6324,-26.6228],[25.6669,-26.6639],[25.6979,-26.7077],[25.7252,-26.7539],[25.7486,-26.8022],[25.768,-26.8522],[25.7831,-26.9037],[25.9882,-27.7239],[25.144,-28.4918],[24.2771,-29.234],[23.3883,-29.9498],[22.4784,-30.6386],[21.5482,-31.2998],[20.5986,-31.9327],[19.6304,-32.5368],[18.6445,-33.1116],[17.6418,-33.6566],[16.6232,-34.1712],[15.5896,-34.6549],[14.542,-35.1074],[13.4812,-35.5283],[12.4083,-35.9171],[11.3241,-36.2735],[10.2298,-36.5972],[9.1262,-36.8878],[8.0144,-37.1452],[6.8954,-37.3692],[5.7701,-37.5594],[4.6397,-37.7157],[3.505,-37.838],[2.3673,-37.9262],[1.2273,-37.9802],[0.7923,-37.2552],[0.7666,-37.2081],[0.7449,-37.159],[0.7274,-37.1083],[0.714,-37.0564],[0.705,-37.0035],[0.7004,-36.95],[0.6899,-36.717],[0.6824,-36.6282],[0.6636,-36.541],[0.6337,-36.457],[0.5932,-36.3775],[0.5428,-36.304],[0.4833,-36.2375],[0.4157,-36.1793],[0.3412,-36.1303],[0.2611,-36.0913],[0.1765,-36.0629],[0.089,-36.0458],[0,-36.04],[-0.089,-36.0458],[-0.1765,-36.0629],[-0.2611,-36.0913],[-0.3412,-36.1303],[-0.4157,-36.1793],[-0.4833,-36.2375],[-0.5428,-36.304],[-0.5932,-36.3775],[-0.6337,-36.457],[-0.6636,-36.541],[-0.6824,-36.6282],[-0.6899,-36.717],[-0.7004,-36.95],[-0.705,-37.0035],[-0.714,-37.0564],[-0.7274,-37.1083],[-0.7449,-37.159],[-0.7666,-37.2081],[-0.7923,-37.2552],[-1.2273,-37.9802],[-2.3673,-37.9262],[-3.505,-37.838],[-4.6397,-37.7157],[-5.7701,-37.5594],[-6.8954,-37.3692],[-8.0144,-37.1452],[-9.1262,-36.8878],[-10.2298,-36.5972],[-11.3241,-36.2735],[-12.4083,-35.9171],[-13.4812,-35.5283],[-14.542,-35.1074],[-15.5896,-34.6549],[-16.6232,-34.1712],[-17.6418,-33.6566],[-18.6445,-33.1116],[-19.6304,-32.5368],[-20.5986,-31.9327],[-21.5482,-31.2998],[-22.4784,-30.6386],[-23.3883,-29.9498],[-24.2771,-29.234],[-25.144,-28.4918],[-25.9882,-27.7239],[-25.7831,-26.9037],[-25.768,-26.8522],[-25.7486,-26.8022],[-25.7252,-26.7539],[-25.6979,-26.7077],[-25.6669,-26.6639],[-25.6324,-26.6228],[-25.4751,-26.4507],[-25.4175,-26.3826],[-25.3691,-26.3076],[-25.3309,-26.2271],[-25.3034,-26.1423],[-25.287,-26.0546],[-25.2821,-25.9656],[-25.2887,-25.8766],[-25.3067,-25.7893],[-25.3358,-25.705],[-25.3756,-25.6252],[-25.4253,-25.5511],[-25.4841,-25.4841],[-25.5511,-25.4253],[-25.6252,-25.3756],[-25.705,-25.3358],[-25.7893,-25.3067],[-25.8766,-25.2887],[-25.9656,-25.2821],[-26.0546,-25.287],[-26.1423,-25.3034],[-26.2271,-25.3309],[-26.3076,-25.3691],[-26.3826,-25.4175],[-26.4507,-25.4751],[-26.6228,-25.6324],[-26.6639,-25.6669],[-26.7077,-25.6979],[-26.7539,-25.7252],[-26.8022,-25.7486],[-26.8522,-25.768],[-26.9037,-25.7831],[-27.7239,-25.9882],[-28.4918,-25.144],[-29.234,-24.2771],[-29.9498,-23.3883],[-30.6386,-22.4784],[-31.2998,-21.5482],[-31.9327,-20.5986],[-32.5368,-19.6304],[-33.1116,-18.6445],[-33.6566,-17.6418],[-34.1712,-16.6232],[-34.6549,-15.5896],[-35.1074,-14.542],[-35.5283,-13.4812],[-35.9171,-12.4083],[-36.2735,-11.3241],[-36.5972,-10.2298],[-36.8878,-9.1262],[-37.1452,-8.0144],[-37.3692,-6.8954],[-37.5594,-5.7701],[-37.7157,-4.6397],[-37.838,-3.505],[-37.9262,-2.3673],[-37.9802,-1.2273],[-37.2552,-0.7923],[-37.2081,-0.7666],[-37.159,-0.7449],[-37.1083,-0.7274],[-37.0564,-0.714],[-37.0035,-0.705],[-36.95,-0.7004],[-36.717,-0.6899],[-36.6282,-0.6824],[-36.541,-0.6636],[-36.457,-0.6337],[-36.3775,-0.5932],[-36.304,-0.5428],[-36.2375,-0.4833],[-36.1793,-0.4157],[-36.1303,-0.3412],[-36.0913,-0.2611],[-36.0629,-0.1765],[-36.0458,-0.089],[-36.04,0],[-36.0458,0.089],[-36.0629,0.1765],[-36.0913,0.2611],[-36.1303,0.3412],[-36.1793,0.4157],[-36.2375,0.4833],[-36.304,0.5428],[-36.3775,0.5932],[-36.457,0.6337],[-36.541,0.6636],[-36.6282,0.6824],[-36.717,0.6899],[-36.95,0.7004],[-37.0035,0.705],[-37.0564,0.714],[-37.1083,0.7274],[-37.159,0.7449],[-37.2081,0.7666],[-37.2552,0.7923],[-37.9802,1.2273],[-37.9262,2.3673],[-37.838,3.505],[-37.7157,4.6397],[-37.5594,5.7701],[-37.3692,6.8954],[-37.1452,8.0144],[-36.8878,9.1262],[-36.5972,10.2298],[-36.2735,11.3241],[-35.9171,12.4083],[-35.5283,13.4812],[-35.1074,14.542],[-34.6549,15.5896],[-34.1712,16.6232],[-33.6566,17.6418],[-33.1116,18.6445],[-32.5368,19.6304],[-31.9327,20.5986],[-31.2998,21.5482],[-30.6386,22.4784],[-29.9498,23.3883],[-29.234,24.2771],[-28.4918,25.144],[-27.7239,25.9882],[-26.9037,25.7831],[-26.8522,25.768],[-26.8022,25.7486],[-26.7539,25.7252],[-26.7077,25.6979],[-26.6639,25.6669],[-26.6228,25.6324],[-26.4507,25.4751],[-26.3826,25.4175],[-26.3076,25.3691],[-26.2271,25.3309],[-26.1423,25.3034],[-26.0546,25.287],[-25.9656,25.2821],[-25.8766,25.2887],[-25.7893,25.3067],[-25.705,25.3358],[-25.6252,25.3756],[-25.5511,25.4253],[-25.4841,25.4841],[-25.4253,25.5511],[-25.3756,25.6252],[-25.3358,25.705],[-25.3067,25.7893],[-25.2887,25.8766],[-25.2821,25.9656],[-25.287,26.0546],[-25.3034,26.1423],[-25.3309,26.2271],[-25.3691,26.3076],[-25.4175,26.3826],[-25.4751,26.4507],[-25.6324,26.6228],[-25.6669,26.6639],[-25.6979,26.7077],[-25.7252,26.7539],[-25.7486,26.8022],[-25.768,26.8522],[-25.7831,26.9037],[-25.9882,27.7239],[-25.144,28.4918],[-24.2771,29.234],[-23.3883,29.9498],[-22.4784,30.6386],[-21.5482,31.2998],[-20.5986,31.9327],[-19.6304,32.5368],[-18.6445,33.1116],[-17.6418,33.6566],[-16.6232,34.1712],[-15.5896,34.6549],[-14.542,35.1074],[-13.4812,35.5283],[-12.4083,35.9171],[-11.3241,36.2735],[-10.2298,36.5972],[-9.1262,36.8878],[-8.0144,37.1452],[-6.8954,37.3692],[-5.7701,37.5594],[-4.6397,37.7157],[-3.505,37.838],[-2.3673,37.9262],[-1.2273,37.9802],[-0.7923,37.2552],[-0.7666,37.2081],[-0.7449,37.159],[-0.7274,37.1083],[-0.714,37.0564],[-0.705,37.0035],[-0.7004,36.95],[-0.6899,36.717],[-0.6824,36.6282],[-0.6636,36.541],[-0.6337,36.457],[-0.5932,36.3775],[-0.5428,36.304],[-0.4833,36.2375],[-0.4157,36.1793],[-0.3412,36.1303],[-0.2611,36.0913],[-0.1765,36.0629],[-0.089,36.0458],[0,36.04],[0.089,36.0458],[0.1765,36.0629],[0.2611,36.0913],[0.3412,36.1303],[0.4157,36.1793],[0.4833,36.2375],[0.5428,36.304],[0.5932,36.3775],[0.6337,36.457],[0.6636,36.541],[0.6824,36.6282],[0.6899,36.717],[0.7004,36.95],[0.705,37.0035],[0.714,37.0564],[0.7274,37.1083],[0.7449,37.159],[0.7666,37.2081],[0.7923,37.2552],[1.2273,37.9802],[2.3673,37.9262],[3.505,37.838],[4.6397,37.7157],[5.7701,37.5594],[6.8954,37.3692],[8.0144,37.1452],[9.1262,36.8878],[10.2298,36.5972],[11.3241,36.2735],[12.4083,35.9171],[13.4812,35.5283],[14.542,35.1074],[15.5896,34.6549],[16.6232,34.1712],[17.6418,33.6566],[18.6445,33.1116],[19.6304,32.5368],[20.5986,31.9327],[21.5482,31.2998],[22.4784,30.6386],[23.3883,29.9498],[24.2771,29.234],[25.144,28.4918],[25.9882,27.7239],[25.7831,26.9037],[25.768,26.8522],[25.7486,26.8022],[25.7252,26.7539],[25.6979,26.7077],[25.6669,26.6639],[25.6324,26.6228],[25.4751,26.4507],[25.4175,26.3826],[25.3691,26.3076],[25.3309,26.2271],[25.3034,26.1423],[25.287,26.0546],[25.2821,25.9656],[25.2887,25.8766],[25.3067,25.7893],[25.3358,25.705],[25.3756,25.6252],[25.4253,25.5511],[25.4841,25.4841],[25.5511,25.4253],[25.6252,25.3756],[25.705,25.3358],[25.7893,25.3067],[25.8766,25.2887],[25.9656,25.2821],[26.0546,25.287],[26.1423,25.3034],[26.2271,25.3309],[26.3076,25.3691],[26.3826,25.4175],[26.4507,25.4751],[26.6228,25.6324],[26.6639,25.6669],[26.7077,25.6979],[26.7539,25.7252],[26.8022,25.7486],[26.8522,25.768],[26.9037,25.7831],[27.7239,25.9882],[28.4918,25.144],[29.234,24.2771],[29.9498,23.3883],[30.6386,22.4784],[31.2998,21.5482],[31.9327,20.5986],[32.5368,19.6304],[33.1116,18.6445],[33.6566,17.6418],[34.1712,16.6232],[34.6549,15.5896],[35.1074,14.542],[35.5283,13.4812],[35.9171,12.4083],[36.2735,11.3241],[36.5972,10.2298],[36.8878,9.1262],[37.1452,8.0144],[37.3692,6.8954],[37.5594,5.7701],[37.7157,4.6397],[37.838,3.505],[37.9262,2.3673],[37.9802,1.2273],[37.2552,0.7923],[37.2081,0.7666],[37.159,0.7449],[37.1083,0.7274],[37.0564,0.714],[37.0035,0.705],[36.95,0.7004],[36.717,0.6899],[36.6282,0.6824],[36.541,0.6636],[36.457,0.6337],[36.3775,0.5932],[36.304,0.5428],[36.2375,0.4833],[36.1793,0.4157],[36.1303,0.3412],[36.0913,0.2611],[36.0629,0.1765],[36.0458,0.089],[36.04,0],[36.0458,-0.089],[36.0629,-0.1765],[36.0913,-0.2611],[36.1303,-0.3412],[36.1793,-0.4157],[36.2375,-0.4833],[36.304,-0.5428],[36.3775,-0.5932],[36.457,-0.6337],[36.541,-0.6636],[36.6282,-0.6824],[36.717,-0.6899],[36.95,-0.7004],[37.0035,-0.705],[37.0564,-0.714],[37.1083,-0.7274],[37.159,-0.7449],[37.2081,-0.7666],[37.2552,-0.7923]],"mounts":[["MH1",21.9989,12.9997,3,false],["MH2",-21.9989,12.9997,3,false],["MH3",21.9989,-12.9997,3,false],["MH4",-21.9989,-12.9997,3,false]],"window":["D1",36.8267,0,0,0.5],"parts":[{"ref":"R201","value":"0Ω","package":"0603","sku":"C21189","model":"0603WAF0000T5E","note":"跨接数字与模拟 3.3 V。不要焊旁边的 R301。","group":0},{"ref":"C5","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"100 nF 去耦，靠近 D1 上方。陶瓷电容无极性。","group":0},{"ref":"R1","value":"10kΩ","package":"0603","sku":"C98220","model":"RC0603FR-0710KL","note":"上端接 PD0，下端接 GND。断电焊细引线，避免探头滑动。","group":0},{"ref":"D1","value":"VEMD10940F","package":"侧视","sku":"C3211032","model":"VEMD10940F","note":"透镜朝右侧板外。2 脚阴极在上，1 脚阳极在下，3 脚仅固定。核实料袋和实物标记。","group":0},{"ref":"R33","value":"10kΩ","package":"0603","sku":"C98220","model":"RC0603FR-0710KL","note":"","group":1},{"ref":"R34","value":"10kΩ","package":"0603","sku":"C98220","model":"RC0603FR-0710KL","note":"","group":1},{"ref":"R35","value":"22Ω","package":"0603","sku":"C107701","model":"RC0603FR-0722RL","note":"","group":1},{"ref":"C41","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"","group":1},{"ref":"C42","value":"10uF","package":"0805","sku":"C15850","model":"CL21A106KAYNNNE","note":"左端 1 测 REF165，右端 2 接地。","group":1},{"ref":"C43","value":"10uF","package":"0805","sku":"C15850","model":"CL21A106KAYNNNE","note":"","group":1},{"ref":"C44","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"","group":1},{"ref":"C45","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"","group":1},{"ref":"U9","value":"TSV771ILT","package":"SOT-23-5","sku":"C5268455","model":"TSV771ILT","note":"三脚一排在下，1 脚左下。按标记核实。","group":1},{"ref":"R2","value":"2kΩ","package":"0603","sku":"C105576","model":"RC0603FR-072KL","note":"","group":2},{"ref":"R3","value":"44.2kΩ","package":"0603","sku":"C95684","model":"RC0603FR-0744K2L","note":"","group":2},{"ref":"R4","value":"680Ω","package":"0603","sku":"C112310","model":"RC0603FR-07680RL","note":"","group":2},{"ref":"C1","value":"470pF","package":"0603 C0G","sku":"C85979","model":"GRM1885C1H471JA01D","note":"","group":2},{"ref":"C2","value":"22nF","package":"0603","sku":"C21122","model":"CL10B223KB8NNNC","note":"A 阶段保持空位。C 阶段才接通交流耦合。","group":2},{"ref":"C3","value":"470pF","package":"0603 C0G","sku":"C85979","model":"GRM1885C1H471JA01D","note":"","group":2},{"ref":"C4","value":"4.7nF","package":"0805","sku":"C16036","model":"4.7nF(472) ±10% 50V","note":"在板心左下方，远离 D1。不要漏焊。","group":2},{"ref":"U1","value":"TSV771ILT","package":"SOT-23-5","sku":"C5268455","model":"TSV771ILT","note":"三脚一排在左，1 脚左上。方向与 U9 不同。","group":2},{"ref":"J201","value":"B2B-XH-A(LF)(SN)","package":"XH 2.50 mm","sku":"C158012","model":"B2B-XH-A(LF)(SN)","note":"左孔 2 接地，右孔 1 接限流稳压 3.3 V。用两根固定绝缘线时省去座子。","group":3}],"notes":{"R201":"跨接数字与模拟 3.3 V。不要焊旁边的 R301。","C5":"100 nF 去耦，靠近 D1 上方。陶瓷电容无极性。","R1":"上端接 PD0，下端接 GND。断电焊细引线，避免探头滑动。","D1":"透镜朝右侧板外。2 脚阴极在上，1 脚阳极在下，3 脚仅固定。核实料袋和实物标记。","J201":"左孔 2 接地，右孔 1 接限流稳压 3.3 V。用两根固定绝缘线时省去座子。","J1":"从底部方孔算起，第 2 孔是地，第 3 孔是 ADC0。A 阶段不测 ADC0。无需装排针。","U9":"三脚一排在下，1 脚左下。按标记核实。","C42":"左端 1 测 REF165，右端 2 接地。","C4":"在板心左下方，远离 D1。不要漏焊。","U1":"三脚一排在左，1 脚左上。方向与 U9 不同。","C2":"A 阶段保持空位。C 阶段才接通交流耦合。","R301":"保持空位。这里不是 R201。"},"stages":["A · 先测 PD0","B · 补参考源","C · 补放大器","选装 · 代替直焊线"],"pads":[{"ref":"C1","pin":1,"x":30.4,"y":1.5001,"net":"BP0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C1","pin":2,"x":30.4,"y":0.1001,"net":"SUM0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C2","pin":1,"x":33.2232,"y":0.065,"net":"PD0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C2","pin":2,"x":33.2232,"y":-1.335,"net":"BP0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C3","pin":1,"x":27.1,"y":3.5001,"net":"BP0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C3","pin":2,"x":27.1,"y":2.1001,"net":"OUT0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C4","pin":1,"x":-11.2268,"y":-10.684,"net":"ADC0","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C4","pin":2,"x":-11.2268,"y":-12.684,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C5","pin":1,"x":30.8,"y":4.5001,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C5","pin":2,"x":30.8,"y":3.1001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C6","pin":1,"x":20.4354,"y":22.5567,"net":"BP1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C6","pin":2,"x":21.4254,"y":21.5667,"net":"SUM1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C7","pin":1,"x":23.4464,"y":23.5383,"net":"PD1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C7","pin":2,"x":24.4364,"y":22.5483,"net":"BP1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C8","pin":1,"x":16.6876,"y":21.6374,"net":"BP1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C8","pin":2,"x":17.6776,"y":20.6475,"net":"OUT1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C9","pin":1,"x":-9.5001,"y":-10.1999,"net":"ADC1","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C9","pin":2,"x":-9.5001,"y":-12.1999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C10","pin":1,"x":18.5969,"y":24.9608,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C10","pin":2,"x":19.5869,"y":23.9708,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C11","pin":1,"x":-1.5001,"y":30.4,"net":"BP2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C11","pin":2,"x":-0.1001,"y":30.4,"net":"SUM2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C12","pin":1,"x":-0.065,"y":33.2232,"net":"PD2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C12","pin":2,"x":1.335,"y":33.2232,"net":"BP2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C13","pin":1,"x":-3.5001,"y":27.1,"net":"BP2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C13","pin":2,"x":-2.1001,"y":27.1,"net":"OUT2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C14","pin":1,"x":-4.8999,"y":-4.5999,"net":"ADC2","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C14","pin":2,"x":-2.8999,"y":-4.5999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C15","pin":1,"x":-4.5001,"y":30.8,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C15","pin":2,"x":-3.1001,"y":30.8,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C16","pin":1,"x":-22.5567,"y":20.4354,"net":"BP3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C16","pin":2,"x":-21.5667,"y":21.4254,"net":"SUM3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C17","pin":1,"x":-23.5383,"y":23.4464,"net":"PD3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C17","pin":2,"x":-22.5483,"y":24.4364,"net":"BP3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C18","pin":1,"x":-21.6374,"y":16.6876,"net":"BP3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C18","pin":2,"x":-20.6475,"y":17.6776,"net":"OUT3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C19","pin":1,"x":-1.3,"y":-4.1001,"net":"ADC3","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C19","pin":2,"x":0.7,"y":-4.1001,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C20","pin":1,"x":-24.9608,"y":18.5969,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C20","pin":2,"x":-23.9708,"y":19.5869,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C21","pin":1,"x":-30.4,"y":-1.5001,"net":"BP4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C21","pin":2,"x":-30.4,"y":-0.1001,"net":"SUM4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C22","pin":1,"x":-33.2232,"y":-0.065,"net":"PD4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C22","pin":2,"x":-33.2232,"y":1.335,"net":"BP4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C23","pin":1,"x":-27.1,"y":-3.5001,"net":"BP4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C23","pin":2,"x":-27.1,"y":-2.1001,"net":"OUT4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C24","pin":1,"x":-7.7343,"y":-8.398,"net":"ADC4","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C24","pin":2,"x":-7.7343,"y":-10.398,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C25","pin":1,"x":-30.8,"y":-4.5001,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C25","pin":2,"x":-30.8,"y":-3.1001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C26","pin":1,"x":-20.4354,"y":-22.5567,"net":"BP5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C26","pin":2,"x":-21.4253,"y":-21.5667,"net":"SUM5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C27","pin":1,"x":-23.4464,"y":-23.5383,"net":"PD5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C27","pin":2,"x":-24.4363,"y":-22.5483,"net":"BP5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C28","pin":1,"x":-16.6876,"y":-21.6374,"net":"BP5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C28","pin":2,"x":-17.6776,"y":-20.6475,"net":"OUT5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C29","pin":1,"x":-4.8999,"y":-1.4,"net":"ADC5","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C29","pin":2,"x":-2.8999,"y":-1.4,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C30","pin":1,"x":-18.5969,"y":-24.9608,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C30","pin":2,"x":-19.5869,"y":-23.9708,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C31","pin":1,"x":1.5001,"y":-30.4,"net":"BP6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C31","pin":2,"x":0.1001,"y":-30.4,"net":"SUM6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C32","pin":1,"x":0.065,"y":-33.2232,"net":"PD6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C32","pin":2,"x":-1.335,"y":-33.2232,"net":"BP6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C33","pin":1,"x":3.5001,"y":-27.1,"net":"BP6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C33","pin":2,"x":2.1001,"y":-27.1,"net":"OUT6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C34","pin":1,"x":-4.5999,"y":1.4001,"net":"ADC6","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C34","pin":2,"x":-2.5999,"y":1.4001,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C35","pin":1,"x":4.5001,"y":-30.8,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C35","pin":2,"x":3.1001,"y":-30.8,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C36","pin":1,"x":22.5567,"y":-20.4354,"net":"BP7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C36","pin":2,"x":21.5667,"y":-21.4253,"net":"SUM7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C37","pin":1,"x":23.682,"y":-23.626,"net":"PD7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C37","pin":2,"x":22.692,"y":-24.6159,"net":"BP7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C38","pin":1,"x":21.6374,"y":-16.6876,"net":"BP7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C38","pin":2,"x":20.6475,"y":-17.6776,"net":"OUT7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C39","pin":1,"x":-13.1,"y":-7.7,"net":"ADC7","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C39","pin":2,"x":-13.1,"y":-9.7,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C40","pin":1,"x":24.9608,"y":-18.5969,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C40","pin":2,"x":23.9708,"y":-19.5869,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C41","pin":1,"x":5.8999,"y":5.5001,"net":"REFDIV","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C41","pin":2,"x":7.3,"y":5.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C42","pin":1,"x":6.9555,"y":0.6,"net":"REF165","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C42","pin":2,"x":8.9555,"y":0.6,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C43","pin":1,"x":8.5001,"y":4.1999,"net":"V3V3_A","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C43","pin":2,"x":10.5001,"y":4.1999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C44","pin":1,"x":8.8001,"y":7.1999,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C44","pin":2,"x":10.2001,"y":7.1999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C45","pin":1,"x":10.4,"y":0.5001,"net":"REF165","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C45","pin":2,"x":11.8001,"y":0.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C201","pin":1,"x":-8.1445,"y":-14.2999,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C201","pin":2,"x":-8.1445,"y":-12.8999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C202","pin":1,"x":-5.4,"y":3.5001,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C202","pin":2,"x":-4.0,"y":3.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C203","pin":1,"x":-15.8999,"y":9.3,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C203","pin":2,"x":-15.8999,"y":7.8999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C204","pin":1,"x":-21.2001,"y":1.3,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C204","pin":2,"x":-19.8001,"y":1.3,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C205","pin":1,"x":-12.5001,"y":8.5001,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C205","pin":2,"x":-11.1,"y":8.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C206","pin":1,"x":-10.9982,"y":-7.7074,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C206","pin":2,"x":-10.9982,"y":-9.1074,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C207","pin":1,"x":-14.5684,"y":-12.4968,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C207","pin":2,"x":-13.1684,"y":-12.4968,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C208","pin":1,"x":-18.9001,"y":-9.1001,"net":"HEAD_RST_N","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C208","pin":2,"x":-17.5001,"y":-9.1001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C209","pin":1,"x":-15.2001,"y":12.1999,"net":"V3V3_D","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C209","pin":2,"x":-13.2001,"y":12.1999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C301","pin":1,"x":10.4501,"y":-19.0,"net":"BAT_1S","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C301","pin":2,"x":10.4501,"y":-21.0,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C302","pin":1,"x":14.2499,"y":-16.5999,"net":"BAT_1S","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C302","pin":2,"x":14.2499,"y":-15.1999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C303","pin":1,"x":7.4,"y":-12.5999,"net":"NET_1","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C303","pin":2,"x":9.4,"y":-12.5999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C304","pin":1,"x":12.5999,"y":-13.5999,"net":"NET_1","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":90},{"ref":"C304","pin":2,"x":12.5999,"y":-11.5999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":90},{"ref":"C305","pin":1,"x":-16.1,"y":-7.1999,"net":"BAT_SENSE","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C305","pin":2,"x":-16.1,"y":-8.5999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"D1","pin":1,"x":35.8258,"y":-1.7501,"net":"PD0","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":0},{"ref":"D1","pin":2,"x":35.8258,"y":1.7501,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":0},{"ref":"D1","pin":3,"x":35.1743,"y":0.0,"net":"NET_2","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":270},{"ref":"D2","pin":1,"x":26.5701,"y":24.0952,"net":"PD1","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":45},{"ref":"D2","pin":2,"x":24.0952,"y":26.5701,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":45},{"ref":"D2","pin":3,"x":24.872,"y":24.872,"net":"NET_3","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":315},{"ref":"D3","pin":1,"x":1.7501,"y":35.8258,"net":"PD2","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":90},{"ref":"D3","pin":2,"x":-1.7501,"y":35.8258,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":90},{"ref":"D3","pin":3,"x":0.0,"y":35.1743,"net":"NET_4","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":0},{"ref":"D4","pin":1,"x":-24.0952,"y":26.5701,"net":"PD3","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":135},{"ref":"D4","pin":2,"x":-26.5701,"y":24.0952,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":135},{"ref":"D4","pin":3,"x":-24.872,"y":24.872,"net":"NET_5","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":45},{"ref":"D5","pin":1,"x":-35.8258,"y":1.7501,"net":"PD4","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":180},{"ref":"D5","pin":2,"x":-35.8258,"y":-1.7501,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":180},{"ref":"D5","pin":3,"x":-35.1743,"y":0.0,"net":"NET_6","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":90},{"ref":"D6","pin":1,"x":-26.5701,"y":-24.0952,"net":"PD5","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":225},{"ref":"D6","pin":2,"x":-24.0952,"y":-26.5701,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":225},{"ref":"D6","pin":3,"x":-24.872,"y":-24.872,"net":"NET_7","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":135},{"ref":"D7","pin":1,"x":-1.7501,"y":-35.8258,"net":"PD6","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":270},{"ref":"D7","pin":2,"x":1.7501,"y":-35.8258,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":270},{"ref":"D7","pin":3,"x":0.0,"y":-35.1743,"net":"NET_8","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":180},{"ref":"D8","pin":1,"x":24.0952,"y":-26.5701,"net":"PD7","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":315},{"ref":"D8","pin":2,"x":26.5701,"y":-24.0952,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":315},{"ref":"D8","pin":3,"x":24.872,"y":-24.872,"net":"NET_9","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":225},{"ref":"J1","pin":1,"x":16.0007,"y":-9.7498,"net":"V3V3_A","shape":"R","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":2,"x":15.9992,"y":-7.2519,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":3,"x":16.0007,"y":-4.7498,"net":"ADC0","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":4,"x":16.0007,"y":-2.2499,"net":"ADC1","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":5,"x":16.0007,"y":0.2502,"net":"ADC2","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":6,"x":16.0007,"y":2.7501,"net":"ADC3","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":7,"x":16.0007,"y":5.2502,"net":"ADC4","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":8,"x":15.9997,"y":7.7501,"net":"ADC5","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":9,"x":16.0,"y":10.2502,"net":"ADC6","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":10,"x":16.0,"y":12.75,"net":"ADC7","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J201","pin":1,"x":5.25,"y":10.5999,"net":"V3V3_D","shape":"C","w":1.7,"h":1.7,"drill":1.0,"a":180},{"ref":"J201","pin":2,"x":2.75,"y":10.5999,"net":"GND","shape":"C","w":1.7,"h":1.7,"drill":1.0,"a":180},{"ref":"J202","pin":1,"x":-14.4498,"y":-21.1008,"net":"V3V3_D","shape":"R","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":2,"x":-11.952,"y":-21.0993,"net":"SWDIO","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":3,"x":-9.4498,"y":-21.1008,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":4,"x":-6.95,"y":-21.1008,"net":"SWCLK","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":5,"x":-4.4498,"y":-21.1008,"net":"HEAD_RST_N","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":6,"x":-1.95,"y":-21.1008,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":7,"x":0.5502,"y":-21.1008,"net":"UART_TX","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":8,"x":3.05,"y":-21.0998,"net":"UART_RX","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":9,"x":5.5502,"y":-21.1,"net":"HEAD_ISP_N","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":10,"x":8.05,"y":-21.1,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":1,"x":-11.75,"y":16.4993,"net":"V3V3_RF","shape":"R","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":2,"x":-9.2522,"y":16.5009,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":3,"x":-6.75,"y":16.4993,"net":"RF_SCK","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":4,"x":-4.2502,"y":16.4993,"net":"RF_MOSI","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":5,"x":-1.7501,"y":16.4993,"net":"RF_MISO","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":6,"x":0.7498,"y":16.4993,"net":"RF_CS_N","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":7,"x":3.2499,"y":16.4993,"net":"RF_IRQ","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":8,"x":5.7498,"y":16.5004,"net":"RF_GPIO","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":9,"x":8.2499,"y":16.5001,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":10,"x":10.7498,"y":16.5001,"net":"NET_10","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J301","pin":1,"x":16.8999,"y":-25.1,"net":"NET_11","shape":"C","w":1.6,"h":1.6,"drill":0.90002,"a":180},{"ref":"J301","pin":2,"x":14.8999,"y":-25.1,"net":"GND","shape":"C","w":1.6,"h":1.6,"drill":0.90002,"a":180},{"ref":"L301","pin":1,"x":7.0,"y":-18.528,"net":"HEAD_SW1","shape":"R","w":1.4,"h":2.12001,"drill":0.0,"a":270},{"ref":"L301","pin":2,"x":7.0,"y":-14.4722,"net":"HEAD_SW2","shape":"R","w":1.4,"h":2.12001,"drill":0.0,"a":270},{"ref":"Q301","pin":1,"x":14.5499,"y":-21.55,"net":"GND","shape":"R","w":1.0,"h":0.6,"drill":0.0,"a":270},{"ref":"Q301","pin":2,"x":12.65,"y":-21.55,"net":"BAT_1S","shape":"R","w":1.0,"h":0.6,"drill":0.0,"a":270},{"ref":"Q301","pin":3,"x":13.5999,"y":-23.85,"net":"NET_11","shape":"R","w":1.0,"h":0.6,"drill":0.0,"a":270},{"ref":"R1","pin":1,"x":32.9946,"y":-2.8788,"net":"PD0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R1","pin":2,"x":32.9946,"y":-4.3856,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R2","pin":1,"x":29.7,"y":-2.5466,"net":"BP0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R2","pin":2,"x":29.7,"y":-4.0533,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R3","pin":1,"x":30.26,"y":-1.4224,"net":"SUM0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R3","pin":2,"x":31.7668,"y":-1.4224,"net":"OUT0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R4","pin":1,"x":24.1,"y":0.2532,"net":"OUT0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R4","pin":2,"x":24.1,"y":-1.2535,"net":"ADC0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R5","pin":1,"x":25.3664,"y":21.2951,"net":"PD1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R5","pin":2,"x":26.4318,"y":20.2296,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R6","pin":1,"x":22.8018,"y":19.2004,"net":"BP1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R6","pin":2,"x":23.8672,"y":18.135,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R7","pin":1,"x":22.4029,"y":20.3913,"net":"SUM1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R7","pin":2,"x":23.4683,"y":21.4567,"net":"OUT1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R8","pin":1,"x":16.8622,"y":17.2205,"net":"OUT1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R8","pin":2,"x":17.9276,"y":16.1551,"net":"ADC1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R9","pin":1,"x":2.8788,"y":32.9946,"net":"PD2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R9","pin":2,"x":4.3856,"y":32.9946,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R10","pin":1,"x":2.5466,"y":29.7,"net":"BP2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R10","pin":2,"x":4.0533,"y":29.7,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R11","pin":1,"x":1.4224,"y":30.26,"net":"SUM2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R11","pin":2,"x":1.4224,"y":31.7668,"net":"OUT2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R12","pin":1,"x":-0.2532,"y":24.1,"net":"OUT2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R12","pin":2,"x":1.2535,"y":24.1,"net":"ADC2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R13","pin":1,"x":-21.2951,"y":25.3664,"net":"PD3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R13","pin":2,"x":-20.2296,"y":26.4318,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R14","pin":1,"x":-19.2004,"y":22.8018,"net":"BP3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R14","pin":2,"x":-18.135,"y":23.8672,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R15","pin":1,"x":-20.3913,"y":22.4029,"net":"SUM3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R15","pin":2,"x":-21.4567,"y":23.4683,"net":"OUT3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R16","pin":1,"x":-17.2205,"y":16.8622,"net":"OUT3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R16","pin":2,"x":-16.1551,"y":17.9276,"net":"ADC3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R17","pin":1,"x":-32.9946,"y":2.8788,"net":"PD4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R17","pin":2,"x":-32.9946,"y":4.3856,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R18","pin":1,"x":-29.7,"y":2.5466,"net":"BP4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R18","pin":2,"x":-29.7,"y":4.0533,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R19","pin":1,"x":-30.26,"y":1.4224,"net":"SUM4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R19","pin":2,"x":-31.7668,"y":1.4224,"net":"OUT4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R20","pin":1,"x":-24.1,"y":-0.2532,"net":"OUT4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R20","pin":2,"x":-24.1,"y":1.2535,"net":"ADC4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R21","pin":1,"x":-25.3663,"y":-21.2951,"net":"PD5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R21","pin":2,"x":-26.4318,"y":-20.2296,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R22","pin":1,"x":-22.8018,"y":-19.2004,"net":"BP5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R22","pin":2,"x":-23.8672,"y":-18.135,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R23","pin":1,"x":-22.4029,"y":-20.3913,"net":"SUM5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R23","pin":2,"x":-23.4683,"y":-21.4567,"net":"OUT5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R24","pin":1,"x":-16.8622,"y":-17.2205,"net":"OUT5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R24","pin":2,"x":-17.9276,"y":-16.1551,"net":"ADC5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R25","pin":1,"x":-2.8788,"y":-32.9946,"net":"PD6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R25","pin":2,"x":-4.3856,"y":-32.9946,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R26","pin":1,"x":-2.5466,"y":-29.7,"net":"BP6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R26","pin":2,"x":-4.0533,"y":-29.7,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R27","pin":1,"x":-1.4224,"y":-30.26,"net":"SUM6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R27","pin":2,"x":-1.4224,"y":-31.7668,"net":"OUT6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R28","pin":1,"x":0.2532,"y":-24.1,"net":"OUT6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R28","pin":2,"x":-1.2535,"y":-24.1,"net":"ADC6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R29","pin":1,"x":21.2951,"y":-25.3663,"net":"PD7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R29","pin":2,"x":20.2296,"y":-26.4318,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R30","pin":1,"x":18.9422,"y":-23.0494,"net":"BP7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R30","pin":2,"x":17.8768,"y":-24.1149,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R31","pin":1,"x":20.1937,"y":-22.4208,"net":"SUM7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R31","pin":2,"x":21.2591,"y":-23.4862,"net":"OUT7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R32","pin":1,"x":17.2205,"y":-16.8622,"net":"OUT7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R32","pin":2,"x":16.1551,"y":-17.9276,"net":"ADC7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R33","pin":1,"x":0.2466,"y":5.5001,"net":"V3V3_A","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R33","pin":2,"x":1.7534,"y":5.5001,"net":"REFDIV","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R34","pin":1,"x":3.0467,"y":5.5001,"net":"REFDIV","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R34","pin":2,"x":4.5535,"y":5.5001,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R35","pin":1,"x":4.0467,"y":0.6,"net":"REFBUF","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R35","pin":2,"x":5.5535,"y":0.6,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R201","pin":1,"x":-1.4534,"y":8.7,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R201","pin":2,"x":0.0533,"y":8.7,"net":"V3V3_A","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R202","pin":1,"x":-16.1534,"y":-11.4,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R202","pin":2,"x":-14.6467,"y":-11.4,"net":"HEAD_RST_N","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R203","pin":1,"x":-9.0533,"y":10.0,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R203","pin":2,"x":-7.5466,"y":10.0,"net":"HEAD_ISP_N","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R204","pin":1,"x":-3.6533,"y":7.5001,"net":"NET_12","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R204","pin":2,"x":-2.1465,"y":7.5001,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R205","pin":1,"x":-22.3533,"y":4.3,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R205","pin":2,"x":-20.8465,"y":4.3,"net":"RF_CS_N","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R301","pin":1,"x":15.8466,"y":-12.1999,"net":"NET_1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R301","pin":2,"x":17.3533,"y":-12.1999,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R302","pin":1,"x":-13.0533,"y":-14.5001,"net":"BAT_1S","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R302","pin":2,"x":-11.5466,"y":-14.5001,"net":"BAT_SENSE","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R303","pin":1,"x":-17.9535,"y":-14.0,"net":"BAT_SENSE","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R303","pin":2,"x":-16.4467,"y":-14.0,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"U1","pin":1,"x":26.55,"y":0.8499,"net":"OUT0","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":2,"x":26.55,"y":-0.1001,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":3,"x":26.55,"y":-1.05,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":4,"x":29.05,"y":-1.05,"net":"SUM0","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":5,"x":29.05,"y":0.8499,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U2","pin":1,"x":18.1726,"y":19.3748,"net":"OUT1","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":2,"x":18.8443,"y":18.7031,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":3,"x":19.516,"y":18.0313,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":4,"x":21.2838,"y":19.7991,"net":"SUM1","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":5,"x":19.9403,"y":21.1425,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U3","pin":1,"x":-0.8499,"y":26.55,"net":"OUT2","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":2,"x":0.1001,"y":26.55,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":3,"x":1.05,"y":26.55,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":4,"x":1.05,"y":29.05,"net":"SUM2","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":5,"x":-0.8499,"y":29.05,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U4","pin":1,"x":-19.3748,"y":18.1726,"net":"OUT3","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":2,"x":-18.7031,"y":18.8443,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":3,"x":-18.0313,"y":19.516,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":4,"x":-19.7991,"y":21.2838,"net":"SUM3","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":5,"x":-21.1425,"y":19.9403,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U5","pin":1,"x":-26.55,"y":-0.8499,"net":"OUT4","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":2,"x":-26.55,"y":0.1001,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":3,"x":-26.55,"y":1.05,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":4,"x":-29.05,"y":1.05,"net":"SUM4","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":5,"x":-29.05,"y":-0.8499,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U6","pin":1,"x":-18.1726,"y":-19.3748,"net":"OUT5","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":2,"x":-18.8443,"y":-18.7031,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":3,"x":-19.516,"y":-18.0313,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":4,"x":-21.2838,"y":-19.7991,"net":"SUM5","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":5,"x":-19.9403,"y":-21.1425,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U7","pin":1,"x":0.8499,"y":-26.55,"net":"OUT6","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":2,"x":-0.1001,"y":-26.55,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":3,"x":-1.05,"y":-26.55,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":4,"x":-1.05,"y":-29.05,"net":"SUM6","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":5,"x":0.8499,"y":-29.05,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U8","pin":1,"x":19.3748,"y":-18.1726,"net":"OUT7","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":2,"x":18.7031,"y":-18.8443,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":3,"x":18.0313,"y":-19.516,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":4,"x":19.7991,"y":-21.2838,"net":"SUM7","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":5,"x":21.1425,"y":-19.9403,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U9","pin":1,"x":1.05,"y":-0.25,"net":"REFBUF","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":2,"x":2.0,"y":-0.25,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":3,"x":2.95,"y":-0.25,"net":"REFDIV","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":4,"x":2.95,"y":2.25,"net":"REFBUF","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":5,"x":1.05,"y":2.25,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U200","pin":1,"x":-16.2502,"y":-5.6999,"net":"NET_13","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":2,"x":-15.75,"y":-5.6999,"net":"NET_14","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":3,"x":-15.2502,"y":-5.6999,"net":"NET_15","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":4,"x":-14.75,"y":-5.6999,"net":"BAT_SENSE","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":5,"x":-14.2502,"y":-5.6999,"net":"ADC7","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":6,"x":-13.75,"y":-5.6999,"net":"NET_16","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":7,"x":-13.2502,"y":-5.6999,"net":"NET_17","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":8,"x":-12.75,"y":-5.6999,"net":"HEAD_RST_N","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":9,"x":-12.2502,"y":-5.6999,"net":"NET_18","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":10,"x":-11.75,"y":-5.6999,"net":"NET_19","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":11,"x":-11.2502,"y":-5.6999,"net":"GND","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":12,"x":-10.75,"y":-5.6999,"net":"V3V3_A","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":13,"x":-10.2502,"y":-5.6999,"net":"V3V3_D","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":14,"x":-9.75,"y":-5.6999,"net":"ADC0","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":15,"x":-9.2502,"y":-5.6999,"net":"ADC1","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":16,"x":-8.75,"y":-5.6999,"net":"ADC4","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":17,"x":-6.8001,"y":-3.7502,"net":"ADC2","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":18,"x":-6.8001,"y":-3.2501,"net":"NET_20","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":19,"x":-6.8001,"y":-2.7502,"net":"NET_21","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":20,"x":-6.8001,"y":-2.2501,"net":"ADC3","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":21,"x":-6.8001,"y":-1.7502,"net":"NET_22","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":22,"x":-6.8001,"y":-1.2501,"net":"ADC5","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":23,"x":-6.8001,"y":-0.7502,"net":"NET_23","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":24,"x":-6.8001,"y":-0.2501,"net":"ADC6","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":25,"x":-6.8001,"y":0.2498,"net":"NET_12","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":26,"x":-6.8001,"y":0.7499,"net":"NET_24","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":27,"x":-6.8001,"y":1.2498,"net":"NET_25","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":28,"x":-6.8001,"y":1.7499,"net":"GND","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":29,"x":-6.8001,"y":2.2498,"net":"V3V3_D","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":30,"x":-6.8001,"y":2.7499,"net":"NET_26","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":31,"x":-6.8001,"y":3.2498,"net":"NET_27","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":32,"x":-6.8001,"y":3.7499,"net":"HEAD_ISP_N","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":33,"x":-8.75,"y":5.6999,"net":"NET_28","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":34,"x":-9.2502,"y":5.6999,"net":"NET_29","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":35,"x":-9.75,"y":5.6999,"net":"NET_30","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":36,"x":-10.2502,"y":5.6999,"net":"NET_31","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":37,"x":-10.75,"y":5.6999,"net":"NET_32","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":38,"x":-11.2502,"y":5.6999,"net":"NET_33","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":39,"x":-11.75,"y":5.6999,"net":"RF_CS_N","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":40,"x":-12.2502,"y":5.6999,"net":"RF_SCK","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":41,"x":-12.75,"y":5.6999,"net":"RF_MISO","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":42,"x":-13.2502,"y":5.6999,"net":"RF_MOSI","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":43,"x":-13.75,"y":5.6999,"net":"NET_34","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":44,"x":-14.2502,"y":5.6999,"net":"NET_35","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":45,"x":-14.75,"y":5.6999,"net":"RF_IRQ","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":46,"x":-15.2502,"y":5.6999,"net":"RF_GPIO","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":47,"x":-15.75,"y":5.6999,"net":"GND","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":48,"x":-16.2502,"y":5.6999,"net":"V3V3_D","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":49,"x":-18.2001,"y":3.7499,"net":"SWDIO","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":50,"x":-18.2001,"y":3.2498,"net":"SWCLK","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":51,"x":-18.2001,"y":2.7499,"net":"UART_RX","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":52,"x":-18.2001,"y":2.2498,"net":"UART_TX","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":53,"x":-18.2001,"y":1.7499,"net":"NET_36","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":54,"x":-18.2001,"y":1.2498,"net":"NET_37","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":55,"x":-18.2001,"y":0.7499,"net":"NET_38","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":56,"x":-18.2001,"y":0.2498,"net":"NET_39","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":57,"x":-18.2001,"y":-0.2501,"net":"NET_40","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":58,"x":-18.2001,"y":-0.7502,"net":"NET_41","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":59,"x":-18.2001,"y":-1.2501,"net":"NET_42","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":60,"x":-18.2001,"y":-1.7502,"net":"V3V3_D","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":61,"x":-18.2001,"y":-2.2501,"net":"GND","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":62,"x":-18.2001,"y":-2.7502,"net":"NET_43","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":63,"x":-18.2001,"y":-3.2501,"net":"NET_44","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":64,"x":-18.2001,"y":-3.7502,"net":"NET_45","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U301","pin":1,"x":10.8425,"y":-16.0,"net":"NET_1","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":2,"x":10.8425,"y":-16.5001,"net":"HEAD_SW2","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":3,"x":10.8425,"y":-17.0,"net":"GND","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":4,"x":10.8425,"y":-17.5001,"net":"HEAD_SW1","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":5,"x":10.8425,"y":-18.0,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":6,"x":13.1575,"y":-18.0,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":7,"x":13.1575,"y":-17.5001,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":8,"x":13.1575,"y":-17.0,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":9,"x":13.1575,"y":-16.5001,"net":"GND","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":10,"x":13.1575,"y":-16.0,"net":"NET_1","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":11,"x":12.0,"y":-17.0,"net":"GND","shape":"R","w":1.2,"h":2.0,"drill":0.0,"a":0}],"checked":61};</script>
+<script>const BOARD={"revision":"3546ba2c65a70acb576afc82f7749635e22f9adc5d179a9337652e6c2909b84e","outline":[[37.9802,-1.2273],[37.9262,-2.3673],[37.838,-3.505],[37.7157,-4.6397],[37.5594,-5.7701],[37.3692,-6.8954],[37.1452,-8.0144],[36.8878,-9.1262],[36.5972,-10.2298],[36.2735,-11.3241],[35.9171,-12.4083],[35.5283,-13.4812],[35.1074,-14.542],[34.6549,-15.5896],[34.1712,-16.6232],[33.6566,-17.6418],[33.1116,-18.6445],[32.5368,-19.6304],[31.9327,-20.5986],[31.2998,-21.5482],[30.6386,-22.4784],[29.9498,-23.3883],[29.234,-24.2771],[28.4918,-25.144],[27.7239,-25.9882],[26.9037,-25.7831],[26.8522,-25.768],[26.8022,-25.7486],[26.7539,-25.7252],[26.7077,-25.6979],[26.6639,-25.6669],[26.6228,-25.6324],[26.4507,-25.4751],[26.3826,-25.4175],[26.3076,-25.3691],[26.2271,-25.3309],[26.1423,-25.3034],[26.0546,-25.287],[25.9656,-25.2821],[25.8766,-25.2887],[25.7893,-25.3067],[25.705,-25.3358],[25.6252,-25.3756],[25.5511,-25.4253],[25.4841,-25.4841],[25.4253,-25.5511],[25.3756,-25.6252],[25.3358,-25.705],[25.3067,-25.7893],[25.2887,-25.8766],[25.2821,-25.9656],[25.287,-26.0546],[25.3034,-26.1423],[25.3309,-26.2271],[25.3691,-26.3076],[25.4175,-26.3826],[25.4751,-26.4507],[25.6324,-26.6228],[25.6669,-26.6639],[25.6979,-26.7077],[25.7252,-26.7539],[25.7486,-26.8022],[25.768,-26.8522],[25.7831,-26.9037],[25.9882,-27.7239],[25.144,-28.4918],[24.2771,-29.234],[23.3883,-29.9498],[22.4784,-30.6386],[21.5482,-31.2998],[20.5986,-31.9327],[19.6304,-32.5368],[18.6445,-33.1116],[17.6418,-33.6566],[16.6232,-34.1712],[15.5896,-34.6549],[14.542,-35.1074],[13.4812,-35.5283],[12.4083,-35.9171],[11.3241,-36.2735],[10.2298,-36.5972],[9.1262,-36.8878],[8.0144,-37.1452],[6.8954,-37.3692],[5.7701,-37.5594],[4.6397,-37.7157],[3.505,-37.838],[2.3673,-37.9262],[1.2273,-37.9802],[0.7923,-37.2552],[0.7666,-37.2081],[0.7449,-37.159],[0.7274,-37.1083],[0.714,-37.0564],[0.705,-37.0035],[0.7004,-36.95],[0.6899,-36.717],[0.6824,-36.6282],[0.6636,-36.541],[0.6337,-36.457],[0.5932,-36.3775],[0.5428,-36.304],[0.4833,-36.2375],[0.4157,-36.1793],[0.3412,-36.1303],[0.2611,-36.0913],[0.1765,-36.0629],[0.089,-36.0458],[0,-36.04],[-0.089,-36.0458],[-0.1765,-36.0629],[-0.2611,-36.0913],[-0.3412,-36.1303],[-0.4157,-36.1793],[-0.4833,-36.2375],[-0.5428,-36.304],[-0.5932,-36.3775],[-0.6337,-36.457],[-0.6636,-36.541],[-0.6824,-36.6282],[-0.6899,-36.717],[-0.7004,-36.95],[-0.705,-37.0035],[-0.714,-37.0564],[-0.7274,-37.1083],[-0.7449,-37.159],[-0.7666,-37.2081],[-0.7923,-37.2552],[-1.2273,-37.9802],[-2.3673,-37.9262],[-3.505,-37.838],[-4.6397,-37.7157],[-5.7701,-37.5594],[-6.8954,-37.3692],[-8.0144,-37.1452],[-9.1262,-36.8878],[-10.2298,-36.5972],[-11.3241,-36.2735],[-12.4083,-35.9171],[-13.4812,-35.5283],[-14.542,-35.1074],[-15.5896,-34.6549],[-16.6232,-34.1712],[-17.6418,-33.6566],[-18.6445,-33.1116],[-19.6304,-32.5368],[-20.5986,-31.9327],[-21.5482,-31.2998],[-22.4784,-30.6386],[-23.3883,-29.9498],[-24.2771,-29.234],[-25.144,-28.4918],[-25.9882,-27.7239],[-25.7831,-26.9037],[-25.768,-26.8522],[-25.7486,-26.8022],[-25.7252,-26.7539],[-25.6979,-26.7077],[-25.6669,-26.6639],[-25.6324,-26.6228],[-25.4751,-26.4507],[-25.4175,-26.3826],[-25.3691,-26.3076],[-25.3309,-26.2271],[-25.3034,-26.1423],[-25.287,-26.0546],[-25.2821,-25.9656],[-25.2887,-25.8766],[-25.3067,-25.7893],[-25.3358,-25.705],[-25.3756,-25.6252],[-25.4253,-25.5511],[-25.4841,-25.4841],[-25.5511,-25.4253],[-25.6252,-25.3756],[-25.705,-25.3358],[-25.7893,-25.3067],[-25.8766,-25.2887],[-25.9656,-25.2821],[-26.0546,-25.287],[-26.1423,-25.3034],[-26.2271,-25.3309],[-26.3076,-25.3691],[-26.3826,-25.4175],[-26.4507,-25.4751],[-26.6228,-25.6324],[-26.6639,-25.6669],[-26.7077,-25.6979],[-26.7539,-25.7252],[-26.8022,-25.7486],[-26.8522,-25.768],[-26.9037,-25.7831],[-27.7239,-25.9882],[-28.4918,-25.144],[-29.234,-24.2771],[-29.9498,-23.3883],[-30.6386,-22.4784],[-31.2998,-21.5482],[-31.9327,-20.5986],[-32.5368,-19.6304],[-33.1116,-18.6445],[-33.6566,-17.6418],[-34.1712,-16.6232],[-34.6549,-15.5896],[-35.1074,-14.542],[-35.5283,-13.4812],[-35.9171,-12.4083],[-36.2735,-11.3241],[-36.5972,-10.2298],[-36.8878,-9.1262],[-37.1452,-8.0144],[-37.3692,-6.8954],[-37.5594,-5.7701],[-37.7157,-4.6397],[-37.838,-3.505],[-37.9262,-2.3673],[-37.9802,-1.2273],[-37.2552,-0.7923],[-37.2081,-0.7666],[-37.159,-0.7449],[-37.1083,-0.7274],[-37.0564,-0.714],[-37.0035,-0.705],[-36.95,-0.7004],[-36.717,-0.6899],[-36.6282,-0.6824],[-36.541,-0.6636],[-36.457,-0.6337],[-36.3775,-0.5932],[-36.304,-0.5428],[-36.2375,-0.4833],[-36.1793,-0.4157],[-36.1303,-0.3412],[-36.0913,-0.2611],[-36.0629,-0.1765],[-36.0458,-0.089],[-36.04,0],[-36.0458,0.089],[-36.0629,0.1765],[-36.0913,0.2611],[-36.1303,0.3412],[-36.1793,0.4157],[-36.2375,0.4833],[-36.304,0.5428],[-36.3775,0.5932],[-36.457,0.6337],[-36.541,0.6636],[-36.6282,0.6824],[-36.717,0.6899],[-36.95,0.7004],[-37.0035,0.705],[-37.0564,0.714],[-37.1083,0.7274],[-37.159,0.7449],[-37.2081,0.7666],[-37.2552,0.7923],[-37.9802,1.2273],[-37.9262,2.3673],[-37.838,3.505],[-37.7157,4.6397],[-37.5594,5.7701],[-37.3692,6.8954],[-37.1452,8.0144],[-36.8878,9.1262],[-36.5972,10.2298],[-36.2735,11.3241],[-35.9171,12.4083],[-35.5283,13.4812],[-35.1074,14.542],[-34.6549,15.5896],[-34.1712,16.6232],[-33.6566,17.6418],[-33.1116,18.6445],[-32.5368,19.6304],[-31.9327,20.5986],[-31.2998,21.5482],[-30.6386,22.4784],[-29.9498,23.3883],[-29.234,24.2771],[-28.4918,25.144],[-27.7239,25.9882],[-26.9037,25.7831],[-26.8522,25.768],[-26.8022,25.7486],[-26.7539,25.7252],[-26.7077,25.6979],[-26.6639,25.6669],[-26.6228,25.6324],[-26.4507,25.4751],[-26.3826,25.4175],[-26.3076,25.3691],[-26.2271,25.3309],[-26.1423,25.3034],[-26.0546,25.287],[-25.9656,25.2821],[-25.8766,25.2887],[-25.7893,25.3067],[-25.705,25.3358],[-25.6252,25.3756],[-25.5511,25.4253],[-25.4841,25.4841],[-25.4253,25.5511],[-25.3756,25.6252],[-25.3358,25.705],[-25.3067,25.7893],[-25.2887,25.8766],[-25.2821,25.9656],[-25.287,26.0546],[-25.3034,26.1423],[-25.3309,26.2271],[-25.3691,26.3076],[-25.4175,26.3826],[-25.4751,26.4507],[-25.6324,26.6228],[-25.6669,26.6639],[-25.6979,26.7077],[-25.7252,26.7539],[-25.7486,26.8022],[-25.768,26.8522],[-25.7831,26.9037],[-25.9882,27.7239],[-25.144,28.4918],[-24.2771,29.234],[-23.3883,29.9498],[-22.4784,30.6386],[-21.5482,31.2998],[-20.5986,31.9327],[-19.6304,32.5368],[-18.6445,33.1116],[-17.6418,33.6566],[-16.6232,34.1712],[-15.5896,34.6549],[-14.542,35.1074],[-13.4812,35.5283],[-12.4083,35.9171],[-11.3241,36.2735],[-10.2298,36.5972],[-9.1262,36.8878],[-8.0144,37.1452],[-6.8954,37.3692],[-5.7701,37.5594],[-4.6397,37.7157],[-3.505,37.838],[-2.3673,37.9262],[-1.2273,37.9802],[-0.7923,37.2552],[-0.7666,37.2081],[-0.7449,37.159],[-0.7274,37.1083],[-0.714,37.0564],[-0.705,37.0035],[-0.7004,36.95],[-0.6899,36.717],[-0.6824,36.6282],[-0.6636,36.541],[-0.6337,36.457],[-0.5932,36.3775],[-0.5428,36.304],[-0.4833,36.2375],[-0.4157,36.1793],[-0.3412,36.1303],[-0.2611,36.0913],[-0.1765,36.0629],[-0.089,36.0458],[0,36.04],[0.089,36.0458],[0.1765,36.0629],[0.2611,36.0913],[0.3412,36.1303],[0.4157,36.1793],[0.4833,36.2375],[0.5428,36.304],[0.5932,36.3775],[0.6337,36.457],[0.6636,36.541],[0.6824,36.6282],[0.6899,36.717],[0.7004,36.95],[0.705,37.0035],[0.714,37.0564],[0.7274,37.1083],[0.7449,37.159],[0.7666,37.2081],[0.7923,37.2552],[1.2273,37.9802],[2.3673,37.9262],[3.505,37.838],[4.6397,37.7157],[5.7701,37.5594],[6.8954,37.3692],[8.0144,37.1452],[9.1262,36.8878],[10.2298,36.5972],[11.3241,36.2735],[12.4083,35.9171],[13.4812,35.5283],[14.542,35.1074],[15.5896,34.6549],[16.6232,34.1712],[17.6418,33.6566],[18.6445,33.1116],[19.6304,32.5368],[20.5986,31.9327],[21.5482,31.2998],[22.4784,30.6386],[23.3883,29.9498],[24.2771,29.234],[25.144,28.4918],[25.9882,27.7239],[25.7831,26.9037],[25.768,26.8522],[25.7486,26.8022],[25.7252,26.7539],[25.6979,26.7077],[25.6669,26.6639],[25.6324,26.6228],[25.4751,26.4507],[25.4175,26.3826],[25.3691,26.3076],[25.3309,26.2271],[25.3034,26.1423],[25.287,26.0546],[25.2821,25.9656],[25.2887,25.8766],[25.3067,25.7893],[25.3358,25.705],[25.3756,25.6252],[25.4253,25.5511],[25.4841,25.4841],[25.5511,25.4253],[25.6252,25.3756],[25.705,25.3358],[25.7893,25.3067],[25.8766,25.2887],[25.9656,25.2821],[26.0546,25.287],[26.1423,25.3034],[26.2271,25.3309],[26.3076,25.3691],[26.3826,25.4175],[26.4507,25.4751],[26.6228,25.6324],[26.6639,25.6669],[26.7077,25.6979],[26.7539,25.7252],[26.8022,25.7486],[26.8522,25.768],[26.9037,25.7831],[27.7239,25.9882],[28.4918,25.144],[29.234,24.2771],[29.9498,23.3883],[30.6386,22.4784],[31.2998,21.5482],[31.9327,20.5986],[32.5368,19.6304],[33.1116,18.6445],[33.6566,17.6418],[34.1712,16.6232],[34.6549,15.5896],[35.1074,14.542],[35.5283,13.4812],[35.9171,12.4083],[36.2735,11.3241],[36.5972,10.2298],[36.8878,9.1262],[37.1452,8.0144],[37.3692,6.8954],[37.5594,5.7701],[37.7157,4.6397],[37.838,3.505],[37.9262,2.3673],[37.9802,1.2273],[37.2552,0.7923],[37.2081,0.7666],[37.159,0.7449],[37.1083,0.7274],[37.0564,0.714],[37.0035,0.705],[36.95,0.7004],[36.717,0.6899],[36.6282,0.6824],[36.541,0.6636],[36.457,0.6337],[36.3775,0.5932],[36.304,0.5428],[36.2375,0.4833],[36.1793,0.4157],[36.1303,0.3412],[36.0913,0.2611],[36.0629,0.1765],[36.0458,0.089],[36.04,0],[36.0458,-0.089],[36.0629,-0.1765],[36.0913,-0.2611],[36.1303,-0.3412],[36.1793,-0.4157],[36.2375,-0.4833],[36.304,-0.5428],[36.3775,-0.5932],[36.457,-0.6337],[36.541,-0.6636],[36.6282,-0.6824],[36.717,-0.6899],[36.95,-0.7004],[37.0035,-0.705],[37.0564,-0.714],[37.1083,-0.7274],[37.159,-0.7449],[37.2081,-0.7666],[37.2552,-0.7923]],"mounts":[["MH1",21.9989,12.9997,3,false],["MH2",-21.9989,12.9997,3,false],["MH3",21.9989,-12.9997,3,false],["MH4",-21.9989,-12.9997,3,false]],"window":["D1",36.8267,0,0,0.5],"parts":[{"ref":"R201","value":"0Ω","package":"0603","sku":"C21189","model":"0603WAF0000T5E","note":"跨接数字与模拟 3.3 V。不要焊旁边的 R301。","group":0},{"ref":"C5","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"100 nF 去耦，靠近 D1 上方。陶瓷电容无极性。","group":0},{"ref":"R1","value":"10kΩ","package":"0603","sku":"C98220","model":"RC0603FR-0710KL","note":"上端接 PD0，下端接 GND。断电焊细引线，避免探头滑动。","group":0},{"ref":"D1","value":"VEMD10940F","package":"侧视","sku":"C3211032","model":"VEMD10940F","note":"透镜朝右侧板外。2 脚阴极在上，1 脚阳极在下，3 脚仅固定。核实料袋和实物标记。","group":0},{"ref":"R33","value":"10kΩ","package":"0603","sku":"C98220","model":"RC0603FR-0710KL","note":"","group":1},{"ref":"R34","value":"10kΩ","package":"0603","sku":"C98220","model":"RC0603FR-0710KL","note":"","group":1},{"ref":"R35","value":"22Ω","package":"0603","sku":"C107701","model":"RC0603FR-0722RL","note":"","group":1},{"ref":"C41","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"","group":1},{"ref":"C42","value":"10uF","package":"0805","sku":"C15850","model":"CL21A106KAYNNNE","note":"左端 1 测 REF165，右端 2 接地。","group":1},{"ref":"C43","value":"10uF","package":"0805","sku":"C15850","model":"CL21A106KAYNNNE","note":"","group":1},{"ref":"C44","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"","group":1},{"ref":"C45","value":"100nF","package":"0603","sku":"C14663","model":"CC0603KRX7R9BB104","note":"","group":1},{"ref":"U9","value":"TSV771ILT","package":"SOT-23-5","sku":"C5268455","model":"TSV771ILT","note":"三脚一排在下，1 脚左下。按标记核实。","group":1},{"ref":"R2","value":"2kΩ","package":"0603","sku":"C105576","model":"RC0603FR-072KL","note":"","group":2},{"ref":"R3","value":"44.2kΩ","package":"0603","sku":"C95684","model":"RC0603FR-0744K2L","note":"","group":2},{"ref":"R4","value":"680Ω","package":"0603","sku":"C112310","model":"RC0603FR-07680RL","note":"","group":2},{"ref":"C1","value":"470pF","package":"0603 C0G","sku":"C85979","model":"GRM1885C1H471JA01D","note":"","group":2},{"ref":"C2","value":"22nF","package":"0603","sku":"C21122","model":"CL10B223KB8NNNC","note":"A 阶段保持空位。C 阶段才接通交流耦合。","group":2},{"ref":"C3","value":"470pF","package":"0603 C0G","sku":"C85979","model":"GRM1885C1H471JA01D","note":"","group":2},{"ref":"C4","value":"4.7nF","package":"0805","sku":"C16036","model":"4.7nF(472) ±10% 50V","note":"在板心左下方，远离 D1。不要漏焊。","group":2},{"ref":"U1","value":"TSV771ILT","package":"SOT-23-5","sku":"C5268455","model":"TSV771ILT","note":"三脚一排在左，1 脚左上。方向与 U9 不同。","group":2},{"ref":"J201","value":"B2B-XH-A(LF)(SN)","package":"XH 2.50 mm","sku":"C158012","model":"B2B-XH-A(LF)(SN)","note":"此批不装座。左孔 2 接地，右孔 1 接限流稳压 3.3 V。断电接固定绝缘线或可靠夹具。","group":3}],"notes":{"R201":"跨接数字与模拟 3.3 V。不要焊旁边的 R301。","C5":"100 nF 去耦，靠近 D1 上方。陶瓷电容无极性。","R1":"上端接 PD0，下端接 GND。断电焊细引线，避免探头滑动。","D1":"透镜朝右侧板外。2 脚阴极在上，1 脚阳极在下，3 脚仅固定。核实料袋和实物标记。","J201":"此批不装座。左孔 2 接地，右孔 1 接限流稳压 3.3 V。断电接固定绝缘线或可靠夹具。","J1":"从底部方孔算起，第 2 孔是地，第 3 孔是 ADC0。A 阶段不测 ADC0。无需装排针。","U9":"三脚一排在下，1 脚左下。按标记核实。","C42":"左端 1 测 REF165，右端 2 接地。","C4":"在板心左下方，远离 D1。不要漏焊。","U1":"三脚一排在左，1 脚左上。方向与 U9 不同。","C2":"A 阶段保持空位。C 阶段才接通交流耦合。","R301":"保持空位。这里不是 R201。"},"stages":["A · 先测 PD0","B · 补参考源","C · 补放大器","留空 · 只接线"],"pads":[{"ref":"C1","pin":1,"x":30.4,"y":1.5001,"net":"BP0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C1","pin":2,"x":30.4,"y":0.1001,"net":"SUM0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C2","pin":1,"x":33.2232,"y":0.065,"net":"PD0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C2","pin":2,"x":33.2232,"y":-1.335,"net":"BP0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C3","pin":1,"x":27.1,"y":3.5001,"net":"BP0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C3","pin":2,"x":27.1,"y":2.1001,"net":"OUT0","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C4","pin":1,"x":-11.2268,"y":-10.684,"net":"ADC0","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C4","pin":2,"x":-11.2268,"y":-12.684,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C5","pin":1,"x":30.8,"y":4.5001,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C5","pin":2,"x":30.8,"y":3.1001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C6","pin":1,"x":20.4354,"y":22.5567,"net":"BP1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C6","pin":2,"x":21.4254,"y":21.5667,"net":"SUM1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C7","pin":1,"x":23.4464,"y":23.5383,"net":"PD1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C7","pin":2,"x":24.4364,"y":22.5483,"net":"BP1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C8","pin":1,"x":16.6876,"y":21.6374,"net":"BP1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C8","pin":2,"x":17.6776,"y":20.6475,"net":"OUT1","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C9","pin":1,"x":-9.5001,"y":-10.1999,"net":"ADC1","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C9","pin":2,"x":-9.5001,"y":-12.1999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C10","pin":1,"x":18.5969,"y":24.9608,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C10","pin":2,"x":19.5869,"y":23.9708,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":315},{"ref":"C11","pin":1,"x":-1.5001,"y":30.4,"net":"BP2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C11","pin":2,"x":-0.1001,"y":30.4,"net":"SUM2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C12","pin":1,"x":-0.065,"y":33.2232,"net":"PD2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C12","pin":2,"x":1.335,"y":33.2232,"net":"BP2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C13","pin":1,"x":-3.5001,"y":27.1,"net":"BP2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C13","pin":2,"x":-2.1001,"y":27.1,"net":"OUT2","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C14","pin":1,"x":-4.8999,"y":-4.5999,"net":"ADC2","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C14","pin":2,"x":-2.8999,"y":-4.5999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C15","pin":1,"x":-4.5001,"y":30.8,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C15","pin":2,"x":-3.1001,"y":30.8,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C16","pin":1,"x":-22.5567,"y":20.4354,"net":"BP3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C16","pin":2,"x":-21.5667,"y":21.4254,"net":"SUM3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C17","pin":1,"x":-23.5383,"y":23.4464,"net":"PD3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C17","pin":2,"x":-22.5483,"y":24.4364,"net":"BP3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C18","pin":1,"x":-21.6374,"y":16.6876,"net":"BP3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C18","pin":2,"x":-20.6475,"y":17.6776,"net":"OUT3","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C19","pin":1,"x":-1.3,"y":-4.1001,"net":"ADC3","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C19","pin":2,"x":0.7,"y":-4.1001,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C20","pin":1,"x":-24.9608,"y":18.5969,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C20","pin":2,"x":-23.9708,"y":19.5869,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":45},{"ref":"C21","pin":1,"x":-30.4,"y":-1.5001,"net":"BP4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C21","pin":2,"x":-30.4,"y":-0.1001,"net":"SUM4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C22","pin":1,"x":-33.2232,"y":-0.065,"net":"PD4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C22","pin":2,"x":-33.2232,"y":1.335,"net":"BP4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C23","pin":1,"x":-27.1,"y":-3.5001,"net":"BP4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C23","pin":2,"x":-27.1,"y":-2.1001,"net":"OUT4","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C24","pin":1,"x":-7.7343,"y":-8.398,"net":"ADC4","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C24","pin":2,"x":-7.7343,"y":-10.398,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C25","pin":1,"x":-30.8,"y":-4.5001,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C25","pin":2,"x":-30.8,"y":-3.1001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C26","pin":1,"x":-20.4354,"y":-22.5567,"net":"BP5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C26","pin":2,"x":-21.4253,"y":-21.5667,"net":"SUM5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C27","pin":1,"x":-23.4464,"y":-23.5383,"net":"PD5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C27","pin":2,"x":-24.4363,"y":-22.5483,"net":"BP5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C28","pin":1,"x":-16.6876,"y":-21.6374,"net":"BP5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C28","pin":2,"x":-17.6776,"y":-20.6475,"net":"OUT5","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C29","pin":1,"x":-4.8999,"y":-1.4,"net":"ADC5","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C29","pin":2,"x":-2.8999,"y":-1.4,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C30","pin":1,"x":-18.5969,"y":-24.9608,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C30","pin":2,"x":-19.5869,"y":-23.9708,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":135},{"ref":"C31","pin":1,"x":1.5001,"y":-30.4,"net":"BP6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C31","pin":2,"x":0.1001,"y":-30.4,"net":"SUM6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C32","pin":1,"x":0.065,"y":-33.2232,"net":"PD6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C32","pin":2,"x":-1.335,"y":-33.2232,"net":"BP6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C33","pin":1,"x":3.5001,"y":-27.1,"net":"BP6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C33","pin":2,"x":2.1001,"y":-27.1,"net":"OUT6","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C34","pin":1,"x":-4.5999,"y":1.4001,"net":"ADC6","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C34","pin":2,"x":-2.5999,"y":1.4001,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C35","pin":1,"x":4.5001,"y":-30.8,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C35","pin":2,"x":3.1001,"y":-30.8,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":180},{"ref":"C36","pin":1,"x":22.5567,"y":-20.4354,"net":"BP7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C36","pin":2,"x":21.5667,"y":-21.4253,"net":"SUM7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C37","pin":1,"x":23.682,"y":-23.626,"net":"PD7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C37","pin":2,"x":22.692,"y":-24.6159,"net":"BP7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C38","pin":1,"x":21.6374,"y":-16.6876,"net":"BP7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C38","pin":2,"x":20.6475,"y":-17.6776,"net":"OUT7","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C39","pin":1,"x":-13.1,"y":-7.7,"net":"ADC7","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C39","pin":2,"x":-13.1,"y":-9.7,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C40","pin":1,"x":24.9608,"y":-18.5969,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C40","pin":2,"x":23.9708,"y":-19.5869,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":225},{"ref":"C41","pin":1,"x":5.8999,"y":5.5001,"net":"REFDIV","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C41","pin":2,"x":7.3,"y":5.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C42","pin":1,"x":6.9555,"y":0.6,"net":"REF165","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C42","pin":2,"x":8.9555,"y":0.6,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C43","pin":1,"x":8.5001,"y":4.1999,"net":"V3V3_A","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C43","pin":2,"x":10.5001,"y":4.1999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C44","pin":1,"x":8.8001,"y":7.1999,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C44","pin":2,"x":10.2001,"y":7.1999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C45","pin":1,"x":10.4,"y":0.5001,"net":"REF165","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C45","pin":2,"x":11.8001,"y":0.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C201","pin":1,"x":-8.1445,"y":-14.2999,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C201","pin":2,"x":-8.1445,"y":-12.8999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C202","pin":1,"x":-5.4,"y":3.5001,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C202","pin":2,"x":-4.0,"y":3.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C203","pin":1,"x":-15.8999,"y":9.3,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C203","pin":2,"x":-15.8999,"y":7.8999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C204","pin":1,"x":-21.2001,"y":1.3,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C204","pin":2,"x":-19.8001,"y":1.3,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C205","pin":1,"x":-12.5001,"y":8.5001,"net":"V3V3_D","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C205","pin":2,"x":-11.1,"y":8.5001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C206","pin":1,"x":-10.9982,"y":-7.7074,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C206","pin":2,"x":-10.9982,"y":-9.1074,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C207","pin":1,"x":-14.5684,"y":-12.4968,"net":"V3V3_A","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C207","pin":2,"x":-13.1684,"y":-12.4968,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C208","pin":1,"x":-18.9001,"y":-9.1001,"net":"HEAD_RST_N","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C208","pin":2,"x":-17.5001,"y":-9.1001,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":0},{"ref":"C209","pin":1,"x":-15.2001,"y":12.1999,"net":"V3V3_D","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C209","pin":2,"x":-13.2001,"y":12.1999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C301","pin":1,"x":10.4501,"y":-19.0,"net":"BAT_1S","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C301","pin":2,"x":10.4501,"y":-21.0,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":270},{"ref":"C302","pin":1,"x":14.2499,"y":-16.5999,"net":"BAT_1S","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C302","pin":2,"x":14.2499,"y":-15.1999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":90},{"ref":"C303","pin":1,"x":7.4,"y":-12.5999,"net":"NET_1","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C303","pin":2,"x":9.4,"y":-12.5999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":0},{"ref":"C304","pin":1,"x":12.5999,"y":-13.5999,"net":"NET_1","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":90},{"ref":"C304","pin":2,"x":12.5999,"y":-11.5999,"net":"GND","shape":"R","w":1.41,"h":1.35001,"drill":0.0,"a":90},{"ref":"C305","pin":1,"x":-16.1,"y":-7.1999,"net":"BAT_SENSE","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"C305","pin":2,"x":-16.1,"y":-8.5999,"net":"GND","shape":"R","w":0.8,"h":0.9,"drill":0.0,"a":270},{"ref":"D1","pin":1,"x":35.8258,"y":-1.7501,"net":"PD0","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":0},{"ref":"D1","pin":2,"x":35.8258,"y":1.7501,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":0},{"ref":"D1","pin":3,"x":35.1743,"y":0.0,"net":"NET_2","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":270},{"ref":"D2","pin":1,"x":26.5701,"y":24.0952,"net":"PD1","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":45},{"ref":"D2","pin":2,"x":24.0952,"y":26.5701,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":45},{"ref":"D2","pin":3,"x":24.872,"y":24.872,"net":"NET_3","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":315},{"ref":"D3","pin":1,"x":1.7501,"y":35.8258,"net":"PD2","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":90},{"ref":"D3","pin":2,"x":-1.7501,"y":35.8258,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":90},{"ref":"D3","pin":3,"x":0.0,"y":35.1743,"net":"NET_4","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":0},{"ref":"D4","pin":1,"x":-24.0952,"y":26.5701,"net":"PD3","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":135},{"ref":"D4","pin":2,"x":-26.5701,"y":24.0952,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":135},{"ref":"D4","pin":3,"x":-24.872,"y":24.872,"net":"NET_5","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":45},{"ref":"D5","pin":1,"x":-35.8258,"y":1.7501,"net":"PD4","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":180},{"ref":"D5","pin":2,"x":-35.8258,"y":-1.7501,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":180},{"ref":"D5","pin":3,"x":-35.1743,"y":0.0,"net":"NET_6","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":90},{"ref":"D6","pin":1,"x":-26.5701,"y":-24.0952,"net":"PD5","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":225},{"ref":"D6","pin":2,"x":-24.0952,"y":-26.5701,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":225},{"ref":"D6","pin":3,"x":-24.872,"y":-24.872,"net":"NET_7","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":135},{"ref":"D7","pin":1,"x":-1.7501,"y":-35.8258,"net":"PD6","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":270},{"ref":"D7","pin":2,"x":1.7501,"y":-35.8258,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":270},{"ref":"D7","pin":3,"x":0.0,"y":-35.1743,"net":"NET_8","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":180},{"ref":"D8","pin":1,"x":24.0952,"y":-26.5701,"net":"PD7","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":315},{"ref":"D8","pin":2,"x":26.5701,"y":-24.0952,"net":"V3V3_A","shape":"R","w":1.5,"h":1.5,"drill":0.0,"a":315},{"ref":"D8","pin":3,"x":24.872,"y":-24.872,"net":"NET_9","shape":"R","w":0.9,"h":0.9,"drill":0.0,"a":225},{"ref":"J1","pin":1,"x":16.0007,"y":-9.7498,"net":"V3V3_A","shape":"R","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":2,"x":15.9992,"y":-7.2519,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":3,"x":16.0007,"y":-4.7498,"net":"ADC0","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":4,"x":16.0007,"y":-2.2499,"net":"ADC1","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":5,"x":16.0007,"y":0.2502,"net":"ADC2","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":6,"x":16.0007,"y":2.7501,"net":"ADC3","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":7,"x":16.0007,"y":5.2502,"net":"ADC4","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":8,"x":15.9997,"y":7.7501,"net":"ADC5","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":9,"x":16.0,"y":10.2502,"net":"ADC6","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J1","pin":10,"x":16.0,"y":12.75,"net":"ADC7","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":270},{"ref":"J201","pin":1,"x":5.25,"y":10.5999,"net":"V3V3_D","shape":"C","w":1.7,"h":1.7,"drill":1.0,"a":180},{"ref":"J201","pin":2,"x":2.75,"y":10.5999,"net":"GND","shape":"C","w":1.7,"h":1.7,"drill":1.0,"a":180},{"ref":"J202","pin":1,"x":-14.4498,"y":-21.1008,"net":"V3V3_D","shape":"R","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":2,"x":-11.952,"y":-21.0993,"net":"SWDIO","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":3,"x":-9.4498,"y":-21.1008,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":4,"x":-6.95,"y":-21.1008,"net":"SWCLK","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":5,"x":-4.4498,"y":-21.1008,"net":"HEAD_RST_N","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":6,"x":-1.95,"y":-21.1008,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":7,"x":0.5502,"y":-21.1008,"net":"UART_TX","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":8,"x":3.05,"y":-21.0998,"net":"UART_RX","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":9,"x":5.5502,"y":-21.1,"net":"HEAD_ISP_N","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J202","pin":10,"x":8.05,"y":-21.1,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":1,"x":-11.75,"y":16.4993,"net":"V3V3_RF","shape":"R","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":2,"x":-9.2522,"y":16.5009,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":3,"x":-6.75,"y":16.4993,"net":"RF_SCK","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":4,"x":-4.2502,"y":16.4993,"net":"RF_MOSI","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":5,"x":-1.7501,"y":16.4993,"net":"RF_MISO","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":6,"x":0.7498,"y":16.4993,"net":"RF_CS_N","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":7,"x":3.2499,"y":16.4993,"net":"RF_IRQ","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":8,"x":5.7498,"y":16.5004,"net":"RF_GPIO","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":9,"x":8.2499,"y":16.5001,"net":"GND","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J203","pin":10,"x":10.7498,"y":16.5001,"net":"NET_10","shape":"C","w":1.8,"h":1.8,"drill":1.10002,"a":180},{"ref":"J301","pin":1,"x":16.8999,"y":-25.1,"net":"NET_11","shape":"C","w":1.6,"h":1.6,"drill":0.90002,"a":180},{"ref":"J301","pin":2,"x":14.8999,"y":-25.1,"net":"GND","shape":"C","w":1.6,"h":1.6,"drill":0.90002,"a":180},{"ref":"L301","pin":1,"x":7.0,"y":-18.528,"net":"HEAD_SW1","shape":"R","w":1.4,"h":2.12001,"drill":0.0,"a":270},{"ref":"L301","pin":2,"x":7.0,"y":-14.4722,"net":"HEAD_SW2","shape":"R","w":1.4,"h":2.12001,"drill":0.0,"a":270},{"ref":"Q301","pin":1,"x":14.5499,"y":-21.55,"net":"GND","shape":"R","w":1.0,"h":0.6,"drill":0.0,"a":270},{"ref":"Q301","pin":2,"x":12.65,"y":-21.55,"net":"BAT_1S","shape":"R","w":1.0,"h":0.6,"drill":0.0,"a":270},{"ref":"Q301","pin":3,"x":13.5999,"y":-23.85,"net":"NET_11","shape":"R","w":1.0,"h":0.6,"drill":0.0,"a":270},{"ref":"R1","pin":1,"x":32.9946,"y":-2.8788,"net":"PD0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R1","pin":2,"x":32.9946,"y":-4.3856,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R2","pin":1,"x":29.7,"y":-2.5466,"net":"BP0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R2","pin":2,"x":29.7,"y":-4.0533,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R3","pin":1,"x":30.26,"y":-1.4224,"net":"SUM0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R3","pin":2,"x":31.7668,"y":-1.4224,"net":"OUT0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R4","pin":1,"x":24.1,"y":0.2532,"net":"OUT0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R4","pin":2,"x":24.1,"y":-1.2535,"net":"ADC0","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R5","pin":1,"x":25.3664,"y":21.2951,"net":"PD1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R5","pin":2,"x":26.4318,"y":20.2296,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R6","pin":1,"x":22.8018,"y":19.2004,"net":"BP1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R6","pin":2,"x":23.8672,"y":18.135,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R7","pin":1,"x":22.4029,"y":20.3913,"net":"SUM1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R7","pin":2,"x":23.4683,"y":21.4567,"net":"OUT1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R8","pin":1,"x":16.8622,"y":17.2205,"net":"OUT1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R8","pin":2,"x":17.9276,"y":16.1551,"net":"ADC1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R9","pin":1,"x":2.8788,"y":32.9946,"net":"PD2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R9","pin":2,"x":4.3856,"y":32.9946,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R10","pin":1,"x":2.5466,"y":29.7,"net":"BP2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R10","pin":2,"x":4.0533,"y":29.7,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R11","pin":1,"x":1.4224,"y":30.26,"net":"SUM2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R11","pin":2,"x":1.4224,"y":31.7668,"net":"OUT2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R12","pin":1,"x":-0.2532,"y":24.1,"net":"OUT2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R12","pin":2,"x":1.2535,"y":24.1,"net":"ADC2","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R13","pin":1,"x":-21.2951,"y":25.3664,"net":"PD3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R13","pin":2,"x":-20.2296,"y":26.4318,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R14","pin":1,"x":-19.2004,"y":22.8018,"net":"BP3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R14","pin":2,"x":-18.135,"y":23.8672,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R15","pin":1,"x":-20.3913,"y":22.4029,"net":"SUM3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R15","pin":2,"x":-21.4567,"y":23.4683,"net":"OUT3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R16","pin":1,"x":-17.2205,"y":16.8622,"net":"OUT3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R16","pin":2,"x":-16.1551,"y":17.9276,"net":"ADC3","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":45},{"ref":"R17","pin":1,"x":-32.9946,"y":2.8788,"net":"PD4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R17","pin":2,"x":-32.9946,"y":4.3856,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R18","pin":1,"x":-29.7,"y":2.5466,"net":"BP4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R18","pin":2,"x":-29.7,"y":4.0533,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R19","pin":1,"x":-30.26,"y":1.4224,"net":"SUM4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R19","pin":2,"x":-31.7668,"y":1.4224,"net":"OUT4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R20","pin":1,"x":-24.1,"y":-0.2532,"net":"OUT4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R20","pin":2,"x":-24.1,"y":1.2535,"net":"ADC4","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":90},{"ref":"R21","pin":1,"x":-25.3663,"y":-21.2951,"net":"PD5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R21","pin":2,"x":-26.4318,"y":-20.2296,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R22","pin":1,"x":-22.8018,"y":-19.2004,"net":"BP5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R22","pin":2,"x":-23.8672,"y":-18.135,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R23","pin":1,"x":-22.4029,"y":-20.3913,"net":"SUM5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R23","pin":2,"x":-23.4683,"y":-21.4567,"net":"OUT5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R24","pin":1,"x":-16.8622,"y":-17.2205,"net":"OUT5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R24","pin":2,"x":-17.9276,"y":-16.1551,"net":"ADC5","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":135},{"ref":"R25","pin":1,"x":-2.8788,"y":-32.9946,"net":"PD6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R25","pin":2,"x":-4.3856,"y":-32.9946,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R26","pin":1,"x":-2.5466,"y":-29.7,"net":"BP6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R26","pin":2,"x":-4.0533,"y":-29.7,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R27","pin":1,"x":-1.4224,"y":-30.26,"net":"SUM6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R27","pin":2,"x":-1.4224,"y":-31.7668,"net":"OUT6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":270},{"ref":"R28","pin":1,"x":0.2532,"y":-24.1,"net":"OUT6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R28","pin":2,"x":-1.2535,"y":-24.1,"net":"ADC6","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":180},{"ref":"R29","pin":1,"x":21.2951,"y":-25.3663,"net":"PD7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R29","pin":2,"x":20.2296,"y":-26.4318,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R30","pin":1,"x":18.9422,"y":-23.0494,"net":"BP7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R30","pin":2,"x":17.8768,"y":-24.1149,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R31","pin":1,"x":20.1937,"y":-22.4208,"net":"SUM7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R31","pin":2,"x":21.2591,"y":-23.4862,"net":"OUT7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":315},{"ref":"R32","pin":1,"x":17.2205,"y":-16.8622,"net":"OUT7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R32","pin":2,"x":16.1551,"y":-17.9276,"net":"ADC7","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":225},{"ref":"R33","pin":1,"x":0.2466,"y":5.5001,"net":"V3V3_A","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R33","pin":2,"x":1.7534,"y":5.5001,"net":"REFDIV","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R34","pin":1,"x":3.0467,"y":5.5001,"net":"REFDIV","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R34","pin":2,"x":4.5535,"y":5.5001,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R35","pin":1,"x":4.0467,"y":0.6,"net":"REFBUF","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R35","pin":2,"x":5.5535,"y":0.6,"net":"REF165","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R201","pin":1,"x":-1.4534,"y":8.7,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R201","pin":2,"x":0.0533,"y":8.7,"net":"V3V3_A","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R202","pin":1,"x":-16.1534,"y":-11.4,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R202","pin":2,"x":-14.6467,"y":-11.4,"net":"HEAD_RST_N","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R203","pin":1,"x":-9.0533,"y":10.0,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R203","pin":2,"x":-7.5466,"y":10.0,"net":"HEAD_ISP_N","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R204","pin":1,"x":-3.6533,"y":7.5001,"net":"NET_12","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R204","pin":2,"x":-2.1465,"y":7.5001,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R205","pin":1,"x":-22.3533,"y":4.3,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R205","pin":2,"x":-20.8465,"y":4.3,"net":"RF_CS_N","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R301","pin":1,"x":15.8466,"y":-12.1999,"net":"NET_1","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R301","pin":2,"x":17.3533,"y":-12.1999,"net":"V3V3_D","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R302","pin":1,"x":-13.0533,"y":-14.5001,"net":"BAT_1S","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R302","pin":2,"x":-11.5466,"y":-14.5001,"net":"BAT_SENSE","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R303","pin":1,"x":-17.9535,"y":-14.0,"net":"BAT_SENSE","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"R303","pin":2,"x":-16.4467,"y":-14.0,"net":"GND","shape":"R","w":0.80648,"h":0.86401,"drill":0.0,"a":0},{"ref":"U1","pin":1,"x":26.55,"y":0.8499,"net":"OUT0","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":2,"x":26.55,"y":-0.1001,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":3,"x":26.55,"y":-1.05,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":4,"x":29.05,"y":-1.05,"net":"SUM0","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U1","pin":5,"x":29.05,"y":0.8499,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":270},{"ref":"U2","pin":1,"x":18.1726,"y":19.3748,"net":"OUT1","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":2,"x":18.8443,"y":18.7031,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":3,"x":19.516,"y":18.0313,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":4,"x":21.2838,"y":19.7991,"net":"SUM1","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U2","pin":5,"x":19.9403,"y":21.1425,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":315},{"ref":"U3","pin":1,"x":-0.8499,"y":26.55,"net":"OUT2","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":2,"x":0.1001,"y":26.55,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":3,"x":1.05,"y":26.55,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":4,"x":1.05,"y":29.05,"net":"SUM2","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U3","pin":5,"x":-0.8499,"y":29.05,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U4","pin":1,"x":-19.3748,"y":18.1726,"net":"OUT3","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":2,"x":-18.7031,"y":18.8443,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":3,"x":-18.0313,"y":19.516,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":4,"x":-19.7991,"y":21.2838,"net":"SUM3","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U4","pin":5,"x":-21.1425,"y":19.9403,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":45},{"ref":"U5","pin":1,"x":-26.55,"y":-0.8499,"net":"OUT4","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":2,"x":-26.55,"y":0.1001,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":3,"x":-26.55,"y":1.05,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":4,"x":-29.05,"y":1.05,"net":"SUM4","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U5","pin":5,"x":-29.05,"y":-0.8499,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":90},{"ref":"U6","pin":1,"x":-18.1726,"y":-19.3748,"net":"OUT5","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":2,"x":-18.8443,"y":-18.7031,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":3,"x":-19.516,"y":-18.0313,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":4,"x":-21.2838,"y":-19.7991,"net":"SUM5","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U6","pin":5,"x":-19.9403,"y":-21.1425,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":135},{"ref":"U7","pin":1,"x":0.8499,"y":-26.55,"net":"OUT6","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":2,"x":-0.1001,"y":-26.55,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":3,"x":-1.05,"y":-26.55,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":4,"x":-1.05,"y":-29.05,"net":"SUM6","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U7","pin":5,"x":0.8499,"y":-29.05,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":180},{"ref":"U8","pin":1,"x":19.3748,"y":-18.1726,"net":"OUT7","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":2,"x":18.7031,"y":-18.8443,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":3,"x":18.0313,"y":-19.516,"net":"REF165","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":4,"x":19.7991,"y":-21.2838,"net":"SUM7","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U8","pin":5,"x":21.1425,"y":-19.9403,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":225},{"ref":"U9","pin":1,"x":1.05,"y":-0.25,"net":"REFBUF","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":2,"x":2.0,"y":-0.25,"net":"GND","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":3,"x":2.95,"y":-0.25,"net":"REFDIV","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":4,"x":2.95,"y":2.25,"net":"REFBUF","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U9","pin":5,"x":1.05,"y":2.25,"net":"V3V3_A","shape":"R","w":0.532,"h":1.04501,"drill":0.0,"a":0},{"ref":"U200","pin":1,"x":-16.2502,"y":-5.6999,"net":"NET_13","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":2,"x":-15.75,"y":-5.6999,"net":"NET_14","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":3,"x":-15.2502,"y":-5.6999,"net":"NET_15","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":4,"x":-14.75,"y":-5.6999,"net":"BAT_SENSE","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":5,"x":-14.2502,"y":-5.6999,"net":"ADC7","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":6,"x":-13.75,"y":-5.6999,"net":"NET_16","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":7,"x":-13.2502,"y":-5.6999,"net":"NET_17","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":8,"x":-12.75,"y":-5.6999,"net":"HEAD_RST_N","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":9,"x":-12.2502,"y":-5.6999,"net":"NET_18","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":10,"x":-11.75,"y":-5.6999,"net":"NET_19","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":11,"x":-11.2502,"y":-5.6999,"net":"GND","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":12,"x":-10.75,"y":-5.6999,"net":"V3V3_A","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":13,"x":-10.2502,"y":-5.6999,"net":"V3V3_D","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":14,"x":-9.75,"y":-5.6999,"net":"ADC0","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":15,"x":-9.2502,"y":-5.6999,"net":"ADC1","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":16,"x":-8.75,"y":-5.6999,"net":"ADC4","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":17,"x":-6.8001,"y":-3.7502,"net":"ADC2","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":18,"x":-6.8001,"y":-3.2501,"net":"NET_20","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":19,"x":-6.8001,"y":-2.7502,"net":"NET_21","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":20,"x":-6.8001,"y":-2.2501,"net":"ADC3","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":21,"x":-6.8001,"y":-1.7502,"net":"NET_22","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":22,"x":-6.8001,"y":-1.2501,"net":"ADC5","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":23,"x":-6.8001,"y":-0.7502,"net":"NET_23","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":24,"x":-6.8001,"y":-0.2501,"net":"ADC6","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":25,"x":-6.8001,"y":0.2498,"net":"NET_12","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":26,"x":-6.8001,"y":0.7499,"net":"NET_24","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":27,"x":-6.8001,"y":1.2498,"net":"NET_25","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":28,"x":-6.8001,"y":1.7499,"net":"GND","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":29,"x":-6.8001,"y":2.2498,"net":"V3V3_D","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":30,"x":-6.8001,"y":2.7499,"net":"NET_26","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":31,"x":-6.8001,"y":3.2498,"net":"NET_27","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":32,"x":-6.8001,"y":3.7499,"net":"HEAD_ISP_N","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":33,"x":-8.75,"y":5.6999,"net":"NET_28","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":34,"x":-9.2502,"y":5.6999,"net":"NET_29","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":35,"x":-9.75,"y":5.6999,"net":"NET_30","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":36,"x":-10.2502,"y":5.6999,"net":"NET_31","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":37,"x":-10.75,"y":5.6999,"net":"NET_32","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":38,"x":-11.2502,"y":5.6999,"net":"NET_33","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":39,"x":-11.75,"y":5.6999,"net":"RF_CS_N","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":40,"x":-12.2502,"y":5.6999,"net":"RF_SCK","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":41,"x":-12.75,"y":5.6999,"net":"RF_MISO","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":42,"x":-13.2502,"y":5.6999,"net":"RF_MOSI","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":43,"x":-13.75,"y":5.6999,"net":"NET_34","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":44,"x":-14.2502,"y":5.6999,"net":"NET_35","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":45,"x":-14.75,"y":5.6999,"net":"RF_IRQ","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":46,"x":-15.2502,"y":5.6999,"net":"RF_GPIO","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":47,"x":-15.75,"y":5.6999,"net":"GND","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":48,"x":-16.2502,"y":5.6999,"net":"V3V3_D","shape":"O","w":0.3,"h":1.5,"drill":0.0,"a":0},{"ref":"U200","pin":49,"x":-18.2001,"y":3.7499,"net":"SWDIO","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":50,"x":-18.2001,"y":3.2498,"net":"SWCLK","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":51,"x":-18.2001,"y":2.7499,"net":"UART_RX","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":52,"x":-18.2001,"y":2.2498,"net":"UART_TX","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":53,"x":-18.2001,"y":1.7499,"net":"NET_36","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":54,"x":-18.2001,"y":1.2498,"net":"NET_37","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":55,"x":-18.2001,"y":0.7499,"net":"NET_38","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":56,"x":-18.2001,"y":0.2498,"net":"NET_39","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":57,"x":-18.2001,"y":-0.2501,"net":"NET_40","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":58,"x":-18.2001,"y":-0.7502,"net":"NET_41","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":59,"x":-18.2001,"y":-1.2501,"net":"NET_42","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":60,"x":-18.2001,"y":-1.7502,"net":"V3V3_D","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":61,"x":-18.2001,"y":-2.2501,"net":"GND","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":62,"x":-18.2001,"y":-2.7502,"net":"NET_43","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":63,"x":-18.2001,"y":-3.2501,"net":"NET_44","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U200","pin":64,"x":-18.2001,"y":-3.7502,"net":"NET_45","shape":"O","w":1.5,"h":0.3,"drill":0.0,"a":0},{"ref":"U301","pin":1,"x":10.8425,"y":-16.0,"net":"NET_1","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":2,"x":10.8425,"y":-16.5001,"net":"HEAD_SW2","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":3,"x":10.8425,"y":-17.0,"net":"GND","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":4,"x":10.8425,"y":-17.5001,"net":"HEAD_SW1","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":5,"x":10.8425,"y":-18.0,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":6,"x":13.1575,"y":-18.0,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":7,"x":13.1575,"y":-17.5001,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":8,"x":13.1575,"y":-17.0,"net":"BAT_1S","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":9,"x":13.1575,"y":-16.5001,"net":"GND","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":10,"x":13.1575,"y":-16.0,"net":"NET_1","shape":"R","w":0.665,"h":0.28001,"drill":0.0,"a":0},{"ref":"U301","pin":11,"x":12.0,"y":-17.0,"net":"GND","shape":"R","w":1.2,"h":2.0,"drill":0.0,"a":0}],"checked":61};</script>
 <script>/* PCB2 first article. Distances in mm. Peaks, noise and threshold in mV.
  * Public routines are shared by the offline page and the Node regression tests. */
 const PCB2Bench = (() => {
   'use strict';
   const keys = ['dark','blocked','before','clear','seam','after'];
+  const sideKeys = ['dark','blocked','before','plus','minus','after'];
+  const allKeys = Array.from(new Set([...keys,...sideKeys]));
   const names = ['关灯','挡光','裸光前','光滑面','接缝','裸光后'];
   const numeric = (v) => {
     if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
@@ -142,7 +216,21 @@ const PCB2Bench = (() => {
   };
   const median = a => [...a].sort((a,b)=>a-b)[Math.floor(a.length/2)];
   const mean = a => a.reduce((s,x)=>s+x,0)/a.length;
-  const peakName = (k) => names[keys.indexOf(k)];
+  const sideLabels={before:'0° 前',plus:'+45°',minus:'−45°',after:'0° 后'};
+  const peakName=(k,kind)=>kind==='side'&&sideLabels[k]||names[keys.indexOf(k)]||sideLabels[k];
+  const samplesFor=c=>c.kind==='side'?['plus','minus']:c.seam?['clear','seam']:['clear'];
+
+  // All three source positions lie on a circle about the board axis, not D1.
+  // The ratios include path length and both angular responses, with no gain fit.
+  function sideLayout(c,lens=36.8267) {
+    if(c.seam)throw Error('三角度对照请撤去球壳和材料片。');
+    const radius=range(c.sideRadius,80,5000,'填板心到发光点的水平距离，台架范围 80–5000 mm。');
+    const drop=range(c.sideDrop,0,500,'填光窗高出发光点的距离，同高填 0，范围 0–500 mm。');
+    const x=radius/Math.SQRT2,y=x;
+    const front=Math.hypot(radius-lens,drop),side=Math.hypot(x-lens,y,drop);
+    return {radius,drop,x,y,front,side,frontAngle:Math.atan2(drop,radius-lens)*180/Math.PI,
+      sideAngle:Math.atan2(Math.hypot(y,drop),x-lens)*180/Math.PI};
+  }
 
   // The straight line joins the *lens* and the emitting point, both external
   // to an empty sphere. It does not model refraction or the lamp enclosure.
@@ -181,12 +269,13 @@ const PCB2Bench = (() => {
   }
 
   function rowsFor(seam,kind) {
+    if(kind==='side')return [...sideKeys];
     return keys.filter(k=>kind==='bare' ? !['clear','seam'].includes(k) : seam || k!=='seam');
   }
 
   // One 160-cycle window with exactly 32 interpolated samples per cycle.
   // Matches tools/check_head_analog.py measure_tone on a stable capture.
-  function trace(csv, channel, fHz) {
+  function trace(csv, channel, fHz, onWindow) {
     const f=range(fHz,38000,42000,'填入实测载频，当前工具只处理 38–42 kHz 附近的光源。');
     if (!['PD0','ADC0'].includes(channel)) throw new Error('请选择 PD0 或 ADC0。');
     if (typeof csv!=='string'||csv.length>12*1024*1024) throw new Error('单次只读 12 MiB 以内的文本 CSV。');
@@ -240,6 +329,7 @@ const PCB2Bench = (() => {
       const fraction=(t-times[cur])/(times[cur+1]-times[cur]);
       values.push(signal[cur]+fraction*(signal[cur+1]-signal[cur]));
     }
+    if(onWindow) onWindow(Int32Array.from(values,y=>Math.round(y*1e8)));
     const bias=mean(values);
     if (adc && Math.abs(bias-(refMin+refMax)/2)>.075) throw new Error('ADC0 均值偏离参考超过 75 mV。先复查放大器。');
     let I=0,Q=0,power=0;
@@ -262,15 +352,16 @@ const PCB2Bench = (() => {
   }
 
   function evaluateRow(record, cfg) {
-    const need=rowsFor(cfg.seam,cfg.kind);
+    const need=rowsFor(cfg.seam,cfg.kind),label=k=>peakName(k,cfg.kind);
+    const side=cfg.kind==='side';
     const details=record.details||{};
     const requested=need.filter(k=>String(record[k]??'').trim()!=='');
     if (requested.length<need.length) return {code:'empty',message:requested.length ?
-      '还缺'+need.filter(k=>!requested.includes(k)).map(peakName).join('、'):'等待记录'};
+      '还缺'+need.filter(k=>!requested.includes(k)).map(label).join('、'):'等待记录'};
     const v={};
     for (const k of need) {
       v[k]=numeric(record[k]);
-      if (!(v[k]>=0 && v[k]<=3500)) return {code:'bad',message:peakName(k)+'峰值无效，单位为 mV。'};
+      if (!(v[k]>=0 && v[k]<=3500)) return {code:'bad',message:label(k)+'峰值无效，单位为 mV。'};
     }
     const supply=numeric(cfg.supply), floor=numeric(cfg.floor);
     if (!(supply>=3.20 && supply<=3.40)) return {code:'bad',message:'先量 J1-1，供电须在 3.20–3.40 V 排查范围。'};
@@ -278,6 +369,8 @@ const PCB2Bench = (() => {
     if (!['PD0','ADC0'].includes(cfg.channel)||!(numeric(cfg.frequency)>=38000&&numeric(cfg.frequency)<=42000))
       return {code:'bad',message:'核对测点和实测载频。'};
     const imports=need.filter(k=>details[k]);
+    if ((cfg.mode==='wave'&&imports.length!==need.length)||(cfg.mode==='manual'&&imports.length))
+      return {code:'bad',message:'读数与采集方式不一致。'};
     if (imports.length>0 && imports.length!==need.length)
       return {code:'bad',message:'同一轮请统一导入波形或统一手填，不能混用。'};
     for(const k of imports) {
@@ -297,47 +390,80 @@ const PCB2Bench = (() => {
     if (v.blocked>Math.max(v.dark,floor)*3 && v.blocked>Math.min(v.before,v.after)*.10)
       return {...shared,code:'blocked',message:'挡光后仍有明显同频量，排查漏光、电串扰和地线。'};
     if (Math.min(v.before,v.after)<=5*noise)
-      return {...shared,code:'weak',message:'裸光不足噪声的 5 倍以上，不能据此判断透光。'};
-    if (drift>.10+1e-12) return {...shared,code:'drift',message:'前后裸光漂移超过 10%，固定灯和板后重测。'};
+      return {...shared,code:'weak',message:side?'0° 参考未超过噪声的 5 倍，先检查正向照射。':'裸光不足噪声的 5 倍以上，不能据此判断透光。'};
+    if (drift>.10+1e-12) return {...shared,code:'drift',message:side?'0° 前后漂移超过 10%，检查回位、光源和供电。':'前后裸光漂移超过 10%，固定灯和板后重测。'};
     for(const k of need.filter(k=>!['dark','blocked'].includes(k))) {
       if (details[k] && v[k]>5*noise && details[k].coherence<.90)
-        return {...shared,code:'tone',message:peakName(k)+'载频或相位不稳，核对频率并取稳定段。'};
+        return {...shared,code:'tone',message:label(k)+'载频或相位不稳，核对频率并取稳定段。'};
     }
     if (cfg.channel==='ADC0' && (Math.min(v.before,v.after)<20 ||
         imports.length && Math.min(details.before.fraction,details.after.fraction)<.54))
       return {...shared,code:'adc',message:'ADC0 裸光未达到 20 mV 和载波占比初筛条件，核对光源。'};
     const ans={...shared,code:'ok',message:'可作相对比较',ratios:{},low:[],warnings:[]};
     if(cfg.kind==='bare') return {...ans,message:'裸光可分辨，接下来可加样品'};
-    for(const k of cfg.seam?['clear','seam']:['clear']) {
+    for(const k of samplesFor(cfg)) {
       if (v[k]<=5*noise) {ans.low.push(k);continue;}
       ans.ratios[k]=v[k]/ref;
-      if(ans.ratios[k]>1) ans.warnings.push(peakName(k)+'高于裸光，检查聚光、反射与位置');
+      if(ans.ratios[k]>1) ans.warnings.push(label(k)+(side?'高于 0°，检查光轴、回位与反射':'高于裸光，检查聚光、反射与位置'));
     }
     if(ans.low.length) {
       ans.code='low';
-      ans.message=ans.low.map(peakName).join('、')+'低于可分辨门槛，保留原读数';
+      ans.message=ans.low.map(label).join('、')+'未超过可分辨门槛，保留原读数';
     }
     return ans;
+  }
+
+  function reused(records,cfg){
+    const traces=new Map(),files=new Map(),matches=[];
+    for(const [i,r] of records.entries()){
+      for(const k of rowsFor(cfg.seam,cfg.kind)){
+        const item=r.details?.[k], id=item?.windowId, raw=item?.sha256;
+        const has=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+        const place='第 '+(i+1)+' 轮'+peakName(k,cfg.kind);
+        if(has(raw)&&files.has(raw))matches.push(files.get(raw)+'和'+place+'来自同一原文件');
+        else if(has(id)&&traces.has(id))matches.push(traces.get(id)+'与'+place+'的分析窗记录相同');
+        if(has(id))traces.set(id,place);
+        if(has(raw))files.set(raw,place);
+      }
+    }
+    return matches;
   }
 
   function evaluate(records,cfg,g) {
     const rows=records.map(r=>evaluateRow(r,cfg));
     const out={rows,summary:{},reasons:[]};
     const good=rows.filter(r=>r.ratios);
+    const duplicates=reused(records,cfg);
+    if(duplicates.length)out.reasons.push('波形重复。'+duplicates[0]+'，请核对是否重复导入。相同采样不能证明两次独立测试。');
+    if (cfg.mode==='wave'&&records.some(r=>rowsFor(cfg.seam,cfg.kind).some(k=>{
+      const d=r.details?.[k];
+      if(!d&&String(r[k]??'').trim()==='')return false;
+      return ![d?.windowId,d?.sha256].every(v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v));
+    })))out.reasons.push('缺少原文件或分析窗摘要，暂不汇总。请用桌面版 Edge 或 Chrome 重新导入波形。');
     if (!cfg.checked) out.reasons.push('核对灯位、角度、量程与削顶后再确认。');
     if (!cfg.measured) out.reasons.push('先核实实际尺寸与测量条件。');
-    if (cfg.kind==='sphere') {
+    if (cfg.kind==='side') {
+      try{out.layout=sideLayout(cfg);}catch(e){out.reasons.push(e.message);}
+    } else if (cfg.kind==='sphere') {
       if (!g?.usable) out.reasons.push('当前几何位置不能区分穿壳与绕壳。');
       if (g?.code==='bypass') out.reasons.push('绕壳对照不能用作透壳数据。');
     } else if (!['sheet','bare'].includes(cfg.kind)) out.reasons.push('请选择样品类型。');
-    if(good.length!==3 || records.length!==3) out.reasons.push('需三轮有效的裸光对照。');
+    if(good.length!==3 || records.length!==3) out.reasons.push(cfg.kind==='side'?'需三轮有效的 0° 参考。':'需三轮有效的裸光对照。');
     if(new Set(good.map(x=>x.mode)).size>1) out.reasons.push('三轮数据来源需一致。');
     if (out.reasons.length) return out;
-    if(cfg.kind==='bare') {
-      out.bare=median(good.map(r=>r.ref));
+    const refs=good.map(r=>r.ref),midRef=median(refs);
+    const span=(Math.max(...refs)-Math.min(...refs))/midRef;
+    out.referenceSpread=span;
+    if(cfg.kind==='side'&&span>.15+1e-12){
+      out.reasons.push('三轮 0° 参考极差超过中位数 15%，检查灯位、环境光和电源后重测。');
       return out;
     }
-    for (const k of cfg.seam?['clear','seam']:['clear']) {
+    if(cfg.kind==='bare') {
+      if(span>.15+1e-12)out.reasons.push('三轮裸光参考的极差超过中位数 15%，检查位置、环境光和电源后重测。');
+      else out.bare=midRef;
+      return out;
+    }
+    for (const k of samplesFor(cfg)) {
       const ratios=good.map(r=>r.ratios[k]);
       if (!ratios.every(Number.isFinite)) {out.reasons.push(peakName(k)+'未得到三次可分辨读数。');continue;}
       const mid=median(ratios), min=Math.min(...ratios), max=Math.max(...ratios);
@@ -346,9 +472,449 @@ const PCB2Bench = (() => {
     if(out.summary.clear && out.summary.seam) out.relativeSeam=median(good.map(r=>r.ratios.seam/r.ratios.clear));
     return out;
   }
-  return {keys,names,numeric,geometry,trace,evaluateRow,evaluate,rowsFor,peakName};
+  // Both packs must first pass PCB2Records.restore, which replays every raw file.
+  function compareSide(sessions) {
+    if(!Array.isArray(sessions)||sessions.length!==2)throw Error('请选择同高和低位两个原始记录 ZIP。');
+    const paired=sessions.map(data=>{
+      const c=data.config;
+      if(c.kind!=='side'||c.mode!=='wave'||c.seam!==false||!Array.isArray(data.rows)||data.rows.length!==3||
+         c.checked!==true||c.measured!==true||typeof c.sample!=='string'||!c.sample.trim()||c.sample.length>72)
+        throw Error('要用同板、已核对条件并填写板号的两组三角度原始波形。');
+      if(data.rows.some(row=>sideKeys.some(k=>!row.details?.[k])))throw Error('每组需要 18 份独立波形。');
+      const result=evaluate(data.rows,c);
+      if(!Number.isFinite(result.referenceSpread)||result.referenceSpread>.15+1e-12)
+        throw Error('参考不稳定或采集无效。'+result.reasons.join(' '));
+      return {c,result,rows:data.rows};
+    }).sort((a,b)=>a.result.layout.drop-b.result.layout.drop);
+    const [same,low]=paired, a=same.c,b=low.c;
+    if(same.result.layout.drop!==0||!(low.result.layout.drop>0))throw Error('需要一组同高（填 0）和一组低位（大于 0）。');
+    if(sessions[0].revision!==sessions[1].revision||a.sample.trim()!==b.sample.trim()||a.channel!==b.channel||
+       ['sideRadius','frequency','supply','floor'].some(k=>numeric(a[k])!==numeric(b[k])))
+      throw Error('两组板号、版本、测点、水平距离、载频、供电和分辨下限需一致。请保留原条件，分组查看。');
+    if(reused([...same.rows,...low.rows],a).length)throw Error('两组出现重复波形或相同分析窗，需独立采集。');
+    const changes={};
+    for(const k of ['plus','minus']){
+      const first=same.result.summary[k],last=low.result.summary[k];
+      const stable=r=>r&&r.repeat&&!r.above;
+      changes[k]={first,last,points:stable(first)&&stable(last)?100*(last.mid-first.mid):null};
+    }
+    return {same:same.result,low:low.result,changes,sample:a.sample.trim(),channel:a.channel};
+  }
+  return {compareSide,keys,allKeys,names,numeric,geometry,sideLayout,trace,evaluateRow,evaluate,reused,rowsFor,peakName};
 })();
 if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
+</script>
+<script>/* Explicit column / unit selection for oscilloscope exports with a time column.
+ * A file is never modified. The bench parser validates the normalized window. */
+const ScopeCSV=(()=>{
+  'use strict';
+  const scales={time:{s:1,ms:1e-3,us:1e-6,ns:1e-9},volts:{V:1,mV:1e-3,uV:1e-6}};
+  const labels={time_s:'时间',pd0_v:'PD0',adc0_v:'ADC0',ref165_v:'REF165',supply_v:'供电'};
+  const names=ch=>{
+    if(ch==='PD0')return ['time_s','pd0_v','supply_v'];
+    if(ch==='ADC0')return ['time_s','adc0_v','ref165_v','supply_v'];
+    throw Error('测点不明。');
+  };
+  const units=k=>k==='time_s'?scales.time:scales.volts;
+  const delimiters={comma:',',tab:'\t',semi:';'};
+  function split(line,mode) {
+    if(!Object.hasOwn(delimiters,mode))throw Error('需要选择分隔符。');
+    const sep=delimiters[mode];
+    if(line.length>8192)throw Error('行过长，请另存逐点的文本数据。');
+    const out=[];
+    for(let i=0;i<=line.length;){
+      if(out.length>=64)throw Error('超过 64 列，请仅导出采样数据。');
+      let value='';
+      if(line[i]==='"'){
+        let closed=false;
+        for(i++;i<line.length;i++){
+          if(line[i]!=='"'){value+=line[i];continue;}
+          if(line[i+1]==='"'){value+='"';i++;continue;}
+          closed=true;i++;break;
+        }
+        if(!closed)throw Error('列内引号不配对。');
+        while(line[i]===' ')i++;
+        if(i<line.length&&line[i]!==sep)throw Error('引号后出现非分隔字符。');
+      }else{
+        const j=line.indexOf(sep,i);
+        value=line.slice(i,j===-1?line.length:j);i=j===-1?line.length:j;
+        if(value.includes('"'))throw Error('请使用标准 CSV 引号。');
+      }
+      out.push(value.trim());i++;
+    }
+    return out;
+  }
+  function linesOf(text){
+    if(typeof text!=='string'||!text.trim()||text.length>12*1024*1024||text.includes('\0'))
+      throw Error('请导出带时间列的文本 CSV，最多 12 MiB。');
+    const lines=text.replace(/^\ufeff/,'').trimEnd().split(/\r\n|\n|\r/);
+    if(lines.length>400000)throw Error('请截取不超过 40 万行的一段稳定记录。');
+    return lines;
+  }
+  function columns(channel,config){
+    if(!config||!config.map||!Number.isSafeInteger(config.start)||config.start<1||
+       !Number.isSafeInteger(config.count)||config.count<0||!Object.hasOwn(delimiters,config.sep))
+      throw Error('起始行从 1 计，读取行数填非负整数。0 代表读到文件结尾。');
+    const result=[],seen=new Set();
+    for(const key of names(channel)){
+      const m=config.map[key];
+      if(channel==='PD0'&&key==='supply_v'&&(!m||m.col===0))continue;
+      if(!m||!Number.isInteger(m.col)||m.col<1||m.col>64)throw Error('请核对'+labels[key]+'列号。');
+      if(seen.has(m.col))throw Error('同一列不能兼作两个测点。');
+      if(!Object.hasOwn(units(key),m.unit))throw Error('请选择'+labels[key]+'的原始单位。');
+      seen.add(m.col);result.push({key,col:m.col,unit:m.unit,scale:units(key)[m.unit]});
+    }
+    return result;
+  }
+  function convert(text,channel,config,api){
+    const cols=columns(channel,config), lines=linesOf(text);
+    const stop=config.count?config.start-1+config.count:lines.length;
+    if(config.start>lines.length||stop>lines.length)throw Error('读取范围超过文件总行数 '+lines.length+'。');
+    const output=[cols.map(c=>c.key).join(',')],maxCol=Math.max(...cols.map(c=>c.col));
+    let width=0,first,last,min=Infinity,max=-Infinity,step=0;
+    const times=[],signal=[];
+    for(let i=config.start-1;i<stop;i++){
+      let fields;
+      try{fields=split(lines[i],config.sep);}catch(e){throw Error('第 '+(i+1)+' 行。'+e.message);}
+      if(!width)width=fields.length;
+      if(fields.length!==width||width<maxCol)throw Error('第 '+(i+1)+' 行列数不符，核对起始行、分隔符和列号。');
+      const row=cols.map(c=>{
+        const v=api.numeric(fields[c.col-1])*c.scale;
+        if(!Number.isFinite(v))throw Error('第 '+(i+1)+' 行第 '+c.col+' 列无有效数字。请核对表头、空行和单位。');
+        return v;
+      });
+      const [t,y]=row;
+      if(last!==undefined){
+        if(!(t>last))throw Error('第 '+(i+1)+' 行时间没有递增。只截取一段连续采样。');
+        step=Math.max(step,t-last);
+      }else first=t;
+      last=t;
+      min=Math.min(min,y);max=Math.max(max,y);
+      signal.push(y);times.push(t-first);
+      output.push(row.join(','));
+    }
+    if(times.length<2)throw Error('需要一段连续采样。');
+    const csv=output.join('\n')+'\n';
+    return {csv,times,signal,min,max,first,last,step,
+      mapping:{sep:config.sep,start:config.start,count:times.length,cols:cols.map(({key,col,unit})=>({key,col,unit}))}};
+  }
+  function preview(file,channel,config,api,freq){
+    const v=convert(file,channel,config,api);
+    let samples;
+    const trace=api.trace(v.csv,channel,freq,w=>{samples=w;});
+    const len=trace.samples,span=trace.seconds;
+    const extrema=new Array(480).fill(null);
+    for(let i=0;i<len;i++){
+      const k=Math.min(Math.floor(480*v.times[i]/span),479);
+      const y=v.signal[i],pair=extrema[k]||[y,y];
+      pair[0]=Math.min(y,pair[0]);pair[1]=Math.max(y,pair[1]);extrema[k]=pair;
+    }
+    // Do not report a carrier estimate from a dark field or guess probe attenuation.
+    const subset=[];
+    for(let i=0;i<len&&v.times[i]<=5/freq;i++)subset.push([v.times[i],v.signal[i]]);
+    return {...v,trace,extrema,subset,samples};
+  }
+  return {names,units,labels,split,columns,linesOf,convert,preview};
+})();
+if(typeof module==='object'&&module.exports)module.exports=ScopeCSV;
+</script>
+<script>/* Field records. A bounded, stored ZIP with fixed ASCII paths, no extraction to the host.
+ * The reader accepts exactly the archive layout produced here. Use the operating system
+ * to inspect the CSV files. SHA-256 covers original bytes and the normalized signal window. */
+const PCB2Records=(()=>{
+  'use strict';
+  const MiB=1024*1024, maxFile=12*MiB;
+  const text=new TextEncoder(),decode=new TextDecoder('utf-8',{fatal:true});
+  const encode=s=>text.encode(s);
+  const rawName=(round,key)=>'raw/0'+(round+1)+'-'+key+'.csv';
+  const sessionName='session.json', summaryName='readings.csv', readme='README.txt';
+  const hex=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+  function supported(){return !!globalThis.crypto?.subtle;}
+  async function hash(bytes){
+    if(!supported())throw Error('此浏览器不能在本地核对原文件，请使用新版桌面 Edge 或 Chrome 打开本页。');
+    const raw=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(raw),x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  async function identify(file,samples){
+    if(!(file.size>0&&file.size<=maxFile)||!(samples instanceof Int32Array)||samples.length!==5120)
+      throw Error('文件为空、超过 12 MiB 或波形窗口不完整。');
+    const [sha256,windowId]=await Promise.all([file.arrayBuffer().then(hash),hash(samples)]);
+    return {sha256,windowId};
+  }
+
+  const table=Uint32Array.from({length:256},(_,n)=>{
+    for(let i=0;i<8;i++)n=n&1?(n>>>1)^0xedb88320:n>>>1;
+    return n>>>0;
+  });
+  function checksum(bytes){
+    let c=0xffffffff;
+    for(let i=0;i<bytes.length;i++)c=(c>>>8)^table[(c^bytes[i])&255];
+    return (c^0xffffffff)>>>0;
+  }
+  // Local records, central directory and end marker use one fixed DOS date and no extras.
+  function header(entry,central){
+    const name=encode(entry.name),size=central?46:30;
+    const buffer=new Uint8Array(size+name.length),view=new DataView(buffer.buffer);
+    const u16=(i,n)=>view.setUint16(i,n,true),u32=(i,n)=>view.setUint32(i,n,true);
+    const base=central?2:0;
+    u32(0,central?0x02014b50:0x04034b50);
+    if(central){u16(4,20);u32(42,entry.offset);}
+    u16(4+base,20);u16(12+base,33);
+    u32(14+base,entry.crc);u32(18+base,entry.size);u32(22+base,entry.size);
+    u16(26+base,name.length);
+    buffer.set(name,size);
+    return buffer;
+  }
+  function end(entries,centralSize,offset){
+    const b=new Uint8Array(22),v=new DataView(b.buffer);
+    v.setUint32(0,0x06054b50,true);v.setUint16(8,entries,true);v.setUint16(10,entries,true);
+    v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);
+    return b;
+  }
+  const asBytes=async blob=>new Uint8Array(await blob.arrayBuffer());
+  function centralDirectory(entries,offset){
+    const parts=entries.map(entry=>header(entry,true));
+    return new Blob([...parts,end(entries.length,parts.reduce((n,b)=>n+b.length,0),offset)]);
+  }
+  function list(data,api){
+    if(!data||data.schema!=='pcb2-lab-1'||!Array.isArray(data.rows)||data.rows.length!==3||
+       !data.config||data.config.mode!=='wave'||!['bare','sheet','sphere','side'].includes(data.config.kind))
+      throw Error('仅适用于本助手的三轮波形记录。');
+    if(data.config.kind==='side'){
+      if(data.config.seam!==false)throw Error('三角度对照不能混入接缝记录。');
+      api.sideLayout(data.config);
+    }
+    const out=[];
+    for(const [i,row] of data.rows.entries()){
+      if(!row||!row.details||typeof row.details!=='object'||Array.isArray(row.details))
+        throw Error('第 '+(i+1)+' 轮缺少波形信息。');
+      const keys=api.rowsFor(data.config.seam,data.config.kind);
+      if(Object.keys(row.details).some(k=>!keys.includes(k)))throw Error('存在多余测点。');
+      for(const k of keys){
+        const detail=row.details[k],value=row[k];
+        if((value===undefined||value==='')&&!detail)continue;
+        const label='第 '+(i+1)+' 轮'+api.peakName(k,data.config.kind);
+        if(!detail||!hex(detail.sha256)||!hex(detail.windowId)||!Number.isFinite(api.numeric(value))||
+           typeof detail.file!=='string'||!detail.file||detail.file.length>512)
+          throw Error(label+'缺原始标识或有效读数，请重新导入对应文件。');
+        out.push({i,k,name:rawName(i,k),label,detail,value});
+      }
+    }
+    if(!out.length)throw Error('先写入至少一份原始波形。');
+    return out;
+  }
+  function convertOptions(mapping){
+    if(!mapping||!Array.isArray(mapping.cols)||mapping.cols.length<2||mapping.cols.length>4)
+      throw Error('缺少原始列号。');
+    const map=Object.create(null);
+    for(const item of mapping.cols){
+      if(!item||typeof item.key!=='string'||Object.hasOwn(map,item.key))throw Error('列号重复。');
+      map[item.key]={col:item.col,unit:item.unit};
+    }
+    return {map,start:mapping.start,count:mapping.count,sep:mapping.sep};
+  }
+  const matches=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b));
+  function arrayMatches(a,b){
+    return b===null?a===null:Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>matches(v,b[i]));
+  }
+  async function replay(item,file,config,api,scope){
+    const {detail, label, value}=item;
+    try{
+      const bytes=await asBytes(file);
+      if(await hash(bytes)!==detail.sha256)throw Error('原文件内容已变化。');
+      const raw=decode.decode(bytes),channel=config.channel,f=api.numeric(config.frequency);
+      let samples,d;
+      if(detail.mapping){
+        const converted=scope.preview(raw,channel,convertOptions(detail.mapping),api,f);
+        if(converted.mapping.count!==detail.mapping.count||
+           converted.mapping.cols.length!==detail.mapping.cols.length)throw Error('原列映射已变化。');
+        samples=converted.samples;d=converted.trace;
+      }else d=api.trace(raw,channel,f,v=>{samples=v;});
+      if(detail.windowId!==await hash(samples)||detail.channel!==channel||
+          Math.abs(api.numeric(value)-d.peak)>1e-6||
+          ['peak','rms','bias','min','max','fraction','coherence','f','seconds','samples']
+            .some(key=>!matches(detail[key],d[key]))||
+          ['blocks','supply','ref'].some(key=>!arrayMatches(detail[key],d[key])))
+        throw Error('重新提取的波形和所存读数不符。');
+      if(channel==='PD0'&&d.max>=api.numeric(config.supply)-.1)
+        throw Error('反偏余量不足。');
+      // Use the recalculated values, not the stored floating-point statistics.
+      return {...d,file:detail.file,sha256:detail.sha256,windowId:detail.windowId,
+        ...(detail.mapping?{mapping:detail.mapping}:{})};
+    }catch(e){throw Error(label+'　'+e.message);}
+  }
+  async function pack(data,sources,summary,api,scope){
+    const entries=[],parts=[],items=list(data,api);
+    let position=0;
+    async function add(name,blob){
+      if(blob.size<1||blob.size>(name.startsWith('raw/')?maxFile:MiB))throw Error(name+' 文件尺寸异常。');
+      const item={name,offset:position,crc:checksum(await asBytes(blob)),size:blob.size};
+      const h=header(item,false);
+      entries.push(item);parts.push(h,blob);position+=h.length+blob.size;
+    }
+    await add(sessionName,new Blob([JSON.stringify(data,null,2)+'\n']));
+    await add(summaryName,new Blob([summary]));
+    const notes=['\ufeff硅基彼岸 · PCB2 单路台架','实验时间、板号与布置请查 session.json 和备注。',
+      '回到 PCB2首件助手.html，点“读取记录”，直接选择这份 ZIP 重新计算。',
+      'readings.csv 是导出时的快照，复算以原始数据为准。raw 文件按轮次与场景改名，内容保留导入时的原字节。',
+      '使用原始列导入时，扩展名统一为 csv，实际分隔符和单位见 session.json。不要重压缩。',''];
+    for(const item of items){
+      const file=sources.get(item.name);
+      if(!file)throw Error(item.label+'缺原件。读取进度 JSON 后请逐格补回，或直接读取原始记录 ZIP。');
+      await replay(item,file,data.config,api,scope);
+      await add(item.name,file);
+      notes.push(item.name+'    '+item.label+'    '+item.detail.file);
+    }
+    await add(readme,new Blob([notes.join('\r\n')]));
+    return new Blob([...parts,centralDirectory(entries,position)],{type:'application/zip'});
+  }
+  async function restore(zip,revision,api,scope){
+    if(!supported())throw Error('当前浏览器无法复算原始记录。');
+    if(zip.size<100||zip.size>219*MiB)throw Error('请选择本助手导出的原始记录包。');
+    const entries=[],sources=new Map();
+    let offset=0;
+    const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+    async function next(name){
+      const bytes=await asBytes(zip.slice(offset,offset+30+name.length));
+      if(bytes.length!==30+name.length)throw Error('缺少 '+name);
+      const v=new DataView(bytes.buffer);
+      const size=v.getUint32(18,true),item={name,size,crc:v.getUint32(14,true),offset};
+      if(!size||size>(name.startsWith('raw/')?maxFile:MiB)||!equal(bytes,header(item,false)))
+        throw Error('文件名或格式不符。请选择原样保存的助手 ZIP。应为 '+name);
+      offset+=bytes.length;
+      const blob=zip.slice(offset,offset+size);offset+=size;
+      if(blob.size!==size||item.crc!==checksum(await asBytes(blob)))throw Error(name+' 损坏或被改动。');
+      entries.push(item);return blob;
+    }
+    const data=JSON.parse(decode.decode(await asBytes(await next(sessionName))));
+    if(data.revision!==revision)throw Error('制板核对件不一致。');
+    const items=list(data,api);
+    await next(summaryName);
+    for(const item of items){
+      const file=await next(item.name);
+      data.rows[item.i].details[item.k]=await replay(item,file,data.config,api,scope);
+      sources.set(item.name,file);
+    }
+    await next(readme);
+    const directory=centralDirectory(entries,offset);
+    if(zip.size!==offset+directory.size||!equal(await asBytes(zip.slice(offset)),await asBytes(directory)))
+      throw Error('压缩包目录不完整或夹带其他文件。');
+    return {data,sources};
+  }
+  return {rawName,supported,identify,pack,restore,list};
+})();
+if(typeof module==='object'&&module.exports)module.exports=PCB2Records;
+</script>
+<script>/* Column preview for the offline first article page. */
+function scopePanel(options) {
+  'use strict';
+  const {api,settings,canRead,write,save}=options;
+  const $=id=>document.getElementById(id),spec=ScopeCSV;
+  let cache=null,selection=null,channel='',generation=0;
+  function message(text){$('scopeStatus').textContent=text;}
+  function invalidate(){
+    selection=null;$('scopeGraphs').hidden=true;
+    $('scopeWrite').disabled=$('scopeExport').disabled=true;
+    message('');
+  }
+  function reset(){
+    generation++;invalidate();cache=null;
+    $('scopeName').textContent=$('scopeFile').value=$('scopePreview').textContent='';
+    $('scopeOptions').hidden=true;
+  }
+  function change(){
+    const c=settings();
+    if(c.channel!==channel){
+      channel=c.channel;reset();
+      const row=$('scopeMaps');row.replaceChildren();
+      for(const name of spec.names(channel)){
+        const item=document.createElement('div'),col=document.createElement('input'),unit=document.createElement('select');
+        const a=document.createElement('label'),b=document.createElement('label');
+        const opt=channel==='PD0'&&name==='supply_v',title=spec.labels[name];
+        Object.assign(col,{id:'scopeCol_'+name,type:'number',min:'1',max:'64',step:'1',placeholder:opt?'选填':'第几列'});
+        a.textContent=title+'列号';a.append(col);
+        unit.id='scopeUnit_'+name;b.textContent=title+'单位';
+        unit.append(new Option('请选择',''));
+        for(const k of Object.keys(spec.units(name)))unit.append(new Option(k,k));
+        b.append(unit);item.append(a,b);row.append(item);
+      }
+    }
+    if(c.mode!=='wave')reset();else invalidate();
+  }
+  function config(){
+    const map={};
+    for(const k of spec.names(channel)){
+      const ip=$('scopeCol_'+k);
+      map[k]={col:ip.value===''&&!ip.validity.badInput?0:ip.valueAsNumber,unit:$('scopeUnit_'+k).value};
+      if(ip.value!==''&&map[k].col===0)throw Error('列号从 1 算起。可选列不测时留空。');
+    }
+    return {map,start:$('scopeStart').valueAsNumber,count:$('scopeCount').valueAsNumber,sep:$('scopeSep').value};
+  }
+  function plot(info){
+    const {trace:t,subset,extrema}=info,span=Math.max(t.max-t.min,1e-9);
+    const x=i=>(i*295/479+417).toFixed(2),y=v=>(148-(v-t.min)*115/span).toFixed(2);
+    const left=subset.map(([s,v])=>(48+s*t.f*59).toFixed(2)+','+y(v)).join(' ');
+    const right=extrema.flatMap((pair,i)=>pair?['M'+x(i)+' '+y(pair[0])+'V'+y(pair[1])]:[]).join(' ');
+    $('scopePlot').innerHTML='<rect x="48" y="30" width="295" height="124" fill="#eff6f3"/>'+
+      '<rect x="417" y="30" width="295" height="124" fill="#eff6f3"/>'+
+      '<g font-family="sans-serif" fill="#154136" font-size="14">'+
+      '<text x="48" y="20">前 5 周期</text><text x="417" y="20">160 周期</text>'+
+      '<text x="48" y="175">最低 '+(t.min*1000).toFixed(2)+' mV</text><text x="417" y="175">最高 '+(t.max*1000).toFixed(2)+' mV</text></g>'+
+      '<polyline points="'+left+'" stroke="#006a56" stroke-width="1.7" fill="none"/>'+
+      '<path d="'+right+'" stroke="#006a56" stroke-width="1.1" stroke-linecap="round" fill="none"/>';
+    $('scopeGraphs').hidden=false;
+  }
+  $('scopeFile').onchange=async()=>{
+    const file=$('scopeFile').files[0];if(!file)return;
+    reset();const run=generation;
+    try{
+      if(file.size>12*1024*1024)throw Error('请截取稳定短记录，最多 12 MiB。');
+      const text=await file.text();if(run!==generation)return;
+      const lines=spec.linesOf(text);
+      cache={file,text};$('scopeName').textContent=file.name+'　'+lines.length+' 行';
+      $('scopePreview').textContent=lines.slice(0,64).map((v,i)=>String(i+1).padStart(3,' ')+' │ '+v.slice(0,500)).join('\n');
+      $('scopeOptions').hidden=false;
+      message('预览最多显示前 64 行。逐列确认原始单位。'+(text.includes('\ufffd')?'文字可能乱码，请改用 UTF-8 或对照原文件核实。':''));
+    }catch(e){if(run===generation)message(e.message);}
+  };
+  $('scopeOptions').addEventListener('input',invalidate);
+  $('scopeTest').onclick=()=>{
+    invalidate();
+    try{
+      if(!cache)throw Error('请先选择原始文件。');
+      const c=settings(),err=canRead(c);
+      if(err)throw Error(err);
+      const info=spec.preview(cache.text,c.channel,config(),api,api.numeric(c.frequency));
+      const {trace:t,mapping:m}=info;
+      if(c.channel==='PD0'&&t.max>=api.numeric(c.supply)-.10)throw Error('反偏余量不足。请检查单位、环境光和供电。');
+      const where='第 '+(Number($('trial').value)+1)+' 轮 '+api.peakName($('point').value);
+      plot(info);
+      selection={...info,where};
+      message(where+' · '+t.channel+' · 第 '+m.start+'–'+(m.start+m.count-1)+' 行。最长采样间隔 '+
+        (info.step*1e6).toFixed(4)+' μs，所选总长 '+((info.last-info.first)*1000).toFixed(3)+
+        ' ms。前 160 周期提取峰值 '+t.peak.toFixed(4)+' mV，均值 '+t.bias.toFixed(5)+' V。尚未写入。');
+      $('scopeWrite').disabled=$('scopeExport').disabled=false;
+    }catch(e){message('不能导入。'+e.message);}
+  };
+  $('scopeExport').onclick=()=>{
+    if(selection)save('\ufeff'+selection.csv,'csv','text/csv;charset=utf-8');
+  };
+  $('scopeDrop').onclick=reset;
+  $('scopeWrite').onclick=async()=>{
+    if(!selection||!cache)return;
+    const copy=selection,src=cache;
+    $('scopeWrite').disabled=true;
+    try{
+      const success=await write(src.file,copy.trace,copy.samples,copy.mapping,()=>copy===selection&&src===cache);
+      if(success){reset();message('已写入 '+copy.where+'。下一份文件可沿用列号，仍需复核。');}
+      else if(src===cache)message('没有替换原格。');
+    }catch(e){message('未写入。'+e.message);}
+    finally{$('scopeWrite').disabled=!selection;}
+  };
+  $('trial').addEventListener('change',invalidate);$('point').addEventListener('change',invalidate);
+  change();
+  return {change,reset,invalidate};
+}
 </script>
 <script>(() => {
   'use strict';
@@ -359,8 +925,9 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
   const board=BOARD, byName=Object.fromEntries(board.pads.map(p=>[p.ref+'_'+p.pin,p]));
   const dims={
     diameter:['外径',240],wall:['壁厚',2],center:['球心高度',120],height:['光窗高度',266.9062],
-    offset:['板心偏移',0],lamp:['发光点高',15],distance:['水平距离',150],error:['误差余量',5]
+    offset:['板心偏移',0],lamp:['发光点高',15],distance:['水平距离',300],error:['误差余量',5]
   };
+  const sideFields=['sideRadius','sideDrop'];
   const fields=['kind','channel','sample','frequency','supply','floor','mode',...Object.keys(dims)];
   const instructions=[
     '检查板径约 76 mm、四个安装孔、八个侧窗，确认 D1 光窗朝外、无锡桥。',
@@ -369,14 +936,16 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
     '确认电源输出关闭，独立限流稳压电源设为 3.3 V。先确认共地安全，再接探头地线到 J1-2。'
   ];
   const stageInfo=[
-    ['只试一片 · 4 件','借固定绝缘线和限流电源。第一次先不要焊 U1、U9、C2。'],
+    ['只试一片 · 4 件','此批全部插座留空。J201 用固定绝缘线或夹具。U1、U9、C2 暂空。'],
     ['补参考源 · 新增 9 件','完成 A 后再焊。先测 C42 左端 REF165，检查偏置和纹波。'],
     ['补放大器 · 新增 8 件','完成 B 并确认基准后再焊。此时可用 J1-3 测 ADC0。'],
-    ['可选供电座 · 1 件','用固定焊线或可靠夹具供电时省去。不要同时接两路电源。']
+    ['J201 不装座 · 0 件','座体会碰到 R201 的焊盘和 J203。只查看两孔位置，断电固定测试线。']
   ];
   let group=0, ref='D1', pin=2, zoom=false;
   let rows=Array.from({length:3},()=>({details:{}}));
   let done=new Set(), dirty=false, busy=false;
+  const rec=PCB2Records;
+  let sources=new Map();
   const key=()=>ref+'_'+pin;
   const mk=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;
     if(cls)e.className=cls;return e;};
@@ -387,9 +956,10 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
   }
   function cfg(){
     const a=Object.fromEntries(fields.map(k=>[k,$(k).value]));
-    return {...a,seam:a.kind!=='bare'&&$('seam').checked,checked:$('checked').checked,measured:$('measured').checked};
+    if(a.kind==='side')for(const k of sideFields)a[k]=$(k).value;
+    return {...a,seam:!['bare','side'].includes(a.kind)&&$('seam').checked,checked:$('checked').checked,measured:$('measured').checked};
   }
-  const used=()=>rows.some(r=>api.keys.some(k=>String(r[k]??'').trim()!==''));
+  const used=()=>rows.some(r=>api.allKeys.some(k=>String(r[k]??'').trim()!==''));
   const currentKeys=()=>api.rowsFor(cfg().seam,cfg().kind);
   const palette=['#017768','#276399','#6947aa','#008678'];
   function partList(){
@@ -400,13 +970,13 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
     for (const item of parts) {
       const div=mk('div',undefined,'part'+(item.ref===ref?' selected':''));
       const btn=mk('button');
-      btn.append(mk('strong',item.ref),mk('b',item.value),mk('span',item.package+' · '+item.sku));
+      btn.append(mk('strong',item.ref),mk('b',group===3?'只接线':item.value),mk('span',group===3?'此批不买插座':item.package+' · '+item.sku));
       btn.onclick=()=>focus(item.ref+(item.ref==='D1'?'_2':'_1'));
       const box=mk('input');box.type='checkbox';box.checked=done.has(item.ref);box.setAttribute('aria-label',item.ref+' 已焊好');
       box.onchange=()=>{if(box.checked)done.add(item.ref);else done.delete(item.ref);progress();dirtyNow();};
-      div.append(btn,box);$('parts').append(div);
+      div.append(btn);if (group!==3) div.append(box);$('parts').append(div);
     }
-    function progress(){$('progress').textContent='本组已焊 '+parts.filter(p=>done.has(p.ref)).length+' / '+parts.length;}
+    function progress(){$('progress').textContent=group===3?'接线参考 · 不计入焊件':'本组已焊 '+parts.filter(p=>done.has(p.ref)).length+' / '+parts.length;}
     progress();
   }
   function focus(k){
@@ -417,7 +987,7 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
     const el=$('board'), target=byName[key()];
     const picked=board.pads.filter(p=>p.ref===ref).sort((a,b)=>a.pin-b.pin);
     const item=board.parts.find(p=>p.ref===ref);
-    $('focusTitle').textContent=ref+'　'+(item?item.value:'测量排孔')+
+    $('focusTitle').textContent=ref+'　'+(ref==='J201'?'留空接线':item?item.value:'测量排孔')+
       (item&&item.group!==group?'　/ '+board.stages[item.group]:'');
     $('focusNote').textContent=board.notes[ref]||'按位号和规格装配。'+item.package+'　'+item.sku;
     $('pins').replaceChildren(...picked.map(p=>{
@@ -510,9 +1080,26 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
     $('ray').setAttribute('viewBox','0 0 540 321');$('ray').innerHTML=s;
   }
   function renderGeometry(c){
-    const sphere=c.kind==='sphere';
-    $('sphere').hidden=!sphere;$('seamWrap').hidden=c.kind==='bare';
-    $('method').textContent=sphere?'先用 150 mm 试穿壳，300 mm 作绕壳对照。下方示例只作定位，换成你的实测值再判断。':
+    const sphere=c.kind==='sphere',side=c.kind==='side';
+    $('sidePair').hidden=!side;
+    $('sphere').hidden=!sphere;$('side').hidden=!side;$('seamWrap').hidden=c.kind==='bare'||side;
+    $('checkText').textContent=(side?'已按规定移动光源并回位，板与探头未动，':'已固定灯与板，')+
+      '确认测点、载频、探头倍率及量程一致，供电稳定、无削顶，挡光有效。';
+    if(side){
+      $('method').textContent='撤去球壳。板面水平，D1 朝右。灯从 0° 移到 +45°、−45°，再回到 0°。每次让同一光源对准板心，保持电流、量程和高度差不变。';
+      $('measureText').textContent='已量取板心到发光点的水平距离和高度差，核对三处灯位、光轴和支架遮挡。';
+      const text=$('sideText');
+      try{
+        const g=api.sideLayout(c,board.window[1]);
+        text.className='box mt';
+        text.replaceChildren(mk('b','发光点位置　右为 X，上为 Y，单位 mm'),
+          mk('p','0°　('+fmt(g.radius)+', 0)　到 D1 约 '+fmt(g.front)+' mm，偏离光轴 '+fmt(g.frontAngle)+'°。'),
+          mk('p','+45°　('+fmt(g.x)+', +'+fmt(g.y)+')　−45°　('+fmt(g.x)+', −'+fmt(g.y)+')'),
+          mk('p','两侧到 D1 各约 '+fmt(g.side)+' mm，偏离光轴 '+fmt(g.sideAngle)+'°。'));
+      }catch(e){text.className='notice mt';text.textContent=e.message;}
+      return null;
+    }
+    $('method').textContent=sphere?'先用 300 mm 查壳外直射，再用 150 mm 查穿壳杂光。示例只作定位，用实测值复核。穿壳弱无需换壳。':
       c.kind==='sheet'?'用固定支架让材料片截住直射光。板与灯的位置不变，记录材质、厚度、距离和入射角。不换算成整壳透过率。':
       '没有球壳也能做。先固定已知光源和 D1，同高正对，按关灯、开灯挡光和两次裸光检查能否稳定分辨载波。';
     $('measureText').textContent=sphere?'已替换示例值并核对灯位、空壳中心、壁厚、误差余量及实际遮挡。':
@@ -537,19 +1124,27 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
     }
   }
   function settingsChanged(){
-    $('measured').checked=false;$('checked').checked=false;
+    $('pairInfo').replaceChildren();
+    scope.change();$('measured').checked=false;$('checked').checked=false;
     dirtyNow();render();
   }
   function syncLock(){
     const lock=used()||busy;
     all('.setting,[data-d]').forEach(x=>x.disabled=lock);
     $('lock').textContent=lock?'本组条件已锁定。保存 JSON 后再换组。':'填入第一笔读数后，锁定本组条件。';
+    for(const id of ['trial','point','scopeFile','scopeTest','restore','export','save','backup','csvExport','rawLoad'])$(id).disabled=busy;
+    $('rawSave').disabled=busy||!sources.size||!rec.supported();
+    $('memo').disabled=busy;$('pairFiles').disabled=busy;
+    all('#checks input,#checked,#measured').forEach(input=>{input.disabled=busy;});
     $('restart').disabled=busy;$('open').disabled=busy;$('traceFile').disabled=busy;
   }
   function eligible(c) {
     if (!(api.numeric(c.supply)>=3.2&&api.numeric(c.supply)<=3.4)) return '请先填写实测供电，检查 3.20–3.40 V。';
     if (!(api.numeric(c.floor)>0&&api.numeric(c.floor)<3500)) return '请先填写实际分辨下限（mV 峰值）。';
     if (!(api.numeric(c.frequency)>=38000&&api.numeric(c.frequency)<=42000)) return '请核实载频，范围 38000–42000 Hz。';
+    if (c.kind==='side'){
+      try{api.sideLayout(c,board.window[1]);}catch(e){return e.message;}
+    }
     if (c.kind==='sphere'){
       try{if (!api.geometry(c,board.window[1]).usable) return '先调整灯位，临界或端点冲突时无法作整壳对照。';}
       catch(e){return e.message;}
@@ -559,24 +1154,31 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
   function table(c){
     const cols=currentKeys();
     const tr=mk('tr');
-    tr.append(mk('th','mV 峰值'),...cols.map(k=>mk('th',api.peakName(k))));
+    tr.append(mk('th','mV 峰值'),...cols.map(k=>mk('th',api.peakName(k,c.kind))));
     $('thead').replaceChildren(tr);$('tbody').replaceChildren();
     const old=$('point').value;
-    $('point').replaceChildren(...cols.map(k=>{const op=mk('option',api.peakName(k));op.value=k;return op;}));
+    $('point').replaceChildren(...cols.map(k=>{const op=mk('option',api.peakName(k,c.kind));op.value=k;return op;}));
     if (cols.includes(old))$('point').value=old;
     const wave=c.mode==='wave';
     $('wavePanel').hidden=!wave;$('manualInfo').hidden=wave;
+    $('rawBox').hidden=!wave;
+    const loaded=rows.reduce((n,r)=>n+Object.keys(r.details).length,0);
+    $('rawSave').disabled=busy||!sources.size||!rec.supported()||loaded!==sources.size;
+    $('rawCount').textContent=!rec.supported()?'此浏览器不能校验，请使用新版桌面 Edge 或 Chrome。':
+      '已填 '+loaded+' / '+(3*cols.length)+' 格，原文件 '+sources.size+' 份。'+
+      (loaded>sources.size?'只有统计的格子需要重新导入对应波形，或直接读取原始记录 ZIP。':'');
     $('headerFields').textContent=c.channel==='PD0'?'time_s,pd0_v （可加 supply_v）':'time_s,adc0_v,ref165_v,supply_v';
-    $('sequence').textContent=cols.map(api.peakName).join(' → ')+(c.kind==='bare'?'。两次裸光之间留出换样时间。':'。两次裸光都要撤去样品。');
+    $('sequence').textContent=cols.map(k=>api.peakName(k,c.kind)).join(' → ')+
+      (c.kind==='side'?'。关灯、挡光均在 0°。每个位置单独采集。':c.kind==='bare'?'。两次裸光之间留出换样时间。':'。两次裸光都要撤去样品。');
     const message=eligible(c);
     $('traceFile').disabled=!!message||busy;
     if (message||!used()) $('fileInfo').textContent=message;
     rows.forEach((r,i)=>{
       const tr=mk('tr');tr.append(mk('th','第 '+(i+1)+' 轮'));
       for(const k of cols){
-        const td=mk('td');td.dataset.label=api.peakName(k)+' mV';
+        const td=mk('td');td.dataset.label=api.peakName(k,c.kind)+' mV';
         const ip=mk('input');ip.inputMode='decimal';ip.maxLength=20;
-        ip.setAttribute('aria-label','第 '+(i+1)+' 轮 '+api.peakName(k)+' mV');
+        ip.setAttribute('aria-label','第 '+(i+1)+' 轮 '+api.peakName(k,c.kind)+' mV');
         ip.value=r[k]??'';ip.placeholder='—';ip.readOnly=wave;
         ip.disabled=!!message;
         if(wave){
@@ -597,14 +1199,14 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
   }
   function results(){
     const c=cfg(), g=renderGeometry(c);
-    const result=api.evaluate(rows,c,g);
+    const result=api.evaluate(rows,c,g),refName=c.kind==='side'?'0°':'裸光';
     $('rowResults').replaceChildren();
     result.rows.forEach((r,i)=>{
       if(r.code==='empty' && !used())return;
       const div=mk('div',undefined,'result '+(r.code==='ok'&&!r.warnings.length?'good':r.code==='empty'?'box':'notice'));
       div.append(mk('b','第 '+(i+1)+' 轮　'),mk('span',r.message));
       if(Number.isFinite(r.ref)){
-        div.append(mk('span','裸光 '+fmt(r.ref,3)+' mV'),mk('span','噪声 '+fmt(r.noise,3)+' mV'),mk('span','漂移 '+pct(r.drift)));
+        div.append(mk('span',refName+' '+fmt(r.ref,3)+' mV'),mk('span','噪声 '+fmt(r.noise,3)+' mV'),mk('span','漂移 '+pct(r.drift)));
       }
       for(const t of r.warnings||[]) div.append(mk('p',t));
       $('rowResults').append(div);
@@ -612,20 +1214,24 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
     const out=$('output');out.replaceChildren();
     if(!used()){out.append(mk('p','本页没有预填实测值。','sub mt'));return result;}
     const cards=mk('div',undefined,'answer');
+    if(result.referenceSpread!==undefined&&['bare','side'].includes(c.kind)){
+      out.append(mk('p','三轮'+refName+' 参考极差 / 中位数　'+pct(result.referenceSpread),'sub mt'));
+    }
     if(result.bare!==undefined){
       const box=mk('div');box.append(mk('b','裸光可重复分辨'),mk('strong',fmt(result.bare,3)+' mV'),mk('p','三轮参考中位数。可保存后另开一组测样品。'));cards.append(box);
     }
     for(const [k,v] of Object.entries(result.summary)){
       const box=mk('div',undefined,!v.repeat||v.above?'warn':'');
-      box.append(mk('b',api.peakName(k)+' / 裸光 · 中位数'),mk('strong',pct(v.mid)),mk('span','范围 '+pct(v.min)+' – '+pct(v.max)));
+      box.append(mk('b',api.peakName(k,c.kind)+' / '+refName+' · 中位数'),mk('strong',pct(v.mid)),mk('span','范围 '+pct(v.min)+' – '+pct(v.max)));
       if (!v.repeat)box.append(mk('p','三轮波动较大，检查固定位置。'));
-      if (v.above)box.append(mk('p','超过 100%，检查聚光和偏移。'));
+      if (v.above)box.append(mk('p',c.kind==='side'?'超过 100%，检查光轴和反射。':'超过 100%，检查聚光和偏移。'));
       cards.append(box);
     }
     if(result.relativeSeam!==undefined){
       const box=mk('div');box.append(mk('b','接缝 / 光滑面 · 中位数'),mk('strong',pct(result.relativeSeam)),mk('p','同轮对照，未扣除反射。'));cards.append(box);
     }
     if(cards.children.length)out.append(cards);
+    if(c.kind==='side'&&cards.children.length)out.append(mk('p','以上是斜向与正向的实测比值，包含斜距和角度影响。请分别保存同高和低位两组。仍需八路实测验证方向。','sub mt'));
     if(result.reasons.length)out.append(mk('p',result.reasons.join(' '),'notice mt'));
     if(c.kind==='sphere'&&g?.code==='bypass'){
       const changes=result.rows.filter(r=>r.ratios?.clear!==undefined).map(r=>Math.abs(r.ratios.clear-1));
@@ -637,26 +1243,49 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
   function clearMeasurements(){
     if(used()&&!confirm('这会清空本组读数和备注。若还没保存进度，请取消后先保存 JSON。'))return;
     rows=Array.from({length:3},()=>({details:{}}));
-    $('memo').value='';$('supply').value='';$('floor').value='';$('traceFile').value='';$('fileInfo').textContent='';
+    sources.clear();scope.reset();$('memo').value='';$('supply').value='';$('floor').value='';$('traceFile').value='';$('fileInfo').textContent='';
     $('trial').value='0';$('point').selectedIndex=0;settingsChanged();
+  }
+  async function writeWave(file,d,samples,mapping=null,unchanged=()=>true){
+    if(busy)throw Error('请等上一份记录写完。');
+    const c=cfg(),i=Number($('trial').value),k=$('point').value;
+    if(eligible(c))throw Error(eligible(c));
+    if(c.mode!=='wave'||c.channel!==d.channel||api.numeric(c.frequency)!==d.f)throw Error('设置已变化，请重新导入。');
+    if(c.channel==='PD0'&&d.max>=api.numeric(c.supply)-.10)throw Error('反偏余量不足，先检查环境光和电源。');
+    if(rows[i].details[k]&&!confirm('替换当前波形的提取结果？'))return false;
+    busy=true;syncLock();
+    try{
+      if(rec.supported())Object.assign(d,await rec.identify(file,samples));
+      if(!unchanged()||$('trial').value!==String(i)||$('point').value!==k)
+        throw Error('设置已改变，请重新预览。');
+      d.file=file.name;
+      if(mapping)d.mapping=mapping;
+      sources.set(rec.rawName(i,k),file);
+      rows[i].details[k]=d;
+      rows[i][k]=String(+d.peak.toFixed(8));
+      dirtyNow();$('fileInfo').textContent='第 '+(i+1)+' 轮 '+api.peakName(k,c.kind)+'　'+file.name+'　峰值 '+fmt(d.peak,4)+' mV，均值 '+fmt(d.bias,4)+' V，交流有效值 '+fmt(d.rms,4)+' mV。'+
+        (d.windowId?'':'浏览器没有提供摘要功能，本组只记读数。用桌面 Edge 或 Chrome 重新导入后汇总。');
+      const keys=currentKeys(),n=keys.indexOf(k)+1;
+      if(n<keys.length)$('point').value=keys[n];else if(i<2){$('trial').value=String(i+1);$('point').value=keys[0];}
+      return true;
+    }finally{
+      busy=false;const info=$('fileInfo').textContent;
+      render();$('fileInfo').textContent=info;
+    }
   }
   async function importTrace(){
     const file=$('traceFile').files[0];if(!file)return;
-    const c=cfg(),i=Number($('trial').value),k=$('point').value;
-    if(rows[i].details[k]&&!confirm('替换当前波形的提取结果？')){$('traceFile').value='';return;}
+    const c=cfg();
     try{
-      if(eligible(c))throw new Error(eligible(c));
-      if(file.size>12*1024*1024)throw new Error('请截取稳定的短记录，单文件最多 12 MiB。');
-      busy=true;syncLock();
-      const d=api.trace(await file.text(),c.channel,c.frequency);
-      if(c.channel==='PD0'&&d.max>=api.numeric(c.supply)-.10) throw new Error('反偏余量不足，先检查环境光和电源。');
-      d.file=file.name;rows[i].details[k]=d;
-      rows[i][k]=String(+d.peak.toFixed(8));
-      dirtyNow();$('fileInfo').textContent='第 '+(i+1)+' 轮 '+api.peakName(k)+'　'+file.name+'　峰值 '+fmt(d.peak,4)+' mV，均值 '+fmt(d.bias,4)+' V，交流有效值 '+fmt(d.rms,4)+' mV。';
-      const keys=currentKeys(),n=keys.indexOf(k)+1;
-      if(n<keys.length)$('point').value=keys[n];else if(i<2){$('trial').value=String(i+1);$('point').value=keys[0];}
+      if(busy||eligible(c))throw Error(eligible(c)||'请稍候。');
+      if(file.size>12*1024*1024)throw Error('请截取稳定的短记录，单文件最多 12 MiB。');
+      let samples,text;
+      busy=true;syncLock();scope.invalidate();
+      try{text=await file.text();}finally{busy=false;syncLock();}
+      const d=api.trace(text,c.channel,c.frequency,x=>{samples=x;});
+      if(await writeWave(file,d,samples))scope.reset();
     }catch(e){$('fileInfo').textContent='未写入。'+e.message;}
-    finally{busy=false;$('traceFile').value='';const info=$('fileInfo').textContent;render();$('fileInfo').textContent=info;}
+    finally{$('traceFile').value='';}
   }
   function saveFile(text,ext,type){
     const link=mk('a'),stamp=new Date().toISOString().replace(/[-:.]/g,'').slice(0,15)+'Z';
@@ -673,32 +1302,43 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
   }
   function saveSession(){
     const file=saveFile(serialize(),'json','application/json');
-    dirty=false;$('saveInfo').textContent=$('resultInfo').textContent='已请求下载 '+file+'，请在下载目录确认。JSON 可恢复本组设置与读数。';
+    dirty=false;$('saveInfo').textContent=$('resultInfo').textContent='已请求下载 '+file+'，请在下载目录确认。JSON 可恢复本组设置与读数。'+
+      (sources.size?'要保留原始文件请另存 ZIP。':'');
   }
   async function loadSession(text){
+    if(busy)return;
     const f=typeof text==='string'?{name:'备份文本',size:text.length,text:async()=>text}:$('load').files[0];if(!f)return;
+    const zipped=/\.zip$/i.test(f.name);
+    if(dirty&&!confirm('读取成功后会替换当前未保存记录，继续吗？')){$('load').value='';return;}
+    busy=true;syncLock();
     try {
-      if(f.size>1024*1024)throw new Error('请选择本页保存的 JSON，大小不超过 1 MiB。');
-      const d=JSON.parse(await f.text());
+      if(!zipped&&f.size>1024*1024)throw new Error('请选择本页保存的 JSON 或原始记录 ZIP。');
+      if(zipped)$('saveInfo').textContent=$('resultInfo').textContent='逐份复算波形中…';
+      const restoredPack=zipped?await rec.restore(f,board.revision,api,ScopeCSV):null;
+      const d=zipped?restoredPack.data:JSON.parse(await f.text());
       if(d.schema!=='pcb2-lab-1'||d.revision!==board.revision)throw new Error('文件版本或制板核对件不一致。');
       const c=d.config;
       if(!c||!fields.every(k=>typeof c[k]==='string'&&c[k].length<200)||
-        !['bare','sphere','sheet'].includes(c.kind)||!['PD0','ADC0'].includes(c.channel)||
-        !['manual','wave'].includes(c.mode)||!['seam','checked','measured'].every(k=>typeof c[k]==='boolean')||
+        !['bare','sphere','sheet','side'].includes(c.kind)||
+        c.kind==='side'&&!sideFields.every(k=>typeof c[k]==='string'&&c[k].length<200)||!['PD0','ADC0'].includes(c.channel)||
+        c.sample.length>72||['bare','side'].includes(c.kind)&&c.seam||!['manual','wave'].includes(c.mode)||!['seam','checked','measured'].every(k=>typeof c[k]==='boolean')||
         !Array.isArray(d.rows)||d.rows.length!==3||!Array.isArray(d.done)||!d.done.every(r=>board.parts.some(p=>r===p.ref))||
         !Array.isArray(d.checks)||d.checks.length!==instructions.length||!d.checks.every(x=>typeof x==='boolean')||
         typeof d.memo!=='string'||d.memo.length>2000)throw new Error('记录字段不完整。');
       const required=api.rowsFor(c.seam,c.kind);
       const restored=d.rows.map(r=>{
-        if(!r||typeof r.details!=='object'||!r.details)throw new Error('读数格式不正确。');
+        if(!r||typeof r.details!=='object'||!r.details||Array.isArray(r.details)||
+           Object.keys(r.details).some(k=>c.mode!=='wave'||!required.includes(k)||!String(r[k]??'').trim()))
+          throw new Error('读数格式不正确。');
         const a={details:{}};
-        for(const k of api.keys) {
+        for(const k of api.allKeys) {
           if(r[k]===''||r[k]===undefined)continue;
           if(typeof r[k]!=='string'||r[k].length>24||!required.includes(k))throw new Error('场景与记录不相符。');
           a[k]=r[k];
           if(c.mode==='wave'){
             const t=r.details[k];
-            if(!t||t.channel!==c.channel||t.f!==api.numeric(c.frequency)||typeof t.file!=='string'||
+            if(!t||t.channel!==c.channel||t.f!==api.numeric(c.frequency)||typeof t.file!=='string'||!t.file||
+              [t.sha256,t.windowId].some(id=>id!==undefined&&(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)))||
               ![t.rms,t.bias,t.max,t.min,t.peak,t.coherence,t.fraction,api.numeric(a[k])].every(Number.isFinite)||
               Math.abs(t.peak-api.numeric(a[k]))>1e-6)throw new Error('波形统计不完整，请重新提取。');
             a.details[k]=t;
@@ -706,40 +1346,97 @@ if (typeof module==='object' && module.exports) module.exports=PCB2Bench;
         }
         return a;
       });
-      if(dirty&&!confirm('读取会替换当前未保存记录，继续吗？'))return;
+      if(c.kind==='side'&&restored.some(r=>required.some(k=>r[k])))api.sideLayout(c,board.window[1]);
+      sources=restoredPack?.sources||new Map();
+      for(const k of sideFields)$(k).value=c.kind==='side'?c[k]:'';
       for(const k of fields)$(k).value=c[k];
       for(const k of ['seam','checked','measured'])$(k).checked=c[k];
       $('memo').value=d.memo;done=new Set(d.done);
       d.checks.forEach((x,i)=>$('check'+i).checked=x);
-      rows=restored;$('fileInfo').textContent='';dirty=false;renderBoard();render();
-      $('saveInfo').textContent=$('resultInfo').textContent='已从 '+f.name+' 恢复。读数已重新计算，复接电源前请逐项复查。';
+      $('pairInfo').replaceChildren();rows=restored;scope.reset();scope.change();$('fileInfo').textContent='';dirty=false;renderBoard();render();
+      $('saveInfo').textContent=$('resultInfo').textContent='已从 '+f.name+' 恢复。'+
+        (zipped?sources.size+' 份原始波形已复算。':c.mode==='wave'?'只读入统计，尚未复查原始文件。':'已按手填值重新汇总。')+'复接电源前请逐项复查。';
     }catch(e){$('saveInfo').textContent=$('resultInfo').textContent='未读取。'+e.message;}
-    finally{$('load').value='';}
+    finally{busy=false;$('load').value='';render();}
   }
-  function exportCsv(){
+  function summaryCsv(){
     const c=cfg(), result=results();
     const head=['round','channel','sample','kind','frequency_hz','supply_v','floor_mv','mode',
       ...Object.keys(dims).map(k=>k+'_mm'),'geometry','measured','checked',...api.keys.map(k=>k+'_mv_peak'),
-      'reference_mv','noise_mv','drift_pct','clear_pct','seam_pct','status','notes',...api.keys.map(k=>k+'_file')];
+      'reference_mv','noise_mv','drift_pct','clear_pct','seam_pct','status','group_issues','notes',...api.keys.map(k=>k+'_file'),...api.keys.map(k=>k+'_sha256')];
+    const side=c.kind==='side';
+    if(side)head.push('side_radius_mm','side_drop_mm','plus_mv_peak','minus_mv_peak','plus_pct','minus_pct','plus_file','minus_file','plus_sha256','minus_sha256');
     let geo='';if(c.kind==='sphere'){try{geo=api.geometry(c,board.window[1]).code;}catch{geo='invalid';}}
+    const duplicate=api.reused(rows,c)[0];
+    const issue=result.reasons.join(' ');
     const data=rows.map((r,i)=>{
-      const a=result.rows[i], ok=c.measured&&c.checked&&(c.kind==='sheet'||geo==='cross');
-      return [i+1,c.channel,c.sample,c.kind,c.frequency,c.supply,c.floor,c.mode,...Object.keys(dims).map(k=>c.kind==='sphere'?c[k]:''),
+      const a=result.rows[i], ok=!duplicate&&!issue&&c.measured&&c.checked&&(c.kind==='sheet'||geo==='cross');
+      const line=[i+1,c.channel,c.sample,c.kind,c.frequency,c.supply,c.floor,c.mode,...Object.keys(dims).map(k=>c.kind==='sphere'?c[k]:''),
         geo,c.measured,c.checked,...api.keys.map(k=>r[k]??''),a.ref,a.noise,Number.isFinite(a.drift)?100*a.drift:'',
         ok&&a.ratios?.clear!==undefined?100*a.ratios.clear:'',ok&&a.ratios?.seam!==undefined?100*a.ratios.seam:'',
-        a.message+' '+(a.warnings||[]).join(' '),$('memo').value,...api.keys.map(k=>r.details[k]?.file||'')];
+        (duplicate?'波形重复，'+duplicate+'。':'')+a.message+' '+(a.warnings||[]).join(' '),issue,$('memo').value,...api.keys.map(k=>r.details[k]?.file||''),...api.keys.map(k=>r.details[k]?.sha256||'')];
+      if(side)line.push(c.sideRadius,c.sideDrop,r.plus,r.minus,
+        ...['plus','minus'].map(k=>result.summary[k]?100*a.ratios[k]:''),
+        ...['plus','minus'].map(k=>r.details[k]?.file||''),...['plus','minus'].map(k=>r.details[k]?.sha256||''));
+      return line;
     });
     const quote=v=>{let s=String(v??'');if(/^[\s]*[=+@-]/.test(s)&&!Number.isFinite(api.numeric(s)))s="'"+s;
       return '"'+s.replace(/"/g,'""')+'"';};
-    const file=saveFile('\ufeff'+[head,...data].map(r=>r.map(quote).join(',')).join('\r\n')+'\r\n','csv','text/csv;charset=utf-8');
+    return '\ufeff'+[head,...data].map(r=>r.map(quote).join(',')).join('\r\n')+'\r\n';
+  }
+  function exportCsv(){
+    const file=saveFile(summaryCsv(),'csv','text/csv;charset=utf-8');
     $('resultInfo').textContent='已请求下载 '+file+'。此表供查看，继续测量请另存 JSON。';
   }
-  setup();renderBoard();render();
+  async function compareRaw(){
+    const files=Array.from($('pairFiles').files);
+    if(busy||!files.length)return;
+    busy=true;syncLock();
+    const panel=$('pairInfo');
+    panel.textContent='正在独立复算所选的两包波形…';
+    try{
+      if(files.length!==2)throw Error('一次选中两份 ZIP，分别为同高和低位。');
+      const sessions=[];
+      for(const file of files)sessions.push((await rec.restore(file,board.revision,api,ScopeCSV)).data);
+      const v=api.compareSide(sessions);
+      const card=mk('div',undefined,'answer');
+      const describe=a=>!a?'未分辨':pct(a.mid)+(!a.repeat?'（波动大）':a.above?'（检查光轴）':'');
+      for(const [k,item] of Object.entries(v.changes)){
+        const ok=Number.isFinite(item.points),box=mk('div',undefined,ok?'':'warn');
+        box.append(mk('b',api.peakName(k)+' / 0°　低位减同高'),
+          mk('strong',ok?(item.points>0?'+':'')+fmt(item.points)+' 个百分点':'暂不算差值'),
+          mk('p','同高 '+describe(item.first)+'　低位 '+describe(item.last)));
+        card.append(box);
+      }
+      panel.replaceChildren(mk('b','所选两包 · '+v.sample+' · '+v.channel+' · 水平 '+fmt(v.same.layout.radius)+' mm，低位落差 '+fmt(v.low.layout.drop)+' mm'),
+        mk('p',files.map(f=>f.name).join('、'),'sub'),card,
+        mk('p','共复算 36 份原件。每组各自以 0° 为基准，结果受距离与角度共同影响。此处不作遮挡原因或整车定位判断。','sub mt'));
+    }catch(e){panel.replaceChildren(mk('p','这两份记录暂不能比较。'+e.message,'notice mt'));}
+    finally{busy=false;$('pairFiles').value='';syncLock();render();}
+  }
+  async function saveRaw(){
+    if(busy||!sources.size)return;
+    const session=JSON.parse(serialize()),summary=summaryCsv();
+    busy=true;syncLock();scope.invalidate();
+    try{
+      $('resultInfo').textContent='核对原件并复算，请暂时保留 U 盘与原文件。';
+      const blob=await rec.pack(session,sources,summary,api,ScopeCSV);
+      const name=saveFile(blob,'zip','application/zip');
+      $('resultInfo').textContent='已请求下载 '+name+'，含 '+sources.size+' 份原始文件。请确认下载成功后再关页。';
+      const current=JSON.parse(serialize());
+      if(JSON.stringify({...current,savedAt:session.savedAt})===JSON.stringify(session))dirty=false;
+    }catch(e){$('resultInfo').textContent='未打包。'+e.message;}
+    finally{busy=false;syncLock();render();}
+  }
+  setup();
+  const scope=scopePanel({api,settings:cfg,canRead:eligible,write:writeWave,save:saveFile});
+  renderBoard();render();
   all('.setting').forEach(e=>e.addEventListener(e.tagName==='SELECT'||e.type==='checkbox'?'change':'input',settingsChanged));
   for(const id of ['checked','measured'])$(id).onchange=()=>{dirtyNow();results();};
   $('memo').oninput=dirtyNow;$('traceFile').onchange=importTrace;$('restart').onclick=clearMeasurements;
   $('export').onclick=$('save').onclick=saveSession;$('csvExport').onclick=exportCsv;
-  $('open').onclick=()=>$('load').click();$('load').onchange=loadSession;$('print').onclick=()=>window.print();
+  $('rawSave').onclick=saveRaw;$('pairFiles').onchange=compareRaw;
+  $('open').onclick=$('rawLoad').onclick=()=>$('load').click();$('load').onchange=loadSession;$('print').onclick=()=>window.print();
   $('backup').onclick=()=>{$('backupText').value=serialize();$('backupText').select();$('resultInfo').textContent='已选中备份文本，请复制到记事本保存。';};
   $('restore').onclick=()=>loadSession($('backupText').value);
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});

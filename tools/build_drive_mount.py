@@ -56,9 +56,9 @@ def pack_mesh(part):
     return {'vertices': [tuple(v) for v in part.vertices], 'faces': part.faces}
 
 
-def frame_at(spec):
+def frame_at(spec, motor_angle_deg=MOTOR_ANGLE_DEG):
     n, f, axle, hub = wheel_datum(spec, 1)
-    angle = radians(MOTOR_ANGLE_DEG)
+    angle = radians(motor_angle_deg)
     u = f * sin(angle) - n * cos(angle)
     v = axle.cross(u).unit()
     return {'origin': tuple(hub), 'u': tuple(u), 'v': tuple(v), 'w': tuple(axle)}
@@ -98,14 +98,15 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
              ballast_position='center', check_power_probes=False, check_ballast_ties=False,
              core_screen=None, rear_caster_shim_mm=None, motor_screen=None, short_balance_lead=False,
              seat_diameter_mm=GEOMETRY['seatDiameter'], insert_diameter_mm=GEOMETRY['insertDiameter'],
-             pulley_fit=None, marking_tabs=False):
+             pulley_fit=None, marking_tabs=False, motor_angle_deg=MOTOR_ANGLE_DEG, flush_drive=False):
     if core_screen is not None and not all((with_power_board, with_harness, with_encoder_adapter,
                                             with_encoder_carrier, with_controller_harness, with_battery_harness)):
         raise ValueError('Core screening requires the complete four-board assembly and its wiring')
     marking_tabs = marking_tabs or core_screen is not None
     motor = motor_screen or MotorEnvelope()
     assembly = side_belt_assembly(fit_ballast(trial_assembly(spec)[0], ballast_position), spec,
-                                  motor.body_mm, motor.tail_mm, motor.diameter_mm, pulley_fit=pulley_fit)
+                                  motor.body_mm, motor.tail_mm, motor.diameter_mm, pulley_fit=pulley_fit,
+                                  motor_angle_deg=motor_angle_deg)
     original_tray = next(part for part in assembly if part.name == TRAY_NAME)
     assembly = [part for part in assembly if part is not original_tray and
                 not part.name.endswith(('bearing support allowance', 'new wheel axle'))]
@@ -129,7 +130,7 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
     for shift in (-BELT_ADJUST_MM, BELT_ADJUST_MM):
         for side in (1, -1):
             for part in side_drive(spec, side, belt_center() + shift, motor.body_mm, motor.tail_mm, motor.diameter_mm,
-                                   pulley_fit=pulley_fit):
+                                   pulley_fit=pulley_fit, motor_angle_deg=motor_angle_deg):
                 if any(mark in part.name for mark in ('encoder motor', 'lead bend', 'gearbox shaft', '16T pulley', 'belt span')):
                     name = f'{part.name}, motor adjustment {shift:+} mm'
                     obstacles[name] = pack_mesh(part)
@@ -138,8 +139,8 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
                     if motor_screen is not None and ('encoder motor' in part.name or 'lead bend' in part.name):
                         motor_moving[name] = part
     geometry = {**GEOMETRY, 'seatDiameter': seat_diameter_mm, 'insertDiameter': insert_diameter_mm}
-    request = {'geometry': geometry, 'pitch': belt_center(), 'frame': frame_at(spec), 'tray': pack_mesh(original_tray),
-               'obstacles': obstacles}
+    request = {'geometry': geometry, 'pitch': belt_center(), 'frame': frame_at(spec, motor_angle_deg), 'tray': pack_mesh(original_tray),
+               'obstacles': obstacles, 'flush_drive': flush_drive}
     if motor_screen is not None:
         request['motor_screen'] = list(motor_moving)
     if pulley_fit is not None:
@@ -164,7 +165,8 @@ def generate(spec, library, with_power_board=False, with_harness=False, with_enc
                 if with_encoder_adapter else ([], {}, None, [])
             )
             pcb3 = {part.name: part for part in pcb_parts}
-            leads, splice = harness_geometry(spec, pcb1, pcb3, dimensions['front'], ports, with_encoder_carrier, motor)
+            leads, splice = harness_geometry(spec, pcb1, pcb3, dimensions['front'], ports, with_encoder_carrier,
+                                             motor, motor_angle_deg)
             battery_parts, battery_services = [splice], {}
             if with_battery_harness:
                 battery_leads, battery_parts, battery_services = battery_harness_geometry(

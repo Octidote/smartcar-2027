@@ -7,7 +7,7 @@ from math import hypot, isfinite
 from pathlib import Path
 
 from build_bar_magnet_mount import inspect_trial
-from build_mechanical_model import NOMINAL_SHELL_DIAMETERS_MM, SHELL_DIAMETER_LIMIT_MM, Spec
+from build_mechanical_model import ROOT, NOMINAL_SHELL_DIAMETERS_MM, SHELL_DIAMETER_LIMIT_MM, Spec
 from rear_caster_geometry import SHIM_STACKS_MM, rear_caster_clearance, rear_caster_parts
 
 
@@ -105,8 +105,12 @@ def read_measurements(path):
     return readings
 
 
-def check_rear_caster(spec, shim, inner_low, inner_high):
+def check_rear_caster(spec, shim, inner_low, inner_high, *, small_seat=False):
     gaps, reach = rear_caster_clearance(spec, rear_caster_parts(spec, shim))
+    if small_seat:
+        audit = json.loads((ROOT/'hardware/结构/传动后移试样/后移复核.json').read_bytes())
+        new_heads = audit['fixture']['rear']['radialStack']
+        gaps['Rear caster M2 x 14 raised head'] = next(q['gap'] for q in new_heads if q['shim']==shim)
     closest_part = min(gaps, key=gaps.get)
     hard_gap = gaps[closest_part] + inner_low
     min_overlap = reach - inner_high
@@ -120,13 +124,30 @@ def check_rear_caster(spec, shim, inner_low, inner_high):
     }
 
 
+def small_seat_budgets(spec, shims):
+    if (spec.diameter, spec.wall, shims, spec.tire_preload)!=(240,2,0,0.35):
+        raise ValueError('Small seat checked only for 240 x 2, no outer shims and 0.35 mm wheel preload')
+    data = json.loads((ROOT/'hardware/结构/小磁座试样/小磁座复核.json').read_bytes())
+    if (data['pitch_mm'],data['faceSeparation_mm'])!=(25,8):
+        raise ValueError('Review revised magnet-seat spacing')
+    inner, outer = [], []
+    for setup in ('straight','half'):
+        parts = {part['id']:part['minShell_mm'] for part in data[setup]}
+        inner.append(min(parts[i] for i in (72,73,74,237,238,239,240)))
+        outer.append(min(parts[i] for i in (69,70,71,233,234,235,236)))
+    return min(inner), min(outer)
+
+
 def check(readings, spec, shims, uncertainty, max_overlap=None, *,
           inner_baseline=(0.0, 0.0), outer_baseline=0.0, wheel_radius_delta=(0.0, 0.0),
-          rear_caster_shim_mm=None, compare_rear_shims=False):
+          rear_caster_shim_mm=None, compare_rear_shims=False, small_seat=False):
     _, geometry = inspect_trial(spec, shims)
     head_casing = geometry["caster_envelope_to_shell_mm"]
     inside_budget = geometry["inner_shell_clearance_mm"]
     outside_budget = min(geometry["outer_shell_clearance_mm"], head_casing)
+    if small_seat:
+        inside_budget, face_budget = small_seat_budgets(spec, shims)
+        outside_budget = min(face_budget, head_casing)
     outer_step = max(outer for outer, _, _ in readings.values())
     inner_step_low = min(inner for _, inner, _ in readings.values())
     inner_step_high = max(inner for _, _, inner in readings.values())
@@ -155,6 +176,9 @@ def check(readings, spec, shims, uncertainty, max_overlap=None, *,
         "highest_inner_seam_point_deg": max(readings, key=lambda angle: readings[angle][2]),
         "static_fit_screen_pass": min(inner_clearance, outer_clearance, min_contact) > 0.05,
     }
+    if small_seat:
+        report['magnet_seat'] = '10x10x2'
+        report['model_warning'] = 'Rigid fit only. Check the coupled wheel loads separately.'
     if max_overlap is not None:
         contact_threshold = inner_high - wheel_radius_delta[0] + 0.05
         low = max(0.0, contact_threshold)
@@ -168,7 +192,7 @@ def check(readings, spec, shims, uncertainty, max_overlap=None, *,
         report["static_fit_screen_pass"] &= report["common_preload_mm"]["current_within_band"]
     if rear_caster_shim_mm is not None or compare_rear_shims:
         stacks = SHIM_STACKS_MM if compare_rear_shims else (rear_caster_shim_mm,)
-        results = {shim: check_rear_caster(spec, shim, inner_low, inner_high) for shim in stacks}
+        results = {shim: check_rear_caster(spec, shim, inner_low, inner_high, small_seat=small_seat) for shim in stacks}
         if compare_rear_shims:
             candidates = [shim for shim, result in results.items()
                           if result["hard_clearance_pass"] and result["static_contact_through_seam"]]
@@ -179,6 +203,10 @@ def check(readings, spec, shims, uncertainty, max_overlap=None, *,
         if rear_caster_shim_mm is not None:
             report["rear_caster"] = results[rear_caster_shim_mm]
             report["static_fit_screen_pass"] &= report["rear_caster"]["hard_clearance_pass"]
+            if small_seat:
+                report["static_fit_screen_pass"] &= report["rear_caster"]["static_contact_through_seam"]
+        if small_seat and compare_rear_shims:
+            report["static_fit_screen_pass"] &= bool(candidates)
     return report
 
 
@@ -187,6 +215,7 @@ def main():
     parser.add_argument("file", type=Path)
     parser.add_argument("--diameter-mm", type=float, choices=NOMINAL_SHELL_DIAMETERS_MM, default=Spec.diameter)
     parser.add_argument("--wall-mm", type=float, choices=(2.0, 3.0), required=True)
+    parser.add_argument("--small-seat", action="store_true", help="240 x 2 flat 10 x 10 x 2 trial only")
     parser.add_argument("--outer-shims", type=int, choices=(0, 1), default=0)
     parser.add_argument("--rear-caster-shim-mm", type=float, choices=SHIM_STACKS_MM,
                         help="Include the rear caster's hard clearance and ball reach for this shim stack")
@@ -245,7 +274,7 @@ def main():
         report = check(read_measurements(args.file), spec, args.outer_shims, args.uncertainty_mm,
                        args.max_wheel_overlap_mm, inner_baseline=inner_baseline, outer_baseline=outer_baseline,
                        wheel_radius_delta=wheel_radius_delta, rear_caster_shim_mm=args.rear_caster_shim_mm,
-                       compare_rear_shims=args.compare_rear_shims)
+                       compare_rear_shims=args.compare_rear_shims, small_seat=args.small_seat)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     span_screen_pass = True

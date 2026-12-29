@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>靠近灯面 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--ink:#153a35;--accent:#006750;--paper:#f3f6f4;--line:#d7e4de;--muted:#546d68;--amber:#954200}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.63 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:32px 28px 54px}
+header,.row,nav,.legend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.4vw,42px);line-height:1.3;margin:5px 0}h2{font-size:19px;line-height:1.4}h3{font-size:16px}
+.eyebrow{font-size:12px;font-weight:bold;letter-spacing:.14em;color:var(--accent)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+nav{justify-content:flex-start}header{margin-bottom:21px}
+.layout{display:grid;grid-template-columns:minmax(300px,348px) minmax(0,1fr);gap:18px;align-items:start}
+section,aside{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}
+aside{display:grid;gap:16px}article{min-width:0;display:grid;gap:15px}
+small,.hint,figcaption,label{font-size:13px;color:var(--muted)}small{display:block}
+button,input,textarea{font:inherit;color:var(--ink);background:white;border:1px solid #acc6ba;border-radius:8px;padding:7px 10px;max-width:100%}
+button{cursor:pointer;font-size:14px;font-weight:600}button:hover{border-color:var(--accent);background:#ecf7f2}
+.primary{color:white;background:var(--accent);border-color:var(--accent)}.primary:hover{background:#025b45}button:disabled{opacity:.5;cursor:default}
+.fields{display:grid;gap:9px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block}input,textarea{display:block;width:100%;margin-top:4px;font-size:16px;font-variant-numeric:tabular-nums}input{padding:6px 9px}textarea{resize:vertical}
+summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}
+.bts{display:flex;gap:6px;flex-wrap:wrap}.bts button{padding:5px 10px}#issue{color:#932500;font-weight:bold}
+#issue:empty{display:none}.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.stat{padding:13px 15px;background:#e6f3ed;border-radius:12px;min-width:0}.stat:nth-child(2){background:#f6f2e9}
+strong{font-variant-numeric:tabular-nums}strong.big{font-size:clamp(24px,3vw,35px);line-height:1.28;display:block;margin-bottom:6px}
+#status{font-size:20px}#detail{margin-top:10px}
+figure{margin:0;min-width:0}.plot{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,1fr);gap:15px;align-items:center;margin-top:10px}
+svg{width:100%;display:block;max-width:370px;margin:auto}svg text{fill:var(--muted);font:13px "Microsoft YaHei",sans-serif}
+.key{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin:0 7px 0 0}.legend{gap:4px 13px;justify-content:flex-start;margin:6px 0;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+td,th{border-bottom:1px solid var(--line);padding:8px 5px;text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:500}tbody tr:last-child td{border-bottom:none}.scroll{overflow:auto}
+.chart{margin-top:8px}#samples>p,.stack>p{margin:9px 0}
+#list{margin:8px 0}.warn{color:var(--amber)}[hidden]{display:none!important}
+footer{margin-top:16px}.instructions{display:grid;gap:8px}
+@media(max-width:920px){main{padding:20px 15px}.layout{grid-template-columns:285px minmax(0,1fr);gap:12px}section,aside{padding:15px}.plot{grid-template-columns:1fr}svg{max-width:325px}}
+@media(max-width:718px){.layout{display:flex;flex-direction:column}.layout>*{width:100%}aside{gap:11px}.fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}main{padding:18px 12px}.stat{padding:10px}strong.big{font-size:22px}nav{font-size:14px}#detail{font-size:14px}}
+@media(max-width:409px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{font-size:14px}.summary{gap:6px}h2{font-size:17px}}
+@media print{body{background:white}button,nav{display:none}main{padding:0}.layout{display:block}section,aside,figure{break-inside:avoid}article{display:block}.plot{grid-template-columns:1fr 1fr}.fields{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<main>
+<header><div><div class="eyebrow">硅基彼岸　/　PCB2　·　近距离</div><h1>靠近灯面，还能看到哪里</h1><p class="hint">先算球壳挡住直射光的极限，再用出光位置和实测信号核对。</p></div><nav><a href="球外视野检查.html">单点视野</a><a href="压灯距离记录.html">压灯记录</a></nav></header>
+<div class="layout">
+<aside>
+<div class="row"><h2>试算尺寸</h2><span class="hint">mm，角度用 °</span></div>
+<div class="bts" id="presets"><button id="small">240 球示例</button><button id="large">250 球示例</button></div>
+<div id="base" class="fields"></div>
+<div class="bts" id="steps"></div>
+<p class="hint">水平灯心距从球心的地面投影量到灯罩中心。球骑上灯罩后，另量球底离地高度，别沿用平地的 0。</p>
+<details id="more"><summary>调整灯面、板位和角度</summary>
+<div id="extra" class="fields"></div>
+<p class="hint">窗心高度按水平放置的 D1 窗心到球顶的竖直距离。向 D1 前倾为正。灯在 D1 正前是 0°，向 D2 转为正。平移仅作外置支架试验。</p></details>
+<label for="coords"><b>实际出光点（选填）</b>　每行填 x y 高度
+<textarea id="coords" rows="3" maxlength="8192" spellcheck="false" placeholder="示例　60 0 12&#10;示例　20 -30 8"></textarea></label>
+<p class="hint">以灯罩中心为原点。x 向远离球的一侧为正，y 向俯视左侧为正，高度从地面量。每行三个数，空格或逗号隔开。换方位时需重新确定各点的 x、y。</p>
+<small>修改后自动重算。示例按钮恢复参数并保留出光点，关闭页面前请导出。输入仅在当前页面内处理。</small>
+<div class="row"><button class="primary" id="save">导出几何 CSV</button><button id="print">打印</button></div>
+</aside>
+<article><p role="alert" id="issue"></p>
+<section id="bounds" aria-live="polite"><div class="eyebrow">几何极限　/　仅考虑不透光球壳</div>
+<h2 id="status"></h2><div class="summary">
+<div class="stat">刚好擦过球面<strong class="big" id="plain"></strong><small id="qplain"></small></div>
+<div class="stat" id="safebox">预留球面间隙<strong class="big" id="safe"></strong><small id="qsafe"></small></div></div>
+<p id="detail"></p><div class="chart"><svg viewBox="0 0 600 78" id="axis" style="max-width:none" role="img" aria-label="灯心距与两种遮挡边界"></svg></div>
+<p class="hint">看直线能否从球壳外通过。假定灯罩范围内任一点都能向外发光，取最有利的方向和高度，完全忽略板边、支架和其他遮挡。此项只用于排除不可能的路径。</p></section>
+<section id="disc"><div class="row"><h2>假设整个圆面都出光</h2><span id="gridNote" class="hint"></span></div>
+<div class="plot"><figure><svg id="map" viewBox="0 0 320 314" role="img" aria-label="假定圆面上的 241 个离散测试点，球在左侧"></svg>
+<figcaption>球在左侧。中心加五圈，每圈 48 点。仅示意发光位置，无面积或功率权重。</figcaption></figure>
+<div class="stack"><div id="legend" class="legend"></div><div class="scroll"><table><thead><tr><th>出光假设</th><th>留余量后直达</th></tr></thead><tbody id="refs"></tbody></table></div>
+<p id="gridText"></p><p class="hint">每点检查八个窗心、原版板边和球壳。碰到球体的假设光点单独标出。正面入射不保证信号够强，多路同时可见也不保证方向正确。</p></div></div></section>
+<section id="samples"><h2>录入的出光点</h2><p id="msg"></p>
+<div class="scroll"><table id="list"><thead><tr><th>点</th><th>x / y / 高</th><th>结果</th><th>留余量后直达</th></tr></thead><tbody id="records"></tbody></table></div>
+<p class="hint">可对照实灯照片或发光面范围。若光点位置未知，先保留空白。罩子上的三个检测孔不能直接当作三颗 40 kHz 发射管。</p></section>
+<section class="instructions"><h2>到台架上怎么用</h2>
+<p>先在裸板和无球遮挡下确认 D1 有响应。把灯和支架固定，逐步缩短灯心距，记录灯仍亮的最后可靠方向。接近压灯位置时，球心也可能升高，重新量姿态。</p>
+<p>灯罩示例取直径 260 mm，最高出光高度暂按中心高度 15 mm。外形见<a href="https://zhuoqing.blog.csdn.net/article/details/171410702" target="_blank" rel="noopener noreferrer">信标技术标准</a>。实际出光范围、漫射、反射、方向性和触发点均需实测。图中没有检测功率、触发半径或行驶许可。</p>
+<details><summary>计算依据</summary><p>将球心当原点。对每个窗心，把灯点放到最高、最远、与该窗同方位的位置。两端之间每一层的水平半径都给实际光线留了上界。再求擦过球面或扩大球面的切线，取八路里最有利的一个，减去灯罩半径。斜装时，实际灯面未必能到达这个最优方向。</p></details>
+</section>
+</article></div>
+<footer class="hint">硅基彼岸　·　固定头 / 原版 PCB2　·　无硬件读写</footer></main>
+<script>
+/* Finite rays to the eight lens centres. Millimetres, degrees, +X toward D1.
+ * Positive head pitch rolls the whole head toward D1 about the sphere centre.
+ * Positive shim angle lowers D1 about the PCB mid-plane centre. */
+const Sight = (() => {
+  'use strict';
+  const rad = Math.PI / 180, eps = 1e-8;
+  const axes = {diameter:[180,290],center:[90,400],height:[155,520],light:[0,160],
+                pitch:[-15,15],trim:[-6,6],distance:[0,5000],azimuth:[-360,360],margin:[0,20],shift:[-80,80]};
+  const types = {clear:'直达',edge:'板边遮挡',shell:'球壳遮挡',back:'背向',near:'余量不足',inside:'灯点在壳内'};
+  function validate(a) {
+    for (const [k,[lo,hi]] of Object.entries(axes)) {
+      if (!Number.isFinite(a[k]) || a[k]<lo || a[k]>hi) throw Error(k+' 超出范围 '+lo+' – '+hi);
+    }
+    const radius=a.diameter/2;
+    if (a.center<radius) throw Error('球心高度不能小于球半径。');
+    if (a.height<=a.center+radius+2) throw Error('水平时的光窗需要位于球顶上方，请确认高度基准。');
+    if (a.light>=a.height) throw Error('灯点应低于水平光窗。');
+    return radius;
+  }
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  function rotate([x,y,z],angle){
+    const c=Math.cos(angle*rad),s=Math.sin(angle*rad);
+    return [x*c+z*s,y,z*c-x*s];
+  }
+  // Positive mounting yaw points D1 toward the vehicle's left. The entire
+  // mount still pitches about vehicle Y. The shim stays in board coordinates.
+  function yaw([x,y,z],angle){
+    if(angle===0)return [x,y,z];
+    const c=Math.cos(angle*rad),s=Math.sin(angle*rad);
+    return [x*c-y*s,x*s+y*c,z];
+  }
+  function clearance(p,q,radius){
+    const v=sub(q,p),len=dot(v,v);
+    if (!(len>eps)) throw Error('光窗与灯点重合。');
+    const t=Math.min(1,Math.max(0,-dot(p,v)/len));
+    const near=p.map((value,i)=>value+t*v[i]);
+    return {gap:Math.hypot(...near)-radius,near,t};
+  }
+  function intersect(x,y,dx,dy,[a,b,c,d]){
+    const u=c-a,v=d-b,det=dx*v-dy*u;
+    if(Math.abs(det)<eps){
+      return Math.abs((a-x)*v-(b-y)*u)<eps &&
+        Math.max(Math.min(a,c),Math.min(x,x+dx))<=Math.min(Math.max(a,c),Math.max(x,x+dx))+eps &&
+        Math.max(Math.min(b,d),Math.min(y,y+dy))<=Math.min(Math.max(b,d),Math.max(y,y+dy))+eps;
+    }
+    const t=((a-x)*v-(b-y)*u)/det,s=((a-x)*dy-(b-y)*dx)/det;
+    return t>=-eps && t<=1+eps && s>=-eps && s<=1+eps;
+  }
+  function blocked([x,y,z],[u,v,w],shape,local,thick){
+    if (w>0) return false;
+    const t0=z/(z-w),t1=Math.min(1,(z+thick)/(z-w));
+    const X=x+t0*(u-x),Y=y+t0*(v-y),dx=(t1-t0)*(u-x),dy=(t1-t0)*(v-y);
+    const edges=t1*Math.hypot(u-x,v-y)<4?local:shape;
+    if(!edges.some(e=>intersect(x,y,(u-x)*t1,(v-y)*t1,e)))return false;
+    let contains=false;
+    for(const [a,b,c,d] of shape){
+      if ((b>Y)!==(d>Y) && X<a+(Y-b)*(c-a)/(d-b)) contains=!contains;
+    }
+    return contains||edges.some(e=>intersect(X,Y,dx,dy,e));
+  }
+  function make(model) {
+    const thick=model.thickness, half=thick/2;
+    const shape=model.outline.map(([x,y],i)=>[x,y,...model.outline[(i+1)%model.outline.length]]);
+    const channels=model.windows.map(([id,x,y,az,z])=>({
+      id,x,y,z,nx:Math.cos(az*rad),ny:Math.sin(az*rad),
+      local:shape.filter(([a,b,c,d])=>Math.min(a,c)<=x+4&&Math.max(a,c)>=x-4&&Math.min(b,d)<=y+4&&Math.max(b,d)>=y-4)
+    }));
+    function prepare(input,mount=0){
+      if(!Number.isFinite(mount)||Math.abs(mount)>180)throw Error('安装偏角超出 ±180°');
+      // Positive offset moves the whole PCB toward D1 in the head frame.
+      const a={shift:0,...input};
+      const R=validate(a),B=a.height-a.center-channels[0].z-half;
+      const lens=channels.map(w=>{
+        const p=rotate([w.x,w.y,w.z+half],a.trim);
+        p[0]+=a.shift;
+        p[2]+=B;
+        const point=rotate(yaw(p,mount),a.pitch);
+        if(Math.hypot(...point)<=R+eps)throw Error('光窗碰到球壳，请核对高度及倾角。');
+        return point;
+      });
+      if(shape.some(([x,y])=>{
+        const p=rotate([x,y,-half],a.trim);
+        return Math.hypot(p[0]+a.shift,y,p[2]+B)<=R+eps;
+      })) throw Error('板边碰到球壳，请复核安装。');
+      return function evaluate(distance=a.distance,azimuth=a.azimuth) {
+        if(!Number.isFinite(distance)||distance<0||distance>5000||!Number.isFinite(azimuth))throw Error('灯位无效。');
+        const q=[distance*Math.cos(azimuth*rad),distance*Math.sin(azimuth*rad),a.light-a.center];
+        const sourceGap=Math.hypot(...q)-R;
+        const rel=yaw(rotate(q,-a.pitch),-mount);rel[0]-=a.shift;rel[2]-=B;
+        const lamp=rotate(rel,-a.trim);lamp[2]-=half;
+        let mask=0,possible=0;
+        const rows=channels.map((w,j)=>{
+          const p=lens[j],v=sub(lamp,[w.x,w.y,w.z]),normal=v[0]*w.nx+v[1]*w.ny;
+          const {gap,t,near}=clearance(p,q,R);
+          const front=normal>eps;
+          const edge=front&&blocked([w.x,w.y,w.z],lamp,shape,w.local,thick);
+          const code=sourceGap<=eps?'inside':!front?'back':edge?'edge':
+                     gap<=-a.margin-eps?'shell':gap<=a.margin+eps?'near':'clear';
+          if(code==='clear') mask|=1<<j;
+          if(front&&!edge&&sourceGap>eps&&gap>eps)possible|=1<<j;
+          const incidence=Math.acos(Math.min(1,Math.max(-1,normal/Math.hypot(...v))))/rad;
+          return {id:w.id,code,gap,incidence,p,t,near,front,edge};
+        });
+        return {rows,mask,possible,q,R,sourceGap,pair:!!(mask&((mask<<1)|(mask>>7)))};
+      };
+    }
+    return {prepare,run:a=>prepare(a)()};
+  }
+  function scan(evaluate,distance,step=1){
+    if(!Number.isFinite(step)||step<0.25||step>45||!Number.isInteger(360/step))throw Error('无效角度步长');
+    const rows=[];let seen=0,pairs=0,single=0,nominal=0;
+    for(let i=0;i<360/step;i++){
+      const a=i*step,r=evaluate(distance,a);
+      if(r.sourceGap<=eps)throw Error('灯点位于球壳内部或表面，请增大距离或核对高度。');
+      rows.push([a,r.mask,r.pair,r.possible]);
+      seen+=Number(r.mask!==0);pairs+=Number(r.pair);single+=Number(r.mask!==0&&!(r.mask&(r.mask-1)));
+      nominal+=Number(r.possible!==0);
+    }
+    return {rows,seen,pairs,single,nominal,total:rows.length};
+  }
+  function forward(engine,a){
+    return [0,-22.5].map(mount=>{
+      const evaluate=engine.prepare(a,mount);
+      const rows=Array.from({length:41},(_,i)=>{
+        const deg=i/2-10,r=evaluate(a.distance,deg);
+        if(r.sourceGap<=eps)throw Error('灯点位于球壳内部或表面，请增大距离或核对高度。');
+        return [deg,r.mask,r.pair,r.possible];
+      });
+      return {mount,rows,pairs:rows.filter(q=>q[2]).length,total:rows.length,
+              center:rows[20][1],seen:rows.filter(q=>q[1]!==0).length};
+    });
+  }
+  return {make,clearance,intersect,scan,forward,types,axes};
+})();
+if(typeof module==='object'&&module.exports) module.exports=Sight;
+
+/* Radial upper envelope for a finite lamp under an opaque sphere. Units mm.
+ * At any height y between lens and equator, no actual ray can extend farther
+ * radially than the ray to the outermost, highest and azimuth-aligned point.
+ * This is a necessary condition only. It does not place emitters on a cover. */
+const LampFace=(()=>{
+  'use strict';
+  const rad=Math.PI/180,eps=1e-8;
+  const limits={diameter:[180,290],lift:[0,60],above:[5,110],cover:[10,500],top:[0,75],
+    pitch:[-15,15],trim:[-6,6],offset:[-60,60],distance:[0,2000],azimuth:[-180,180],margin:[0,20]};
+  const labels={diameter:'球外径',lift:'球底离地',above:'窗心高出球顶',cover:'灯罩直径',top:'最高出光高度',
+      pitch:'整头前倾',trim:'板相对头前倾',offset:'板向 D1 平移',distance:'水平灯心距',azimuth:'灯方位',margin:'球面余量'};
+  const preset=(model,d=240)=>({diameter:d,lift:0,above:Number((model.presets[d]-d).toFixed(5)),
+        cover:260,top:15,pitch:0,trim:0,offset:0,distance:200,azimuth:0,margin:5});
+  function validate(a) {
+    for(const [k,[min,max]] of Object.entries(limits)){
+      if(!Number.isFinite(a[k])||a[k]<min||a[k]>max)throw Error(labels[k]+'应在 '+min+' 到 '+max+' 之间。');
+    }
+  }
+  function points(text,a) {
+    if(typeof text!=='string'||text.length>8192)throw Error('请录入不多于 64 个点。');
+    if(!text.trim())return [];
+    const lines=text.trim().split(/\r?\n/);
+    if(lines.length>64)throw Error('最多录入 64 个点。');
+    return lines.map((line,i)=>{
+      const words=line.trim().split(/[,，\s]+/u);
+      const reject=why=>{throw Error('出光点第 '+(i+1)+' 行'+why+'。');};
+      if(words.length!==3||words.some(w=>!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(w)))reject('请填三个数字');
+      const [x,y,h]=words.map(Number);
+      if(Math.hypot(x,y)>a.cover/2+eps||h<0||h>a.top)reject('超出设定灯面或高度');
+      return {x,y,h};
+    });
+  }
+  // For local radius u<R and p.z>0, solve u+k*p.z=R*sqrt(1+k^2)
+  // for the nonnegative tangent slope. The rationalized form also works
+  // at p.z==R. A point inside an expanded sphere cannot meet that margin.
+  function limit(p,R,qz){
+    const u=Math.hypot(p[0],p[1]),z=p[2],r=Math.hypot(u,z);
+    if(![u,z,R,qz].every(Number.isFinite)||z<=0||qz>=0||R<=0)throw Error('仅支持上半球光窗及低于球心的灯面。');
+    if(r<=R+eps)return Infinity;
+    if(u>=R)return 0; // Omit this bound rather than rule out a side-facing window.
+    const k=(R*R-u*u)/(u*z+R*Math.sqrt(r*r-R*R));
+    return u+k*(z-qz);
+  }
+  function envelope(rows,R,radius,qz){
+    const values=rows.map(({id,p})=>({id,p,reach:limit(p,R,qz)})).sort((a,b)=>a.reach-b.reach);
+    const best=values[0];
+    return {...best,radius,cut:Math.max(0,best.reach-radius),values};
+  }
+  function grid(a){
+    const result=[{x:0,y:0,h:a.top}];
+    for(let ring=1;ring<=5;ring++){
+      for(let i=0;i<48;i++){
+        const r=a.cover*ring/10;
+        result.push({x:r*Math.cos(i*7.5*rad),y:r*Math.sin(i*7.5*rad),h:a.top});
+      }
+    }
+    return result;
+  }
+  function make(model,sight){
+    const engine=sight.make(model);
+    return function run(a,text=''){
+      validate(a);
+      const R=a.diameter/2,center=R+a.lift,height=center+R+a.above;
+      const params={...a,center,height,light:a.top,shift:a.offset};
+      const prepared=new Map();
+      const rays=h=>{
+        if(!prepared.has(h))prepared.set(h,engine.prepare({...params,light:h}));
+        return prepared.get(h);
+      };
+      const windows=rays(a.top)().rows;
+      const plain=envelope(windows,R,a.cover/2,a.top-center);
+      const safe=envelope(windows,R+a.margin,a.cover/2,a.top-center);
+      const probe=({x,y,h},d=a.distance)=>{
+        const delta=Math.atan2(y,d+x)/rad;
+        const range=Math.hypot(d+x,y);
+        const result=rays(h)(range,a.azimuth+delta);
+        const code=result.sourceGap<=eps?'overlap':result.mask?'clear':result.possible?'marginal':'blocked';
+        return {x,y,h,range,azimuth:a.azimuth+delta,mask:result.mask,possible:result.possible,code};
+      };
+      const sample=rows=>rows.map(p=>probe(p));
+      const disk=sample(grid(a)),given=sample(points(text,a));
+      const centerRay=disk[0],far=probe({x:a.cover/2,y:0,h:a.top});
+      const status=a.distance+a.cover/2<=plain.reach?'blocked':
+          a.distance+a.cover/2<=safe.reach?'margin':'possible';
+      return {plain,safe,status,centerRay,far,disk,given,center,height,probe};
+    };
+  }
+  return {make,limit,preset,grid,validate,points,limits,labels};
+})();
+if(typeof module==='object'&&module.exports)module.exports=LampFace;
+
+const model={"windows":[["D1",36.8267,0,0,0.5],["D2",26.0398,26.0398,45,0.5],["D3",0,36.8267,90,0.5],["D4",-26.0398,26.0398,135,0.5],["D5",-36.8267,0,180,0.5],["D6",-26.0398,-26.0398,225,0.5],["D7",0,-36.8267,270,0.5],["D8",26.0398,-26.0398,315,0.5]],"outline":[[37.9802,-1.2273],[37.9262,-2.3673],[37.838,-3.505],[37.7157,-4.6397],[37.5594,-5.7701],[37.3692,-6.8954],[37.1452,-8.0144],[36.8878,-9.1262],[36.5972,-10.2298],[36.2735,-11.3241],[35.9171,-12.4083],[35.5283,-13.4812],[35.1074,-14.542],[34.6549,-15.5896],[34.1712,-16.6232],[33.6566,-17.6418],[33.1116,-18.6445],[32.5368,-19.6304],[31.9327,-20.5986],[31.2998,-21.5482],[30.6386,-22.4784],[29.9498,-23.3883],[29.234,-24.2771],[28.4918,-25.144],[27.7239,-25.9882],[26.9037,-25.7831],[26.8522,-25.768],[26.8022,-25.7486],[26.7539,-25.7252],[26.7077,-25.6979],[26.6639,-25.6669],[26.6228,-25.6324],[26.4507,-25.4751],[26.3826,-25.4175],[26.3076,-25.3691],[26.2271,-25.3309],[26.1423,-25.3034],[26.0546,-25.287],[25.9656,-25.2821],[25.8766,-25.2887],[25.7893,-25.3067],[25.705,-25.3358],[25.6252,-25.3756],[25.5511,-25.4253],[25.4841,-25.4841],[25.4253,-25.5511],[25.3756,-25.6252],[25.3358,-25.705],[25.3067,-25.7893],[25.2887,-25.8766],[25.2821,-25.9656],[25.287,-26.0546],[25.3034,-26.1423],[25.3309,-26.2271],[25.3691,-26.3076],[25.4175,-26.3826],[25.4751,-26.4507],[25.6324,-26.6228],[25.6669,-26.6639],[25.6979,-26.7077],[25.7252,-26.7539],[25.7486,-26.8022],[25.768,-26.8522],[25.7831,-26.9037],[25.9882,-27.7239],[25.144,-28.4918],[24.2771,-29.234],[23.3883,-29.9498],[22.4784,-30.6386],[21.5482,-31.2998],[20.5986,-31.9327],[19.6304,-32.5368],[18.6445,-33.1116],[17.6418,-33.6566],[16.6232,-34.1712],[15.5896,-34.6549],[14.542,-35.1074],[13.4812,-35.5283],[12.4083,-35.9171],[11.3241,-36.2735],[10.2298,-36.5972],[9.1262,-36.8878],[8.0144,-37.1452],[6.8954,-37.3692],[5.7701,-37.5594],[4.6397,-37.7157],[3.505,-37.838],[2.3673,-37.9262],[1.2273,-37.9802],[0.7923,-37.2552],[0.7666,-37.2081],[0.7449,-37.159],[0.7274,-37.1083],[0.714,-37.0564],[0.705,-37.0035],[0.7004,-36.95],[0.6899,-36.717],[0.6824,-36.6282],[0.6636,-36.541],[0.6337,-36.457],[0.5932,-36.3775],[0.5428,-36.304],[0.4833,-36.2375],[0.4157,-36.1793],[0.3412,-36.1303],[0.2611,-36.0913],[0.1765,-36.0629],[0.089,-36.0458],[0,-36.04],[-0.089,-36.0458],[-0.1765,-36.0629],[-0.2611,-36.0913],[-0.3412,-36.1303],[-0.4157,-36.1793],[-0.4833,-36.2375],[-0.5428,-36.304],[-0.5932,-36.3775],[-0.6337,-36.457],[-0.6636,-36.541],[-0.6824,-36.6282],[-0.6899,-36.717],[-0.7004,-36.95],[-0.705,-37.0035],[-0.714,-37.0564],[-0.7274,-37.1083],[-0.7449,-37.159],[-0.7666,-37.2081],[-0.7923,-37.2552],[-1.2273,-37.9802],[-2.3673,-37.9262],[-3.505,-37.838],[-4.6397,-37.7157],[-5.7701,-37.5594],[-6.8954,-37.3692],[-8.0144,-37.1452],[-9.1262,-36.8878],[-10.2298,-36.5972],[-11.3241,-36.2735],[-12.4083,-35.9171],[-13.4812,-35.5283],[-14.542,-35.1074],[-15.5896,-34.6549],[-16.6232,-34.1712],[-17.6418,-33.6566],[-18.6445,-33.1116],[-19.6304,-32.5368],[-20.5986,-31.9327],[-21.5482,-31.2998],[-22.4784,-30.6386],[-23.3883,-29.9498],[-24.2771,-29.234],[-25.144,-28.4918],[-25.9882,-27.7239],[-25.7831,-26.9037],[-25.768,-26.8522],[-25.7486,-26.8022],[-25.7252,-26.7539],[-25.6979,-26.7077],[-25.6669,-26.6639],[-25.6324,-26.6228],[-25.4751,-26.4507],[-25.4175,-26.3826],[-25.3691,-26.3076],[-25.3309,-26.2271],[-25.3034,-26.1423],[-25.287,-26.0546],[-25.2821,-25.9656],[-25.2887,-25.8766],[-25.3067,-25.7893],[-25.3358,-25.705],[-25.3756,-25.6252],[-25.4253,-25.5511],[-25.4841,-25.4841],[-25.5511,-25.4253],[-25.6252,-25.3756],[-25.705,-25.3358],[-25.7893,-25.3067],[-25.8766,-25.2887],[-25.9656,-25.2821],[-26.0546,-25.287],[-26.1423,-25.3034],[-26.2271,-25.3309],[-26.3076,-25.3691],[-26.3826,-25.4175],[-26.4507,-25.4751],[-26.6228,-25.6324],[-26.6639,-25.6669],[-26.7077,-25.6979],[-26.7539,-25.7252],[-26.8022,-25.7486],[-26.8522,-25.768],[-26.9037,-25.7831],[-27.7239,-25.9882],[-28.4918,-25.144],[-29.234,-24.2771],[-29.9498,-23.3883],[-30.6386,-22.4784],[-31.2998,-21.5482],[-31.9327,-20.5986],[-32.5368,-19.6304],[-33.1116,-18.6445],[-33.6566,-17.6418],[-34.1712,-16.6232],[-34.6549,-15.5896],[-35.1074,-14.542],[-35.5283,-13.4812],[-35.9171,-12.4083],[-36.2735,-11.3241],[-36.5972,-10.2298],[-36.8878,-9.1262],[-37.1452,-8.0144],[-37.3692,-6.8954],[-37.5594,-5.7701],[-37.7157,-4.6397],[-37.838,-3.505],[-37.9262,-2.3673],[-37.9802,-1.2273],[-37.2552,-0.7923],[-37.2081,-0.7666],[-37.159,-0.7449],[-37.1083,-0.7274],[-37.0564,-0.714],[-37.0035,-0.705],[-36.95,-0.7004],[-36.717,-0.6899],[-36.6282,-0.6824],[-36.541,-0.6636],[-36.457,-0.6337],[-36.3775,-0.5932],[-36.304,-0.5428],[-36.2375,-0.4833],[-36.1793,-0.4157],[-36.1303,-0.3412],[-36.0913,-0.2611],[-36.0629,-0.1765],[-36.0458,-0.089],[-36.04,0],[-36.0458,0.089],[-36.0629,0.1765],[-36.0913,0.2611],[-36.1303,0.3412],[-36.1793,0.4157],[-36.2375,0.4833],[-36.304,0.5428],[-36.3775,0.5932],[-36.457,0.6337],[-36.541,0.6636],[-36.6282,0.6824],[-36.717,0.6899],[-36.95,0.7004],[-37.0035,0.705],[-37.0564,0.714],[-37.1083,0.7274],[-37.159,0.7449],[-37.2081,0.7666],[-37.2552,0.7923],[-37.9802,1.2273],[-37.9262,2.3673],[-37.838,3.505],[-37.7157,4.6397],[-37.5594,5.7701],[-37.3692,6.8954],[-37.1452,8.0144],[-36.8878,9.1262],[-36.5972,10.2298],[-36.2735,11.3241],[-35.9171,12.4083],[-35.5283,13.4812],[-35.1074,14.542],[-34.6549,15.5896],[-34.1712,16.6232],[-33.6566,17.6418],[-33.1116,18.6445],[-32.5368,19.6304],[-31.9327,20.5986],[-31.2998,21.5482],[-30.6386,22.4784],[-29.9498,23.3883],[-29.234,24.2771],[-28.4918,25.144],[-27.7239,25.9882],[-26.9037,25.7831],[-26.8522,25.768],[-26.8022,25.7486],[-26.7539,25.7252],[-26.7077,25.6979],[-26.6639,25.6669],[-26.6228,25.6324],[-26.4507,25.4751],[-26.3826,25.4175],[-26.3076,25.3691],[-26.2271,25.3309],[-26.1423,25.3034],[-26.0546,25.287],[-25.9656,25.2821],[-25.8766,25.2887],[-25.7893,25.3067],[-25.705,25.3358],[-25.6252,25.3756],[-25.5511,25.4253],[-25.4841,25.4841],[-25.4253,25.5511],[-25.3756,25.6252],[-25.3358,25.705],[-25.3067,25.7893],[-25.2887,25.8766],[-25.2821,25.9656],[-25.287,26.0546],[-25.3034,26.1423],[-25.3309,26.2271],[-25.3691,26.3076],[-25.4175,26.3826],[-25.4751,26.4507],[-25.6324,26.6228],[-25.6669,26.6639],[-25.6979,26.7077],[-25.7252,26.7539],[-25.7486,26.8022],[-25.768,26.8522],[-25.7831,26.9037],[-25.9882,27.7239],[-25.144,28.4918],[-24.2771,29.234],[-23.3883,29.9498],[-22.4784,30.6386],[-21.5482,31.2998],[-20.5986,31.9327],[-19.6304,32.5368],[-18.6445,33.1116],[-17.6418,33.6566],[-16.6232,34.1712],[-15.5896,34.6549],[-14.542,35.1074],[-13.4812,35.5283],[-12.4083,35.9171],[-11.3241,36.2735],[-10.2298,36.5972],[-9.1262,36.8878],[-8.0144,37.1452],[-6.8954,37.3692],[-5.7701,37.5594],[-4.6397,37.7157],[-3.505,37.838],[-2.3673,37.9262],[-1.2273,37.9802],[-0.7923,37.2552],[-0.7666,37.2081],[-0.7449,37.159],[-0.7274,37.1083],[-0.714,37.0564],[-0.705,37.0035],[-0.7004,36.95],[-0.6899,36.717],[-0.6824,36.6282],[-0.6636,36.541],[-0.6337,36.457],[-0.5932,36.3775],[-0.5428,36.304],[-0.4833,36.2375],[-0.4157,36.1793],[-0.3412,36.1303],[-0.2611,36.0913],[-0.1765,36.0629],[-0.089,36.0458],[0,36.04],[0.089,36.0458],[0.1765,36.0629],[0.2611,36.0913],[0.3412,36.1303],[0.4157,36.1793],[0.4833,36.2375],[0.5428,36.304],[0.5932,36.3775],[0.6337,36.457],[0.6636,36.541],[0.6824,36.6282],[0.6899,36.717],[0.7004,36.95],[0.705,37.0035],[0.714,37.0564],[0.7274,37.1083],[0.7449,37.159],[0.7666,37.2081],[0.7923,37.2552],[1.2273,37.9802],[2.3673,37.9262],[3.505,37.838],[4.6397,37.7157],[5.7701,37.5594],[6.8954,37.3692],[8.0144,37.1452],[9.1262,36.8878],[10.2298,36.5972],[11.3241,36.2735],[12.4083,35.9171],[13.4812,35.5283],[14.542,35.1074],[15.5896,34.6549],[16.6232,34.1712],[17.6418,33.6566],[18.6445,33.1116],[19.6304,32.5368],[20.5986,31.9327],[21.5482,31.2998],[22.4784,30.6386],[23.3883,29.9498],[24.2771,29.234],[25.144,28.4918],[25.9882,27.7239],[25.7831,26.9037],[25.768,26.8522],[25.7486,26.8022],[25.7252,26.7539],[25.6979,26.7077],[25.6669,26.6639],[25.6324,26.6228],[25.4751,26.4507],[25.4175,26.3826],[25.3691,26.3076],[25.3309,26.2271],[25.3034,26.1423],[25.287,26.0546],[25.2821,25.9656],[25.2887,25.8766],[25.3067,25.7893],[25.3358,25.705],[25.3756,25.6252],[25.4253,25.5511],[25.4841,25.4841],[25.5511,25.4253],[25.6252,25.3756],[25.705,25.3358],[25.7893,25.3067],[25.8766,25.2887],[25.9656,25.2821],[26.0546,25.287],[26.1423,25.3034],[26.2271,25.3309],[26.3076,25.3691],[26.3826,25.4175],[26.4507,25.4751],[26.6228,25.6324],[26.6639,25.6669],[26.7077,25.6979],[26.7539,25.7252],[26.8022,25.7486],[26.8522,25.768],[26.9037,25.7831],[27.7239,25.9882],[28.4918,25.144],[29.234,24.2771],[29.9498,23.3883],[30.6386,22.4784],[31.2998,21.5482],[31.9327,20.5986],[32.5368,19.6304],[33.1116,18.6445],[33.6566,17.6418],[34.1712,16.6232],[34.6549,15.5896],[35.1074,14.542],[35.5283,13.4812],[35.9171,12.4083],[36.2735,11.3241],[36.5972,10.2298],[36.8878,9.1262],[37.1452,8.0144],[37.3692,6.8954],[37.5594,5.7701],[37.7157,4.6397],[37.838,3.505],[37.9262,2.3673],[37.9802,1.2273],[37.2552,0.7923],[37.2081,0.7666],[37.159,0.7449],[37.1083,0.7274],[37.0564,0.714],[37.0035,0.705],[36.95,0.7004],[36.717,0.6899],[36.6282,0.6824],[36.541,0.6636],[36.457,0.6337],[36.3775,0.5932],[36.304,0.5428],[36.2375,0.4833],[36.1793,0.4157],[36.1303,0.3412],[36.0913,0.2611],[36.0629,0.1765],[36.0458,0.089],[36.04,0],[36.0458,-0.089],[36.0629,-0.1765],[36.0913,-0.2611],[36.1303,-0.3412],[36.1793,-0.4157],[36.2375,-0.4833],[36.304,-0.5428],[36.3775,-0.5932],[36.457,-0.6337],[36.541,-0.6636],[36.6282,-0.6824],[36.717,-0.6899],[36.95,-0.7004],[37.0035,-0.705],[37.0564,-0.714],[37.1083,-0.7274],[37.159,-0.7449],[37.2081,-0.7666],[37.2552,-0.7923]],"thickness":1.6062,"ordered":"3546ba2c65a70acb576afc82f7749635e22f9adc5d179a9337652e6c2909b84e","presets":{"240":266.9062,"250":276.9062}};
+(()=>{
+  'use strict';
+  const $=key=>document.getElementById(key),api=LampFace,run=api.make(model,Sight);
+  const colors={clear:'#067253',marginal:'#bf7025',blocked:'#a1afb4',overlap:'#613d69'};
+  const names={clear:'直达',marginal:'余量不足',blocked:'不直达',overlap:'与球重叠'};
+  const keys=['diameter','lift','distance','azimuth','cover','top','above','margin','pitch','trim','offset'];
+  const fmt=n=>Number.isFinite(n)?n.toFixed(1):'无解';
+  const lens=bits=>model.windows.flatMap(([id],i)=>bits&(1<<i)?[id]:[]).join('、')||'无';
+  const coord=(input)=>Object.assign(document.createElement('input'),input);
+  const row=(tbody,cells)=>{
+    const tr=tbody.insertRow();
+    for(const text of cells)tr.insertCell().textContent=text;
+  };
+  let report;
+  for(const [i,id] of keys.entries()){
+    const [min,max]=api.limits[id];
+    const label=document.createElement('label');label.textContent=api.labels[id];
+    label.append(coord({id,type:'number',step:'any',min,max,required:true}));
+    $(i<4?'base':'extra').append(label);
+  }
+  for(const d of [300,250,200,150,100,0]){
+    const btn=document.createElement('button');btn.textContent=d;
+    btn.onclick=()=>{$('distance').value=d;update();};
+    $('steps').append(btn);
+  }
+  function axis(a,r){
+    const scale=Math.max(350,a.distance,...[r.safe.cut,r.plain.cut].filter(Number.isFinite))*1.04;
+    const x=d=>28+545*Math.min(d,scale)/scale;
+    const px=x(r.plain.cut),sx=x(r.safe.cut),value=x(a.distance);
+    const anchor=value<98?'start':value>505?'end':'middle';
+    $('axis').innerHTML='<rect x="28" y="30" width="545" height="10" fill="#c8e6d9" rx="4"/>'+
+        '<rect x="28" y="30" width="'+(sx-28)+'" height="10" fill="#ecc791"/>'+
+        '<rect x="28" y="30" width="'+(px-28)+'" height="10" fill="#9dabb3"/>'+
+        '<path stroke="#123532" stroke-width="2" d="M'+value+' 23v23"/>'+
+        '<text x="'+value+'" y="17" text-anchor="'+anchor+'" style="font-size:18px">当前 '+fmt(a.distance)+' mm</text>'+
+        '<text x="28" y="64" style="font-size:17px">0　近</text><text x="573" y="64" text-anchor="end" style="font-size:17px">远　'+Math.round(scale)+' mm</text>';
+  }
+  function chart(a,r) {
+    const markers=r.disk.map(p=>'<circle cx="'+(160+124*p.x/(a.cover/2))+'" cy="'+(155-124*p.y/(a.cover/2))+
+      '" r="3.1" fill="'+colors[p.code]+'"><title>x '+fmt(p.x)+'，y '+fmt(p.y)+'，'+names[p.code]+'，含余量 '+lens(p.mask)+'</title></circle>');
+    $('map').innerHTML='<circle cx="160" cy="155" r="129" stroke="#cbded4" fill="#f4f8f6"/>'+
+      '<path d="M30 155H290 M160 26V284" stroke="#c4d6cd" stroke-dasharray="3 4"/>'+
+      '<text x="160" y="16" text-anchor="middle">+y</text><text x="160" y="305" text-anchor="middle">−y</text>'+
+      '<text x="17" y="160" text-anchor="middle">近</text><text x="303" y="160" text-anchor="middle">远</text>'+markers.join('');
+    $('legend').innerHTML=Object.entries(names).map(([k,n])=>'<span><i class="key" style="background:'+colors[k]+'"></i>'+
+      n+' '+r.disk.filter(p=>p.code===k).length+'</span>').join('');
+    $('refs').replaceChildren();
+    for(const [name,p] of [['灯心',r.centerRay],['远端边缘',r.far]]){
+      row($('refs'),[name,p.code==='overlap'?'与球重叠':lens(p.mask)]);
+    }
+    const hits=r.disk.filter(p=>p.mask).length;
+    $('gridText').textContent=hits?'假设面有 '+hits+' 个采样点满足余量。实际是否从这里出光需要测量。':
+      '离散点未找到满足余量的路径。仅凭这些采样点不能断定整个灯面都被挡住。';
+    $('gridNote').textContent='统一高度 '+fmt(a.top)+' mm';
+  }
+  function paint(a,r) {
+    $('status').textContent={blocked:'即使按整面出光，球壳仍挡住直射光',
+      margin:'仅看球壳有机会直达，但达不到预留间隙',
+      possible:'仅看球壳，仍有机会满足间隙'}[r.status];
+    for(const k of ['plain','safe']){
+      const b=r[k], finite=Number.isFinite(b.cut);
+      $(k).textContent=!finite?'无解':b.cut<=0?'无下界':fmt(b.cut)+' mm';
+      $('q'+k).textContent=!finite?'窗心已在所留间隙内':b.cut<=0?'无法排除近处路径':b.id+' 最有利，灯心距须大于此值';
+    }
+    $('detail').textContent='当前球心高 '+fmt(r.center)+' mm，水平放置时窗心高 '+fmt(r.height)+
+      ' mm。若只有灯心正上方发光，忽略板边时至少需约 '+fmt(r.plain.reach)+
+      ' mm 才能绕过球面。预留间隙 '+fmt(a.margin)+' mm。';
+    axis(a,r);chart(a,r);
+    $('list').hidden=!r.given.length;$('records').replaceChildren();
+    const overlaps=r.given.some(p=>p.code==='overlap');
+    $('msg').className=overlaps?'warn':'';
+    $('msg').textContent=!r.given.length?'还没有实测点。上方的 241 点全部来自假设。':overlaps?
+      '有出光点落入球体或与球面相碰。先复量球底离地、灯心距和出光高度。':'已检查 '+r.given.length+' 处位置，尚未验证光强。';
+    r.given.forEach((p,i)=>row($('records'),[i+1,[p.x,p.y,p.h].join(' / '),names[p.code],lens(p.mask)]));
+  }
+  function update(){
+    report=null;
+    try{
+      const a=Object.fromEntries(keys.map(k=>[k,$(k).valueAsNumber]));
+      const r=run(a,$('coords').value);
+      paint(a,r);report={a,r};$('issue').textContent='';
+    }catch(e){$('issue').textContent=e.message;}
+    for(const k of ['bounds','disc','samples'])$(k).hidden=!report;
+    for(const k of ['save','print'])$(k).disabled=!report;
+  }
+  function reset(d){
+    const a=api.preset(model,d);for(const k of keys)$(k).value=a[k];update();
+  }
+  function exportCsv(){
+    if(!report)return;
+    const {a,r}=report,rows=[['类型','点号','x_mm','y_mm','高度_mm','水平距离_mm','灯点方位_deg','结果',
+        '计余量直达','未计余量直达','灯心距下界_mm','留间隙下界_mm',...keys.map(k=>api.labels[k]+(['pitch','trim','azimuth'].includes(k)?'_deg':'_mm'))]];
+    for(const [source,set] of [['假设圆面',r.disk],['录入位置',r.given]]){
+      set.forEach((p,i)=>rows.push([source,i+1,p.x,p.y,p.h,p.range,p.azimuth,names[p.code],lens(p.mask),
+        lens(p.possible),...[r.plain.cut,r.safe.cut].map(x=>Number.isFinite(x)?x||'无下界':'无解'),...keys.map(k=>a[k])]));
+    }
+    const link=document.createElement('a');link.download='PCB2-灯面几何-非信号实测.csv';
+    link.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+  }
+  document.querySelector('aside').addEventListener('input',update);
+  $('small').onclick=()=>reset(240);$('large').onclick=()=>reset(250);
+  $('save').onclick=exportCsv;$('print').onclick=()=>window.print();reset(240);
+})();
+
+</script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>压灯前的最后一段 · 硅基彼岸</title>
+<style>
+:root{--ink:#163834;--land:#006752;--muted:#4b6965;--line:#d3e0de;--soft:#e6f5ee;--warn:#883e06}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1120px,94%);margin:26px auto}header,.strip,.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+a,.tag{color:var(--land);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p,ol{margin:0 0 8px}h1{font-size:clamp(25px,4vw,34px);line-height:1.4}h2{font-size:19px}h3{font-size:16px}
+.tag{letter-spacing:1.4px;font-size:12px}.note,label,footer{font-size:14px;color:var(--muted)}.note:last-child{margin-bottom:0}
+section,.summary{background:white;border:1px solid var(--line);border-radius:15px;margin:16px 0;padding:20px}
+label{display:block}input,select,button{border-radius:7px;font:inherit;color:var(--ink);min-width:0;background:#fff;border:1px solid #aac0bc;padding:8px}
+input:not([type=checkbox]),select{width:100%;display:block;margin:4px 0 8px}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle;accent-color:var(--land)}
+input:disabled{background:#eef1f0;color:var(--muted)}button{cursor:pointer;font-size:14px;color:var(--land);font-weight:650}
+button:hover,button:focus-visible{outline:2px solid var(--land)}button.primary{background:var(--land);color:white}
+.grid,.config,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pair{grid-template-columns:1fr 1fr;gap:8px}
+.config{grid-template-columns:2fr 2fr 1fr}.trial{padding:16px;border-radius:12px;border:1px solid var(--line);min-width:0}
+.tools{justify-content:start;gap:8px}.summary{background:var(--soft);border-left:5px solid var(--land);padding:14px;margin-bottom:12px}
+.caution{background:#fff3e5;color:var(--warn);border-color:#ba601c}#result{font-weight:700}svg{width:100%;max-height:132px;display:block}
+.track{background:#f2f6f3;border-radius:10px;padding:8px 8px 4px;margin:10px 0}.bar{height:10px;background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+.bar i{position:absolute;height:10px;background:var(--land)}.report{font-size:14px;font-weight:600;color:var(--land);min-height:1.5em;font-variant-numeric:tabular-nums}
+#fileInfo{overflow-wrap:anywhere;margin-top:8px}details{margin:10px 0}summary{cursor:pointer;color:var(--land);font-weight:600}
+@media(max-width:870px){.grid,.config{grid-template-columns:1fr;gap:10px}main{margin:12px auto}section,.trial{padding:13px}svg{min-height:70px}select,input{font-size:16px}h2{font-size:17px}}
+@media print{body{background:white}header a,.tools,#fileInfo{display:none}section,.trial,.summary{break-inside:avoid}main{width:100%;margin:0}.grid{grid-template-columns:repeat(3,1fr)}*{print-color-adjust:exact}}
+</style></head><body><main>
+<header><div><div class="tag">温州大学　 /　硅基彼岸　 ·　固定八路头</div><h1>压灯前的最后一段</h1></div>
+<div class="tools"><a href="PCB2首件助手.html">先做单路首件</a><a href="球外视野检查.html">查球外视野 ↗</a><a href="../../结构/过灯侧拍.html">对照过灯侧拍 ↗</a></div></header>
+<p>在实灯仍亮时，车身可能已经失去方向。用同一条直线上的四个位置，量出从失锁到灯端确认熄灭还差多远。</p>
+<div class="summary caution"><strong>只焊 D1 时先跳过这一步。</strong> 要有真实信标及控制器、完整八路锁定记录和可对时的球心位置。先断开动力，靠手缓慢推过。不要把手、压杆或线放在触发孔上方。记录不用于放行电机。</div>
+<section>
+<h2>01　从同一侧拍，沿直线量位置</h2>
+<p class="note">灯心所在横线为 0。沿前进方向，坐标从正数变到负数。量球心在地面的投影，越过灯心后仍保留负号。下图仅示意坐标。</p>
+<div class="track"><svg viewBox="0 0 640 112" role="img" aria-label="从灯前 300 毫米向灯后负 100 毫米移动，灯心是零">
+<g stroke="#5a8075" stroke-width="2" fill="none"><path d="M46 68H598M582 61l16 7-16 7M70 63v12m120-12v12m120-12v12m120-12v12m120-12v12"/>
+<path stroke="#b35b16" stroke-dasharray="5 3" d="M430 10v66"/><circle cx="190" cy="35" r="28" fill="#c3ead7" stroke="#006752"/><path d="M190 35v32" stroke-dasharray="3 3"/><circle cx="190" cy="35" r="3" fill="#006752"/></g>
+<g font-family="sans-serif" fill="#163834" text-anchor="middle" font-size="17"><text x="70" y="97">+300</text><text x="190" y="97">+200</text><text x="310" y="97">+100</text><text x="430" y="97">0</text><text x="550" y="97">−100</text>
+<text x="314" y="33">行进方向 →</text><text x="474" y="28" fill="#883e06">灯心</text><text x="600" y="97">mm</text></g></svg></div>
+<p class="note">锁定看车身接收端的有效方向。灯况看控制器或经确认的灯端反馈。每次记录前后都要确认对时，灯罩红光有闪烁，单帧变暗不能算灭灯。</p>
+<div class="config">
+<label>同一组布置<input id="setup" maxlength="160" placeholder="灯号、板号、安装角、路面、偏移"></label>
+<label>误差依据<input id="basis" maxlength="160" placeholder="对时、速度上限、标尺和投影误差"></label>
+<label>每次读数误差 ± mm<input id="err" inputmode="decimal" placeholder="实测上限"></label>
+</div>
+<label><input type="checkbox" id="verified"> 三轮同向、同一条线、位置只减不增，动力已断开。两端已对时，无人为挡孔和误触，保留原始资料。</label>
+<details><summary>怎样取误差上限</summary><p class="note">把尺标、透视及球心投影的最大读数偏差，与对时偏差和反馈延迟可能带来的位移相加。位移可按手推最高速度 mm/s 乘时间不确定度 s 计算。用三轮中较大的上限。无法给出依据时保留原始文件，先不计算。事件前后的采样间隔已由相邻位置括住。</p></details>
+</section>
+<section>
+<h2>02　同一布置慢推三轮</h2><p class="note">每轮从稳定锁定开始，填连续录像中相邻的事件位置，单位 mm。首次失锁须发生在灯仍亮时。如遇失锁又重锁、丢包、控制器未确认或手误触发，保留整轮并选“资料不齐或有反复”。</p>
+<div class="grid" id="trials"></div>
+<div id="summary" class="summary" role="status"><div id="result"></div><div id="explain"></div></div>
+<div class="tools"><button id="save" class="primary">保存进度 JSON</button><button id="open">读取进度</button><input hidden type="file" accept=".json" id="file" style="display:none"><button id="print">打印本页</button></div>
+<p id="fileInfo" class="note">进度保存在下载文件里，可先存半轮。资料不上传，关闭前请保存。</p>
+<details><summary>如何读结果</summary>
+<p class="note">若灯亮时明确失锁，最小差距取“首次失锁 − 最后灯亮 − 两倍误差”和 0 中较大者。最大差距取“最后锁定 − 首次灭灯 + 两倍误差”。若没有采到灯亮失锁，差距下限为 0。同一轮未灭灯或有反复，不给三轮汇总。区间只约束所录的三次手推，不代表将来行驶的上限。即使下限为 0，也不证明运动中没有盲区。</p>
+<p class="note">这里不把丢灯当作灭灯，不给继续驱动的距离，不修改保护。出现明确差距，优先核对遮挡、固定头姿态和灯面。后续要再核对独立测得的滑行、偏航、停稳和边界余量。</p></details>
+</section>
+<footer>PCB2 试验记录　/　离线计算　·　只比较实测事件，不代替场地验收。</footer>
+</main><script>@@GAP@@</script>
+<script>@@UI@@</script>
+</body></html>

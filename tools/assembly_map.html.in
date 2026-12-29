@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>四板焊点查找 · 硅基彼岸</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#193734;background:#eef2ef;--accent:#075c50;--line:#cdd9d4;--warn:#973a18;line-height:1.52;font-size:14px}
+body{margin:0}main{max-width:1420px;margin:auto;padding:20px clamp(12px,2.6vw,42px) 32px}
+header,.row,.actions,nav,.switch,.caption,.title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.title,.caption{justify-content:space-between}
+header{margin-bottom:13px}h1,h2,h3,p{margin:0}
+h1{font-size:24px;font-weight:750;letter-spacing:.01em}h2{font-size:24px}h3{font-size:14px}
+.small,small{font-size:12px;color:#526965}header p{font-size:13px;letter-spacing:.08em;color:#356359}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #bdcec7;border-radius:7px;padding:7px 12px;min-height:37px;max-width:100%}
+button,select{cursor:pointer}button:hover,select:hover{background:#eaf4ed;border-color:#438071}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+:focus-visible{outline:3px solid #c28112;outline-offset:1px}
+nav{margin:5px 0 10px}nav button{flex:1;padding:8px 5px}nav b{margin-right:6px}
+.switch{gap:0;flex-wrap:nowrap}.switch button{border-radius:0}.switch button:first-child{border-radius:7px 0 0 7px}.switch button:last-child{border-radius:0 7px 7px 0}
+#rev [aria-pressed=true][data-v=C]{background:#46528f;border-color:#46528f}
+#rev [aria-pressed=true][data-v=B]{background:#823d21;border-color:#823d21}
+#notice{border-left:4px solid #c17322;background:#fff4df;padding:10px 14px;color:#793710;margin-bottom:13px;border-radius:0 8px 8px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(338px,32%);gap:14px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:14px;min-width:0;overflow:hidden}
+.tools{padding:12px 14px;justify-content:space-between}.tools .row{gap:6px}
+#view{position:relative;background:#102c2b;overflow:hidden}
+#map{display:block;width:100%;height:clamp(395px,62vh,790px);user-select:none;touch-action:none;cursor:grab}
+#map.drag{cursor:grabbing}
+#map [data-ref]{cursor:pointer}
+#map text{font-family:Consolas,"Microsoft YaHei",sans-serif;pointer-events:none;paint-order:stroke;stroke-linejoin:round}
+.stamp{position:absolute;color:#d3ece5;font-size:12px;pointer-events:none;background:rgba(10,39,39,.9);padding:4px 8px;border-radius:5px}
+#tag{top:10px;left:10px}#orient{bottom:8px;right:10px}
+.caption{padding:10px 14px;font-size:12px;line-height:1.6;color:#425853}
+.key{display:inline-flex;align-items:center;gap:5px}.key i{width:10px;height:10px;border-radius:3px}
+.pin{fill:#c7a966;stroke:#f7e3ae;stroke-width:.046}.land{fill:#68a497;stroke:#86bbab;fill-opacity:.16;stroke-width:.082}
+.chosen.land{fill:#ffd063;fill-opacity:.28;stroke:#ffd063;stroke-width:.15}.chosen.pin{fill:#ffe294}
+.match{fill:#67ecdc;stroke:#c6fff6;stroke-width:.11}.alert.land{stroke:#ff815f;fill:#ff7853;fill-opacity:.18;stroke-width:.12}
+.moved.land{stroke:#7dc2ff;fill:#569fef;fill-opacity:.25;stroke-width:.11}
+.left,.right{display:grid;gap:12px;min-width:0}
+.info{padding:14px}
+.search{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:7px}
+#lookup{width:100%;font-size:15px}#pick{width:100%;margin-top:7px}
+#position{font-variant-numeric:tabular-nums;margin:6px 0 0}
+#detail,#queryText,#msg,#warning{overflow-wrap:anywhere}#queryText{min-height:17px;line-height:1.45;margin-top:5px}
+#detail{margin-top:0}
+#partid{font-family:Consolas,monospace}#desc{margin-top:4px;font-weight:bold;color:#0c5d51}
+#msg{margin:9px 0;line-height:1.65}
+#warning{color:var(--warn);background:#fff1e7;border-radius:7px;padding:9px 10px;font-size:13px;margin:9px 0}
+#warning:empty,#msg:empty{display:none}
+.pill{font-size:12px;font-weight:bold;background:#e1f0eb;color:#154d44;padding:3px 8px;border-radius:5px}
+#pads{max-height:296px;overflow-y:auto;border:1px solid #d6e1dd;border-radius:8px;margin-top:8px}
+#pads button{display:grid;width:100%;align-items:center;text-align:left;grid-template-columns:28px minmax(0,1fr) 47px;gap:5px;border:0;border-radius:0;border-bottom:1px solid #e4ede9;line-height:1.25;padding:8px;font-size:13px}
+#pads button:last-child{border:0}#pads button b{text-align:center}
+#pads button span{overflow-wrap:anywhere;font-family:Consolas,"Microsoft YaHei",monospace}
+#pads button em{font-style:normal;text-align:right}#pads button:hover,#pads button.active{background:#d3f4ef;color:#164941}
+#network{font-size:13px;overflow-wrap:anywhere;margin:7px 0 0;color:#325e56}
+.actions{gap:6px}.actions button{font-size:13px;padding:5px 10px;min-height:33px}
+#filters{padding:12px 14px}.title{margin-bottom:6px}.quick button{font-weight:550}
+#results{max-height:164px;overflow:auto;align-content:flex-start;margin-top:8px}
+footer{margin-top:12px;line-height:1.65;color:#49635c;font-size:12px}
+a{color:var(--accent)}.note{font-size:13px;line-height:1.7}
+@media(max-width:890px){
+ main{padding:12px}h1{font-size:21px}.grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .left,.right{display:contents}#locator{order:1}#drawing{order:2}#part{order:3}#filters{order:4}#help{order:5}
+ #map{height:clamp(270px,52vh,560px)}#notice{font-size:13px;margin-bottom:9px}
+
+ .info,.tools,.caption{padding:10px}.tools{gap:6px}#lookup{font-size:16px}
+ .caption{gap:5px}#detail{margin-top:1px;border:0;padding:0}#pads{max-height:228px}
+}
+@media(max-width:530px){
+ header{gap:10px}.switch#rev{width:100%}#rev button{flex:1}nav{gap:4px}nav button{font-size:12px;padding:4px 2px}nav b{display:block;margin:0}
+ .tools button{font-size:13px;padding:6px 9px}.stamp{font-size:11px}
+ #pick{font-size:13px}#queryText:empty{display:none}.caption{font-size:11px}#orient{right:4px;bottom:4px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><p>温州大学　/　硅基彼岸</p><h1>四板焊点查找</h1></div>
+<div id="rev" class="switch" aria-label="工程版本">
+<button data-v="A">原版 · 到货对照</button><button data-v="B">B 版 · 间距</button><button data-v="C">C 版 · 联锁</button>
+</div>
+</header>
+<nav aria-label="选择板号" id="boards">
+<button data-b="PCB1"><b>PCB1</b>壳内主板</button><button data-b="PCB2"><b>PCB2</b>光电头</button>
+<button data-b="PCB3"><b>PCB3</b>功率板</button><button data-b="PCB4"><b>PCB4</b>编码器</button>
+</nav>
+<div id="notice" role="status"></div>
+<section class="grid">
+<div class="left">
+<section class="card" id="drawing">
+<div class="row tools">
+<div class="switch" id="side"><button data-s="1">顶面</button><button data-s="2">背面</button></div>
+<div class="row"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button>
+<button id="fit">全板</button><button id="focus">看焊盘</button></div>
+</div>
+<div id="view">
+<svg id="map" role="img" aria-label="互动焊点定位图" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="stamp" id="tag"></div><div class="stamp" id="orient"></div>
+</div>
+<div class="caption"><span class="key"><i style="background:#e5b249"></i>选中</span><span class="key"><i style="background:#1dbcb1"></i>同网</span><span class="key"><i style="background:#f47752"></i>有风险</span><span class="key"><i style="background:#549be1"></i>已移动</span><span id="zoom"></span></div>
+</section>
+<section class="card" id="filters"><div class="title"><h3>快速查找</h3><span class="small" id="count"></span></div>
+<div class="actions quick" id="quick"></div><div class="actions" id="results"></div>
+</section>
+</div>
+<div class="right">
+<section class="card info" id="locator">
+<form class="search"><input id="lookup" placeholder="位号、型号、料号或网络" aria-label="搜索当前板" autocomplete="off"><button>定位</button></form>
+<select id="pick" aria-label="选择元件"></select>
+<p id="queryText" class="small" role="status"></p>
+</section>
+<section class="card info" id="part">
+<div id="detail">
+<div class="title"><h2 id="partid"></h2><span id="phase" class="pill"></span></div>
+<p id="desc"></p><p id="foot" class="small"></p><p id="position" class="small"></p>
+<p id="warning"></p><p id="msg"></p>
+<div class="title"><h3>脚号与网络</h3><button id="clear" class="small">取消高亮</button></div>
+<div id="pads"></div><p id="network" aria-live="polite"></p>
+</div>
+</section>
+<section class="card info note" id="help"><h3>怎么对照手里的板</h3>
+<p>先认版本和正反面。保持上边朝上，绕竖直轴翻板。背面图已左右翻转，顶面贴片在背面用虚线投影。通孔两面共用一个脚号。</p>
+<p>拖动平移，滚轮或双指缩放。点脚号查看同一网络。密脚芯片先标 1 脚，点下方脚号可单独放大。坐标始终按顶面、右为 +X、上为 +Y，单位 mm。</p>
+</section>
+</div>
+</section>
+<footer>本页按飞针、封装及钻孔数据重绘，用于定位。文字随缩放显示，图上出现位号不代表实板一定印有位号。请断电核对，供电步骤见首件助手。<a href="../PCB2-单路透光打样/PCB2首件助手.html" id="bench">回到 PCB2 首件助手</a>　<a href="位号调整与接口.csv">位号调整与接口表</a>　<a href="../断线联锁修订/C版RT1186接点核对.html">C 版线序</a>　<a href="../../结构/装配透视.html#fitC-echo">看 EC 走向</a></footer>
+</main>
+<script id="boards-data" type="application/json">/*DATA*/</script>
+<script>/*CODE*/</script>
+</body>
+</html>

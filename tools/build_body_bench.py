@@ -273,6 +273,8 @@ def main():
     parser.add_argument("--nrf24l01", action="store_true",
                         help="With --radio-channel, build the separate NRF1 receive-only fixture")
     parser.add_argument("--powered-wheel", action="store_true", help="Build the separate powered wheel one-shot bench")
+    parser.add_argument("--interlock-c", action="store_true",
+                        help="Use the C-only four selector wires on J402 for an isolated wheel or navigation fixture")
     parser.add_argument("--powered-navigation", action="store_true", help="Build the calibrated low-speed powered navigation trial")
     parser.add_argument("--imu-capture", action="store_true", help="Record a continuous IMU capture for stationary/turn calibration")
     parser.add_argument("--wheel-loop-config", type=Path, help="Measured setup for the powered two-wheel fixture")
@@ -307,6 +309,10 @@ def main():
                                    any(getattr(args, name) is not None for _, name, _ in APPROACH_OPTIONS))):
         parser.error("The receive-only radio fixture cannot be combined with motion or calibration options")
     definitions = []
+    if args.interlock_c:
+        if not (args.powered_navigation or args.powered_wheel):
+            parser.error("--interlock-c requires an isolated --powered-wheel or --powered-navigation fixture")
+        definitions.append("-DRT1186_INTERLOCK_C")
     if args.shadow_arc_percent is not None and not args.shadow_interior_arc:
         parser.error("--shadow-arc-percent requires --shadow-interior-arc")
     if args.shadow_interior_arc:
@@ -460,6 +466,8 @@ def main():
         application.append(ROOT / "firmware/body/rt1186_wheel_bench.c")
         driver_sources["pwm"] = "fsl_pwm.c"
         bench_name = "rt1186-navigation-trial"
+    if args.interlock_c:
+        bench_name += "-interlock-c"
     vendor = [
         board / "board.c", clock / "clock_config.c",
         chip / "gcc/startup_MIMXRT1186_cm33.S", chip / "system_MIMXRT1186_cm33.c",
@@ -509,7 +517,8 @@ def main():
                 if directory.is_dir() and directory.drive == Path.cwd().drive:
                     search.extend(["-L",os.path.relpath(directory)])
         run("gcc", *TARGET, *search, "-nostartfiles", "--specs=nano.specs", "--specs=nosys.specs",
-            "-Wl,--gc-sections", "-Wl,--defsym=__heap_size__=0", "-Xlinker", "-Map", "-Xlinker",
+            "-Wl,--gc-sections", "-Wl,--defsym=__heap_size__=0", "-Wl,--defsym=__stack_size__=0x2000",
+            "-Xlinker", "-Map", "-Xlinker",
             out / f"{bench_name}.map", "-T", linker, *objects, "-lm", "-o", elf)
         if args.nrf24l01:
             run("objcopy", "--strip-debug", elf)

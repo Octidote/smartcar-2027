@@ -40,6 +40,9 @@ firmware/**/Listings/
 !hardware/PCB/光窗对照试样/wide-review.zip
 !hardware/PCB/光窗对照试样/extra-review.zip
 !/hardware/PCB/PCB2-单路透光打样/PCB2.zip
+!/hardware/PCB/赛用标识审查/PCB[1-4].zip
+!/hardware/PCB/装配间距修订/PCB[1-4].zip
+!/hardware/PCB/断线联锁修订/PCB[1-4].zip
 *.7z
 *.rar
 *.mp4
@@ -58,3 +61,10 @@ secrets.*
 !/hardware/结构/PCB2倾角试样/flat.stl
 !/hardware/结构/PCB2台架供电夹具/J201-guide.stl
 !/hardware/结构/PCB2台架供电夹具/J201-fit.glb
+
+# 到货前试配件，与对应网格及干涉报告同版保留
+!/hardware/结构/小磁座试样/*.stl
+!/hardware/结构/固定头横梁试样/*.stl
+!/hardware/结构/小磁座试样/方片拉力夹具/*.stl
+!/hardware/结构/传动后移试样/*.stl
+!/hardware/结构/四板装配复核/*.stl

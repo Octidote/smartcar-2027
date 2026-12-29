@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>四板分步缺料 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--ink:#143c36;--dim:#4d6761;--line:#cddbd4;--accent:#006c52;--sand:#fff0da;--rust:#8a3905}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f0;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{width:min(1250px,94%);margin:0 auto 48px}
+header{display:flex;align-items:center;justify-content:space-between;margin:20px 0;gap:14px;flex-wrap:wrap}
+header strong{font-size:13px;letter-spacing:.15em}
+nav,.actions,.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+h1{font-size:clamp(25px,3vw,36px);line-height:1.35;margin:0 0 5px;letter-spacing:.03em}
+h2{font-size:19px;line-height:1.5;margin:0 0 9px}
+p{margin:5px 0}
+a{color:var(--accent);text-underline-offset:4px}
+button,select,input{font:inherit;max-width:100%;color:inherit;border:1px solid #98afa5;border-radius:8px;background:white;padding:7px 10px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button:disabled{color:#526862;background:#e8eeea;cursor:not-allowed}
+button:not(:disabled):hover{box-shadow:0 0 0 2px #0f876e50}
+:is(a,button,input,select):focus-visible{outline:3px solid #e58f46;outline-offset:2px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+input[aria-invalid=true]{background:#fff0e6;outline:2px solid #9e3a11}
+label.tick{display:flex;align-items:center;gap:7px;min-height:34px}
+label:has(input:disabled){color:#74827d}
+small,.muted,.help{color:var(--dim);font-size:13px}
+.panel,.hero{padding:clamp(15px,2vw,25px);border-radius:16px;border:1px solid var(--line);background:white;margin:16px 0}
+.hero{background:#083e35;color:white;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.hero p{color:#cde8dd}
+.hero b{display:block;color:#ffe1ac;font-size:37px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.hero small{color:#d7e5dc}
+.g2{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.g2 .panel{margin:0;min-width:0}
+.stack{display:grid;gap:5px}
+.stack select{width:100%;margin-bottom:4px}
+.tag{font-size:12px;border-radius:5px;padding:3px 7px;color:var(--accent);background:#e1f1e9;font-weight:600;display:inline-block}
+.tag.warn,.warn{color:var(--rust);background:var(--sand)}
+.info{font-size:14px;background:#ecf5ef;border-left:4px solid var(--accent);padding:10px 12px;border-radius:4px;margin:9px 0}
+.info.warn{background:var(--sand);border-color:var(--rust)}
+.chips{display:flex;gap:6px 12px;flex-wrap:wrap;margin:8px 0}
+.chips label{border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:13px}
+#extra{width:104px}
+.line{justify-content:space-between}
+.tools{margin:16px 0 8px}
+#message:empty{display:none}
+#message{margin-bottom:12px}
+#summary{font-size:16px;font-weight:bold}
+#list{display:grid;gap:10px}
+.part{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(310px,1fr) minmax(0,.57fr);gap:10px 20px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow-wrap:anywhere;break-inside:avoid}
+.part h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font-size:16px}
+.part p{font-size:13px}
+.part h3 span:first-child{font-family:Consolas,monospace;font-size:18px;letter-spacing:.01em}
+.part .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:var(--dim)}
+.slots input{width:100%;font-variant-numeric:tabular-nums;padding:6px 7px;font-size:16px;color:var(--ink);margin-top:4px}
+input::placeholder{color:#6c7c76;opacity:1}
+.part .amount{font-size:15px;font-weight:700}
+.part .sub{display:block;color:var(--dim);font-size:13px}
+.part .hint{font-size:13px;padding:4px 8px;border-radius:6px}
+.part .calc{border-left:1px solid var(--line);padding-left:18px}
+.part .chip{min-width:0}
+footer{color:var(--dim);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:980px){
+.part{grid-template-columns:1fr 1fr}.part .calc{border:0;padding:0;grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+}
+@media(max-width:735px){
+.g2,.hero,.part{grid-template-columns:1fr}.hero{gap:10px}.hero b{font-size:30px}.part{padding:12px}.part .slots{gap:5px}.part input{padding:6px 4px}
+header{margin:15px 0 10px}.line{align-items:flex-start}.tools{margin-top:18px}button{padding:8px;font-size:14px}
+}
+@media print{body{font-size:11px;background:white}main{width:100%}header,.actions,.tools,footer,#message{display:none}.panel,.part{border-radius:0;padding:8px}.hero,.hero p,.hero small,.hero b{background:white;color:black}.hero{padding:10px}.part{grid-template-columns:1fr 1fr}.part input{padding:3px}.hero,.g2{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>硅基彼岸　/　温州大学</strong><nav><a href="../../先看这里.html">联调首页</a><a href="PCB2单路与球壳透光核价.html">首件单独核价</a><a href="../PCB/PCB2-单路透光打样/PCB2首件助手.html">首件助手</a></nav></header>
+<div class="hero"><div><h1>四板分步缺料</h1><p id="summary">每板一片，按料号合并</p><p id="breakdown"></p></div><div><small id="caption"></small><b id="sum">—</b><small id="totalNote"></small></div></div>
+<div class="g2">
+<section class="panel"><h2>1　这次准备做到哪一步</h2>
+<div class="stack">
+<label class="tick"><input type="checkbox" id="review">对照完整设计用量（含后续插座，仅估价）</label>
+<label for="head">PCB2　球外光电头</label><select id="head">
+<option value="0">暂不备料</option>
+<option value="1" selected>A　只测 D1 直射 · 4 件</option>
+<option value="2">B　补参考源 · 累计 13 件</option>
+<option value="3">C　补放大器 · 累计 21 件</option>
+<option value="4">单路与主控 · 累计 34 件</option>
+<option value="5">完整八路与主控 · 累计 111 件</option>
+<option value="6">加无线无源件 · 累计 113 件</option>
+</select>
+<div class="line"><label class="tick"><input type="checkbox" id="socket">另备 J201 插座</label>
+<label class="tick"><input type="checkbox" id="battery">另计电池供电支路 12 件</label></div>
+<label for="body">PCB1　球内主板</label><select id="body"><option value="0">暂不备料</option><option value="1">先测联锁 · 51 件</option><option value="2">加惯导 · 累计 57 件</option></select>
+<div class="line"><label class="tick"><input type="checkbox" id="power">PCB3 功率板 · 41 件</label>
+<label class="tick"><input type="checkbox" id="encoder">PCB4 编码器 · 25 件</label></div>
+</div>
+<div id="advice" class="info"></div>
+<small>已下单 PCB2 全部插座留空，J201 用夹具或固定绝缘线。J202 会盖住贴片。PCB1、3、4 和头部后续阶段只估价，先别下单。PCB3 的 C412、C417 暂空。</small>
+</section>
+<section class="panel"><h2>2　扣掉整组已焊的料</h2>
+<p class="muted">只有整组已焊才勾。切换目标时保留已焊状态。同一颗零件别再记作散件。</p>
+<div class="chips" id="fitted"></div>
+<p id="count"></p><div class="info" id="next"></div>
+<label class="tick"><input id="history" type="checkbox" checked>四件初筛沿用 12 月 26 日旧报价</label>
+<p class="muted">只给这 4 种料号提供灰字参考，改填即覆盖。清空输入会回到灰字。取消勾选可清掉全部旧报价。</p>
+<label for="extra">另计费用（元）　</label><input id="extra" inputmode="decimal" placeholder="待填">
+<p class="muted">板上件之外的运费、裸板、线束、模块、工具等自行合计。没有额外费用时填 0。PCB2 已订，勿重复计算。</p>
+</section>
+</div>
+<section class="tools">
+<div class="line"><h2>3　点料与询价</h2><div class="actions">
+<button type="button" id="save">保存计划</button><button type="button" id="load">读取计划</button><input type="file" id="file" accept=".json,application/json" hidden>
+<button type="button" class="primary" id="csv">导出缺料 CSV</button></div></div>
+<p class="help">散件填可用于本次的总数，包装填购买倍数，单价按每颗元计，最多四位小数。缺包装或单价时只算已知部分。实际阶梯价、最低起订和货期还要复核。询价单不会下单。</p>
+<p class="help">每次调整后请保存计划 JSON，换机可读取。不会自动上传或保存。导出按整份计划计算，搜索不改变采购量。</p>
+<p role="status" id="message" class="info"></p>
+<div class="line"><input type="search" id="find" placeholder="料号、型号或位号" aria-label="搜索料号、型号或位号"><label class="tick"><input type="checkbox" id="only">只看有缺口或待核项</label><small id="visible"></small></div>
+</section>
+<div id="list"></div>
+<footer><p>按 <a href="四板按位号装配.csv">254 个位置</a>、<a href="四板按料号备料.csv">66 种料号</a>和 <a href="../PCB/PCB2-单路透光打样/PCB2分步备料.csv">首件分步表</a>核对。按相同料号合并，未将替代品或未获批的样片计作库存。详细价格依据见<a href="PCB2单路与球壳透光核价.html">首件核价页</a>。</p></footer>
+</main>
+<script type="application/json" id="catalog">@@DATA@@</script>
+<script>
+@@MODEL@@
+@@UI@@
+</script>
+</body>
+</html>

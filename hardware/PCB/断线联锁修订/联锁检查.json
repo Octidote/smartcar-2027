@@ -1,0 +1,403 @@
+{
+  "revision": "C",
+  "review_only": true,
+  "bench_test": "pending",
+  "motors": "disconnected",
+  "date": null,
+  "qr": null,
+  "release_for_assembly": false,
+  "units": "mm",
+  "boards": {
+    "PCB1": {
+      "silk_revision": "C",
+      "parts": 65,
+      "visible": 46,
+      "schematic_pins": 194,
+      "pin_labels": 22,
+      "contacts_changed_on_existing_parts": {
+        "J101_10": "EN_ECHO"
+      },
+      "added": [
+        "C108",
+        "C109",
+        "C110",
+        "R113",
+        "R114",
+        "R115",
+        "U106",
+        "U107"
+      ],
+      "removed": [],
+      "moved": [],
+      "spacing": {
+        "case_to_case": {
+          "closest": [
+            0.24196,
+            "C3",
+            "U1"
+          ],
+          "overlaps": []
+        },
+        "case_to_other_pad": {
+          "closest": [
+            0.19196,
+            "U1",
+            "C3_1"
+          ],
+          "overlaps": []
+        },
+        "nearest_via_bore_to_land": [
+          0.13123,
+          "R3_2",
+          "75c826f3394ff522"
+        ],
+        "bores_within_0.13mm": [],
+        "mounts": {}
+      },
+      "top": {
+        "labels": 50,
+        "text_to_mask": 0.18292,
+        "outline_to_mask": 0.04419,
+        "via_bore_to_mask": 0.0805,
+        "qr_surface_gap": 1.44832,
+        "date_surface_gap": 2.28075,
+        "paste": {
+          "lands": 181,
+          "minimum_coverage": [
+            0.78,
+            "C108_1"
+          ],
+          "windows_beyond_mask": 44,
+          "outside_mask_area_mm2": 1.3859
+        }
+      },
+      "bottom": {
+        "labels": 29,
+        "text_to_mask": 0.32264,
+        "outline_to_mask": null,
+        "via_bore_to_mask": 1.3074
+      },
+      "electrical": {
+        "copper_islands_with_contacts": {
+          "1": 149,
+          "2": 129,
+          "15": 94,
+          "16": 99
+        },
+        "nets_including_singletons": 45,
+        "through_pads": 22,
+        "distinct_lands": 207,
+        "vias": 125
+      }
+    },
+    "PCB2": {
+      "silk_revision": "B",
+      "parts": 129,
+      "visible": 99,
+      "schematic_pins": 347,
+      "pin_labels": 34,
+      "contacts_changed_on_existing_parts": {},
+      "added": [],
+      "removed": [],
+      "moved": [],
+      "spacing": {
+        "case_to_case": {
+          "closest": [
+            0.26015,
+            "J202",
+            "R28"
+          ],
+          "overlaps": []
+        },
+        "case_to_other_pad": {
+          "closest": [
+            0.21939,
+            "U9",
+            "R35_1"
+          ],
+          "overlaps": []
+        },
+        "nearest_via_bore_to_land": [
+          0.1407,
+          "U200_32",
+          "856811a9c522619a"
+        ],
+        "bores_within_0.13mm": [],
+        "mounts": {
+          "MH1": {
+            "hole": 3.0,
+            "obstacle": "J1",
+            "center_gap": 2.6001
+          },
+          "MH2": {
+            "hole": 3.0,
+            "obstacle": "C18_1",
+            "center_gap": 3.1121
+          },
+          "MH3": {
+            "hole": 3.0,
+            "obstacle": "J1",
+            "center_gap": 2.7204
+          },
+          "MH4": {
+            "hole": 3.0,
+            "obstacle": "R303_1",
+            "center_gap": 3.6872
+          }
+        }
+      },
+      "top": {
+        "labels": 106,
+        "text_to_mask": 0.1884,
+        "outline_to_mask": 0.06346,
+        "via_bore_to_mask": 0.0899,
+        "qr_surface_gap": 0.32122,
+        "date_surface_gap": 0.64558,
+        "paste": {
+          "lands": 353,
+          "minimum_coverage": [
+            0.78,
+            "C14_1"
+          ],
+          "windows_beyond_mask": 86,
+          "outside_mask_area_mm2": 2.709
+        }
+      },
+      "bottom": {
+        "labels": 41,
+        "text_to_mask": 0.21222,
+        "outline_to_mask": 0.10159,
+        "via_bore_to_mask": 0.1556,
+        "paste": {
+          "lands": 2,
+          "minimum_coverage": [
+            0.8262,
+            "R206_1"
+          ],
+          "windows_beyond_mask": 2,
+          "outside_mask_area_mm2": 0.063
+        }
+      },
+      "electrical": {
+        "copper_islands_with_contacts": {
+          "1": 278,
+          "2": 102,
+          "15": 181,
+          "16": 227
+        },
+        "nets_including_singletons": 108,
+        "through_pads": 34,
+        "distinct_lands": 389,
+        "vias": 215
+      }
+    },
+    "PCB3": {
+      "silk_revision": "C",
+      "parts": 53,
+      "visible": 26,
+      "schematic_pins": 187,
+      "pin_labels": 24,
+      "contacts_changed_on_existing_parts": {
+        "J402_7": "EN_ECHO",
+        "J402_8": "LEFT_A",
+        "J402_9": "RIGHT_A",
+        "R402_2": "PG_RAW",
+        "R403_1": "PG_RAW",
+        "U401_3": "PG_RAW",
+        "U404_1": "L_OK",
+        "U404_2": "R_OK",
+        "U404_3": "BOTH_ON",
+        "U404_5": "PAIR_OK",
+        "U404_6": "PG_FAST",
+        "U404_7": "PAIR_OK",
+        "U405_3": "BOTH_ON",
+        "U406_3": "BOTH_ON",
+        "R409_1": "BOTH_ON",
+        "R411_1": "BOTH_ON",
+        "U403_1": "L_PWM",
+        "U403_2": "L_A",
+        "U403_4": "L_PWM",
+        "U403_5": "L_B",
+        "U403_9": "R_PWM",
+        "U403_10": "R_A",
+        "U403_12": "R_PWM",
+        "U403_13": "R_B"
+      },
+      "added": [
+        "C418",
+        "C419",
+        "C420",
+        "R412",
+        "R413",
+        "R414",
+        "R415",
+        "R416",
+        "R417",
+        "U407",
+        "U408",
+        "U409"
+      ],
+      "removed": [
+        "C405",
+        "U402"
+      ],
+      "moved": [
+        "R404",
+        "R405",
+        "R406",
+        "R407"
+      ],
+      "spacing": {
+        "case_to_case": {
+          "closest": [
+            0.25001,
+            "D402",
+            "J401"
+          ],
+          "overlaps": []
+        },
+        "case_to_other_pad": {
+          "closest": [
+            0.22069,
+            "J401",
+            "Q401_2"
+          ],
+          "overlaps": []
+        },
+        "nearest_via_bore_to_land": [
+          0.16608,
+          "C406_1",
+          "03a8580e79743276"
+        ],
+        "bores_within_0.13mm": [],
+        "mounts": {
+          "MH1": {
+            "hole": 3.2,
+            "obstacle": "J402",
+            "center_gap": 3.1002
+          },
+          "MH2": {
+            "hole": 3.2,
+            "obstacle": "J402",
+            "center_gap": 3.1002
+          }
+        }
+      },
+      "top": {
+        "labels": 26,
+        "text_to_mask": 0.18821,
+        "outline_to_mask": 0.04419,
+        "via_bore_to_mask": 0.1153,
+        "qr_surface_gap": 3.9103,
+        "date_surface_gap": 1.01699,
+        "paste": {
+          "lands": 168,
+          "minimum_coverage": [
+            0.8262,
+            "R401_1"
+          ],
+          "windows_beyond_mask": 34,
+          "outside_mask_area_mm2": 1.071
+        }
+      },
+      "bottom": {
+        "labels": 31,
+        "text_to_mask": 0.32268,
+        "outline_to_mask": null,
+        "via_bore_to_mask": 0.2903
+      },
+      "electrical": {
+        "copper_islands_with_contacts": {
+          "1": 131,
+          "2": 115,
+          "15": 103,
+          "16": 122
+        },
+        "nets_including_singletons": 49,
+        "through_pads": 24,
+        "distinct_lands": 192,
+        "vias": 130
+      }
+    },
+    "PCB4": {
+      "silk_revision": "B",
+      "parts": 25,
+      "visible": 22,
+      "schematic_pins": 69,
+      "pin_labels": 18,
+      "contacts_changed_on_existing_parts": {},
+      "added": [],
+      "removed": [],
+      "moved": [],
+      "spacing": {
+        "case_to_case": {
+          "closest": [
+            0.34999,
+            "C508",
+            "R507"
+          ],
+          "overlaps": []
+        },
+        "case_to_other_pad": {
+          "closest": [
+            0.29999,
+            "R507",
+            "C508_1"
+          ],
+          "overlaps": []
+        },
+        "nearest_via_bore_to_land": [
+          0.39477,
+          "C508_2",
+          "502251d1f6659213"
+        ],
+        "bores_within_0.13mm": [],
+        "mounts": {
+          "MH1": {
+            "hole": 2.2,
+            "obstacle": "J503",
+            "center_gap": 3.1953
+          },
+          "MH2": {
+            "hole": 2.2,
+            "obstacle": "J503",
+            "center_gap": 3.1953
+          }
+        }
+      },
+      "top": {
+        "labels": 22,
+        "text_to_mask": 0.19794,
+        "outline_to_mask": 0.07187,
+        "via_bore_to_mask": 0.344,
+        "qr_surface_gap": 2.37422,
+        "date_surface_gap": 0.27379,
+        "paste": {
+          "lands": 52,
+          "minimum_coverage": [
+            0.8262,
+            "R501_1"
+          ],
+          "windows_beyond_mask": 24,
+          "outside_mask_area_mm2": 0.7559
+        }
+      },
+      "bottom": {
+        "labels": 22,
+        "text_to_mask": 0.32269,
+        "outline_to_mask": null,
+        "via_bore_to_mask": 2.1396
+      },
+      "electrical": {
+        "copper_islands_with_contacts": {
+          "1": 34,
+          "2": 19
+        },
+        "nets_including_singletons": 20,
+        "through_pads": 18,
+        "distinct_lands": 70,
+        "vias": 31
+      }
+    }
+  }
+}

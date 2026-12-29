@@ -59,7 +59,7 @@ enum BenchGuard {
 #if defined(RT1186_WHEEL_LOOP_BENCH)
     BENCH_WHEEL_LOOP_FAULT = 1u << 9,
 #endif
-#if defined(RT1186_POWERED_NAVIGATION)
+#if defined(RT1186_POWERED_NAVIGATION) || defined(RT1186_INTERLOCK_C)
     BENCH_NAV_OUTPUT_FAULT = 1u << 10,
 #endif
 };
@@ -223,7 +223,14 @@ static volatile bool i2c_done;
 static volatile status_t i2c_status;
 
 #if defined(RT1186_POWERED_WHEEL_BENCH) || defined(RT1186_POWERED_NAVIGATION)
-enum { WHEEL_START_TIMEOUT_MS = 5000, WHEEL_DRIVER_WAKE_MS = 3 };
+enum { WHEEL_START_TIMEOUT_MS = 5000 };
+#if defined(RT1186_INTERLOCK_C)
+/* Reserve a tick for the logic and sample boundaries. The >=3 ms requirement
+ * is measured from the later nSLEEP rise on the actual bench, not from RUN_REQ. */
+enum { WHEEL_DRIVER_WAKE_MS = 4 };
+#else
+enum { WHEEL_DRIVER_WAKE_MS = 3 };
+#endif
 
 void GPIO2_0_IRQHandler(void)
 {
@@ -240,15 +247,61 @@ static bool motor_power_ready(void)
     return !rt1186_bench.power_good_tripped && rt1186_wheel_bench_power_good();
 }
 
+#if defined(RT1186_INTERLOCK_C)
+bool rt1186_bench_interlock_ready(void)
+{
+    const uint32_t arm_start = (1u << ARMED_PIN) | (1u << START_PIN);
+    const uint32_t fault_loop = (1u << FAULT_PIN) | (1u << SAFE_LOOP_PIN);
+    return (RGPIO4->PDIR & arm_start) == arm_start && (RGPIO1->PDIR & fault_loop) == fault_loop &&
+           motor_power_ready();
+}
+
+bool rt1186_bench_output_ready(void)
+{
+    return (RGPIO4->PDOR & (1u << RUN_REQ_PIN)) != 0u && rt1186_bench_interlock_ready();
+}
+#endif
+
+#if defined(RT1186_POWERED_WHEEL_BENCH)
+static uint32_t wheel_output_fault(void)
+{
+#if defined(RT1186_INTERLOCK_C)
+    uint32_t cause = motor_power_ready() ? 0u : BENCH_DRV_POWER_LOST;
+    const uint32_t aon = RGPIO1->PDIR;
+    const uint32_t ad = RGPIO4->PDIR;
+    cause |= (aon & (1u << FAULT_PIN)) ? 0u : BENCH_FAULT;
+    cause |= (aon & (1u << SAFE_LOOP_PIN)) ? 0u : BENCH_STOP_LOOP;
+    cause |= (ad & (1u << ARMED_PIN)) ? 0u : BENCH_NOT_ARMED;
+    cause |= (ad & (1u << START_PIN)) ? 0u : BENCH_PERMISSION_WITHDRAWN;
+    return cause != 0u ? cause : BENCH_NAV_OUTPUT_FAULT;
+#else
+    return BENCH_DRV_POWER_LOST;
+#endif
+}
+#endif
+
 static bool request_motor_gate(void)
 {
     /* Every powered rising edge must be serialized with the power-trip ISR.
      * A trip pending during this short section clears RUN_REQ on IRQ restore. */
     const uint32_t irq_state = DisableGlobalIRQ();
+#if defined(RT1186_INTERLOCK_C)
+    const bool ready = rt1186_bench_interlock_ready();
+#else
     const bool ready = motor_power_ready();
+#endif
     RGPIO_PinWrite(RGPIO4, RUN_REQ_PIN, (uint8_t)ready);
     EnableGlobalIRQ(irq_state);
+#if defined(RT1186_INTERLOCK_C)
+    if (!ready || !rt1186_bench_interlock_ready()) {
+        RGPIO_PinWrite(RGPIO4, RUN_REQ_PIN, 0u);
+        rt1186_wheel_bench_disconnect_pwm();
+        return false;
+    }
+    return true;
+#else
     return ready && motor_power_ready();
+#endif
 }
 #endif
 
@@ -275,6 +328,13 @@ static void nav_apply_effort(uint32_t now)
     }
     if (!nav_gate_high) {
         nav_gate_high = request_motor_gate();
+#if defined(RT1186_INTERLOCK_C)
+        if (!nav_gate_high) {
+            nav_trip_guard = motor_power_ready() ? BENCH_NAV_OUTPUT_FAULT : BENCH_DRV_POWER_LOST;
+            nav_neutral();
+            return;
+        }
+#endif
         nav_wake_ms = now;
     } else if (now - nav_wake_ms >= WHEEL_DRIVER_WAKE_MS) {
         float effort[WHEEL_COUNT];
@@ -340,6 +400,12 @@ static void wheel_tick(uint32_t guard, bool start, uint32_t now)
     if (state == BENCH_WHEEL_WAIT_START && now - rt1186_bench.wheel_request_ms >= WHEEL_START_TIMEOUT_MS) {
         guard |= BENCH_START_TIMEOUT;
     }
+#if defined(RT1186_INTERLOCK_C)
+    if ((state == BENCH_WHEEL_WAKE || state == BENCH_WHEEL_PWM) &&
+        (RGPIO4->PDOR & (1u << RUN_REQ_PIN)) == 0u) {
+        guard |= BENCH_NAV_OUTPUT_FAULT;
+    }
+#endif
     rt1186_bench.guard = guard;
 
     switch (state) {
@@ -359,7 +425,7 @@ static void wheel_tick(uint32_t guard, bool start, uint32_t now)
             rt1186_bench.pulse_start_ms = now;
             rt1186_bench.state = BENCH_WHEEL_WAKE;
             if (!request_motor_gate()) {
-                stop_wheel(BENCH_DRV_POWER_LOST, now);
+                stop_wheel(wheel_output_fault(), now);
             }
         } else if (state == BENCH_WHEEL_WAKE && now - rt1186_bench.pulse_start_ms >= WHEEL_DRIVER_WAKE_MS) {
             rt1186_bench.pwm_initial_encoders = rt1186_bench.encoders;
@@ -373,7 +439,7 @@ static void wheel_tick(uint32_t guard, bool start, uint32_t now)
                 pwm_ready = rt1186_wheel_bench_start_pwm(rt1186_bench.wheel_command);
             }
             if (!pwm_ready) {
-                stop_wheel(BENCH_DRV_POWER_LOST, now);
+                stop_wheel(wheel_output_fault(), now);
                 break;
             }
             rt1186_bench.pwm_start_ms = now;
@@ -489,6 +555,11 @@ void SysTick_Handler(void)
             nav_permission_ms = now;
         }
         guard |= nav_trip_guard;
+#if defined(RT1186_INTERLOCK_C)
+        if (nav_gate_high && (RGPIO4->PDOR & (1u << RUN_REQ_PIN)) == 0u) {
+            guard |= BENCH_NAV_OUTPUT_FAULT;
+        }
+#endif
         if (!motor_power_ready()) {
             guard |= BENCH_DRV_POWER_LOST;
         }

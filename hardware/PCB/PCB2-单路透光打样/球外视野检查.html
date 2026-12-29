@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB2 球外视野检查 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--ink:#123532;--muted:#526d67;--line:#d3e1db;--mint:#e2f3e9;--green:#006a51;--orange:#9a4308;--bg:#f2f6f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}main{margin:24px auto;width:min(1220px,94%)}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}small,.hint,footer{color:var(--muted);font-size:13px}a{color:var(--green);text-underline-offset:3px}header,.row,.legend,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header,.row{justify-content:space-between}.kicker{letter-spacing:.13em;color:var(--green);font-size:13px;font-weight:bold}section,aside{border:1px solid var(--line);border-radius:16px;padding:18px;background:white}section,aside,.layout{min-width:0}.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;margin:18px 0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}label{font-size:13px}.tools{gap:6px;margin-top:9px}button,input{font:inherit;border-radius:7px;border:1px solid #a5bbb1;background:#fff;color:var(--ink);padding:7px 9px}input{width:100%;margin:3px 0;font-size:15px}button{cursor:pointer;font-size:13px;font-weight:600}button:hover,button:focus-visible{outline:2px solid var(--green)}.solid{background:var(--green);color:white}.hint{margin:9px 0 4px}.banner{border-left:4px solid var(--green);background:var(--mint);padding:10px 14px;border-radius:5px;margin:12px 0}.warn{color:#7e3908;background:#fff0da;border-color:#b15410}.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}svg{display:block;width:100%;max-height:390px;margin:0 auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:500}.clear{color:#00644f;font-weight:700}.near,.shell,.inside,.edge{color:var(--orange)}.back{color:#6d7879}.legend{font-size:12px;gap:8px;justify-content:center}.dot{width:10px;height:10px;display:inline-block;border-radius:100%;margin-right:4px}.bar{width:100%;height:15px;display:flex;overflow:hidden;border-radius:4px;margin:8px 0}.bar i{flex:1;min-width:0}.dial{display:block;margin:8px auto}.below{margin-top:16px}.readout{font-variant-numeric:tabular-nums;font-weight:700}.aside-row{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}input[type=range]{accent-color:var(--green);padding:0;margin:8px 0}details{margin-top:10px}summary{cursor:pointer;color:#00674f}footer{padding:12px 0}button:disabled{opacity:.45;pointer-events:none}#problem{color:#873b08;font-weight:bold}.bad{background:#ffe1c4}#plan{overflow-x:auto}.scroll{overflow:auto}.marker{font-size:13px;fill:var(--ink);font-weight:600}.mono{font-family:Consolas,monospace}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.layout{grid-template-columns:260px minmax(0,1fr)}svg{max-width:345px}}
+@media(max-width:690px){.layout{display:block}.layout aside{margin-bottom:12px}.fields{gap:7px}section,aside{padding:13px}.tools{gap:5px}button{padding:6px 8px}td,th{padding:6px 3px}header{gap:6px}main{margin-top:12px}}
+@media print{body{background:white}.layout{grid-template-columns:240px 1fr}.grid{grid-template-columns:1fr 1fr}header a,button,input[type=range]{display:none}*{print-color-adjust:exact}}
+</style></head><body>
+<main>
+<header><div><div class="kicker">温州大学　/　硅基彼岸　·　PCB2　原版</div><h1>球外视野检查</h1><p class="hint">做实测前，用实际尺寸找出容易丢灯的方向。按不透光球壳计算，不依赖穿壳光。</p></div><a href="PCB2首件助手.html">回到首件助手 ↗</a></header>
+<div class="layout">
+<aside><h2>01　放好球和灯</h2>
+<div class="tools"><button id="s240">240 mm 示例</button><button id="s250">250 mm 示例</button></div>
+<div class="fields" id="fields"></div>
+<label for="slider">改变灯的方位　·　从 D1 转向 D2 为正</label><input id="slider" type="range" min="0" max="359.5" step="0.5" value="0">
+<div class="tools" id="az"><button>D1 正前方</button><button>两路中间</button><button>D2 正前方</button></div>
+<div class="tools" id="ds"><button>200</button><button>250</button><button>300</button><button>400</button><button>600</button></div>
+<div class="aside-row"><b>安装对照</b><div class="tools" id="preset"><button>平装</button><button>等高垫 2 mm</button><button>前倾垫 2°</button></div>
+<p class="hint">快捷安装按 240 或 250 mm 设计高度重填。实际支架请手填水平光窗高。前倾垫板心抬高 2 mm。正角均使 D1 一侧降低，整头绕球心，垫片绕板心。平移只供独立支架对照，默认 0，原孔位不能直接移板。</p></div>
+</aside>
+<section><div class="row"><h2>02　检查八路光窗</h2><button id="export" class="solid">导出 360° 预测 CSV</button></div>
+<p id="problem" role="alert"></p>
+<div id="valid"><div class="banner" id="status" aria-live="polite"></div>
+<div class="grid">
+<div><svg id="dial" viewBox="0 0 350 355" role="img" aria-label="八个光窗和灯方位的俯视图"></svg>
+<p class="hint">俯视方向图，灯距未按比例绘制。外圈按每 1° 标出直达情况，内圈为当前灯位的八个光窗。</p></div>
+<div class="scroll"><table><thead><tr><th>光窗</th><th>光路</th><th>净距 mm</th><th>入射角</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="hint">净距是光线到球面最近距离，负数表示穿壳。余量不足时不能确定是否被挡。入射角越接近 90° 越接近侧擦。</p></div></div>
+<div class="below"><div class="row"><b>当前灯距的 360 个方位</b><span id="counter" class="readout"></span></div>
+<div class="bar" id="bar"></div>
+<div class="legend"><span><i class="dot" style="background:#00765d"></i>相邻两路或更多</span><span><i class="dot" style="background:#4b77aa"></i>有直达，缺相邻对</span><span><i class="dot" style="background:#e8a450"></i>没有满足余量的光路</span></div>
+<p id="pair" class="hint"></p></div>
+<div class="below aside-row"><div class="row"><b>正前 ±10°　·　两种固定朝向</b><button type="button" id="yawExport">导出朝向对比 CSV</button></div>
+<p class="hint">使用上面的灯距和尺寸。每条从车头右 10° 到左 10°，每 0.5° 一格。绿色表示相邻两路直达。灯方位滑块只控制上图。</p>
+<div id="yawBars"></div>
+<p class="hint">从上看，半档让 D1 顺时针偏 22.5°，车头在 D1、D2 中间。整头前倾仍向车头，垫片与平移跟随 D1。水平时只改变盲区位置。实车要复测安装角再换算方向，不能直接用旧标定。</p>
+</div></div>
+</section></div>
+<section><div class="row"><h2>03　单人复测顺序</h2><button id="log">下载实测空表 CSV</button></div>
+<p class="hint">先让 D1 同高正对光源测裸光。球壳与支架就位后，保持光源亮度和测点不变，从远到近。单路只测 D1，八路条件齐备再比较相邻两路。方向角和距离按球心在桌面的投影量取。</p>
+<div id="plan"></div>
+<p class="hint">每个位置做三轮。记录关灯、开灯挡光、裸光和放壳读数，另存波形及布置照片。实灯若先熄灭，应记录灯端事件并停止该轮光强比较。不要直视红外光源。</p>
+<details><summary>计算方法与限制</summary><p class="hint">用实际 PCB2 的 512 段板框、8 个透镜中心和 1.6062 mm 板厚。计算窗心到单个发光点的有限线段，排除背向及与板厚范围内 FR-4 相交的路径，再检查球心到线段的最短距离。高度共用同一桌面零线，水平光窗高含垫片等高增量，平移量沿未俯仰时的 D1 方向，整头旋转前生效。俯视图仅表示通道与角度，不显示平移。灯高 15 mm 仅为示例，不能用灯罩高替代实测发光点。余量只作用于球面，未计完整灯罩、线束、滚珠、磁座、传感器角响应、散射、焊接误差与噪声。两路覆盖是布点参考，不能推断已锁定、已灭灯或整车通过。</p></details>
+</section>
+<p><a href="灯面遮挡检查.html">光源位置不确定时，比较中心点、整块灯面和实测出光点 →</a></p>
+<p><a href="压灯距离记录.html">有完整八路和实灯后，记录失锁与灭灯的距离差 →</a></p>
+<footer>只在本机运行。数字为几何预测，页面不记录实测结果。　<span id="sha" class="mono"></span></footer>
+<noscript>启用 JavaScript 后可以计算八路光路。</noscript></main>
+<script>const MODEL={"windows":[["D1",36.8267,0,0,0.5],["D2",26.0398,26.0398,45,0.5],["D3",0,36.8267,90,0.5],["D4",-26.0398,26.0398,135,0.5],["D5",-36.8267,0,180,0.5],["D6",-26.0398,-26.0398,225,0.5],["D7",0,-36.8267,270,0.5],["D8",26.0398,-26.0398,315,0.5]],"outline":[[37.9802,-1.2273],[37.9262,-2.3673],[37.838,-3.505],[37.7157,-4.6397],[37.5594,-5.7701],[37.3692,-6.8954],[37.1452,-8.0144],[36.8878,-9.1262],[36.5972,-10.2298],[36.2735,-11.3241],[35.9171,-12.4083],[35.5283,-13.4812],[35.1074,-14.542],[34.6549,-15.5896],[34.1712,-16.6232],[33.6566,-17.6418],[33.1116,-18.6445],[32.5368,-19.6304],[31.9327,-20.5986],[31.2998,-21.5482],[30.6386,-22.4784],[29.9498,-23.3883],[29.234,-24.2771],[28.4918,-25.144],[27.7239,-25.9882],[26.9037,-25.7831],[26.8522,-25.768],[26.8022,-25.7486],[26.7539,-25.7252],[26.7077,-25.6979],[26.6639,-25.6669],[26.6228,-25.6324],[26.4507,-25.4751],[26.3826,-25.4175],[26.3076,-25.3691],[26.2271,-25.3309],[26.1423,-25.3034],[26.0546,-25.287],[25.9656,-25.2821],[25.8766,-25.2887],[25.7893,-25.3067],[25.705,-25.3358],[25.6252,-25.3756],[25.5511,-25.4253],[25.4841,-25.4841],[25.4253,-25.5511],[25.3756,-25.6252],[25.3358,-25.705],[25.3067,-25.7893],[25.2887,-25.8766],[25.2821,-25.9656],[25.287,-26.0546],[25.3034,-26.1423],[25.3309,-26.2271],[25.3691,-26.3076],[25.4175,-26.3826],[25.4751,-26.4507],[25.6324,-26.6228],[25.6669,-26.6639],[25.6979,-26.7077],[25.7252,-26.7539],[25.7486,-26.8022],[25.768,-26.8522],[25.7831,-26.9037],[25.9882,-27.7239],[25.144,-28.4918],[24.2771,-29.234],[23.3883,-29.9498],[22.4784,-30.6386],[21.5482,-31.2998],[20.5986,-31.9327],[19.6304,-32.5368],[18.6445,-33.1116],[17.6418,-33.6566],[16.6232,-34.1712],[15.5896,-34.6549],[14.542,-35.1074],[13.4812,-35.5283],[12.4083,-35.9171],[11.3241,-36.2735],[10.2298,-36.5972],[9.1262,-36.8878],[8.0144,-37.1452],[6.8954,-37.3692],[5.7701,-37.5594],[4.6397,-37.7157],[3.505,-37.838],[2.3673,-37.9262],[1.2273,-37.9802],[0.7923,-37.2552],[0.7666,-37.2081],[0.7449,-37.159],[0.7274,-37.1083],[0.714,-37.0564],[0.705,-37.0035],[0.7004,-36.95],[0.6899,-36.717],[0.6824,-36.6282],[0.6636,-36.541],[0.6337,-36.457],[0.5932,-36.3775],[0.5428,-36.304],[0.4833,-36.2375],[0.4157,-36.1793],[0.3412,-36.1303],[0.2611,-36.0913],[0.1765,-36.0629],[0.089,-36.0458],[0,-36.04],[-0.089,-36.0458],[-0.1765,-36.0629],[-0.2611,-36.0913],[-0.3412,-36.1303],[-0.4157,-36.1793],[-0.4833,-36.2375],[-0.5428,-36.304],[-0.5932,-36.3775],[-0.6337,-36.457],[-0.6636,-36.541],[-0.6824,-36.6282],[-0.6899,-36.717],[-0.7004,-36.95],[-0.705,-37.0035],[-0.714,-37.0564],[-0.7274,-37.1083],[-0.7449,-37.159],[-0.7666,-37.2081],[-0.7923,-37.2552],[-1.2273,-37.9802],[-2.3673,-37.9262],[-3.505,-37.838],[-4.6397,-37.7157],[-5.7701,-37.5594],[-6.8954,-37.3692],[-8.0144,-37.1452],[-9.1262,-36.8878],[-10.2298,-36.5972],[-11.3241,-36.2735],[-12.4083,-35.9171],[-13.4812,-35.5283],[-14.542,-35.1074],[-15.5896,-34.6549],[-16.6232,-34.1712],[-17.6418,-33.6566],[-18.6445,-33.1116],[-19.6304,-32.5368],[-20.5986,-31.9327],[-21.5482,-31.2998],[-22.4784,-30.6386],[-23.3883,-29.9498],[-24.2771,-29.234],[-25.144,-28.4918],[-25.9882,-27.7239],[-25.7831,-26.9037],[-25.768,-26.8522],[-25.7486,-26.8022],[-25.7252,-26.7539],[-25.6979,-26.7077],[-25.6669,-26.6639],[-25.6324,-26.6228],[-25.4751,-26.4507],[-25.4175,-26.3826],[-25.3691,-26.3076],[-25.3309,-26.2271],[-25.3034,-26.1423],[-25.287,-26.0546],[-25.2821,-25.9656],[-25.2887,-25.8766],[-25.3067,-25.7893],[-25.3358,-25.705],[-25.3756,-25.6252],[-25.4253,-25.5511],[-25.4841,-25.4841],[-25.5511,-25.4253],[-25.6252,-25.3756],[-25.705,-25.3358],[-25.7893,-25.3067],[-25.8766,-25.2887],[-25.9656,-25.2821],[-26.0546,-25.287],[-26.1423,-25.3034],[-26.2271,-25.3309],[-26.3076,-25.3691],[-26.3826,-25.4175],[-26.4507,-25.4751],[-26.6228,-25.6324],[-26.6639,-25.6669],[-26.7077,-25.6979],[-26.7539,-25.7252],[-26.8022,-25.7486],[-26.8522,-25.768],[-26.9037,-25.7831],[-27.7239,-25.9882],[-28.4918,-25.144],[-29.234,-24.2771],[-29.9498,-23.3883],[-30.6386,-22.4784],[-31.2998,-21.5482],[-31.9327,-20.5986],[-32.5368,-19.6304],[-33.1116,-18.6445],[-33.6566,-17.6418],[-34.1712,-16.6232],[-34.6549,-15.5896],[-35.1074,-14.542],[-35.5283,-13.4812],[-35.9171,-12.4083],[-36.2735,-11.3241],[-36.5972,-10.2298],[-36.8878,-9.1262],[-37.1452,-8.0144],[-37.3692,-6.8954],[-37.5594,-5.7701],[-37.7157,-4.6397],[-37.838,-3.505],[-37.9262,-2.3673],[-37.9802,-1.2273],[-37.2552,-0.7923],[-37.2081,-0.7666],[-37.159,-0.7449],[-37.1083,-0.7274],[-37.0564,-0.714],[-37.0035,-0.705],[-36.95,-0.7004],[-36.717,-0.6899],[-36.6282,-0.6824],[-36.541,-0.6636],[-36.457,-0.6337],[-36.3775,-0.5932],[-36.304,-0.5428],[-36.2375,-0.4833],[-36.1793,-0.4157],[-36.1303,-0.3412],[-36.0913,-0.2611],[-36.0629,-0.1765],[-36.0458,-0.089],[-36.04,0],[-36.0458,0.089],[-36.0629,0.1765],[-36.0913,0.2611],[-36.1303,0.3412],[-36.1793,0.4157],[-36.2375,0.4833],[-36.304,0.5428],[-36.3775,0.5932],[-36.457,0.6337],[-36.541,0.6636],[-36.6282,0.6824],[-36.717,0.6899],[-36.95,0.7004],[-37.0035,0.705],[-37.0564,0.714],[-37.1083,0.7274],[-37.159,0.7449],[-37.2081,0.7666],[-37.2552,0.7923],[-37.9802,1.2273],[-37.9262,2.3673],[-37.838,3.505],[-37.7157,4.6397],[-37.5594,5.7701],[-37.3692,6.8954],[-37.1452,8.0144],[-36.8878,9.1262],[-36.5972,10.2298],[-36.2735,11.3241],[-35.9171,12.4083],[-35.5283,13.4812],[-35.1074,14.542],[-34.6549,15.5896],[-34.1712,16.6232],[-33.6566,17.6418],[-33.1116,18.6445],[-32.5368,19.6304],[-31.9327,20.5986],[-31.2998,21.5482],[-30.6386,22.4784],[-29.9498,23.3883],[-29.234,24.2771],[-28.4918,25.144],[-27.7239,25.9882],[-26.9037,25.7831],[-26.8522,25.768],[-26.8022,25.7486],[-26.7539,25.7252],[-26.7077,25.6979],[-26.6639,25.6669],[-26.6228,25.6324],[-26.4507,25.4751],[-26.3826,25.4175],[-26.3076,25.3691],[-26.2271,25.3309],[-26.1423,25.3034],[-26.0546,25.287],[-25.9656,25.2821],[-25.8766,25.2887],[-25.7893,25.3067],[-25.705,25.3358],[-25.6252,25.3756],[-25.5511,25.4253],[-25.4841,25.4841],[-25.4253,25.5511],[-25.3756,25.6252],[-25.3358,25.705],[-25.3067,25.7893],[-25.2887,25.8766],[-25.2821,25.9656],[-25.287,26.0546],[-25.3034,26.1423],[-25.3309,26.2271],[-25.3691,26.3076],[-25.4175,26.3826],[-25.4751,26.4507],[-25.6324,26.6228],[-25.6669,26.6639],[-25.6979,26.7077],[-25.7252,26.7539],[-25.7486,26.8022],[-25.768,26.8522],[-25.7831,26.9037],[-25.9882,27.7239],[-25.144,28.4918],[-24.2771,29.234],[-23.3883,29.9498],[-22.4784,30.6386],[-21.5482,31.2998],[-20.5986,31.9327],[-19.6304,32.5368],[-18.6445,33.1116],[-17.6418,33.6566],[-16.6232,34.1712],[-15.5896,34.6549],[-14.542,35.1074],[-13.4812,35.5283],[-12.4083,35.9171],[-11.3241,36.2735],[-10.2298,36.5972],[-9.1262,36.8878],[-8.0144,37.1452],[-6.8954,37.3692],[-5.7701,37.5594],[-4.6397,37.7157],[-3.505,37.838],[-2.3673,37.9262],[-1.2273,37.9802],[-0.7923,37.2552],[-0.7666,37.2081],[-0.7449,37.159],[-0.7274,37.1083],[-0.714,37.0564],[-0.705,37.0035],[-0.7004,36.95],[-0.6899,36.717],[-0.6824,36.6282],[-0.6636,36.541],[-0.6337,36.457],[-0.5932,36.3775],[-0.5428,36.304],[-0.4833,36.2375],[-0.4157,36.1793],[-0.3412,36.1303],[-0.2611,36.0913],[-0.1765,36.0629],[-0.089,36.0458],[0,36.04],[0.089,36.0458],[0.1765,36.0629],[0.2611,36.0913],[0.3412,36.1303],[0.4157,36.1793],[0.4833,36.2375],[0.5428,36.304],[0.5932,36.3775],[0.6337,36.457],[0.6636,36.541],[0.6824,36.6282],[0.6899,36.717],[0.7004,36.95],[0.705,37.0035],[0.714,37.0564],[0.7274,37.1083],[0.7449,37.159],[0.7666,37.2081],[0.7923,37.2552],[1.2273,37.9802],[2.3673,37.9262],[3.505,37.838],[4.6397,37.7157],[5.7701,37.5594],[6.8954,37.3692],[8.0144,37.1452],[9.1262,36.8878],[10.2298,36.5972],[11.3241,36.2735],[12.4083,35.9171],[13.4812,35.5283],[14.542,35.1074],[15.5896,34.6549],[16.6232,34.1712],[17.6418,33.6566],[18.6445,33.1116],[19.6304,32.5368],[20.5986,31.9327],[21.5482,31.2998],[22.4784,30.6386],[23.3883,29.9498],[24.2771,29.234],[25.144,28.4918],[25.9882,27.7239],[25.7831,26.9037],[25.768,26.8522],[25.7486,26.8022],[25.7252,26.7539],[25.6979,26.7077],[25.6669,26.6639],[25.6324,26.6228],[25.4751,26.4507],[25.4175,26.3826],[25.3691,26.3076],[25.3309,26.2271],[25.3034,26.1423],[25.287,26.0546],[25.2821,25.9656],[25.2887,25.8766],[25.3067,25.7893],[25.3358,25.705],[25.3756,25.6252],[25.4253,25.5511],[25.4841,25.4841],[25.5511,25.4253],[25.6252,25.3756],[25.705,25.3358],[25.7893,25.3067],[25.8766,25.2887],[25.9656,25.2821],[26.0546,25.287],[26.1423,25.3034],[26.2271,25.3309],[26.3076,25.3691],[26.3826,25.4175],[26.4507,25.4751],[26.6228,25.6324],[26.6639,25.6669],[26.7077,25.6979],[26.7539,25.7252],[26.8022,25.7486],[26.8522,25.768],[26.9037,25.7831],[27.7239,25.9882],[28.4918,25.144],[29.234,24.2771],[29.9498,23.3883],[30.6386,22.4784],[31.2998,21.5482],[31.9327,20.5986],[32.5368,19.6304],[33.1116,18.6445],[33.6566,17.6418],[34.1712,16.6232],[34.6549,15.5896],[35.1074,14.542],[35.5283,13.4812],[35.9171,12.4083],[36.2735,11.3241],[36.5972,10.2298],[36.8878,9.1262],[37.1452,8.0144],[37.3692,6.8954],[37.5594,5.7701],[37.7157,4.6397],[37.838,3.505],[37.9262,2.3673],[37.9802,1.2273],[37.2552,0.7923],[37.2081,0.7666],[37.159,0.7449],[37.1083,0.7274],[37.0564,0.714],[37.0035,0.705],[36.95,0.7004],[36.717,0.6899],[36.6282,0.6824],[36.541,0.6636],[36.457,0.6337],[36.3775,0.5932],[36.304,0.5428],[36.2375,0.4833],[36.1793,0.4157],[36.1303,0.3412],[36.0913,0.2611],[36.0629,0.1765],[36.0458,0.089],[36.04,0],[36.0458,-0.089],[36.0629,-0.1765],[36.0913,-0.2611],[36.1303,-0.3412],[36.1793,-0.4157],[36.2375,-0.4833],[36.304,-0.5428],[36.3775,-0.5932],[36.457,-0.6337],[36.541,-0.6636],[36.6282,-0.6824],[36.717,-0.6899],[36.95,-0.7004],[37.0035,-0.705],[37.0564,-0.714],[37.1083,-0.7274],[37.159,-0.7449],[37.2081,-0.7666],[37.2552,-0.7923]],"thickness":1.6062,"ordered":"3546ba2c65a70acb576afc82f7749635e22f9adc5d179a9337652e6c2909b84e","presets":{"240":266.9062,"250":276.9062}};</script>
+<script>/* Finite rays to the eight lens centres. Millimetres, degrees, +X toward D1.
+ * Positive head pitch rolls the whole head toward D1 about the sphere centre.
+ * Positive shim angle lowers D1 about the PCB mid-plane centre. */
+const Sight = (() => {
+  'use strict';
+  const rad = Math.PI / 180, eps = 1e-8;
+  const axes = {diameter:[180,290],center:[90,400],height:[155,520],light:[0,160],
+                pitch:[-15,15],trim:[-6,6],distance:[0,5000],azimuth:[-360,360],margin:[0,20],shift:[-80,80]};
+  const types = {clear:'直达',edge:'板边遮挡',shell:'球壳遮挡',back:'背向',near:'余量不足',inside:'灯点在壳内'};
+  function validate(a) {
+    for (const [k,[lo,hi]] of Object.entries(axes)) {
+      if (!Number.isFinite(a[k]) || a[k]<lo || a[k]>hi) throw Error(k+' 超出范围 '+lo+' – '+hi);
+    }
+    const radius=a.diameter/2;
+    if (a.center<radius) throw Error('球心高度不能小于球半径。');
+    if (a.height<=a.center+radius+2) throw Error('水平时的光窗需要位于球顶上方，请确认高度基准。');
+    if (a.light>=a.height) throw Error('灯点应低于水平光窗。');
+    return radius;
+  }
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  function rotate([x,y,z],angle){
+    const c=Math.cos(angle*rad),s=Math.sin(angle*rad);
+    return [x*c+z*s,y,z*c-x*s];
+  }
+  // Positive mounting yaw points D1 toward the vehicle's left. The entire
+  // mount still pitches about vehicle Y. The shim stays in board coordinates.
+  function yaw([x,y,z],angle){
+    if(angle===0)return [x,y,z];
+    const c=Math.cos(angle*rad),s=Math.sin(angle*rad);
+    return [x*c-y*s,x*s+y*c,z];
+  }
+  function clearance(p,q,radius){
+    const v=sub(q,p),len=dot(v,v);
+    if (!(len>eps)) throw Error('光窗与灯点重合。');
+    const t=Math.min(1,Math.max(0,-dot(p,v)/len));
+    const near=p.map((value,i)=>value+t*v[i]);
+    return {gap:Math.hypot(...near)-radius,near,t};
+  }
+  function intersect(x,y,dx,dy,[a,b,c,d]){
+    const u=c-a,v=d-b,det=dx*v-dy*u;
+    if(Math.abs(det)<eps){
+      return Math.abs((a-x)*v-(b-y)*u)<eps &&
+        Math.max(Math.min(a,c),Math.min(x,x+dx))<=Math.min(Math.max(a,c),Math.max(x,x+dx))+eps &&
+        Math.max(Math.min(b,d),Math.min(y,y+dy))<=Math.min(Math.max(b,d),Math.max(y,y+dy))+eps;
+    }
+    const t=((a-x)*v-(b-y)*u)/det,s=((a-x)*dy-(b-y)*dx)/det;
+    return t>=-eps && t<=1+eps && s>=-eps && s<=1+eps;
+  }
+  function blocked([x,y,z],[u,v,w],shape,local,thick){
+    if (w>0) return false;
+    const t0=z/(z-w),t1=Math.min(1,(z+thick)/(z-w));
+    const X=x+t0*(u-x),Y=y+t0*(v-y),dx=(t1-t0)*(u-x),dy=(t1-t0)*(v-y);
+    const edges=t1*Math.hypot(u-x,v-y)<4?local:shape;
+    if(!edges.some(e=>intersect(x,y,(u-x)*t1,(v-y)*t1,e)))return false;
+    let contains=false;
+    for(const [a,b,c,d] of shape){
+      if ((b>Y)!==(d>Y) && X<a+(Y-b)*(c-a)/(d-b)) contains=!contains;
+    }
+    return contains||edges.some(e=>intersect(X,Y,dx,dy,e));
+  }
+  function make(model) {
+    const thick=model.thickness, half=thick/2;
+    const shape=model.outline.map(([x,y],i)=>[x,y,...model.outline[(i+1)%model.outline.length]]);
+    const channels=model.windows.map(([id,x,y,az,z])=>({
+      id,x,y,z,nx:Math.cos(az*rad),ny:Math.sin(az*rad),
+      local:shape.filter(([a,b,c,d])=>Math.min(a,c)<=x+4&&Math.max(a,c)>=x-4&&Math.min(b,d)<=y+4&&Math.max(b,d)>=y-4)
+    }));
+    function prepare(input,mount=0){
+      if(!Number.isFinite(mount)||Math.abs(mount)>180)throw Error('安装偏角超出 ±180°');
+      // Positive offset moves the whole PCB toward D1 in the head frame.
+      const a={shift:0,...input};
+      const R=validate(a),B=a.height-a.center-channels[0].z-half;
+      const lens=channels.map(w=>{
+        const p=rotate([w.x,w.y,w.z+half],a.trim);
+        p[0]+=a.shift;
+        p[2]+=B;
+        const point=rotate(yaw(p,mount),a.pitch);
+        if(Math.hypot(...point)<=R+eps)throw Error('光窗碰到球壳，请核对高度及倾角。');
+        return point;
+      });
+      if(shape.some(([x,y])=>{
+        const p=rotate([x,y,-half],a.trim);
+        return Math.hypot(p[0]+a.shift,y,p[2]+B)<=R+eps;
+      })) throw Error('板边碰到球壳，请复核安装。');
+      return function evaluate(distance=a.distance,azimuth=a.azimuth) {
+        if(!Number.isFinite(distance)||distance<0||distance>5000||!Number.isFinite(azimuth))throw Error('灯位无效。');
+        const q=[distance*Math.cos(azimuth*rad),distance*Math.sin(azimuth*rad),a.light-a.center];
+        const sourceGap=Math.hypot(...q)-R;
+        const rel=yaw(rotate(q,-a.pitch),-mount);rel[0]-=a.shift;rel[2]-=B;
+        const lamp=rotate(rel,-a.trim);lamp[2]-=half;
+        let mask=0,possible=0;
+        const rows=channels.map((w,j)=>{
+          const p=lens[j],v=sub(lamp,[w.x,w.y,w.z]),normal=v[0]*w.nx+v[1]*w.ny;
+          const {gap,t,near}=clearance(p,q,R);
+          const front=normal>eps;
+          const edge=front&&blocked([w.x,w.y,w.z],lamp,shape,w.local,thick);
+          const code=sourceGap<=eps?'inside':!front?'back':edge?'edge':
+                     gap<=-a.margin-eps?'shell':gap<=a.margin+eps?'near':'clear';
+          if(code==='clear') mask|=1<<j;
+          if(front&&!edge&&sourceGap>eps&&gap>eps)possible|=1<<j;
+          const incidence=Math.acos(Math.min(1,Math.max(-1,normal/Math.hypot(...v))))/rad;
+          return {id:w.id,code,gap,incidence,p,t,near,front,edge};
+        });
+        return {rows,mask,possible,q,R,sourceGap,pair:!!(mask&((mask<<1)|(mask>>7)))};
+      };
+    }
+    return {prepare,run:a=>prepare(a)()};
+  }
+  function scan(evaluate,distance,step=1){
+    if(!Number.isFinite(step)||step<0.25||step>45||!Number.isInteger(360/step))throw Error('无效角度步长');
+    const rows=[];let seen=0,pairs=0,single=0,nominal=0;
+    for(let i=0;i<360/step;i++){
+      const a=i*step,r=evaluate(distance,a);
+      if(r.sourceGap<=eps)throw Error('灯点位于球壳内部或表面，请增大距离或核对高度。');
+      rows.push([a,r.mask,r.pair,r.possible]);
+      seen+=Number(r.mask!==0);pairs+=Number(r.pair);single+=Number(r.mask!==0&&!(r.mask&(r.mask-1)));
+      nominal+=Number(r.possible!==0);
+    }
+    return {rows,seen,pairs,single,nominal,total:rows.length};
+  }
+  function forward(engine,a){
+    return [0,-22.5].map(mount=>{
+      const evaluate=engine.prepare(a,mount);
+      const rows=Array.from({length:41},(_,i)=>{
+        const deg=i/2-10,r=evaluate(a.distance,deg);
+        if(r.sourceGap<=eps)throw Error('灯点位于球壳内部或表面，请增大距离或核对高度。');
+        return [deg,r.mask,r.pair,r.possible];
+      });
+      return {mount,rows,pairs:rows.filter(q=>q[2]).length,total:rows.length,
+              center:rows[20][1],seen:rows.filter(q=>q[1]!==0).length};
+    });
+  }
+  return {make,clearance,intersect,scan,forward,types,axes};
+})();
+if(typeof module==='object'&&module.exports) module.exports=Sight;
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),engine=Sight.make(MODEL);
+const labels={diameter:'外径 mm',center:'球心高 mm',height:'水平光窗高 mm',light:'发光点高 mm',pitch:'整头前倾 °',trim:'垫片前倾 °',distance:'水平灯距 mm',azimuth:'灯方位 °',margin:'球面余量 mm',shift:'朝 D1 平移 mm'};
+const fmt=(v,n=1)=>v.toFixed(n),colors=['#e8a450','#4b77aa','#00765d'];
+const fields=Object.keys(labels);
+for(const k of fields){
+ const l=document.createElement('label'),el=document.createElement('input');el.type='number';el.step='any';el.id=k;el.min=Sight.axes[k][0];el.max=Sight.axes[k][1];l.append(labels[k],el);$('fields').append(l);
+ el.addEventListener('input',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)});
+}
+let frame=0,latest;
+function set(obj){for(const k in obj)$(k).value=obj[k];update()}
+function example(d){set({diameter:d,center:d/2,height:MODEL.presets[d],light:15,pitch:0,trim:0,distance:300,azimuth:0,margin:5,shift:0})}
+function buttons(id,f){[...$(id).querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>f(i,b))}
+$('s240').onclick=()=>example(240);$('s250').onclick=()=>example(250);
+buttons('ds',(i,b)=>set({distance:+b.textContent}));buttons('az',i=>set({azimuth:[0,22.5,45][i]}));
+buttons('preset',i=>{
+ const d=$('diameter').valueAsNumber,h=$('center').valueAsNumber;
+ if(!MODEL.presets[d]||!Number.isFinite(h)){invalidate('安装示例只适用于 240 或 250 mm 球，请手填光窗高。');return}
+ set({height:+(MODEL.presets[d]+h-d/2+(i?2:0)).toFixed(5),trim:i===2?2:0})});
+$('slider').oninput=()=>set({azimuth:$('slider').value});
+$('sha').textContent='PCB2 SHA-256　'+MODEL.ordered.slice(0,16);
+const polar=(a,r)=>[175+Math.sin(a*Math.PI/180)*r,176-Math.cos(a*Math.PI/180)*r];
+const dot=(a,r,w,c)=>{const [x,y]=polar(a,r);return '<circle cx="'+x+'" cy="'+y+'" r="'+w+'" fill="'+c+'"/>'};
+const label=(a,r,t,c='#123532')=>{const [x,y]=polar(a,r);return '<text text-anchor="middle" dominant-baseline="central" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="13" font-weight="600">'+t+'</text>'};
+function color(m,p){return colors[p?2:m?1:0]}
+function dial(result,scan,a){
+ let out='<circle cx="175" cy="176" r="117" fill="#f3f7f5" stroke="#c3d6ce"/><circle cx="175" cy="176" r="63" fill="#fff" stroke="#d3e1db"/>';
+ const [x,y]=polar(-a.azimuth,149);
+ out+='<path d="M175 176L'+x+' '+y+'" stroke="#b15111" stroke-width="2" stroke-dasharray="4 4"/>';
+ for(const [deg,m,p] of scan.rows)out+=dot(-deg,129,2.55,color(m,p));
+ result.rows.forEach((w,i)=>{out+=dot(-45*i,98,17,w.code==='clear'?'#00765d':w.code==='back'?'#d7e1dd':w.code==='near'?'#ffe2a7':'#f7cfba');out+=label(-45*i,98,w.id,w.code==='clear'?'white':'#163a37')});
+ out+='<rect x="127" y="152" width="96" height="48" rx="12" fill="white"/>'+label(0,11,fmt(a.distance,0)+' mm')+label(180,10,fmt(a.azimuth)+'°','#566e68');
+ out+=dot(-a.azimuth,149,6,'#99410d')+label(-a.azimuth,165,'灯','#93400e');
+ $('dial').innerHTML=out;
+}
+const ids=mask=>MODEL.windows.filter((w,i)=>mask&(1<<i)).map(w=>w[0]).join('、')||'无';
+function invalidate(msg){
+ latest=null;$('problem').textContent=msg;$('valid').hidden=true;$('plan').replaceChildren();
+ $('export').disabled=$('log').disabled=$('yawExport').disabled=true;
+}
+function calculate(){
+ const a=Object.fromEntries(fields.map(k=>[k,$(k).valueAsNumber]));
+ for(const k of fields)$(k).classList.remove('bad');
+ for(const k of fields) {
+  const bad=!Number.isFinite(a[k])||!$(k).validity.valid;
+  $(k).classList.toggle('bad',bad);
+  if(bad)throw Error('请检查「'+labels[k]+'」，可填 '+Sight.axes[k].join(' 到 ')+'。');
+ }
+ const fn=engine.prepare(a),r=fn(),scan=Sight.scan(fn,a.distance);
+ const plan=[];
+ for(const d of [...new Set([600,400,350,300,275,250,200,150,a.distance])].sort((x,y)=>y-x)){
+  const w=fn(d,0),v=fn(d,22.5);
+  if(w.sourceGap<=0)continue;
+  plan.push([d,ids(w.mask),ids(v.mask),fmt(w.rows[0].gap,2),Sight.types[w.rows[0].code]]);
+ }
+ return {a,r,scan,plan,forward:Sight.forward(engine,a)};
+}
+function update(){
+ try{
+  latest=calculate();
+  const {a,r,scan:s,plan}=latest;$('slider').value=(a.azimuth+360)%360;
+  $('problem').textContent='';$('valid').hidden=false;$('export').disabled=$('log').disabled=$('yawExport').disabled=false;
+  $('status').className='banner'+(r.mask?'':' warn');
+  $('status').textContent=(r.mask?'当前直达　'+ids(r.mask):r.possible?'余量不足，先把灯移远。':'当前没有直达光路。')+
+   (r.pair?'　有相邻通道可做方向对照。':r.mask?'　相邻两路未同时直达。':'');
+  $('rows').innerHTML=r.rows.map(w=>'<tr><td>'+w.id+'</td><td class="'+w.code+'">'+Sight.types[w.code]+'</td><td>'+fmt(w.gap,2)+'</td><td>'+fmt(w.incidence)+'°</td></tr>').join('');
+  dial(r,s,a);
+  $('counter').textContent='至少一路 '+s.seen+' / 360　相邻两路 '+s.pairs+' / 360';
+  $('bar').innerHTML=s.rows.map(([deg,m,p])=>'<i title="'+deg+'° '+ids(m)+'" style="background:'+color(m,p)+'"></i>').join('');
+  $('pair').textContent='不留球面余量时至少一路的方位数为 '+s.nominal+'。横条从左到右为 0° 至 359°。图中 D1 向上，D2 在左上方。';
+  $('yawBars').innerHTML=latest.forward.map((p,i)=>
+   '<div class="row"><b>'+(i?'半档 −22.5°':'直装 0°')+'</b><span class="hint">正前 '+(p.center?ids(p.center):'无直达')+
+   '　相邻对 '+p.pairs+' / '+p.total+'</span></div><div class="bar">'+
+    p.rows.map(([deg,m,pair])=>'<i title="车头 '+deg+'° '+ids(m)+'" style="background:'+color(m,pair)+'"></i>').join('')+
+   '</div>').join('');
+  $('plan').innerHTML='<table><thead><tr><th>灯距 mm</th><th>0°</th><th>22.5°</th><th>D1 净距 mm</th><th>D1 正前</th></tr></thead><tbody>'+plan.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ }catch(e){invalidate(e.message)}
+}
+function save(log,yaw=false){
+ update();if(!latest)return;
+ const {a,scan,plan}=latest,common=fields.filter(k=>!['distance','azimuth'].includes(k));
+ const lines=[],cols=log?['轮次','测点','关灯_mV','挡光_mV','裸光_mV','放壳_mV','灯端实况','原始文件','备注']:['满足余量通道','相邻两路可见','零余量通道'];
+ lines.push([...common.map(k=>labels[k]),'灯距_mm','方位_deg',...cols]);
+ const prefix=common.map(k=>a[k]);
+ if(yaw){
+  lines[0]=[...common.map(k=>labels[k]),'水平灯距_mm','D1安装角_deg','车身坐标灯方位_deg',...cols];
+  for(const p of latest.forward)for(const [az,m,on,nom] of p.rows)lines.push([...prefix,a.distance,p.mount,az,ids(m),Number(on),ids(nom)]);
+ }else if(log){for(const [d] of plan)for(const az of [0,22.5])for(let n=1;n<=3;n++)lines.push([...prefix,d,az,n,...Array(cols.length-1).fill('')])}
+ else for(const [az,m,p,nom] of scan.rows)lines.push([...prefix,a.distance,az,ids(m),Number(p),ids(nom)]);
+ const link=document.createElement('a');link.download=yaw?'PCB2-正前朝向对比.csv':log?'PCB2-实测空表.csv':'PCB2-几何预测.csv';
+ link.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+$('yawExport').onclick=()=>save(false,true);$('export').onclick=()=>save(false);$('log').onclick=()=>save(true);example(240);
+</script></body></html>

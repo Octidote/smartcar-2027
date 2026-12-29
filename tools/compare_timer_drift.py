@@ -19,8 +19,8 @@ def measure(ppm,records,fit_error=None):
             for s in ("lamp","mixed","alias") for t in TRACKS]
 
 
-def verify(data,fit_error=None):
-    keys={(p,s,t) for p in PPM for s in ("lamp","mixed","alias") for t in TRACKS}
+def verify(data,fit_error=None,*,clocks=PPM):
+    keys={(p,s,t) for p in clocks for s in ("lamp","mixed","alias") for t in TRACKS}
     table={}
     for r in data:
         p,s,t=int(r["ppm"]),r["scene"],r["track"]

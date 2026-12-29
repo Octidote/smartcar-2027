@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无线追灯时间图 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--ink:#172e41;--sea:#016a61;--gray:#506473;--line:#cddadc;--amber:#935312;--warn:#fff1d7;--red:#982c24;--smoke:#edf2f5}
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f5;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,header>div{max-width:1200px;margin:auto;padding:0 22px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,34px);line-height:1.3}
+header{background:#0e2c40;color:#fff}header>div{padding-block:24px}
+header small{color:#95dfcf;letter-spacing:.1em;font-weight:bold}
+h2{font-size:18px}h3{font-size:16px}
+p+p{margin-top:6px}
+.subtitle{color:#c8e0ec;font-size:14px;margin-top:6px}
+small,.note,.label{font-size:13px;color:var(--gray)}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.apart{justify-content:space-between}
+.tag{font-size:13px;color:#fff;border:1px solid #83b3c3;border-radius:6px;padding:4px 9px}
+.box,.stat{background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+.box{padding:16px 18px;margin:12px 0}
+button,select,input{font:inherit;color:inherit}
+button,select,.upload{min-height:40px;background:white;border:1px solid #a7bec6;border-radius:7px;padding:7px 12px;font-weight:620;cursor:pointer}
+button:disabled,.disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,select:hover{border-color:var(--sea)}
+.primary,.upload{color:white;background:var(--sea);border-color:var(--sea)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d27714;outline-offset:3px}
+#notice{border-left:4px solid #a2661f;padding:9px 14px;background:var(--warn);color:#784108;border-radius:5px;margin:12px 0}
+#notice.err{background:#ffe6df;border-color:var(--red);color:var(--red)}
+#notice.local{background:#daefe9;color:#075a4c;border-color:var(--sea)}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{padding:12px 16px}
+.stat strong{font:700 26px/1.35 system-ui,sans-serif;letter-spacing:-.02em;display:block;font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:3px}
+#open{margin-right:3px}#inputNames{margin-top:8px}
+.guide{padding:7px 13px;background:#f1f5f7;border-radius:7px;margin-top:10px}
+summary{cursor:pointer;font-weight:650}
+.guide p{margin-top:6px}
+#label{color:#975001;font-weight:700}
+#chart{width:100%;display:block;cursor:crosshair;touch-action:pan-y;min-height:210px;margin-top:6px}
+#chart text{font:12px system-ui,sans-serif;fill:#46616f}
+.legend{color:var(--gray);font-size:13px;gap:14px;margin:2px 0 9px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.legend i{height:11px;width:11px;border-radius:3px;display:inline-block}
+#cursor{display:block;width:100%;margin:6px 0;accent-color:var(--sea);min-height:27px}
+#now{font:700 21px/1.3 ui-monospace,monospace;color:#0c5c58;font-variant-numeric:tabular-nums}
+#explain{padding:10px 14px;background:#eaf3f5;border-radius:7px;margin:8px 0}
+#readout{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:12px;margin:8px 0 4px}
+#readout>div{border-left:3px solid #b5cad1;padding-left:12px}
+#readout strong{display:block;color:#163448;font-size:18px}
+#readout small{display:block}
+#readout .val{font-variant-numeric:tabular-nums}
+#readout .sub{font-size:13px;color:var(--gray)}
+#events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;max-height:340px;overflow:auto}
+#events button{text-align:left;padding:10px 12px}
+#events button b{display:block;font-size:15px}
+#events button small{font-weight:450;display:block}
+#events button.active{background:#fff1db;border-color:#ca8318}
+#events button:first-child:last-child{grid-column:1/-1}
+#serial{font-variant-numeric:tabular-nums}
+#end{margin-block:14px 30px}
+#end p{margin-top:7px}
+label.inline{display:inline-flex;align-items:center;gap:6px}
+[hidden]{display:none!important}
+a{color:var(--sea);text-underline-offset:3px}
+@media(max-width:760px){
+header>div,main{padding-inline:12px}header>div{padding-block:16px}
+.box{padding:12px}#stats{grid-template-columns:1fr 1fr;gap:7px}.stat{padding:9px 12px}
+.stat strong{font-size:21px}
+#events{grid-template-columns:1fr 1fr}
+#readout{grid-template-columns:1fr}
+#readout>div{padding:1px 9px}
+#readout strong{font-size:17px}
+.row{gap:6px}
+.legend{gap:8px}
+}
+@media(max-width:460px){
+header>div,main{padding-inline:8px}.box{padding:10px}.stat{padding:7px 9px}
+#events{grid-template-columns:1fr}button,select{padding:6px 9px;font-size:14px}
+#nav{justify-content:space-between}#now{font-size:18px}
+}
+@media print{body,header,.subtitle,header small,.tag{background:white;color:#162d38}.screen,.guide,#end,#cursor,#controls{display:none}#stats{grid-template-columns:repeat(4,1fr)}.box,#stats{break-inside:avoid}#events{overflow:visible;max-height:none}#chart{print-color-adjust:exact}#events button{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="row apart"><div><small>硅基彼岸　/　珠走玉盘　/　BFO1</small><h1>无线追灯时间图</h1><p class="subtitle">固定车身与光电头，查看一整轮信号变化和追灯判断。所有请求只记在内存。</p></div><span class="tag">台架专用 · 电机断电</span></div></header>
+<main>
+<noscript>此页需启用 JavaScript，也可用 check_shadow_watch.py 在本地复核。</noscript>
+<section class="box screen">
+<div class="row apart">
+<div class="row">
+<label class="inline">车身镜像 <select id="source"><option value="0">fixed　固定输入</option><option value="1">sensors　传感器</option></select></label>
+<input type="file" id="files" multiple accept=".bin" hidden>
+<button class="primary" id="open">选取同轮文件</button>
+<button id="example">看合成示例</button>
+</div>
+<button id="export" disabled>导出逐拍 CSV</button>
+</div>
+<p id="inputNames" class="note">所有计算在浏览器内完成。用调试器导出的同一轮二进制文件，切勿混入其他轮次。</p>
+<details class="guide note"><summary>选哪几个文件</summary>
+<p>先按对应联调说明做固定输入版。只有首件的 D1 时先用 <a href="../hardware/PCB/PCB2-单路透光打样/PCB2首件助手.html">PCB2 首件助手</a>。本页要等八路光电和双端无线齐全。</p>
+<p>两版都要车身的 shadow_watch.bin、shadow_frames.bin、shadow_report.bin。</p>
+<p>1 秒 SRF1 另加头部 stream_dump.bin、sweep_tx.bin，共 5 份。10 秒 NRF1 另加头部 bench_stats.bin、queue_stats.bin、nrf_stats.bin，共 6 份。可按住 Ctrl 同时选取。</p>
+<p>每轮须单独建文件夹。界面只做变化诊断，固定方向与暗场验收还要按 <a href="无线追灯全程观察.md">全程观察说明</a> 复核。</p>
+</details>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+<div id="content" hidden>
+<div id="stats"></div>
+<section class="box">
+<div class="row apart"><h2 id="serial"></h2><span id="label"></span></div>
+<div class="legend row"><span><i style="background:#07796e"></i>接近</span><span><i style="background:#3a66bb"></i>对准</span><span><i style="background:#df9335"></i>保持</span><span><i style="background:#adbbc7"></i>等待或结束</span><span>竖虚线为 210 ms</span></div>
+<svg id="chart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="光电方向、质量、判断与请求速度随时间变化的曲线"></svg>
+<div class="row apart" id="nav"><div class="row" id="controls"><button id="prev">前一拍</button><button id="next">后一拍</button><button id="jump">下次变化</button></div><output id="now"></output></div>
+<label class="note" for="cursor">点图、拖动进度条或使用方向键，每拍相隔 5 ms</label>
+<input type="range" id="cursor" min="1" max="223" value="1" step="1">
+<p id="explain"></p><div id="readout"></div>
+</section>
+<section class="box">
+<h2>什么时候停止追灯</h2>
+<p class="note">点任一项跳到停止请求的第一拍。下方间隔按车身时钟计算。最后一次断流通常是发送端本轮正常结束，单凭它不能判断无线故障。</p>
+<div id="events"></div>
+</section>
+</div>
+<section class="box note" id="end"><h3>怎么解读</h3>
+<p>顶视图以 D1 正前为 0°，朝 D2 方向为正。质量是程序打分。连续三包、每包质量至少 55、间隔与方向变化合格才能锁定。收到“没光”的帧可以马上取消请求。没有新包时，旧帧在未过期前仍可影响判断。</p>
+<p>全程只按 D1 对准车头、车身固定来算。210 ms 前另有完整导航与轮控记录。传感器版的实际 IMU 和编码器只进入这段短导航。速度与角速度全部是软件目标。不能据此认定实际运动、时延、制动距离或比赛效果。</p>
+<p>程序检查同轮格式、内容、时序和检验码。重复试验可能出现完全相同的载荷，不能单靠文件认定来源。请保留板号、位置、灯源与原始文件。</p>
+</section>
+</main>
+<script>
+@@READER@@
+</script>
+<script>
+const EXAMPLE=@@DEMO@@;
+const EXPECTED_CRC=@@WEIGHTS@@;
+@@UI@@
+</script>
+</body>
+</html>

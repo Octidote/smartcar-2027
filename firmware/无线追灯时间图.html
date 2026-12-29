@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无线追灯时间图 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--ink:#172e41;--sea:#016a61;--gray:#506473;--line:#cddadc;--amber:#935312;--warn:#fff1d7;--red:#982c24;--smoke:#edf2f5}
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f5;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,header>div{max-width:1200px;margin:auto;padding:0 22px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,34px);line-height:1.3}
+header{background:#0e2c40;color:#fff}header>div{padding-block:24px}
+header small{color:#95dfcf;letter-spacing:.1em;font-weight:bold}
+h2{font-size:18px}h3{font-size:16px}
+p+p{margin-top:6px}
+.subtitle{color:#c8e0ec;font-size:14px;margin-top:6px}
+small,.note,.label{font-size:13px;color:var(--gray)}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.apart{justify-content:space-between}
+.tag{font-size:13px;color:#fff;border:1px solid #83b3c3;border-radius:6px;padding:4px 9px}
+.box,.stat{background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+.box{padding:16px 18px;margin:12px 0}
+button,select,input{font:inherit;color:inherit}
+button,select,.upload{min-height:40px;background:white;border:1px solid #a7bec6;border-radius:7px;padding:7px 12px;font-weight:620;cursor:pointer}
+button:disabled,.disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,select:hover{border-color:var(--sea)}
+.primary,.upload{color:white;background:var(--sea);border-color:var(--sea)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d27714;outline-offset:3px}
+#notice{border-left:4px solid #a2661f;padding:9px 14px;background:var(--warn);color:#784108;border-radius:5px;margin:12px 0}
+#notice.err{background:#ffe6df;border-color:var(--red);color:var(--red)}
+#notice.local{background:#daefe9;color:#075a4c;border-color:var(--sea)}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{padding:12px 16px}
+.stat strong{font:700 26px/1.35 system-ui,sans-serif;letter-spacing:-.02em;display:block;font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:3px}
+#open{margin-right:3px}#inputNames{margin-top:8px}
+.guide{padding:7px 13px;background:#f1f5f7;border-radius:7px;margin-top:10px}
+summary{cursor:pointer;font-weight:650}
+.guide p{margin-top:6px}
+#label{color:#975001;font-weight:700}
+#chart{width:100%;display:block;cursor:crosshair;touch-action:pan-y;min-height:210px;margin-top:6px}
+#chart text{font:12px system-ui,sans-serif;fill:#46616f}
+.legend{color:var(--gray);font-size:13px;gap:14px;margin:2px 0 9px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.legend i{height:11px;width:11px;border-radius:3px;display:inline-block}
+#cursor{display:block;width:100%;margin:6px 0;accent-color:var(--sea);min-height:27px}
+#now{font:700 21px/1.3 ui-monospace,monospace;color:#0c5c58;font-variant-numeric:tabular-nums}
+#explain{padding:10px 14px;background:#eaf3f5;border-radius:7px;margin:8px 0}
+#readout{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:12px;margin:8px 0 4px}
+#readout>div{border-left:3px solid #b5cad1;padding-left:12px}
+#readout strong{display:block;color:#163448;font-size:18px}
+#readout small{display:block}
+#readout .val{font-variant-numeric:tabular-nums}
+#readout .sub{font-size:13px;color:var(--gray)}
+#events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;max-height:340px;overflow:auto}
+#events button{text-align:left;padding:10px 12px}
+#events button b{display:block;font-size:15px}
+#events button small{font-weight:450;display:block}
+#events button.active{background:#fff1db;border-color:#ca8318}
+#events button:first-child:last-child{grid-column:1/-1}
+#serial{font-variant-numeric:tabular-nums}
+#end{margin-block:14px 30px}
+#end p{margin-top:7px}
+label.inline{display:inline-flex;align-items:center;gap:6px}
+[hidden]{display:none!important}
+a{color:var(--sea);text-underline-offset:3px}
+@media(max-width:760px){
+header>div,main{padding-inline:12px}header>div{padding-block:16px}
+.box{padding:12px}#stats{grid-template-columns:1fr 1fr;gap:7px}.stat{padding:9px 12px}
+.stat strong{font-size:21px}
+#events{grid-template-columns:1fr 1fr}
+#readout{grid-template-columns:1fr}
+#readout>div{padding:1px 9px}
+#readout strong{font-size:17px}
+.row{gap:6px}
+.legend{gap:8px}
+}
+@media(max-width:460px){
+header>div,main{padding-inline:8px}.box{padding:10px}.stat{padding:7px 9px}
+#events{grid-template-columns:1fr}button,select{padding:6px 9px;font-size:14px}
+#nav{justify-content:space-between}#now{font-size:18px}
+}
+@media print{body,header,.subtitle,header small,.tag{background:white;color:#162d38}.screen,.guide,#end,#cursor,#controls{display:none}#stats{grid-template-columns:repeat(4,1fr)}.box,#stats{break-inside:avoid}#events{overflow:visible;max-height:none}#chart{print-color-adjust:exact}#events button{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="row apart"><div><small>硅基彼岸　/　珠走玉盘　/　BFO1</small><h1>无线追灯时间图</h1><p class="subtitle">固定车身与光电头，查看一整轮信号变化和追灯判断。所有请求只记在内存。</p></div><span class="tag">台架专用 · 电机断电</span></div></header>
+<main>
+<noscript>此页需启用 JavaScript，也可用 check_shadow_watch.py 在本地复核。</noscript>
+<section class="box screen">
+<div class="row apart">
+<div class="row">
+<label class="inline">车身镜像 <select id="source"><option value="0">fixed　固定输入</option><option value="1">sensors　传感器</option></select></label>
+<input type="file" id="files" multiple accept=".bin" hidden>
+<button class="primary" id="open">选取同轮文件</button>
+<button id="example">看合成示例</button>
+</div>
+<button id="export" disabled>导出逐拍 CSV</button>
+</div>
+<p id="inputNames" class="note">所有计算在浏览器内完成。用调试器导出的同一轮二进制文件，切勿混入其他轮次。</p>
+<details class="guide note"><summary>选哪几个文件</summary>
+<p>先按对应联调说明做固定输入版。只有首件的 D1 时先用 <a href="../hardware/PCB/PCB2-单路透光打样/PCB2首件助手.html">PCB2 首件助手</a>。本页要等八路光电和双端无线齐全。</p>
+<p>两版都要车身的 shadow_watch.bin、shadow_frames.bin、shadow_report.bin。</p>
+<p>1 秒 SRF1 另加头部 stream_dump.bin、sweep_tx.bin，共 5 份。10 秒 NRF1 另加头部 bench_stats.bin、queue_stats.bin、nrf_stats.bin，共 6 份。可按住 Ctrl 同时选取。</p>
+<p>每轮须单独建文件夹。界面只做变化诊断，固定方向与暗场验收还要按 <a href="无线追灯全程观察.md">全程观察说明</a> 复核。</p>
+</details>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+<div id="content" hidden>
+<div id="stats"></div>
+<section class="box">
+<div class="row apart"><h2 id="serial"></h2><span id="label"></span></div>
+<div class="legend row"><span><i style="background:#07796e"></i>接近</span><span><i style="background:#3a66bb"></i>对准</span><span><i style="background:#df9335"></i>保持</span><span><i style="background:#adbbc7"></i>等待或结束</span><span>竖虚线为 210 ms</span></div>
+<svg id="chart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="光电方向、质量、判断与请求速度随时间变化的曲线"></svg>
+<div class="row apart" id="nav"><div class="row" id="controls"><button id="prev">前一拍</button><button id="next">后一拍</button><button id="jump">下次变化</button></div><output id="now"></output></div>
+<label class="note" for="cursor">点图、拖动进度条或使用方向键，每拍相隔 5 ms</label>
+<input type="range" id="cursor" min="1" max="223" value="1" step="1">
+<p id="explain"></p><div id="readout"></div>
+</section>
+<section class="box">
+<h2>什么时候停止追灯</h2>
+<p class="note">点任一项跳到停止请求的第一拍。下方间隔按车身时钟计算。最后一次断流通常是发送端本轮正常结束，单凭它不能判断无线故障。</p>
+<div id="events"></div>
+</section>
+</div>
+<section class="box note" id="end"><h3>怎么解读</h3>
+<p>顶视图以 D1 正前为 0°，朝 D2 方向为正。质量是程序打分。连续三包、每包质量至少 55、间隔与方向变化合格才能锁定。收到“没光”的帧可以马上取消请求。没有新包时，旧帧在未过期前仍可影响判断。</p>
+<p>全程只按 D1 对准车头、车身固定来算。210 ms 前另有完整导航与轮控记录。传感器版的实际 IMU 和编码器只进入这段短导航。速度与角速度全部是软件目标。不能据此认定实际运动、时延、制动距离或比赛效果。</p>
+<p>程序检查同轮格式、内容、时序和检验码。重复试验可能出现完全相同的载荷，不能单靠文件认定来源。请保留板号、位置、灯源与原始文件。</p>
+</section>
+</main>
+<script>
+/* Offline reader for the paired BFO1 fixed-axis observation and its short navigation trace. */
+"use strict";
+const WatchReader=(()=>{
+ const NEED={
+ SRF1:{shadow_watch:5184,shadow_frames:4016,shadow_report:2576,stream_dump:5096,sweep_tx:64},
+ NRF1:{shadow_watch:44064,shadow_frames:40016,shadow_report:2576,bench_stats:44,queue_stats:28,nrf_stats:32}
+ };
+ const modes=["等待发车","等新光信号","原地对准","对灯接近","保持停止","本轮结束"];
+ const code=name=>name.split("").reduce((n,c,i)=>n+c.charCodeAt(0)*2**(8*i),0);
+ const require=(ok,msg)=>{if(!ok)throw Error(msg)};
+ const elapsed=(a,b)=>(a-b)>>>0;
+ const norm=x=>Math.min(Math.abs(x),36000-Math.abs(x));
+ const close=(a,b,tol=.000002)=>Number.isFinite(a)&&Math.abs(a-b)<tol;
+ const view=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const u32=(v,offset)=>v.getUint32(offset,true),u16=(v,offset)=>v.getUint16(offset,true);
+ const f32=(v,offset)=>v.getFloat32(offset,true);
+ const words=(b,n)=>Array.from({length:n},(_,i)=>u32(view(b),i*4));
+ function fold(seed,bytes){for(const val of bytes)seed=Math.imul(seed^val,16777619)>>>0;return seed}
+ function wire(stream,session,k,age,angle,q,seen){
+  const b=new Uint8Array(16),v=view(b);
+  b[0]=16+seen;b[1]=q;v.setUint32(2,code(session),true);v.setUint16(6,k,true);
+  v.setUint16(8,age,true);v.setInt16(10,angle,true);
+  let crc=65535;
+  for(let i=0;i<14;i++){
+   crc^=b[i]<<8;
+   for(let j=0;j<8;j++)crc=((crc<<1)^((crc&32768)?4129:0))&65535;
+  }
+  v.setUint16(14,crc,true);return fold(stream,b);
+ }
+ function recordCRC(bytes,index){
+  let v=0xffffffff;
+  for(let i=0;i<bytes.length;i++){
+   v^=i<4||i>=index&&i<index+4?0:bytes[i];
+   for(let n=0;n<8;n++)v=(v>>>1)^((v&1)?0xedb88320:0);
+  }
+  return (~v)>>>0;
+ }
+ function fileset(inputs){
+  const session=Object.hasOwn(inputs,"stream_dump")||Object.hasOwn(inputs,"sweep_tx")?"SRF1":
+    Object.hasOwn(inputs,"nrf_stats")||Object.hasOwn(inputs,"queue_stats")||Object.hasOwn(inputs,"bench_stats")?"NRF1":
+    inputs.shadow_watch?.length===44064?"NRF1":"SRF1";
+  const schema=NEED[session],absent=Object.keys(schema).filter(k=>!Object.hasOwn(inputs,k));
+  const extra=Object.keys(inputs).filter(k=>!Object.hasOwn(schema,k));
+  require(!extra.length,"混入本组之外的文件，请只选同一轮的 "+session+" 文件。");
+  require(!absent.length,"缺少 "+absent.map(k=>k+".bin").join("、"));
+  for(const [k,n] of Object.entries(schema)){
+   const value=inputs[k];
+   require(value instanceof Uint8Array&&value.length===n,k+".bin 应为 "+n+" 字节");
+  }
+  return session;
+ }
+ function optical(raw,packets,stream,expectedCRC){
+  const c=raw.stream_dump,tx=raw.sweep_tx,v=view(c),h=words(c,24),s=words(tx,16);
+  require(h[0]===code("SRC1")&&h[1]===1&&!h[2]&&h[3]===0xffffffff&&h[23]===recordCRC(c,92)&&h[19]===expectedCRC,"SRC1 采样头、权重或校验码异常");
+  require(h[8]===2000&&h[9]===2000&&h[10]===250&&!(h[20]&2)&&!(h[21]&15)&&!h[22]&&
+    elapsed(h[5],h[4])>=12&&elapsed(h[5],h[4])<78&&elapsed(h[6],h[5])===12000000-78,"采集数量、标记或时钟异常");
+  require(h[14]>=1&&h[14]<=3&&h[15]>0&&h[15]<5840&&h.slice(16,19).every(t=>t>0&&t<18000),"采样延迟越界");
+  require(s[0]===code("SRF1")&&s[1]===1&&s[2]===s[0]&&s[3]===42&&s[4]===250&&s[5]===250&&!s[6]&&s[7]===stream&&
+    s[14]===h[23]&&s[15]===recordCRC(tx,60),"SRF1 发送与采集、接收文件不配对");
+  require(s[9]>0&&s[9]<s[8]&&s[8]>h[18]&&s[8]<18000&&s[10]>=s[8]&&s[10]<24000,"发送时间越界");
+  let hits=0,clip=0,noise=0,peakDepth=0,delayMax=0;
+  for(let i=0;i<250;i++){
+   const a=96+20*i,last=u32(v,a),delay=u16(v,a+4),flags=c[a+6],depth=c[a+7],
+     alpha=f32(v,a+8),peak=f32(v,a+12),confidence=f32(v,a+16),p=packets[i];
+   const title=`第 ${i+1} 窗`;
+   require(elapsed(last,h[5])===(i+1)*48000-78&&delay>28&&delay<=h[18]&&depth>=1&&depth<=h[14],title+" 时序异常");
+   const seen=Number(Boolean(flags&4)),clipped=Number(Boolean(flags&1)),spur=Number(Boolean(flags&2));
+   require(flags<=4&&Math.abs(alpha)<=Math.PI+1e-6&&peak>=0&&peak<=4095&&confidence>=0&&confidence<=1.000001&&
+     (seen?peak>0&&confidence>0:alpha===0&&peak===0&&confidence===0),title+" 光电字段异常");
+   const quant=x=>Math.sign(x)*Math.floor(Math.abs(x)+.5);
+   const deg=Math.fround(Math.fround(18000/Math.fround(Math.PI))*alpha);
+   const angle=Math.max(-18000,Math.min(18000,quant(deg)));
+   const q=seen?Math.min(100,Math.max(1,quant(Math.fround(confidence*100)))):0;
+   require(p.seen===seen&&p.angle===angle&&p.q===q,title+" 的光电判断与接收端不一致");
+   Object.assign(p,{peak,clipped,interference:spur,delay});
+   hits+=seen;clip+=clipped;noise+=spur;peakDepth=Math.max(depth,peakDepth);delayMax=Math.max(delay,delayMax);
+   if(i===0||i===249){
+    const at=elapsed(s[i===0?11:12],last);
+    require(at>delay&&at<=s[8],title+" 发包时间异常");
+   }
+  }
+  require(h[11]===hits&&h[12]===clip&&h[13]===noise&&h[14]===peakDepth&&h[18]===delayMax,"光电统计与逐窗不一致");
+  const dt=elapsed(s[13],h[6]),end=elapsed(h[7],h[6]);
+  require(dt>=elapsed(s[12],h[6])&&dt<=s[10]&&end>=dt&&end<30000&&end>=packets.at(-1).delay,"发包收尾顺序异常");
+  return {clip,noise};
+ }
+ function older(raw,packets,stream){
+  const c=raw.bench_stats,v=view(c),q=words(raw.queue_stats,7),n=words(raw.nrf_stats,8);
+  require(c[0]===9&&u32(v,4)===2500&&u32(v,8)===packets.filter(p=>p.seen).length&&u32(v,12)===0&&u32(v,16)===0&&
+    u32(v,20)===0&&u32(v,28)===0&&u16(v,32)===0&&!c[40]&&Number.isFinite(f32(v,36))&&f32(v,36)>=0,"NRF1 采样记录不完整");
+  require(q[0]>=1&&q[0]<=8&&q[1]>0&&q[1]<2400&&q[2]>0&&q[2]<19200&&q[3]>0&&q[3]<19200&&
+    !q[4]&&!q[5]&&!q[6]&&u32(v,24)>0&&u32(v,24)<153600,"NRF1 采样队列或时序异常");
+  require(n[0]===2500&&!n[1]&&n[2]>0&&n[2]<153600&&n[3]===2500&&n[4]===code("NRF1")&&n[5]===42&&
+    n[6]===stream&&n[7]===2500,"NRF1 发射记录与接收记录不配对");
+  return {clip:null,noise:null};
+ }
+ function packetsFrom(raw,session,count){
+  const b=raw.shadow_frames,v=view(b),h=words(b,4);
+  require(h[0]===code(session)&&h[1]===42&&h[2]===count&&!h[3],"接收端会话、信道或帧数错误");
+  let stream=2166136261,prev=null;
+  const packets=[];
+  for(let i=0;i<count;i++){
+   const a=16+i*16,ms=u32(v,a),seq=u16(v,a+4),age=u16(v,a+6),angle=v.getInt16(a+8,true),q=b[a+10],lock=b[a+11],seen=b[a+14];
+   const caption=`第 ${i+1} 包`;
+   require(seq===i+1&&!u16(v,a+12)&&!b[a+15]&&age>=2&&age<=4&&(session==="NRF1"||age===4)&&
+    (seen===0?!q&&!angle:seen===1&&q>=1&&q<=100&&Math.abs(angle)<=18000),caption+" 内容错误");
+   const dt=prev?elapsed(ms,prev.ms):0;
+   require(!prev||dt>=1&&dt<=8,caption+" 间隔异常");
+   const chain=prev&&dt>=3&&dt+prev.age>age&&norm(angle-prev.angle)<=4500;
+   const good=seen&&q>=55;
+   require(lock===(good?Math.min(3,(chain?prev.lock:0)+1):0),caption+" 接收锁定异常");
+   stream=wire(stream,session,seq,age,angle,q,seen);
+   prev={ms,seq,age,angle,q,lock,seen,chain:Boolean(chain),good:Boolean(good)};
+   packets.push(prev);
+  }
+  const span=elapsed(packets.at(-1).ms,packets[0].ms);
+  require(Math.abs(span-(count-1)*4)<=(session==="NRF1"?200:40),"首末包间隔异常");
+  return {packets,stream};
+ }
+ function header(raw,session,packets,stream,source){
+  const w=raw.shadow_watch,h=words(w,16),n=words(raw.shadow_report,20),b=raw.shadow_report;
+  const bodyTag=code(session==="SRF1"?"SSR1":"NSH1");
+  require(n[0]===bodyTag&&n[1]===1&&n[2]===source&&n[3]===1&&!n[9]&&!n[10]&&!n[11]&&n[12]===42&&n[13]===1&&
+    n[14]>=1&&n[14]<=2&&(source?n[15]>=30:n[15]===0)&&!n[16]&&!n[17]&&!n[18]&&!n[19],"短导航记录未完成，或版本、传感器、接收状态异常");
+  require(n[5]===packets[0].ms&&n[6]===packets.at(-1).ms&&elapsed(n[5],n[4])<60000&&
+    elapsed(n[7],n[5])<11000&&elapsed(n[7],n[6])>=120&&elapsed(n[7],n[6])<=122,"短记录起止时间异常");
+  const span=elapsed(n[7],n[4]);
+  require(span<=n[8]*n[14]+2&&n[8]<=span+1,"轮询次数异常");
+  require(h[0]===code("BFO1")&&h[1]===1&&h[2]===code(session)&&h[3]===source&&h[4]===n[4]&&h[5]===n[5]&&h[7]===n[6]&&
+    h[8]===n[7]&&h[9]===1&&h[10]===packets.length&&h[12]===stream&&!h[14],"全程记录与短导航或报文不匹配");
+  const count=h[11],origin=h[6],end=h[15],used=64+count*20;
+  require(count>42&&used<=w.length&&elapsed(origin,n[5])<=1&&elapsed(u32(view(b),80),origin)===5,"全程起点或拍数异常");
+  require(elapsed(end,origin)===count*5&&elapsed(end,h[7])>=115&&elapsed(end,h[7])<120&&
+    elapsed(n[7],end)>=1&&elapsed(n[7],end)<=7,"全程记录缺少结束标记或静默段");
+  require(!w.subarray(used).some(x=>x)&&fold(2166136261,w.subarray(64,used))===h[13],"全程记录校验码或尾部错误");
+  return {count,origin,end,tail:elapsed(end,h[7])};
+ }
+ function shortTick(bytes,n,seq,ms,packet,source,state,packets){
+  const v=view(bytes),a=80+(n-1)*52,mode=bytes[a+32],flags=bytes[a+33],lock=bytes[a+34];
+  const speed=f32(v,a+12),yaw=f32(v,a+16),left=f32(v,a+20),right=f32(v,a+24),head=f32(v,a+40),cap=f32(v,a+44);
+  const label=`短导航第 ${n} 拍`;
+  const fresh=Boolean(flags&4),ref=Boolean(flags&8),gate=Boolean(flags&32),age=elapsed(ms,packet.ms);
+  require(u32(v,a)===ms&&u16(v,a+28)===seq&&age===u16(v,a+30)&&age<=8&&fresh&&
+    Boolean(flags&16)===Boolean(packet.seen)&&u16(v,a+36)<=6&&!(flags&192)&&
+    !bytes[a+35]&&!u16(v,a+38)&&!u32(v,a+48),label+" 时间、接收序号或状态错误");
+  require(Boolean(flags&1)===(n>=6&&n<42)&&Boolean(flags&2)===(n===42),label+" 许可异常");
+  require([speed,yaw,left,right,head,cap].every(Number.isFinite)&&speed>=0&&speed<=cap+1e-6&&cap>=0&&cap<=.151&&
+    Math.abs(yaw)<=1.801&&Math.abs(head)<=Math.PI+1e-5&&Math.max(Math.abs(left),Math.abs(right))<=.50001,label+" 数值异常");
+  if(!source)require(!u32(v,a+4)&&!u32(v,a+8)&&u16(v,a+36)===0&&head===0,label+" 固定输入变化");
+  while(state.pos<seq){
+    const q=packets[state.pos];
+    state.lock=q.good?Math.min(3,(state.pos>1&&q.chain?state.lock:0)+1):0;
+    state.pos++;
+  }
+  if(n<=10||n!==42&&!ref)state.lock=0;
+  const fits=n*5>=age+packet.age+6;
+  require(lock===state.lock&&(n===42||(!ref||fits)&&(source||ref===fits)),label+" 光锁或方向参考错误");
+  if(n===42)require(mode===5&&!ref,label+" 未结束");
+  else if(n<10)require(mode===0,label+" 提前启动");
+  else if(n===10||lock<3||!ref||cap===0)require(mode===(state.tracked?4:1),label+" 未按条件等待");
+  else{require(mode===2||mode===3,label+" 没有产生预期指令");state.tracked=true}
+  require(gate===(mode===2||mode===3),label+" 内存请求异常");
+  if(gate){
+    require(lock===3&&ref&&packet.seen&&Boolean(flags&1)&&(mode!==2||speed===0),label+" 锁定条件不足");
+    if(!source)require(yawOk(packet.angle,yaw),label+" 方向错误");
+  }else require(speed===0&&yaw===0&&left===0&&right===0,label+" 等待状态输出不为零");
+  return {mode,gate,left,right,head,ref,yaw,speed};
+ }
+ function yawOk(angle,yaw){
+  const expected=Math.max(-1.8,Math.min(1.8,2.5*angle*Math.PI/18000));
+  return Math.abs(angle)===18000?close(Math.abs(expected),Math.abs(yaw),.00002):close(expected,yaw,.00002);
+ }
+ function timeline(raw,session,packets,meta,source){
+  const v=view(raw.shadow_watch),state={pos:1,lock:0,tracked:false},rows=[];
+  let pos=1,lock=0,mode=0,tracked=false,speed=0;
+  for(let n=1;n<=meta.count;n++){
+   const a=64+20*(n-1),ms=u32(v,a),seq=u16(v,a+12),rel=elapsed(ms,meta.origin),label=`全程第 ${n} 拍`;
+   require(rel===n*5&&!v.getUint8(a+19)&&seq>=2&&seq>=pos&&seq<=packets.length,label+" 计时或序号异常");
+   while(pos<seq){
+    const packet=packets[pos];
+    require(elapsed(ms,packet.ms)<0x80000000,label+" 提前使用未来的帧");
+    lock=packet.good?Math.min(3,1+(pos>1&&packet.chain?lock:0)):0;pos++;
+   }
+   if(pos<packets.length)require(elapsed(packets[pos].ms,ms)<0x80000000,label+" 遗漏更近的帧");
+   const p=packets[seq-1],age=elapsed(ms,p.ms),fresh=age<80&&age+p.age+6<100,last=age>=115;
+   require(u16(v,a+14)===age&&last===(n===meta.count),label+" 帧龄或结束时间异常");
+   if(rel<=50||!fresh)lock=0;
+   const angle=p.angle*Math.PI/18000;
+   if(last)mode=5;
+   else if(rel<50)mode=0;
+   else if(lock<3)mode=tracked?4:1;
+   else{tracked=true;mode=Math.abs(angle)>=(mode===2 ? .6 : .7)?2:3}
+   const request=mode===2||mode===3;
+   const flags=(rel>=30&&!last?1:0)|(last?2:0)|(fresh?4:0)|(p.seen?16:0)|(request?32:0)|(n%2&&!last?128:0);
+   speed=mode===3?Math.min(.15*Math.cos(angle),speed+.004):0;
+   const actual=f32(v,a+4),yaw=f32(v,a+8);
+   require(v.getUint8(a+17)===flags&&v.getUint8(a+16)===mode&&v.getUint8(a+18)===lock,label+" 锁定、请求或状态错误");
+   require(close(actual,speed)&&(request?yawOk(p.angle,yaw):actual===0&&yaw===0),label+" 速度或转向异常");
+   const short=n<=42?shortTick(raw.shadow_report,n,seq,ms,p,source,state,packets):null;
+   const reason=request?"active":last?"stop":rel<=50?"start":!fresh?"timeout":!p.seen?"dark":p.q<55?"weak":"lock";
+   rows.push({n,ms,rel,age,seq,lock,mode,flags,request,fresh,reason,short,speed:actual,yaw,p});
+  }
+  return rows;
+ }
+ function analyze(raw,source,expectedCRC){
+  require(source===0||source===1,"请选择固定输入或传感器版");
+  const session=fileset(raw),len=session==="SRF1"?250:2500;
+  const {packets,stream}=packetsFrom(raw,session,len);
+  const head=session==="SRF1"?optical(raw,packets,stream,expectedCRC):older(raw,packets,stream);
+  const meta=header(raw,session,packets,stream,source);
+  const rows=timeline(raw,session,packets,meta,source);
+  const events=[];
+  for(const row of rows){
+   const last=events.at(-1);
+   if(!last||row.request!==last.request)events.push({first:row,last:row,request:row.request});
+   else last.last=row;
+  }
+  for(let i=0;i<events.length;i++)events[i].next=events[i+1]?.first||null;
+  return {session,packets,head,meta,rows,events,source};
+ }
+ return {analyze,NEED,modes,fileset,fold,recordCRC,elapsed};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=WatchReader;
+
+</script>
+<script>
+const EXAMPLE={"kind":"ARM_SYNTHETIC_FIXED_SRF1_CHANGE","files":{"shadow_watch":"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BBEAAFcEAAAAAAAAAAAAAPoAdwAFEgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","shadow_report":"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","shadow_frames":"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","stream_dump":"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","sweep_tx":"U1JGMQEAAABTUkYxKgAAAPoAAAD6AAAAAAAAAILmnO1OFgAARgUAAPgbAACSkQAAEvG2ALz2tgA5Mc8zaIupsw=="}};
+const EXPECTED_CRC=2551283837;
+"use strict";
+const $=id=>document.getElementById(id);
+let live=null,originTag="",readID=0,axis=null,index=0;
+const labels=["#adbbc7","#adbbc7","#3a66bb","#07796e","#df9335","#566472"];
+const cause={
+ start:"启动等待",active:"正在追灯",dark:"收到未检出光的帧",weak:"信号质量低于 55",
+ lock:"重新积累连续帧",timeout:"最后一包已超时",stop:"静默段结束"
+};
+const reasonText={
+ start:"先等模拟发车许可稳定，再重新积累光信号。",
+ active:"当前已锁定。正角速度请求向 D2 方向转，负角速度请求反向转。",
+ dark:"车身收到了新包，里面没有有效光信号。检查灯、窗口遮挡、饱和及干扰。",
+ weak:"头部报告有光，但质量过低。这一拍先取消追灯请求。",
+ lock:"还在等待连续的合格帧。大幅转向或间隔过短会打断原有锁定。",
+ timeout:"没有新包，上一包已超过可用时间。请区分正常收尾、发射停止和链路问题。",
+ stop:"静默持续到本轮结束，所有请求已清零。"
+};
+function notice(text,cls=""){
+ $("notice").className=cls;$("notice").textContent=text;
+}
+function clearPanel(text,cls=""){
+ live=null;axis=null;originTag="";index=0;
+ $("content").hidden=true;$("export").disabled=true;
+ for(const id of ["chart","events","stats","explain","readout","now","label","serial"])$(id).replaceChildren();
+ notice(text,cls);
+}
+function statusCard(title,value,sub){
+ const card=document.createElement("div");card.className="stat";
+ card.innerHTML=`<span class="label">${title}</span><strong>${value}</strong><small>${sub}</small>`;
+ return card;
+}
+function setup(raw,demo=false){
+ const source=Number($("source").value);
+ const run=WatchReader.analyze(raw,source,EXPECTED_CRC);
+ const sameValues=EXAMPLE.kind==="ARM_SYNTHETIC_FIXED_SRF1_CHANGE"&&run.session==="SRF1"&&
+   Object.entries(EXAMPLE.files).every(([k,text])=>{
+    const bytes=atob(text);return raw[k].length===bytes.length&&raw[k].every((v,i)=>v===bytes.charCodeAt(i));
+   });
+ demo=demo||sameValues;
+ live=run;
+ originTag=demo?"合成示例":"本地导入";
+ $("export").disabled=false;$("content").hidden=false;
+ const {events,rows,meta,packets,head,session}=live;
+ const quiet=events.filter(e=>!e.request&&e.first.n>1),recoveries=quiet.filter(e=>e.next);
+ const first=events.find(e=>e.request)?.first;
+ const hold=recoveries.map(e=>e.next.rel-e.first.rel);
+ const final=rows.at(-1);
+ const lastActive=rows.findLast(r=>r.request);
+ const silent=lastActive?Math.max(0,lastActive.rel-(packets.at(-1).ms-meta.origin>>>0)):0;
+ const later=rows.filter(r=>r.request&&r.rel>210).length;
+ $("stats").replaceChildren(
+  statusCard("首次追灯请求",first?first.rel+" ms":"无","从车身观察起点算起"),
+  statusCard("中断后恢复",recoveries.length+" 次",hold.length?`最长等待 ${Math.max(...hold)} ms`:"本轮无重新锁定记录"),
+  statusCard("末包后最后请求",lastActive&&silent>0?"+"+silent+" ms":"无",`结束标记在末包后 ${meta.tail} ms`),
+  statusCard("210 ms 后的请求",later+" 拍",`全程 ${rows.length} 拍，终点 ${final.rel} ms`)
+ );
+ $("serial").textContent=`${session} · ${packets.length.toLocaleString("zh-CN")} 包 · ${source?"传感器版":"固定输入版"}`;
+ $("label").textContent=originTag+" · 仅作变化诊断";
+ const note=demo?"合成回放。光电、计时和无线输入均由电脑提供，未使用实物。":"已读取本地文件。两端逐包相符，仍需核对轮次及采集条件。";
+ const quality=head.clip===null?"NRF1 不含每窗的削顶与干扰标记。":`削顶 ${head.clip} 窗，干扰 ${head.noise} 窗。`;
+ notice(note+quality+(head.clip?" 存在削顶，请先复核量程。":""),head.clip?"err":demo?"":"local");
+ renderEvents(quiet);
+ index=(recoveries.find(e=>e.first.rel>210&&e.first.reason==="dark")||quiet[0]||events[0]).first.n-1;
+ $("cursor").max=String(rows.length);
+ draw();show(index);
+}
+function renderEvents(events){
+ const list=$("events");list.replaceChildren();
+ if(!events.length){
+  list.textContent=live.rows.some(r=>r.request)?"没有追灯请求中断记录。":"本轮没有出现追灯请求，检查暗场、光电方向、质量与启动条件。";
+  return;
+ }
+ for(const e of events){
+  const el=document.createElement("button"),r=e.first;
+  el.dataset.first=String(r.n);el.dataset.last=String(e.last.n);
+  el.innerHTML=`<b>${r.rel} ms　${cause[r.reason]}</b><small>${e.next?`${e.next.rel} ms 恢复　·　等待 ${e.next.rel-r.rel} ms`:"直到本轮结束均未再请求"}</small>`;
+  el.onclick=()=>{show(r.n-1);$("chart").scrollIntoView({block:"center",behavior:"instant"})};
+  list.append(el);
+ }
+}
+function draw(){
+ if(!live)return;
+ const svg=$("chart"),w=Math.max(254,Math.floor(svg.getBoundingClientRect().width));
+ const x0=w>540?84:54,x1=w-13,range=live.rows.at(-1).rel;
+ const x=t=>x0+t/range*(x1-x0),color="#d8e4e7";
+ const parts=[];
+ svg.setAttribute("viewBox",`0 0 ${w} 287`);
+ const line=(ax,ay,bx,by,c=color,dash="")=>`<path d="M${ax} ${ay}L${bx} ${by}" stroke="${c}" stroke-width="1" stroke-dasharray="${dash}"/>`;
+ const text=(xx,yy,t,a="end")=>`<text x="${xx}" y="${yy}" text-anchor="${a}">${t}</text>`;
+ const bands=[[16,100,"方向 °"],[117,163,"质量"],[180,201,"判断"],[219,260,w>540?"目标 m/s":"m/s"]];
+ for(const [a,b,t] of bands){
+  parts.push(`<rect x="${x0}" y="${a}" width="${x1-x0}" height="${b-a}" rx="3" fill="#f1f5f7"/>`,
+    text(x0-7,(a+b)/2+4,t));
+ }
+ const tickStep=live.session==="SRF1"?(w>760?100:w>450?200:400):(w>760?1000:w>450?2000:4000);
+ for(let t=0;t<=range;t+=tickStep){
+  parts.push(line(x(t),10,x(t),264),text(x(t),279,t,t===0?"start":t>range*.92?"end":"middle"));
+ }
+ parts.push(text(x0-8,279,"ms"),text(x0-7,24,"+180"),text(x0-7,99,"−180"),text(x0-7,126,"100"),text(x0-7,224,"0.15"));
+ parts.push(line(x0,58,x1,58,"#afc6cd"),line(x0,163-.55*46,x1,163-.55*46,"#b76d22","4 3"));
+ let dots="",quality="",speed="",bars="",edge=0,current=live.rows[0].mode;
+ const block=(a,b,mode)=>`<rect x="${x(a)}" y="180" width="${Math.max(.3,x(b)-x(a)+.1)}" height="21" fill="${labels[mode]}"/>`;
+ for(const r of live.rows){
+  if(current!==r.mode){bars+=block(edge,r.rel-2.5,current);edge=r.rel-2.5;current=r.mode}
+  const px=x(r.rel).toFixed(2);
+  if(r.fresh&&r.p.seen)dots+=`M${px} ${(58-42*r.p.angle/18000).toFixed(2)}h.2`;
+  quality+=(quality?"L":"M")+px+" "+(163-46*(r.fresh?r.p.q:0)/100).toFixed(2);
+  speed+=(speed?"L":"M")+px+" "+(260-41*r.speed/.15).toFixed(2);
+ }
+ bars+=block(edge,range,current);
+ parts.push(bars,`<path d="${dots}" fill="none" stroke="#275bbb" stroke-linecap="round" stroke-width="${w>560?3.2:2.5}"/>
+ <path d="${quality}" stroke="#946226" stroke-width="1.8" fill="none"/>
+ <path d="${speed}" stroke="#087968" stroke-width="2.2" fill="none"/>`);
+ parts.push(line(x(210),9,x(210),265,"#517088","4 4"),
+  `<g id="pointer" pointer-events="none"><path d="M0 13V263" stroke="#102932" stroke-width="1.55"/><path d="M-5 6h10L0 14Z" fill="#102932"/></g>`);
+ svg.innerHTML=parts.join("");
+ axis={x,x0,x1,w};placeCursor();
+}
+function placeCursor(){
+ if(!axis||!live||!$("pointer"))return;
+ $("pointer").setAttribute("transform",`translate(${axis.x(live.rows[index].rel)},0)`);
+}
+function show(i){
+ if(!live)return;
+ index=Math.max(0,Math.min(live.rows.length-1,i));
+ const row=live.rows[index],p=row.p,short=row.short;
+ $("cursor").value=String(row.n);
+ $("now").textContent=`${row.rel} ms · 第 ${row.n} 拍`;
+ $("prev").disabled=index===0;$("next").disabled=index===live.rows.length-1;
+ const stale=!row.fresh?"已过期":!p.seen?"未检出":`${(p.angle/100).toFixed(2)}°`;
+ const note=row.age>=8&&row.fresh?" 这一拍沿用了旧包，请看帧龄。":"";
+ $("explain").textContent=WatchReader.modes[row.mode]+"　"+reasonText[row.reason]+note;
+ $("readout").innerHTML=`
+ <div><small>最近的接收包 · ${row.seq}</small><strong class="val">${stale}　质量 ${p.q}</strong>
+ <p class="sub">已收 ${row.age} ms　·　发送前标记 ${p.age} ms</p>
+ <p class="sub">${p.peak===undefined?"NRF1 不含逐窗幅值":p.clipped?"削顶":p.interference?"干扰":"峰幅 "+p.peak.toFixed(1)+" 码"}</p></div>
+ <div><small>固定轴判断 · ${row.lock} / 3 包锁定</small><strong>${WatchReader.modes[row.mode]}</strong>
+ <p class="sub">${row.speed.toFixed(3)} m/s　·　${row.yaw.toFixed(3)} rad/s</p>
+ <p class="sub">${row.request?"内存请求有效":"当前不请求运动"}</p></div>
+ <div><small>前 210 ms 完整导航</small><strong>${short?WatchReader.modes[short.mode]:"短记录已结束"}</strong>
+ <p class="sub">${short?"左 "+short.left.toFixed(3)+"　右 "+short.right.toFixed(3)+"（内存）":"没有后续轮控数据"}</p>
+ <p class="sub">${short?"目标 "+short.speed.toFixed(3)+" m/s":"固定轴观察继续到静默收尾"}</p></div>`;
+ for(const b of $("events").children)b.classList.toggle("active",Number(b.dataset.first)<=row.n&&Number(b.dataset.last)>=row.n);
+ placeCursor();
+}
+function example(){
+ readID++;clearPanel("加载合成示例…");$("source").value="0";
+ const data={};
+ for(const [k,v] of Object.entries(EXAMPLE.files))data[k]=Uint8Array.from(atob(v),s=>s.charCodeAt(0));
+ try{setup(data,true)}catch(e){clearPanel("示例读取失败。"+e.message,"err")}
+}
+async function loadFiles(files){
+ const id=++readID;
+ clearPanel("正在本地复核所选文件…");
+ try{
+  const values=Object.create(null),schemas=Object.values(WatchReader.NEED);
+  for(const file of files){
+   if(!file.name.endsWith(".bin"))throw Error("只选择 SWD 导出的 .bin 文件。");
+   const name=file.name.slice(0,-4);
+   if(Object.hasOwn(values,name)||!schemas.some(s=>Object.hasOwn(s,name)))throw Error("重复或未知文件 "+file.name);
+   if(!schemas.some(s=>s[name]===file.size))throw Error(file.name+" 文件长度不符。请按本版 ELF 的符号重新导出。");
+   values[name]=new Uint8Array(await file.arrayBuffer());
+   if(id!==readID)return;
+  }
+  setup(values);
+ }catch(e){if(id===readID)clearPanel("没有生成图。"+e.message,"err")}
+}
+$("export").onclick=()=>{
+ if(!live)return;
+ const demo=originTag==="合成示例";
+ const data=[["标记","会话","车身镜像","控制拍","相对毫秒","接收时间戳毫秒","序号","收到后毫秒","头部标称毫秒","检测","原包方向百分之一度","质量","当前有效","任务锁定数","判断","目标米每秒","目标弧度每秒","请求仅内存","短导航状态","短导航左","短导航右"]];
+ for(const r of live.rows)data.push([originTag,live.session,live.source?"sensors":"fixed",r.n,r.rel,r.p.ms,r.seq,r.age,r.p.age,r.p.seen,r.p.seen?r.p.angle:"",r.p.q,Number(r.fresh),r.lock,WatchReader.modes[r.mode],r.speed,r.yaw,Number(r.request),r.short?WatchReader.modes[r.short.mode]:"",r.short?.left??"",r.short?.right??""]);
+ const blob=new Blob(["\ufeff",data.map(row=>row.join(",")).join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=`BFO1-${live.session}-${live.source?"sensors":"fixed"}-${demo?"合成示例":"本地导入"}.csv`;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("source").onchange=()=>{readID++;clearPanel("车身镜像已切换，请重新选择同一轮文件。")};
+$("open").onclick=()=>{$("files").value="";$("files").click()};
+$("files").onchange=e=>{if(e.target.files.length)loadFiles([...e.target.files])};
+$("example").onclick=example;$("next").onclick=()=>show(index+1);$("prev").onclick=()=>show(index-1);
+$("jump").onclick=()=>{
+ if(!live)return;
+ const {rows}=live,n=rows.findIndex((r,i)=>i>index&&(r.mode!==rows[i-1].mode||r.reason!==rows[i-1].reason));
+ show(n>=0?n:0);
+};
+$("cursor").oninput=e=>show(Number(e.target.value)-1);
+function hit(event){
+ if(!axis||!live)return;
+ const rect=$("chart").getBoundingClientRect(),width=Math.min(rect.width,rect.height*axis.w/287);
+ const x=(event.clientX-rect.left-(rect.width-width)/2)*axis.w/width;
+ show(Math.round((x-axis.x0)/(axis.x1-axis.x0)*live.rows.length)-1);
+}
+$("chart").onpointerdown=event=>{if(event.isPrimary){$("chart").setPointerCapture(event.pointerId);hit(event)}};
+$("chart").onpointermove=event=>{if(event.isPrimary&&$("chart").hasPointerCapture(event.pointerId))hit(event)};
+window.addEventListener("resize",()=>requestAnimationFrame(draw));
+example();
+
+</script>
+</body>
+</html>

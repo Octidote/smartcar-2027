@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>靠近灯面 · 硅基彼岸</title>
+<style>
+:root{color-scheme:light;--ink:#153a35;--accent:#006750;--paper:#f3f6f4;--line:#d7e4de;--muted:#546d68;--amber:#954200}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.63 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:32px 28px 54px}
+header,.row,nav,.legend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.4vw,42px);line-height:1.3;margin:5px 0}h2{font-size:19px;line-height:1.4}h3{font-size:16px}
+.eyebrow{font-size:12px;font-weight:bold;letter-spacing:.14em;color:var(--accent)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+nav{justify-content:flex-start}header{margin-bottom:21px}
+.layout{display:grid;grid-template-columns:minmax(300px,348px) minmax(0,1fr);gap:18px;align-items:start}
+section,aside{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}
+aside{display:grid;gap:16px}article{min-width:0;display:grid;gap:15px}
+small,.hint,figcaption,label{font-size:13px;color:var(--muted)}small{display:block}
+button,input,textarea{font:inherit;color:var(--ink);background:white;border:1px solid #acc6ba;border-radius:8px;padding:7px 10px;max-width:100%}
+button{cursor:pointer;font-size:14px;font-weight:600}button:hover{border-color:var(--accent);background:#ecf7f2}
+.primary{color:white;background:var(--accent);border-color:var(--accent)}.primary:hover{background:#025b45}button:disabled{opacity:.5;cursor:default}
+.fields{display:grid;gap:9px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block}input,textarea{display:block;width:100%;margin-top:4px;font-size:16px;font-variant-numeric:tabular-nums}input{padding:6px 9px}textarea{resize:vertical}
+summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}
+.bts{display:flex;gap:6px;flex-wrap:wrap}.bts button{padding:5px 10px}#issue{color:#932500;font-weight:bold}
+#issue:empty{display:none}.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.stat{padding:13px 15px;background:#e6f3ed;border-radius:12px;min-width:0}.stat:nth-child(2){background:#f6f2e9}
+strong{font-variant-numeric:tabular-nums}strong.big{font-size:clamp(24px,3vw,35px);line-height:1.28;display:block;margin-bottom:6px}
+#status{font-size:20px}#detail{margin-top:10px}
+figure{margin:0;min-width:0}.plot{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,1fr);gap:15px;align-items:center;margin-top:10px}
+svg{width:100%;display:block;max-width:370px;margin:auto}svg text{fill:var(--muted);font:13px "Microsoft YaHei",sans-serif}
+.key{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin:0 7px 0 0}.legend{gap:4px 13px;justify-content:flex-start;margin:6px 0;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+td,th{border-bottom:1px solid var(--line);padding:8px 5px;text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:500}tbody tr:last-child td{border-bottom:none}.scroll{overflow:auto}
+.chart{margin-top:8px}#samples>p,.stack>p{margin:9px 0}
+#list{margin:8px 0}.warn{color:var(--amber)}[hidden]{display:none!important}
+footer{margin-top:16px}.instructions{display:grid;gap:8px}
+@media(max-width:920px){main{padding:20px 15px}.layout{grid-template-columns:285px minmax(0,1fr);gap:12px}section,aside{padding:15px}.plot{grid-template-columns:1fr}svg{max-width:325px}}
+@media(max-width:718px){.layout{display:flex;flex-direction:column}.layout>*{width:100%}aside{gap:11px}.fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}main{padding:18px 12px}.stat{padding:10px}strong.big{font-size:22px}nav{font-size:14px}#detail{font-size:14px}}
+@media(max-width:409px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{font-size:14px}.summary{gap:6px}h2{font-size:17px}}
+@media print{body{background:white}button,nav{display:none}main{padding:0}.layout{display:block}section,aside,figure{break-inside:avoid}article{display:block}.plot{grid-template-columns:1fr 1fr}.fields{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<main>
+<header><div><div class="eyebrow">硅基彼岸　/　PCB2　·　近距离</div><h1>靠近灯面，还能看到哪里</h1><p class="hint">先算球壳挡住直射光的极限，再用出光位置和实测信号核对。</p></div><nav><a href="球外视野检查.html">单点视野</a><a href="压灯距离记录.html">压灯记录</a></nav></header>
+<div class="layout">
+<aside>
+<div class="row"><h2>试算尺寸</h2><span class="hint">mm，角度用 °</span></div>
+<div class="bts" id="presets"><button id="small">240 球示例</button><button id="large">250 球示例</button></div>
+<div id="base" class="fields"></div>
+<div class="bts" id="steps"></div>
+<p class="hint">水平灯心距从球心的地面投影量到灯罩中心。球骑上灯罩后，另量球底离地高度，别沿用平地的 0。</p>
+<details id="more"><summary>调整灯面、板位和角度</summary>
+<div id="extra" class="fields"></div>
+<p class="hint">窗心高度按水平放置的 D1 窗心到球顶的竖直距离。向 D1 前倾为正。灯在 D1 正前是 0°，向 D2 转为正。平移仅作外置支架试验。</p></details>
+<label for="coords"><b>实际出光点（选填）</b>　每行填 x y 高度
+<textarea id="coords" rows="3" maxlength="8192" spellcheck="false" placeholder="示例　60 0 12&#10;示例　20 -30 8"></textarea></label>
+<p class="hint">以灯罩中心为原点。x 向远离球的一侧为正，y 向俯视左侧为正，高度从地面量。每行三个数，空格或逗号隔开。换方位时需重新确定各点的 x、y。</p>
+<small>修改后自动重算。示例按钮恢复参数并保留出光点，关闭页面前请导出。输入仅在当前页面内处理。</small>
+<div class="row"><button class="primary" id="save">导出几何 CSV</button><button id="print">打印</button></div>
+</aside>
+<article><p role="alert" id="issue"></p>
+<section id="bounds" aria-live="polite"><div class="eyebrow">几何极限　/　仅考虑不透光球壳</div>
+<h2 id="status"></h2><div class="summary">
+<div class="stat">刚好擦过球面<strong class="big" id="plain"></strong><small id="qplain"></small></div>
+<div class="stat" id="safebox">预留球面间隙<strong class="big" id="safe"></strong><small id="qsafe"></small></div></div>
+<p id="detail"></p><div class="chart"><svg viewBox="0 0 600 78" id="axis" style="max-width:none" role="img" aria-label="灯心距与两种遮挡边界"></svg></div>
+<p class="hint">看直线能否从球壳外通过。假定灯罩范围内任一点都能向外发光，取最有利的方向和高度，完全忽略板边、支架和其他遮挡。此项只用于排除不可能的路径。</p></section>
+<section id="disc"><div class="row"><h2>假设整个圆面都出光</h2><span id="gridNote" class="hint"></span></div>
+<div class="plot"><figure><svg id="map" viewBox="0 0 320 314" role="img" aria-label="假定圆面上的 241 个离散测试点，球在左侧"></svg>
+<figcaption>球在左侧。中心加五圈，每圈 48 点。仅示意发光位置，无面积或功率权重。</figcaption></figure>
+<div class="stack"><div id="legend" class="legend"></div><div class="scroll"><table><thead><tr><th>出光假设</th><th>留余量后直达</th></tr></thead><tbody id="refs"></tbody></table></div>
+<p id="gridText"></p><p class="hint">每点检查八个窗心、原版板边和球壳。碰到球体的假设光点单独标出。正面入射不保证信号够强，多路同时可见也不保证方向正确。</p></div></div></section>
+<section id="samples"><h2>录入的出光点</h2><p id="msg"></p>
+<div class="scroll"><table id="list"><thead><tr><th>点</th><th>x / y / 高</th><th>结果</th><th>留余量后直达</th></tr></thead><tbody id="records"></tbody></table></div>
+<p class="hint">可对照实灯照片或发光面范围。若光点位置未知，先保留空白。罩子上的三个检测孔不能直接当作三颗 40 kHz 发射管。</p></section>
+<section class="instructions"><h2>到台架上怎么用</h2>
+<p>先在裸板和无球遮挡下确认 D1 有响应。把灯和支架固定，逐步缩短灯心距，记录灯仍亮的最后可靠方向。接近压灯位置时，球心也可能升高，重新量姿态。</p>
+<p>灯罩示例取直径 260 mm，最高出光高度暂按中心高度 15 mm。外形见<a href="https://zhuoqing.blog.csdn.net/article/details/171410702" target="_blank" rel="noopener noreferrer">信标技术标准</a>。实际出光范围、漫射、反射、方向性和触发点均需实测。图中没有检测功率、触发半径或行驶许可。</p>
+<details><summary>计算依据</summary><p>将球心当原点。对每个窗心，把灯点放到最高、最远、与该窗同方位的位置。两端之间每一层的水平半径都给实际光线留了上界。再求擦过球面或扩大球面的切线，取八路里最有利的一个，减去灯罩半径。斜装时，实际灯面未必能到达这个最优方向。</p></details>
+</section>
+</article></div>
+<footer class="hint">硅基彼岸　·　固定头 / 原版 PCB2　·　无硬件读写</footer></main>
+<script>
+@@RAYS@@
+@@FACE@@
+const model=@@MODEL@@;
+@@UI@@
+</script></body></html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>固定光电头 · 八路方位记录</title>
+<style>
+@@STYLE@@
+section{overflow-wrap:anywhere}
+h2{font-size:22px}h3{font-size:17px;margin-bottom:9px}.helper{color:var(--dim);font-size:14px}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+.actions>button{min-height:42px}.flow{align-items:center}
+select{max-width:100%;text-overflow:ellipsis}
+button:disabled{color:#67817d;background:#e9eeea;opacity:.72;cursor:default}
+label.tock{display:flex;flex-direction:row;gap:8px;align-items:flex-start;margin-top:12px}
+.pair,.four{margin-top:12px}#plot{width:100%;max-width:450px;display:block;margin:auto}
+#labels{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:15px 0}
+#labels button{padding:7px 2px;text-align:center;font-size:15px;min-width:0}
+#labels b,#labels small,#labels span{display:block}#labels small{font-size:12px;font-weight:400}
+#labels [aria-pressed=true]{outline:2px solid var(--dark);outline-offset:1px}
+#labels .bad{background:#fff1e6;color:#873503;border-color:#d99c72}
+#labels .good{background:#e4f4ef;color:#0a604f;border-color:#8bb8ad}
+#labels .waiting{background:#f0f4f5;color:#425d68}
+#now{background:#f0f6f4;padding:10px 15px;border-radius:10px;margin:12px 0}
+#now strong{font-size:19px}
+#now .pair{grid-template-columns:minmax(0,1fr) minmax(100px,170px)}
+#now input{max-width:100%}
+#note,#uploadNote{white-space:pre-wrap;max-height:13em;overflow:auto}
+#uploadNote:empty{display:none}#uploadNote{font-size:14px}
+.wrap{overflow:auto}
+#report td,#report th{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#report td{font-size:14px}
+#report td:last-child,#report th:last-child{text-align:left;white-space:normal;min-width:160px}
+#report tr.problem td:first-child{border-left:3px solid var(--rust)}
+a{overflow-wrap:anywhere}
+#kpi strong{display:block;font-size:19px}#kpi>div{background:#eff5f2;border-radius:8px;padding:10px}
+#name{font-size:14px;overflow-wrap:anywhere}
+#conditionInfo{white-space:pre-wrap}
+#sample[hidden],#work[hidden],[hidden]{display:none!important}
+@media(max-width:900px){#labels{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){
+  .lead h1{font-size:28px}#now .pair{grid-template-columns:1fr}#labels{grid-template-columns:repeat(3,1fr)}
+  #report td:last-child{min-width:0}#report td{padding:4px 0;text-align:right}
+  #report td:first-child{padding-left:7px}#report td:last-child span{text-align:right;max-width:65%}
+  #report td:before{white-space:nowrap}#kpi strong{font-size:16px}
+  #labels button{font-size:14px}#labels small{font-size:12px}
+}
+@media print{#work,#controls,#sample,#note,.actions,header{display:none}#plot{max-width:84mm}#report td,#report th{font-size:8pt;padding:4px}section{break-inside:auto}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div><strong>硅基彼岸</strong><span>温州大学　/　珠走玉盘</span></div>
+<div class="flow"><a href="../先看这里.html">联调入口</a>
+<a href="../先看这里.html#doc-ring">量角与导出 ↗</a>
+<a href="../hardware/PCB/PCB2-单路透光打样/PCB2首件卡.pdf#page=4">第 4 页方位纸 ↗</a></div></header>
+<div class="lead"><div><h1>八路光电头在哪些方向会漏灯</h1>
+<p>关灯一次，再移灯一圈。每次停稳后读一份 5,096 字节的静止记录。</p></div><span id="badge" class="tag">回放 · 合成数据</span></div>
+<noscript>需要在支持 JavaScript 的浏览器里打开。</noscript>
+<section id="controls">
+<p><b>只焊 D1 时先做<a href="../hardware/PCB/PCB2-单路透光打样/PCB2首件助手.html">单路测量</a>。</b> 本页供八路齐全、MCXA153VLH 和 SWD 就绪后用。全程断开驱动。本地读取，不会烧录、上传或自动保存。</p>
+<div class="actions">
+<button id="training">看合成回放</button><button id="back">回到记录</button>
+<button id="reset" class="prime">新建一组</button>
+<button id="load">恢复进度</button><input hidden type="file" id="json" accept=".json">
+</div>
+</section>
+<section id="sample">
+<div class="step">01　/　电脑练习</div>
+<h2>先看板边遮挡的影响</h2>
+<label>选择一组 M33 固件回放<select id="scenario">
+<option value="shell0">原板直装 · 300 mm 点光源</option>
+<option value="shell225">固定头转半档 · 同一光源</option>
+<option value="flat">理想无遮挡 · 标称时钟</option>
+<option value="beforefit">同一组亮灯输入 · 时钟快 1.5%</option>
+<option value="afterfit">相同输入 · 按偏差校正权重</option>
+</select></label>
+<p class="helper">这些是人工时序、光照与噪声。未测实物。两个固定角用同一块板的 Gerber 边界，±0.5° 用于演示误差计算。真实光斑、装配偏差和反射会改变结果。</p>
+</section>
+<section id="work" hidden>
+<fieldset id="editBlock">
+<div class="step">01　/　静止台架</div>
+<h2>同一组只用一块板和一个安装角</h2>
+<div class="four">
+<label>板号<input id="board" maxlength="32" placeholder="PCB2-01"></label>
+<label>采样程序<select id="kind"><option>SWC1</option><option>SWF1</option></select></label>
+<label>安装角 / °<input id="mount" maxlength="24" inputmode="decimal" placeholder="实测，可为负"></label>
+<label>角度总误差 / °<input id="margin" maxlength="24" inputmode="decimal" placeholder="合计上界"></label>
+</div>
+<div class="pair">
+<label>工况名<input id="condition" maxlength="100" placeholder="夹具、光源、距离、落差"></label>
+<label>原始证据和误差依据<input id="notes" maxlength="200" placeholder="日期、仪器、板高、供电、照片和零位"></label>
+</div>
+<p class="helper">正方向从 D1 指向 D2。安装角填 D1 相对车头的角度。夹具、安装、灯位误差合计须大于 0° 且小于 11.25°。转动光电头会改变条件，请另开一组。</p>
+<div id="fitBox" hidden>
+<button id="readFit">读取 SWF1 镜像 JSON</button><input hidden type="file" id="fit" accept=".json">
+<p id="fitNote" class="helper"></p>
+<p class="warn">这里只比对板号、记录结构和配置校验值。请先用原始三对 CLK1 数据和原镜像执行独立复核，不能拿别的板的校正数据替换。</p>
+</div>
+<label class="tock"><input type="checkbox" id="front">加测正前方两侧的 ±5°、±10°，单独看近灯时的偏差。</label>
+<hr>
+<div class="step">02　/　导入</div>
+<h2>一格一份，每次都要重新采集</h2>
+<p class="helper">先选下方角度，再读它对应的原始 BIN。整组导入时文件名按格子里的英文短名加 .bin。每份来自 SWD 的 stream_dump，不能选烧录文件。</p>
+<div class="actions">
+<button id="many" class="prime">按文件名批量读入</button><input hidden type="file" id="group" accept=".bin" multiple>
+<button id="inputs">下载清单 CSV</button><button id="save">保存当前进度</button></div>
+<div id="uploadNote" role="status"></div>
+<div id="labels"></div>
+<div id="now">
+<div class="pair"><div><strong id="position"></strong><div id="name"></div></div>
+<label>此档误差 / °<input id="specific" maxlength="24" inputmode="decimal" placeholder="空白沿用全组"></label></div>
+<div class="actions"><button id="take">读取这一档</button><input hidden type="file" id="one" accept=".bin">
+<button id="clear">移除这一档</button><button id="next">下一个空位</button></div>
+</div>
+<label class="tock"><input type="checkbox" id="confirmed">已核对原件、板号、程序、方向、工况、记录时间和参考误差。未复用同一段采集，电机全程断开。</label>
+</fieldset>
+</section>
+<div id="note" role="status"></div>
+<section>
+<div class="step" id="step">02　/　判读</div>
+<h2 id="title">各方向的结果</h2>
+<div id="conditionInfo"></div>
+<div id="kpi" class="four"></div>
+<div class="split gap"><div id="plot"></div>
+<div id="advice"></div></div>
+<div class="actions"><button id="export" class="prime">导出整组 ZIP</button><button id="print">打印结果</button></div>
+<p class="helper" id="exportNote">进度包含原始字节，恢复时重新校验。整组 ZIP 解压后有标准短名 BIN、inputs.csv、browser.json 和 progress.json。回到本页选 progress.json 就能恢复。</p>
+<details open><summary>逐档读数</summary><div class="wrap" id="report"></div></details>
+<p class="helper">检出为原始窗口数，可用要求换算后质量至少 55。暗场看误检，空窗只算亮场。连续三窗同时检查 45° 方向连续性。P95 和最大误差包含参考误差，偏差中位数保留符号。此处没有车身收包时间。4 ms 仅为标称窗长。</p>
+<p class="warn">目标取自队内静止台架。每档可用至少 245 / 250，最长连续空窗不超过 10，P95 不超过 6°，最大不超过 12°。暗场任何检出、削顶或原始角度超出扇区均保留复核。不能由此放行电机。</p>
+</section>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@CORE@@</script>
+<script>@@UI@@</script>
+</body>
+</html>

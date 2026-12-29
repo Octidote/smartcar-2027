@@ -136,7 +136,8 @@ def inspect_trial(spec, outer_shims):
     face_gap = (outer[2].mass_center - inner[2].mass_center).dot(normal) - BAR_SIZE[2]
     bar = Magnet(BAR_SIZE[0], BAR_SIZE[2], BAR_SIZE[1])
     force = head_force_n(bar, face_gap, normal.z)
-    assert force >= 15, (spec.wall, face_gap, force)
+    # Legacy geometry only. A large upward load can unload the drive wheels.
+    assert force > 0, (spec.wall, face_gap, force)
     head_mass, _ = center_of_mass([part for part in parts if part.group == 'Outer head'])
     return parts, {
         'nominal_shell_diameter_mm': spec.diameter,

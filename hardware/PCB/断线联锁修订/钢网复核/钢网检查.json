@@ -1,0 +1,428 @@
+{
+  "revision": "C",
+  "use": "Review only. 3V3 direct bench with RF pull-up, no battery or R206.",
+  "released": false,
+  "handed_to_manufacturer": false,
+  "boards": {
+    "PCB1-Top": {
+      "original_apertures": 181,
+      "retained_apertures": 181,
+      "removed": 0,
+      "removed_components": [],
+      "original_beyond": 44,
+      "adjusted": 44,
+      "cap_adjusted": 2,
+      "original_outside_mm2": 1.385851,
+      "outside_mm2": 0.0,
+      "min_mask_edge_mm": 0.0507,
+      "min_adjacent_window_mm": 0.13309,
+      "min_via_mm": 0.13542,
+      "minimum_coverage": 0.779738,
+      "minimum_resistor_coverage": 0.825577,
+      "minimum_inner_mm": 0.70072,
+      "minimum_cap_inner_mm": 0.906,
+      "max_pair_difference_mm2": 0.0,
+      "thickness_mm": {
+        "0.10": {
+          "minimum": [
+            0.93103,
+            "U2_1"
+          ],
+          "below_0.66": []
+        },
+        "0.12": {
+          "minimum": [
+            0.77586,
+            "U2_1"
+          ],
+          "below_0.66": []
+        },
+        "0.15": {
+          "minimum": [
+            0.62069,
+            "U2_1"
+          ],
+          "below_0.66": [
+            "U2_1",
+            "U2_2",
+            "U2_3",
+            "U2_4",
+            "U2_10",
+            "U2_11",
+            "U2_8",
+            "U2_9",
+            "U2_12",
+            "U2_13",
+            "U2_14",
+            "U2_5",
+            "U2_6",
+            "U2_7",
+            "U104_1",
+            "U104_2",
+            "U104_3",
+            "U104_4",
+            "U104_5",
+            "U104_6",
+            "U104_7",
+            "U104_8"
+          ]
+        }
+      },
+      "shift_mm": {
+        "0.030": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.050": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.075": {
+          "outside_own_possible": 181,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.100": {
+          "outside_own_possible": 181,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.150": {
+          "outside_own_possible": 181,
+          "touch_other_possible": 6,
+          "touch_via_bore_possible": 1
+        }
+      },
+      "original_sha256": "02ce3bc12cc69b1f044767cf862d8aae039ea8d29baeb1d7049e5935ecf2a696",
+      "review_sha256": "84e86adfb69423379852556ff0f941c56ab66c5a6a745e6ea64840fd509fecac"
+    },
+    "PCB2-Top": {
+      "original_apertures": 353,
+      "retained_apertures": 321,
+      "removed": 32,
+      "removed_components": [
+        "C301",
+        "C302",
+        "C303",
+        "C304",
+        "C305",
+        "L301",
+        "Q301",
+        "R301",
+        "R302",
+        "R303",
+        "U301"
+      ],
+      "original_beyond": 86,
+      "adjusted": 80,
+      "cap_adjusted": 22,
+      "original_outside_mm2": 2.709007,
+      "outside_mm2": 0.0,
+      "min_mask_edge_mm": 0.050767,
+      "min_adjacent_window_mm": 0.14907,
+      "min_via_mm": 0.14074,
+      "minimum_coverage": 0.779738,
+      "minimum_resistor_coverage": 0.82557,
+      "minimum_inner_mm": 0.70072,
+      "minimum_cap_inner_mm": 0.90599,
+      "max_pair_difference_mm2": 1.03e-05,
+      "thickness_mm": {
+        "0.10": {
+          "minimum": [
+            1.28847,
+            "U200_1"
+          ],
+          "below_0.66": []
+        },
+        "0.12": {
+          "minimum": [
+            1.07373,
+            "U200_1"
+          ],
+          "below_0.66": []
+        },
+        "0.15": {
+          "minimum": [
+            0.85898,
+            "U200_1"
+          ],
+          "below_0.66": []
+        }
+      },
+      "shift_mm": {
+        "0.030": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.050": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.075": {
+          "outside_own_possible": 321,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.100": {
+          "outside_own_possible": 321,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.150": {
+          "outside_own_possible": 321,
+          "touch_other_possible": 64,
+          "touch_via_bore_possible": 1
+        }
+      },
+      "original_sha256": "48c048dfeb082d4e671fd31e62ac665dda0c893f3385e4d43983dcaa176ff21b",
+      "review_sha256": "815a327c337b39b176d2f5c8b057a8d7d91f99f6de6d633633e54b41bd25db69"
+    },
+    "PCB2-Bottom": {
+      "original_apertures": 2,
+      "retained_apertures": 0,
+      "removed": 2,
+      "removed_components": [
+        "R206"
+      ],
+      "original_beyond": 2,
+      "adjusted": 0,
+      "cap_adjusted": 0,
+      "original_outside_mm2": 0.062991,
+      "outside_mm2": 0,
+      "min_mask_edge_mm": null,
+      "min_adjacent_window_mm": null,
+      "min_via_mm": null,
+      "minimum_coverage": null,
+      "minimum_resistor_coverage": null,
+      "minimum_inner_mm": null,
+      "minimum_cap_inner_mm": null,
+      "max_pair_difference_mm2": null,
+      "thickness_mm": {
+        "0.10": {
+          "minimum": null,
+          "below_0.66": []
+        },
+        "0.12": {
+          "minimum": null,
+          "below_0.66": []
+        },
+        "0.15": {
+          "minimum": null,
+          "below_0.66": []
+        }
+      },
+      "shift_mm": {
+        "0.030": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.050": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.075": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.100": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.150": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        }
+      },
+      "original_sha256": "90e741fdc5a68ed3fb536af720a133f63f6097a10d5fcb5ec3c5f1a26213a675",
+      "review_sha256": null
+    },
+    "PCB3-Top": {
+      "original_apertures": 168,
+      "retained_apertures": 164,
+      "removed": 4,
+      "removed_components": [
+        "C412",
+        "C417"
+      ],
+      "original_beyond": 34,
+      "adjusted": 34,
+      "cap_adjusted": 0,
+      "original_outside_mm2": 1.071022,
+      "outside_mm2": 0.0,
+      "min_mask_edge_mm": 0.05074,
+      "min_adjacent_window_mm": 0.17915,
+      "min_via_mm": 0.166084,
+      "minimum_coverage": 0.825577,
+      "minimum_resistor_coverage": 0.825577,
+      "minimum_inner_mm": 0.70072,
+      "minimum_cap_inner_mm": null,
+      "max_pair_difference_mm2": 0.0,
+      "thickness_mm": {
+        "0.10": {
+          "minimum": [
+            0.97503,
+            "U407_1"
+          ],
+          "below_0.66": []
+        },
+        "0.12": {
+          "minimum": [
+            0.81252,
+            "U407_1"
+          ],
+          "below_0.66": []
+        },
+        "0.15": {
+          "minimum": [
+            0.65002,
+            "U407_1"
+          ],
+          "below_0.66": [
+            "U407_1",
+            "U407_2",
+            "U408_2",
+            "U408_3",
+            "U408_4",
+            "U408_5",
+            "U408_6",
+            "U408_7",
+            "U409_1",
+            "U409_2",
+            "U409_3",
+            "U409_4",
+            "U409_5",
+            "U409_6",
+            "U409_7",
+            "U409_8",
+            "U408_1",
+            "U408_8",
+            "U407_7",
+            "U407_8",
+            "U407_3",
+            "U407_6",
+            "U407_4",
+            "U407_5"
+          ]
+        }
+      },
+      "shift_mm": {
+        "0.030": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.050": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.075": {
+          "outside_own_possible": 164,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.100": {
+          "outside_own_possible": 164,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.150": {
+          "outside_own_possible": 164,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        }
+      },
+      "original_sha256": "beea30375ebfd16d62b34b7d19c4ea3d0966700a59ff2ae3c9ca3c9ac18e173a",
+      "review_sha256": "93f4aae575e9c2ba5354647445b73ad9d7cc013ead13bb819dc5b71c998af88b"
+    },
+    "PCB4-Top": {
+      "original_apertures": 52,
+      "retained_apertures": 52,
+      "removed": 0,
+      "removed_components": [],
+      "original_beyond": 24,
+      "adjusted": 24,
+      "cap_adjusted": 0,
+      "original_outside_mm2": 0.755895,
+      "outside_mm2": 0.0,
+      "min_mask_edge_mm": 0.050773,
+      "min_adjacent_window_mm": 0.19918,
+      "min_via_mm": 0.39477,
+      "minimum_coverage": 0.825577,
+      "minimum_resistor_coverage": 0.825577,
+      "minimum_inner_mm": 0.70073,
+      "minimum_cap_inner_mm": null,
+      "max_pair_difference_mm2": 0.0,
+      "thickness_mm": {
+        "0.10": {
+          "minimum": [
+            1.38462,
+            "U501_2"
+          ],
+          "below_0.66": []
+        },
+        "0.12": {
+          "minimum": [
+            1.15385,
+            "U501_2"
+          ],
+          "below_0.66": []
+        },
+        "0.15": {
+          "minimum": [
+            0.92308,
+            "U501_2"
+          ],
+          "below_0.66": []
+        }
+      },
+      "shift_mm": {
+        "0.030": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.050": {
+          "outside_own_possible": 0,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.075": {
+          "outside_own_possible": 52,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.100": {
+          "outside_own_possible": 52,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        },
+        "0.150": {
+          "outside_own_possible": 52,
+          "touch_other_possible": 0,
+          "touch_via_bore_possible": 0
+        }
+      },
+      "original_sha256": "9cab3fa48656f7d40ee28cb01052287c6e8712de9ed78fdb2eb337ce359e5762",
+      "review_sha256": "411107c1dd96653567e41cc5fd17aef3fad7901c14d301a379bc8d198934e28c"
+    }
+  },
+  "totals": {
+    "original_apertures": 756,
+    "original_beyond": 190,
+    "retained_apertures": 718,
+    "removed": 38,
+    "adjusted": 182,
+    "cap_adjusted": 24,
+    "outside_mm2": 0.0
+  }
+}

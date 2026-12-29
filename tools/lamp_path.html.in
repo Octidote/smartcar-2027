@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>侧拍量过灯坡度 · 硅基彼岸</title>
+<style>
+@@STYLE@@
+#screen{position:relative;overflow:hidden;background:#163843;border-radius:10px;padding:0;display:grid;place-items:center}
+#canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation;max-width:100%;outline-offset:-3px}
+#detail{position:absolute;right:9px;top:9px;pointer-events:none;background:#123f41;border-radius:7px;width:min(154px,30%);box-shadow:0 0 0 2px #fff}
+#place{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0}
+#place strong{color:var(--teal)}
+#stamp{font:600 17px ui-monospace,monospace}
+#insert{flex-grow:1}.gap{margin-top:13px}
+#seek{min-height:19px}#jump{width:95px;min-height:40px}
+.now{border-radius:8px;background:#eef5f1;padding:10px 13px}
+.graph{width:100%;display:block;background:#f6faf8;border-radius:10px;margin-top:12px;overflow:hidden}
+.key{font-size:14px;background:#ecf5f0;padding:6px 10px;color:var(--teal);border-radius:6px}
+.mini{font-size:14px;padding:6px;min-height:34px}
+.block{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+legend{font-size:16px;font-weight:bold}.hide{display:none!important}
+input[type=range]:disabled{opacity:.4}
+.check{display:flex;flex-direction:row;align-items:flex-start;gap:9px;margin:12px 0 0}
+.save{position:static}
+#adjust{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#adjust button{padding:5px 12px;min-width:42px;min-height:42px;font-size:17px}
+#od{width:102px;min-height:40px}
+#rim{align-items:flex-end;padding-bottom:6px}#rimresult{max-width:515px}
+#adjust span{font-size:14px;color:var(--dim)}
+#readout{font-size:14px;color:var(--dim);margin:4px 0;min-height:22px}
+#log{max-height:340px;overflow:auto;overflow-wrap:anywhere}
+#log td,#log th{padding:6px 10px}#log thead{position:sticky;top:0}
+#coords{width:100%;display:block;max-height:204px}
+#summary,#events,#forces,#msg,output{overflow-wrap:anywhere}
+.data td[data-k="轮次"]{white-space:normal;overflow-wrap:anywhere}
+button:disabled{color:#667d7a;background:#e9efee;opacity:.7;border-color:#cbdad7;cursor:default}
+details+details{margin-top:12px}
+@media(max-width:560px){#log table{font-size:12px}#log td,#log th{padding:5px}#place{gap:6px}#seek{margin-bottom:6px}
+  .lead h1{font-size:28px}#jump{width:80px}#place #stamp{font-size:14px}.mini{font-size:13px}}
+@media print{#screen,#controls,#steps,#msg,#readout,#place,#log,.actions,#export,.no-print{display:none}section{break-inside:auto}details[open]{display:block}}
+</style>
+</head>
+<body>
+<main>
+<header><div><strong>硅基彼岸</strong><span>温州大学　/　珠走玉盘</span></div>
+<div class="flow"><a href="../../先看这里.html">联调入口</a><a href="磁力与轮压.html">轮压记录 ↗</a><a href="../PCB/PCB2-单路透光打样/压灯距离记录.html">压灯记录 ↗</a><a href="../../先看这里.html#doc-path">取点说明 ↗</a></div></header>
+<div class="lead"><div><h1>球心过灯时升了多高</h1>
+<p>借到灯罩和空壳就能量。手机固定侧拍，球从左往右慢推三轮。位置、视频和记录只留在本机。</p></div><span class="tag" id="mode"></span></div>
+<noscript>本页需要在支持 JavaScript 的浏览器中打开。</noscript>
+<section>
+<div class="block"><h2>先选一段侧拍录像</h2><div class="actions">
+<button id="example">看练习结果</button><button id="restore">恢复进度</button>
+<button id="attach" class="prime">打开本地视频</button></div></div>
+<div class="warn" id="msg" role="status"></div>
+<p class="tip" id="filename"></p>
+<p class="tip">用一段连续录像，先拍标尺，再移开标尺，保持机位和焦距不变。恢复进度后重新选择原视频。只打开进度文件也能查表和复算。</p>
+<input type="file" id="json" accept=".json" hidden><input type="file" id="file" accept="video/*" hidden>
+<video id="video" muted playsinline preload="metadata" hidden></video>
+</section>
+<section id="steps">
+<div class="block"><div><div class="step">01　/　标尺</div><h2>灯心为零，向右是正方向</h2></div><button id="edit" class="mini">重新标定</button></div>
+<details id="dimensions" open class="gap">
+<summary>标尺实测值和取点误差</summary>
+<div class="split gap">
+<div><svg viewBox="0 0 520 205" id="coords" role="img" aria-label="A 左下、B 右下、C 右上、D 左上。E 与 F 是内部检查点。">
+<rect x="32" y="28" width="456" height="143" rx="3" fill="#eef6f3" stroke="#14796b" stroke-width="1.8"/>
+<path d="M260 14V178M55 169H470" stroke="#637e77" stroke-dasharray="4 5"/>
+<g fill="#165b56"><circle cx="32" cy="171" r="6"/><circle cx="488" cy="171" r="6"/><circle cx="488" cy="28" r="6"/><circle cx="32" cy="28" r="6"/><circle cx="136" cy="121" r="6"/><circle cx="363" cy="68" r="6"/></g>
+<g fill="#132f3e" font-size="17" font-weight="600"><text x="8" y="180">A</text><text x="499" y="180">B</text><text x="499" y="31">C</text><text x="8" y="31">D</text><text x="120" y="110">E</text><text x="376" y="66">F</text><text x="268" y="48">X = 0</text><text x="260" y="198" text-anchor="middle">灯心　　行进方向 →</text></g>
+<path d="M174 170Q260 149 346 170" fill="none" stroke="#b35821" stroke-width="5"/>
+</svg></div>
+<div><p>四角构成竖直矩形，E、F 是独立检查点。量每个点的实际水平位置 X 和离地高度 Z，单位为 mm。标尺与球心轨迹须在同一个竖直平面。</p>
+<p class="tip"><a href="过灯侧拍标尺.pdf">三张 A4 标尺 ↗</a>　可手画。按实际大小打印，量完再填。让录像覆盖灯心前后各 170 mm 以外的平地。如要对照失锁，向前多留距离。可用实验室直尺和硬纸板标出六点。</p></div></div>
+<p class="tip">纸样设计尺寸依次为 −350、350、30、180、−180、75、180、135 mm。拼接偏斜时先重贴，严禁直接照抄。</p>
+<div id="dims" class="four gap"></div>
+<div id="errors" class="four gap"></div>
+<p class="tip">用重复取点估计像素误差。平面误差需覆盖标尺、畸变和球心定位偏差。相邻点距离上限按水平距离含误差计算。坡角余量按加密取点或实物轮廓确定。若依据不够先保存草稿。</p>
+</details>
+<div id="calibration" class="tip"></div>
+</section>
+<section>
+<div class="step">02　/　侧拍取点</div>
+<div class="block"><h2 id="prompt">先选 A 点</h2><div class="actions" id="tabs"><button id="slot0">第 1 轮</button><button id="slot1">第 2 轮</button><button id="slot2">第 3 轮</button></div></div>
+<details class="gap" id="aid">
+<summary>可选 · 粗点一次，让网页帮忙找轮廓</summary>
+<p class="tip">标尺完成后填实测球壳外径。点在球心附近，按“试找外缘”。下一幅可从本轮相邻点再找。检查青色圆圈和小点是否贴合外壳，点“确认球心”才会记入。</p>
+<p class="tip">仅限正侧面、整圆清晰的画面。可能误认内沿、反光和接缝。用已知位置检查偏差，计入误差栏。外径和辅助圆不会写进存档。</p>
+</details>
+<div id="place"><strong id="nudge"></strong><span id="stamp"></span></div>
+<div id="screen"><canvas id="canvas" tabindex="0" width="1440" height="600" aria-label="录像标记区。点击定位。方向键调整，回车确认。"></canvas><canvas id="detail" width="192" height="192" hidden></canvas></div>
+<div id="controls">
+<div id="readout" role="status"></div>
+<div class="flow" id="rim">
+<label>外径 mm<input id="od" inputmode="decimal" maxlength="8" placeholder="实测"></label>
+<button id="outline">试找外缘</button>
+<span class="tip" id="rimresult" role="status"></span></div>
+<div id="adjust" class="no-print" aria-label="微调十字线">
+<button id="left" aria-label="左移一像素">←</button><button id="right" aria-label="右移一像素">→</button>
+<button id="up" aria-label="上移一像素">↑</button><button id="down" aria-label="下移一像素">↓</button>
+<span>每次 1 像素</span></div>
+<label>录像定位<input id="seek" type="range" min="0" max="1" step="1" value="0"></label>
+<div class="flow">
+<button id="back">后退</button><button id="forward">前进</button><label>步长 ms<input id="jump" type="number" value="80" min="1" max="120000"></label>
+<button id="undo">撤销本轮上一点</button><button id="insert" class="prime">确认这个点</button></div>
+<p class="tip">点击画面定位。放大框看十字线，点箭头或用键盘方向键微调，回车确认，Esc 取消。选完标尺后按轮次取球心，取错了可从下表移除或在两点之间补点。进度条显示毫秒定位值，取点序号与视频帧号不同。</p>
+</div>
+<div class="four gap" id="names"><label>同一组布置<input id="tag" maxlength="80" placeholder="试件、灯号、路线和偏心量"></label></div>
+<label class="gap">取点及误差依据<input id="basis" maxlength="160" placeholder="机位、标尺、独立检查、最陡处复测、原视频编号"></label>
+<label class="check"><input id="confirmed" type="checkbox">三轮同一机位、线路、方向和壳体。动力已断开，球心在标定面，平地基准、速度和取点误差已有独立复核。</label>
+<details class="gap"><summary id="logtip">已保存的点</summary><div id="log"></div></details>
+</section>
+<section>
+<div class="step">03　/　球心高度</div><h2>哪两点之间最陡</h2>
+<div id="summary" aria-live="polite"></div><div id="graph"></div>
+<p class="tip">坡角取相邻点的最不利上坡角，再加帧间余量。误差较大时可能明显高估。轨迹只描述这三次手推，不能代替真实路面、驱动和停车测试。</p>
+</section>
+<section>
+<div class="step">04　/　整车才做</div><h2>对照失锁、灭灯和轮压</h2>
+<p>只有样壳时停在上一步。整车记录须为同一试件、同一路线。用压灯页的“同一组布置”和三轮原始编号匹配。坐标自动换号，进灯前的压灯距离为正。</p>
+<label class="check"><input id="matched" type="checkbox">已确认附加记录与三轮侧拍属于同一装配、路况、偏移和条件。光电数据与灯端反馈已对时。轮压对照另要求 240 × 2 mm 直装方片座与 14° 传动。</label>
+<div class="actions gap"><button id="loadGap">读取压灯 JSON</button><button id="loadBalance">读取轮压 JSON</button><button id="drop">移除对照</button></div>
+<input type="file" id="gapFile" accept=".json" hidden><input type="file" id="forceFile" accept=".json" hidden>
+<div id="events"></div><div id="forces"></div>
+<p class="tip">没有量到触发时刻就保留失败轮次。抬升样点是第一次能和两端平地读数区分的已标记位置，可能晚于真正开始爬坡的时间。</p>
+</section>
+<section id="export"><h2>保存与复算</h2>
+<div class="actions gap"><button class="prime" id="save">保存取点进度</button><button id="refCsv">导出标尺 CSV</button><button id="trackCsv">导出球心 CSV</button><button id="gradeJson">导出坡度 JSON</button><button id="print">打印本页</button></div>
+<p class="tip" id="status" role="status"></p><p class="tip">进度不包含视频和另读的压灯、轮压文件。保存各份原件供独立复算。导出的 CSV 长度单位为米，frame 为每轮从 1 开始的取点序号。</p></section>
+</main>
+<script type="application/json" id="model">@@MODEL@@</script>
+<script>@@GEOM@@</script>
+<script>@@BALANCE@@</script>
+<script>@@GAP@@</script>
+<script>@@EDGE@@</script>
+<script>@@TRACE@@</script>
+<script>@@UI@@</script>
+</body>
+</html>

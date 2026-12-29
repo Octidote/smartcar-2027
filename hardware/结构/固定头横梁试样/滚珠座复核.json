@@ -1,0 +1,191 @@
+{
+  "source": "https://www.pololu.com/file/0J1637/pololu-ball-caster-with-0-375in-ball.step",
+  "stepSHA256": "859916355cb72f3a018573e6979bdb4892d103816774da0d846ffe501fe42fd8",
+  "occtImportJS": "0.0.23",
+  "units": "mm",
+  "results": [
+    {
+      "linearDeflection": 0.008,
+      "angularDeflection": 0.14,
+      "triangles": 18866,
+      "box": [
+        [
+          -9.52333,
+          9.52333
+        ],
+        [
+          -6.032255,
+          6.032255
+        ],
+        [
+          -1.524,
+          8.545025
+        ]
+      ],
+      "limits": [
+        {
+          "x": -6.75,
+          "bore": 1.123315,
+          "base": 1.776646,
+          "tube": 1.776646,
+          "lift": 2.148995,
+          "line": 1.776646,
+          "shift": 0.162,
+          "flush38": -0.123354,
+          "flush30": 0.276646,
+          "tube30": 0.276646,
+          "lift38": 0.248995,
+          "driver2": 0.776646,
+          "worstTube": 0.114646,
+          "worstLift": 0.086995
+        },
+        {
+          "x": -6.731,
+          "bore": 1.142304,
+          "base": 1.766956,
+          "tube": 1.766956,
+          "lift": 2.129995,
+          "line": 1.766956,
+          "shift": 0.143,
+          "flush38": -0.133044,
+          "flush30": 0.266956,
+          "tube30": 0.266956,
+          "lift38": 0.229995,
+          "driver2": 0.766956,
+          "worstTube": 0.123956,
+          "worstLift": 0.086995
+        },
+        {
+          "x": 6.731,
+          "bore": 1.142304,
+          "base": 1.766956,
+          "tube": 1.766956,
+          "lift": 2.129995,
+          "line": 1.793916,
+          "shift": 0.143,
+          "flush38": -0.133044,
+          "flush30": 0.266956,
+          "tube30": 0.266956,
+          "lift38": 0.229995,
+          "driver2": 0.793916,
+          "worstTube": 0.123956,
+          "worstLift": 0.086995
+        },
+        {
+          "x": 6.75,
+          "bore": 1.123315,
+          "base": 1.776646,
+          "tube": 1.776646,
+          "lift": 2.148995,
+          "line": 1.803537,
+          "shift": 0.162,
+          "flush38": -0.123354,
+          "flush30": 0.276646,
+          "tube30": 0.276646,
+          "lift38": 0.248995,
+          "driver2": 0.803537,
+          "worstTube": 0.114646,
+          "worstLift": 0.086995
+        }
+      ]
+    },
+    {
+      "linearDeflection": 0.002,
+      "angularDeflection": 0.08,
+      "triangles": 42486,
+      "box": [
+        [
+          -9.524443,
+          9.524443
+        ],
+        [
+          -6.0325,
+          6.0325
+        ],
+        [
+          -1.524,
+          8.545025
+        ]
+      ],
+      "limits": [
+        {
+          "x": -6.75,
+          "bore": 1.123778,
+          "base": 1.776646,
+          "tube": 1.776646,
+          "lift": 2.146735,
+          "line": 1.776646,
+          "shift": 0.162,
+          "flush38": -0.123354,
+          "flush30": 0.276646,
+          "tube30": 0.276646,
+          "lift38": 0.246735,
+          "driver2": 0.776646,
+          "worstTube": 0.114646,
+          "worstLift": 0.084735
+        },
+        {
+          "x": -6.731,
+          "bore": 1.142774,
+          "base": 1.766956,
+          "tube": 1.766956,
+          "lift": 2.127735,
+          "line": 1.766956,
+          "shift": 0.143,
+          "flush38": -0.133044,
+          "flush30": 0.266956,
+          "tube30": 0.266956,
+          "lift38": 0.227735,
+          "driver2": 0.766956,
+          "worstTube": 0.123956,
+          "worstLift": 0.084735
+        },
+        {
+          "x": 6.731,
+          "bore": 1.142774,
+          "base": 1.766956,
+          "tube": 1.766956,
+          "lift": 2.127735,
+          "line": 1.794142,
+          "shift": 0.143,
+          "flush38": -0.133044,
+          "flush30": 0.266956,
+          "tube30": 0.266956,
+          "lift38": 0.227735,
+          "driver2": 0.794142,
+          "worstTube": 0.123956,
+          "worstLift": 0.084735
+        },
+        {
+          "x": 6.75,
+          "bore": 1.123778,
+          "base": 1.776646,
+          "tube": 1.776646,
+          "lift": 2.146735,
+          "line": 1.803762,
+          "shift": 0.162,
+          "flush38": -0.123354,
+          "flush30": 0.276646,
+          "tube30": 0.276646,
+          "lift38": 0.246735,
+          "driver2": 0.803762,
+          "worstTube": 0.114646,
+          "worstLift": 0.084735
+        }
+      ]
+    }
+  ],
+  "spread": 0.00226,
+  "dimensions": {
+    "actualCADHeight": 10.069025,
+    "resetToDrawing": 0.030975,
+    "nominalShoulder": 8.576,
+    "nutFace": 21.180002,
+    "grip": 12.634977,
+    "suppliedLength": 11.1125,
+    "nutHeight": 1.6,
+    "smallThreadBeyond": 1.765023,
+    "tubeThreadBeyond": 0.765023,
+    "shellLowerBound": 1.640995
+  }
+}

@@ -26,7 +26,7 @@ STAGES = (
     ("A · 先测 PD0", "R201 C5 R1 D1"),
     ("B · 补参考源", "R33 R34 R35 C41 C42 C43 C44 C45 U9"),
     ("C · 补放大器", "R2 R3 R4 C1 C2 C3 C4 U1"),
-    ("选装 · 代替直焊线", "J201"),
+    ("留空 · 只接线", "J201"),
 )
 NETS = {
     "R201": "V3V3_D V3V3_A", "C5": "V3V3_A GND", "R1": "PD0 GND",
@@ -55,7 +55,7 @@ NOTES = {
     "C5": "100 nF 去耦，靠近 D1 上方。陶瓷电容无极性。",
     "R1": "上端接 PD0，下端接 GND。断电焊细引线，避免探头滑动。",
     "D1": "透镜朝右侧板外。2 脚阴极在上，1 脚阳极在下，3 脚仅固定。核实料袋和实物标记。",
-    "J201": "左孔 2 接地，右孔 1 接限流稳压 3.3 V。用两根固定绝缘线时省去座子。",
+    "J201": "此批不装座。左孔 2 接地，右孔 1 接限流稳压 3.3 V。断电接固定绝缘线或可靠夹具。",
     "J1": "从底部方孔算起，第 2 孔是地，第 3 孔是 ADC0。A 阶段不测 ADC0。无需装排针。",
     "U9": "三脚一排在下，1 脚左下。按标记核实。",
     "C42": "左端 1 测 REF165，右端 2 接地。",
@@ -88,12 +88,12 @@ def staged_parts():
 
 
 def gerber_flashes(raw):
-    """Read the rectangular/round D03 copper pads used by the bench subset."""
+    """Read axis-aligned rectangular, oblong and circular D03 pad flashes."""
     apertures = {}
     flashes = []
     code = None
     for line in raw.decode("ascii").splitlines():
-        ap = re.fullmatch(r"%ADD(\d+)(C|R),([0-9.]+)(?:X([0-9.]+))?\*%", line)
+        ap = re.fullmatch(r"%ADD(\d+)(C|R|O),([0-9.]+)(?:X([0-9.]+))?\*%", line)
         tool = re.fullmatch(r"G54D(\d+)\*", line)
         flash = re.fullmatch(r"G01X(-?\d+)Y(-?\d+)D03\*", line)
         if ap:
@@ -166,6 +166,9 @@ def render(data):
     html = (TOOLS / "pcb2_bench.html.in").read_text(encoding="utf-8")
     for key, val in (("@@DATA@@", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("<","\\u003c")),
                      ("@@LOGIC@@", (TOOLS / "pcb2_bench.js").read_text(encoding="utf-8")),
+                     ("@@SCOPE@@", (TOOLS / "pcb2_scope.js").read_text(encoding="utf-8")),
+                     ("@@RECORDS@@", (TOOLS / "pcb2_records.js").read_text(encoding="utf-8")),
+                     ("@@SCOPE_UI@@", (TOOLS / "pcb2_scope_ui.js").read_text(encoding="utf-8")),
                      ("@@UI@@", (TOOLS / "pcb2_bench_ui.js").read_text(encoding="utf-8"))):
         require(html.count(key)==1, f"Template missing {key}")
         html = html.replace(key,val)
@@ -173,7 +176,8 @@ def render(data):
     csvout = csv.writer(out, lineterminator="\n")
     csvout.writerow(["阶段（每阶段新增）","位号","值或型号","封装","每板新增数量","立创料号","厂商型号","备注"])
     for p in data["parts"]:
-        csvout.writerow([data["stages"][p["group"]],p["ref"],p["value"],p["package"],1,p["sku"],p["model"],p["note"]])
+        qty = 0 if p["ref"] == "J201" else 1
+        csvout.writerow([data["stages"][p["group"]],p["ref"],p["value"],p["package"],qty,p["sku"],p["model"],p["note"]])
     return {FILES[0]:html.encode("utf-8"), FILES[1]:out.getvalue().encode("utf-8-sig")}
 
 

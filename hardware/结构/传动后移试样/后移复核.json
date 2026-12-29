@@ -1,0 +1,1833 @@
+{
+  "axes": {
+    "original": [
+      {
+        "side": 1,
+        "n": [
+          0.1694915254237288,
+          0.3050847457627119,
+          -0.9371210811375651
+        ],
+        "f": [
+          0.9855316447529918,
+          -0.05246841054585581,
+          0.16116588685343441
+        ],
+        "shaft": [
+          -6.93889390390723e-18,
+          0.9508787324352633,
+          0.3095636222205494
+        ],
+        "hub": [
+          16.245762711864405,
+          29.242372881355934,
+          -89.82305562703561
+        ],
+        "straight_axial_mm_per_m": 51.59393703675823,
+        "forward_lever_mm": 112.20369042736104,
+        "spin_lever_mm": -36.52850742202482,
+        "spin_axial_mm_per_rad": 19.017574648705267
+      },
+      {
+        "side": -1,
+        "n": [
+          0.1694915254237288,
+          -0.3050847457627119,
+          -0.9371210811375651
+        ],
+        "f": [
+          0.9855316447529918,
+          0.05246841054585581,
+          0.16116588685343441
+        ],
+        "shaft": [
+          -6.93889390390723e-18,
+          -0.9508787324352633,
+          0.3095636222205494
+        ],
+        "hub": [
+          16.245762711864405,
+          -29.242372881355934,
+          -89.82305562703561
+        ],
+        "straight_axial_mm_per_m": 51.59393703675823,
+        "forward_lever_mm": 112.20369042736104,
+        "spin_lever_mm": 36.52850742202482,
+        "spin_axial_mm_per_rad": -19.017574648705267
+      }
+    ],
+    "rolling": [
+      {
+        "side": 1,
+        "n": [
+          0.1694915254237288,
+          0.3050847457627119,
+          -0.9371210811375651
+        ],
+        "f": [
+          0.984034734431799,
+          0.0,
+          0.17797651932695785
+        ],
+        "shaft": [
+          -0.05429792115059731,
+          0.9523252059579761,
+          0.30021398677580313
+        ],
+        "hub": [
+          16.245762711864405,
+          29.242372881355934,
+          -89.82305562703561
+        ],
+        "straight_axial_mm_per_m": 7.401486830834377e-15,
+        "forward_lever_mm": 112.37437430304118,
+        "spin_lever_mm": -35.42525043954476,
+        "spin_axial_mm_per_rad": 21.001229280581025
+      },
+      {
+        "side": -1,
+        "n": [
+          0.1694915254237288,
+          -0.3050847457627119,
+          -0.9371210811375651
+        ],
+        "f": [
+          0.984034734431799,
+          0.0,
+          0.17797651932695785
+        ],
+        "shaft": [
+          -0.05429792115059731,
+          -0.9523252059579761,
+          0.30021398677580313
+        ],
+        "hub": [
+          16.245762711864405,
+          -29.242372881355934,
+          -89.82305562703561
+        ],
+        "straight_axial_mm_per_m": 7.401486830834377e-15,
+        "forward_lever_mm": 112.37437430304118,
+        "spin_lever_mm": 35.42525043954476,
+        "spin_axial_mm_per_rad": -21.001229280581025
+      }
+    ]
+  },
+  "source": "aff3aac514d3ea709b26b969093b851581f1243cd94e6e803ecd03477cdfb11b",
+  "mast": "f7abbef414f53ec24ce5e23f4f6180f59d2c6265ea10d7335bf6c98a78aa3975",
+  "flat": "fc180a4f9488d6c7f185b6e0a00234b43d7f4cb51bd260e2bfc70b64142710d9",
+  "pitch_mm": 41.98069036948833,
+  "pulley": [
+    7.0,
+    [
+      -4.25,
+      4.15,
+      15.05
+    ],
+    [
+      -4.25,
+      4.25,
+      17.65
+    ]
+  ],
+  "materials": {
+    "Motor side plate": 10.47408031015915,
+    "Left drive yoke": 2.6221639335447304,
+    "Right drive yoke": 2.6221639335447304
+  },
+  "degree": 14.0,
+  "station": "center",
+  "min_gap_mm": 1.4,
+  "local_gaps_mm": {
+    "Left yoke to battery": 1.4,
+    "Left yoke to lower driver": 1.54347,
+    "Left plate to pack": 12,
+    "Left NFP encoder motor envelope to lower driver": 7.9148,
+    "Left NFP encoder motor envelope to pack": 12,
+    "Left NFP encoder motor envelope to yoke": 3.12149,
+    "Left 4 mm gearbox shaft to lower driver": 7.50677,
+    "Left 4 mm gearbox shaft to pack": 9.69559,
+    "Left 4 mm gearbox shaft to yoke": 9.05075,
+    "Left 16T pulley flanges to lower driver": 1.91767,
+    "Left 16T pulley flanges to pack": 6.31009,
+    "Left 16T pulley flanges to yoke": 3.89405,
+    "Left 6 mm belt span -1 to lower driver": 4.23924,
+    "Left 6 mm belt span -1 to pack": 8.9067,
+    "Left 6 mm belt span -1 to yoke": 2.63385,
+    "Left 6 mm belt span +1 to lower driver": 12,
+    "Left 6 mm belt span +1 to pack": 12,
+    "Left 6 mm belt span +1 to yoke": 9.99128,
+    "Left NFP encoder motor envelope, motor adjustment -0.65 mm to lower driver": 7.9238,
+    "Left NFP encoder motor envelope, motor adjustment -0.65 mm to pack": 12,
+    "Left NFP encoder motor envelope, motor adjustment -0.65 mm to yoke": 2.91013,
+    "Left 4 mm gearbox shaft, motor adjustment -0.65 mm to lower driver": 7.77148,
+    "Left 4 mm gearbox shaft, motor adjustment -0.65 mm to pack": 9.85548,
+    "Left 4 mm gearbox shaft, motor adjustment -0.65 mm to yoke": 8.58881,
+    "Left 16T pulley flanges, motor adjustment -0.65 mm to lower driver": 2.16738,
+    "Left 16T pulley flanges, motor adjustment -0.65 mm to pack": 6.49304,
+    "Left 16T pulley flanges, motor adjustment -0.65 mm to yoke": 3.47767,
+    "Left 6 mm belt span -1, motor adjustment -0.65 mm to lower driver": 4.52065,
+    "Left 6 mm belt span -1, motor adjustment -0.65 mm to pack": 9.0983,
+    "Left 6 mm belt span -1, motor adjustment -0.65 mm to yoke": 2.64147,
+    "Left 6 mm belt span +1, motor adjustment -0.65 mm to lower driver": 12,
+    "Left 6 mm belt span +1, motor adjustment -0.65 mm to pack": 12,
+    "Left 6 mm belt span +1, motor adjustment -0.65 mm to yoke": 9.98042,
+    "Left NFP encoder motor envelope, motor adjustment +0.65 mm to lower driver": 7.9148,
+    "Left NFP encoder motor envelope, motor adjustment +0.65 mm to pack": 12,
+    "Left NFP encoder motor envelope, motor adjustment +0.65 mm to yoke": 3.3641,
+    "Left 4 mm gearbox shaft, motor adjustment +0.65 mm to lower driver": 7.24206,
+    "Left 4 mm gearbox shaft, motor adjustment +0.65 mm to pack": 9.53714,
+    "Left 4 mm gearbox shaft, motor adjustment +0.65 mm to yoke": 9.53437,
+    "Left 16T pulley flanges, motor adjustment +0.65 mm to lower driver": 1.66807,
+    "Left 16T pulley flanges, motor adjustment +0.65 mm to pack": 6.12809,
+    "Left 16T pulley flanges, motor adjustment +0.65 mm to yoke": 4.3133,
+    "Left 6 mm belt span -1, motor adjustment +0.65 mm to lower driver": 3.959,
+    "Left 6 mm belt span -1, motor adjustment +0.65 mm to pack": 8.71507,
+    "Left 6 mm belt span -1, motor adjustment +0.65 mm to yoke": 2.62646,
+    "Left 6 mm belt span +1, motor adjustment +0.65 mm to lower driver": 12,
+    "Left 6 mm belt span +1, motor adjustment +0.65 mm to pack": 12,
+    "Left 6 mm belt span +1, motor adjustment +0.65 mm to yoke": 10.00181,
+    "Right yoke to battery": 1.4,
+    "Right yoke to lower driver": 1.54347,
+    "Right plate to pack": 12,
+    "Right NFP encoder motor envelope to lower driver": 7.9148,
+    "Right NFP encoder motor envelope to pack": 12,
+    "Right NFP encoder motor envelope to yoke": 3.12149,
+    "Right 4 mm gearbox shaft to lower driver": 7.50677,
+    "Right 4 mm gearbox shaft to pack": 9.69559,
+    "Right 4 mm gearbox shaft to yoke": 9.05075,
+    "Right 16T pulley flanges to lower driver": 1.91767,
+    "Right 16T pulley flanges to pack": 6.31009,
+    "Right 16T pulley flanges to yoke": 3.89405,
+    "Right 6 mm belt span -1 to lower driver": 12,
+    "Right 6 mm belt span -1 to pack": 12,
+    "Right 6 mm belt span -1 to yoke": 9.99128,
+    "Right 6 mm belt span +1 to lower driver": 4.23924,
+    "Right 6 mm belt span +1 to pack": 8.9067,
+    "Right 6 mm belt span +1 to yoke": 2.63385,
+    "Right NFP encoder motor envelope, motor adjustment -0.65 mm to lower driver": 7.9238,
+    "Right NFP encoder motor envelope, motor adjustment -0.65 mm to pack": 12,
+    "Right NFP encoder motor envelope, motor adjustment -0.65 mm to yoke": 2.91013,
+    "Right 4 mm gearbox shaft, motor adjustment -0.65 mm to lower driver": 7.77148,
+    "Right 4 mm gearbox shaft, motor adjustment -0.65 mm to pack": 9.85548,
+    "Right 4 mm gearbox shaft, motor adjustment -0.65 mm to yoke": 8.58881,
+    "Right 16T pulley flanges, motor adjustment -0.65 mm to lower driver": 2.16738,
+    "Right 16T pulley flanges, motor adjustment -0.65 mm to pack": 6.49304,
+    "Right 16T pulley flanges, motor adjustment -0.65 mm to yoke": 3.47767,
+    "Right 6 mm belt span -1, motor adjustment -0.65 mm to lower driver": 12,
+    "Right 6 mm belt span -1, motor adjustment -0.65 mm to pack": 12,
+    "Right 6 mm belt span -1, motor adjustment -0.65 mm to yoke": 9.98042,
+    "Right 6 mm belt span +1, motor adjustment -0.65 mm to lower driver": 4.52065,
+    "Right 6 mm belt span +1, motor adjustment -0.65 mm to pack": 9.0983,
+    "Right 6 mm belt span +1, motor adjustment -0.65 mm to yoke": 2.64147,
+    "Right NFP encoder motor envelope, motor adjustment +0.65 mm to lower driver": 7.9148,
+    "Right NFP encoder motor envelope, motor adjustment +0.65 mm to pack": 12,
+    "Right NFP encoder motor envelope, motor adjustment +0.65 mm to yoke": 3.3641,
+    "Right 4 mm gearbox shaft, motor adjustment +0.65 mm to lower driver": 7.24206,
+    "Right 4 mm gearbox shaft, motor adjustment +0.65 mm to pack": 9.53714,
+    "Right 4 mm gearbox shaft, motor adjustment +0.65 mm to yoke": 9.53437,
+    "Right 16T pulley flanges, motor adjustment +0.65 mm to lower driver": 1.66807,
+    "Right 16T pulley flanges, motor adjustment +0.65 mm to pack": 6.12809,
+    "Right 16T pulley flanges, motor adjustment +0.65 mm to yoke": 4.3133,
+    "Right 6 mm belt span -1, motor adjustment +0.65 mm to lower driver": 12,
+    "Right 6 mm belt span -1, motor adjustment +0.65 mm to pack": 12,
+    "Right 6 mm belt span -1, motor adjustment +0.65 mm to yoke": 10.00181,
+    "Right 6 mm belt span +1, motor adjustment +0.65 mm to lower driver": 3.959,
+    "Right 6 mm belt span +1, motor adjustment +0.65 mm to pack": 8.71507,
+    "Right 6 mm belt span +1, motor adjustment +0.65 mm to yoke": 2.62646
+  },
+  "conflicts": {},
+  "clear_probe_routes_old_mast": [
+    "TP201 VIN, vertical",
+    "TP201 VIN, toward -X",
+    "TP201 VIN, toward +X",
+    "TP201 VIN, toward -Y",
+    "TP202 5V, vertical",
+    "TP202 5V, toward -X",
+    "TP202 5V, toward +X",
+    "TP202 5V, toward -Y",
+    "TP202 5V, toward +Y",
+    "TP204 GND, vertical",
+    "TP204 GND, toward -X",
+    "TP204 GND, toward +X",
+    "TP204 GND, toward -Y",
+    "TP204 GND, toward +Y"
+  ],
+  "motor_shell_min_mm": 6.611,
+  "pulley_fit_shell_min_mm": 12.072,
+  "service_shell_min_mm": 5.274,
+  "reuse": {
+    "侧置传动支架试样/624双轴承座.stl": "ba1815ea49930e30633616b39ed3b667ffb911edd035646d494ffe2abd40d135",
+    "侧置传动支架试样/轴承压盖.stl": "a78117c8bb86d2302f969e720b6e2b9299f11e5fa2acc36b5498db492efaee09",
+    "后滚珠支架试样/电池托架-带分支保险座.stl": "8f772a6a5649816daae947cc61a5ac01872f79e9312264ed571f64d2d0f28a2c",
+    "功率板支架试样/PCB3竖装支架.stl": "5e243d60e09de4f803b13fb9736b9becc0b10747099194b4bb43022371e729b1",
+    "壳内控制线束试样/PCB4托架-带J402线槽.stl": "e4a82143806feade306a2d5d5e5df2116e7e267c2563877c53d4868ae0721fb3",
+    "壳内控制线束试样/PCB4侧压条.stl": "9f17d49b9ebe6ce5a4ce06d30ba68c5bb877d67aeb08e3e595a3aaa743f57fda"
+  },
+  "leads": {
+    "PCB3 J404 to left motor": {
+      "length_mm": 216.8,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 8.0,
+      "control_points_mm": [
+        [
+          44.293,
+          -16.5,
+          7.5
+        ],
+        [
+          61,
+          -16.5,
+          7.5
+        ],
+        [
+          61,
+          -16.5,
+          41
+        ],
+        [
+          61,
+          58,
+          41
+        ],
+        [
+          48,
+          84,
+          11
+        ],
+        [
+          18.385,
+          98,
+          2
+        ],
+        [
+          18.385,
+          100.144,
+          -23.574
+        ]
+      ]
+    },
+    "PCB3 J405 to right motor": {
+      "length_mm": 211.4,
+      "envelope_diameter_mm": 4.4,
+      "bend_radius_mm": 8.0,
+      "control_points_mm": [
+        [
+          44.293,
+          16.5,
+          7.5
+        ],
+        [
+          66,
+          16.5,
+          7.5
+        ],
+        [
+          66,
+          16.5,
+          -40
+        ],
+        [
+          65,
+          -61,
+          -40
+        ],
+        [
+          57,
+          -85,
+          -22
+        ],
+        [
+          30.385,
+          -96,
+          -23.574
+        ],
+        [
+          18.385,
+          -100.144,
+          -23.574
+        ]
+      ]
+    },
+    "Left encoder to J501": {
+      "length_mm": 134.1,
+      "envelope_diameter_mm": 4.0,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          10.785,
+          100.144,
+          -23.574
+        ],
+        [
+          2.785,
+          100,
+          2
+        ],
+        [
+          6,
+          78,
+          7
+        ],
+        [
+          6,
+          34,
+          21
+        ],
+        [
+          -8,
+          25,
+          23
+        ],
+        [
+          -8,
+          10,
+          23
+        ],
+        [
+          -8,
+          10,
+          10.1
+        ]
+      ]
+    },
+    "Right encoder to J502": {
+      "length_mm": 134.1,
+      "envelope_diameter_mm": 4.0,
+      "bend_radius_mm": 7.0,
+      "control_points_mm": [
+        [
+          10.785,
+          -100.144,
+          -23.574
+        ],
+        [
+          2.785,
+          -100,
+          2
+        ],
+        [
+          6,
+          -78,
+          7
+        ],
+        [
+          6,
+          -34,
+          21
+        ],
+        [
+          -8,
+          -25,
+          23
+        ],
+        [
+          -8,
+          -10,
+          23
+        ],
+        [
+          -8,
+          -10,
+          10.1
+        ]
+      ]
+    }
+  },
+  "fixture": {
+    "angle": 14,
+    "version": "3.5.5",
+    "clearances": {
+      "后滚珠 A螺钉头": [
+        [
+          "后滚珠 A螺杆",
+          0
+        ],
+        [
+          "Rear caster contact ball",
+          0.25608
+        ],
+        [
+          "后滚珠杯口示意",
+          0.03
+        ],
+        [
+          "后滚珠 A套管",
+          0
+        ]
+      ],
+      "后滚珠 A螺杆": [
+        [
+          "Rear caster bracket",
+          0.2
+        ],
+        [
+          "后滚珠 A螺钉头",
+          0
+        ],
+        [
+          "后滚珠 A螺母",
+          0.02994
+        ],
+        [
+          "Rear caster contact ball",
+          0.9875
+        ],
+        [
+          "后滚珠法兰孔示意",
+          0.12373
+        ],
+        [
+          "后滚珠杯口示意",
+          0.77392
+        ],
+        [
+          "后滚珠 A套管",
+          0.09979
+        ]
+      ],
+      "后滚珠 A螺母": [
+        [
+          "Rear caster bracket",
+          0
+        ],
+        [
+          "后滚珠 A螺杆",
+          0.02994
+        ]
+      ],
+      "后滚珠 B螺钉头": [
+        [
+          "后滚珠 B螺杆",
+          0
+        ],
+        [
+          "Rear caster contact ball",
+          0.25608
+        ],
+        [
+          "后滚珠杯口示意",
+          0.03
+        ],
+        [
+          "后滚珠 B套管",
+          0
+        ]
+      ],
+      "后滚珠 B螺杆": [
+        [
+          "Rear caster bracket",
+          0.2
+        ],
+        [
+          "后滚珠 B螺钉头",
+          0
+        ],
+        [
+          "后滚珠 B螺母",
+          0.02994
+        ],
+        [
+          "Rear caster contact ball",
+          0.9875
+        ],
+        [
+          "后滚珠法兰孔示意",
+          0.12373
+        ],
+        [
+          "后滚珠杯口示意",
+          0.77392
+        ],
+        [
+          "后滚珠 B套管",
+          0.09979
+        ]
+      ],
+      "后滚珠 B螺母": [
+        [
+          "Rear caster bracket",
+          0
+        ],
+        [
+          "后滚珠 B螺杆",
+          0.02994
+        ]
+      ],
+      "后滚珠法兰孔示意": [
+        [
+          "Rear caster bracket",
+          0
+        ],
+        [
+          "后滚珠 A螺杆",
+          0.12373
+        ],
+        [
+          "后滚珠 B螺杆",
+          0.12373
+        ],
+        [
+          "Rear caster contact ball",
+          0.24511
+        ],
+        [
+          "后滚珠杯口示意",
+          0
+        ],
+        [
+          "后滚珠 A套管",
+          0
+        ],
+        [
+          "后滚珠 B套管",
+          0
+        ]
+      ],
+      "后滚珠杯口示意": [
+        [
+          "Rear caster bracket",
+          1.524
+        ],
+        [
+          "后滚珠 A螺钉头",
+          0.03
+        ],
+        [
+          "后滚珠 A螺杆",
+          0.77392
+        ],
+        [
+          "后滚珠 B螺钉头",
+          0.03
+        ],
+        [
+          "后滚珠 B螺杆",
+          0.77392
+        ],
+        [
+          "Rear caster contact ball",
+          0.09091
+        ],
+        [
+          "后滚珠法兰孔示意",
+          0
+        ],
+        [
+          "后滚珠 A套管",
+          0.27499
+        ],
+        [
+          "后滚珠 B套管",
+          0.27499
+        ]
+      ],
+      "左后电机沉头 M3×5": [
+        [
+          "Left 16T pulley flanges",
+          0.7
+        ],
+        [
+          "Left 6 mm belt span -1",
+          1.95
+        ],
+        [
+          "Left motor side plate",
+          0
+        ]
+      ],
+      "左后轴承 M3×20": [
+        [
+          "Left 20T pulley flanges",
+          0.9
+        ],
+        [
+          "Left 624 bearing 1",
+          1.83491
+        ],
+        [
+          "Left motor side plate",
+          0
+        ],
+        [
+          "Left bearing holder",
+          0.19957
+        ],
+        [
+          "Left bearing keeper",
+          0.19957
+        ],
+        [
+          "左后轴承螺母",
+          0.01996
+        ]
+      ],
+      "左后轴承螺母": [
+        [
+          "Left bearing keeper",
+          0
+        ],
+        [
+          "左后轴承 M3×20",
+          0.01996
+        ]
+      ],
+      "左前电机沉头 M3×5": [
+        [
+          "Left 16T pulley flanges",
+          0.7
+        ],
+        [
+          "Left 6 mm belt span +1",
+          1.95
+        ],
+        [
+          "Left motor side plate",
+          0
+        ]
+      ],
+      "左前轴承 M3×20": [
+        [
+          "Left 20T pulley flanges",
+          0.9
+        ],
+        [
+          "Left 624 bearing 1",
+          1.83491
+        ],
+        [
+          "Left motor side plate",
+          0
+        ],
+        [
+          "Left bearing holder",
+          0.19957
+        ],
+        [
+          "Left bearing keeper",
+          0.19957
+        ],
+        [
+          "左前轴承螺母",
+          0.01996
+        ]
+      ],
+      "左前轴承螺母": [
+        [
+          "Left bearing keeper",
+          0
+        ],
+        [
+          "左前轴承 M3×20",
+          0.01996
+        ]
+      ],
+      "左耳1低头 M3×6": [
+        [
+          "Left motor side plate",
+          0
+        ],
+        [
+          "Left drive yoke",
+          0.49893
+        ],
+        [
+          "左耳1嵌件",
+          0.01996
+        ]
+      ],
+      "左耳1嵌件": [
+        [
+          "Left motor side plate",
+          0
+        ],
+        [
+          "Left drive yoke",
+          0.00997
+        ],
+        [
+          "左耳1低头 M3×6",
+          0.01996
+        ]
+      ],
+      "左底1沉头 M3×6": [
+        [
+          "最大电池",
+          1.65
+        ],
+        [
+          "Battery insulating liner",
+          0.65
+        ],
+        [
+          "Left drive yoke",
+          0.49893
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "左底1嵌件",
+          0.01996
+        ]
+      ],
+      "左底1嵌件": [
+        [
+          "Left drive yoke",
+          0.00998
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "左底1沉头 M3×6",
+          0.01996
+        ]
+      ],
+      "左耳2低头 M3×6": [
+        [
+          "Left motor side plate",
+          0
+        ],
+        [
+          "Left drive yoke",
+          0.49893
+        ],
+        [
+          "左耳2嵌件",
+          0.01996
+        ]
+      ],
+      "左耳2嵌件": [
+        [
+          "Left motor side plate",
+          0
+        ],
+        [
+          "Left drive yoke",
+          0.00998
+        ],
+        [
+          "左耳2低头 M3×6",
+          0.01996
+        ]
+      ],
+      "左底2沉头 M3×6": [
+        [
+          "最大电池",
+          1.65
+        ],
+        [
+          "Battery insulating liner",
+          0.65
+        ],
+        [
+          "Left drive yoke",
+          0.49893
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "左底2嵌件",
+          0.01996
+        ]
+      ],
+      "左底2嵌件": [
+        [
+          "Left drive yoke",
+          0.00998
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "左底2沉头 M3×6",
+          0.01996
+        ]
+      ],
+      "右后电机沉头 M3×5": [
+        [
+          "Right 16T pulley flanges",
+          0.7
+        ],
+        [
+          "Right 6 mm belt span +1",
+          1.95
+        ],
+        [
+          "Right motor side plate",
+          0
+        ]
+      ],
+      "右后轴承 M3×20": [
+        [
+          "Right 20T pulley flanges",
+          0.9
+        ],
+        [
+          "Right 624 bearing 1",
+          1.83491
+        ],
+        [
+          "Right motor side plate",
+          0
+        ],
+        [
+          "Right bearing holder",
+          0.19957
+        ],
+        [
+          "Right bearing keeper",
+          0.19957
+        ],
+        [
+          "右后轴承螺母",
+          0.01996
+        ]
+      ],
+      "右后轴承螺母": [
+        [
+          "Right bearing keeper",
+          0
+        ],
+        [
+          "右后轴承 M3×20",
+          0.01996
+        ]
+      ],
+      "右前电机沉头 M3×5": [
+        [
+          "Right 16T pulley flanges",
+          0.7
+        ],
+        [
+          "Right 6 mm belt span -1",
+          1.95
+        ],
+        [
+          "Right motor side plate",
+          0
+        ]
+      ],
+      "右前轴承 M3×20": [
+        [
+          "Right 20T pulley flanges",
+          0.9
+        ],
+        [
+          "Right 624 bearing 1",
+          1.83491
+        ],
+        [
+          "Right motor side plate",
+          0
+        ],
+        [
+          "Right bearing holder",
+          0.19957
+        ],
+        [
+          "Right bearing keeper",
+          0.19957
+        ],
+        [
+          "右前轴承螺母",
+          0.01996
+        ]
+      ],
+      "右前轴承螺母": [
+        [
+          "Right bearing keeper",
+          0
+        ],
+        [
+          "右前轴承 M3×20",
+          0.01996
+        ]
+      ],
+      "右耳1低头 M3×6": [
+        [
+          "Right motor side plate",
+          0
+        ],
+        [
+          "Right drive yoke",
+          0.49893
+        ],
+        [
+          "右耳1嵌件",
+          0.01996
+        ]
+      ],
+      "右耳1嵌件": [
+        [
+          "Right motor side plate",
+          0
+        ],
+        [
+          "Right drive yoke",
+          0.00997
+        ],
+        [
+          "右耳1低头 M3×6",
+          0.01996
+        ]
+      ],
+      "右底1沉头 M3×6": [
+        [
+          "最大电池",
+          1.65
+        ],
+        [
+          "Battery insulating liner",
+          0.65
+        ],
+        [
+          "Right drive yoke",
+          0.49893
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "右底1嵌件",
+          0.01996
+        ]
+      ],
+      "右底1嵌件": [
+        [
+          "Right drive yoke",
+          0.00998
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "右底1沉头 M3×6",
+          0.01996
+        ]
+      ],
+      "右耳2低头 M3×6": [
+        [
+          "Right motor side plate",
+          0
+        ],
+        [
+          "Right drive yoke",
+          0.49893
+        ],
+        [
+          "右耳2嵌件",
+          0.01996
+        ]
+      ],
+      "右耳2嵌件": [
+        [
+          "Right motor side plate",
+          0
+        ],
+        [
+          "Right drive yoke",
+          0.00998
+        ],
+        [
+          "右耳2低头 M3×6",
+          0.01996
+        ]
+      ],
+      "右底2沉头 M3×6": [
+        [
+          "最大电池",
+          1.65
+        ],
+        [
+          "Battery insulating liner",
+          0.65
+        ],
+        [
+          "Right drive yoke",
+          0.49893
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "右底2嵌件",
+          0.01996
+        ]
+      ],
+      "右底2嵌件": [
+        [
+          "Right drive yoke",
+          0.00998
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "右底2沉头 M3×6",
+          0.01996
+        ]
+      ],
+      "后配重槽 M3×10": [
+        [
+          "最大电池",
+          1.15
+        ],
+        [
+          "Battery insulating liner",
+          0.15
+        ],
+        [
+          "Adjustable ballast cradle",
+          0.2
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "后配重槽捕获螺母",
+          0.01996
+        ]
+      ],
+      "后配重槽捕获螺母": [
+        [
+          "Adjustable ballast cradle",
+          0.05
+        ],
+        [
+          "后配重槽 M3×10",
+          0.01996
+        ]
+      ],
+      "前配重槽 M3×10": [
+        [
+          "最大电池",
+          1.15
+        ],
+        [
+          "Battery insulating liner",
+          0.15
+        ],
+        [
+          "Adjustable ballast cradle",
+          0.2
+        ],
+        [
+          "Lower battery tray",
+          0
+        ],
+        [
+          "前配重槽捕获螺母",
+          0.01996
+        ]
+      ],
+      "前配重槽捕获螺母": [
+        [
+          "Adjustable ballast cradle",
+          0.05
+        ],
+        [
+          "前配重槽 M3×10",
+          0.01996
+        ]
+      ],
+      "后滚珠 A套管": [
+        [
+          "Rear caster bracket",
+          1.524
+        ],
+        [
+          "后滚珠 A螺钉头",
+          0
+        ],
+        [
+          "后滚珠 A螺杆",
+          0.09979
+        ],
+        [
+          "Rear caster contact ball",
+          0.4875
+        ],
+        [
+          "后滚珠法兰孔示意",
+          0
+        ],
+        [
+          "后滚珠杯口示意",
+          0.27499
+        ]
+      ],
+      "后滚珠 B套管": [
+        [
+          "Rear caster bracket",
+          1.524
+        ],
+        [
+          "后滚珠 B螺钉头",
+          0
+        ],
+        [
+          "后滚珠 B螺杆",
+          0.09979
+        ],
+        [
+          "Rear caster contact ball",
+          0.4875
+        ],
+        [
+          "后滚珠法兰孔示意",
+          0
+        ],
+        [
+          "后滚珠杯口示意",
+          0.27499
+        ]
+      ],
+      "左带轮侧隔套": [
+        [
+          "Left 20T pulley flanges",
+          0
+        ],
+        [
+          "Left 4 mm wheel shaft",
+          0.04568
+        ],
+        [
+          "Left 624 bearing 1",
+          0
+        ],
+        [
+          "Left motor side plate",
+          1.49679
+        ]
+      ],
+      "左内圈隔套": [
+        [
+          "Left 4 mm wheel shaft",
+          0.04568
+        ],
+        [
+          "Left 624 bearing 1",
+          0
+        ],
+        [
+          "Left 624 bearing 2",
+          0
+        ],
+        [
+          "Left bearing holder",
+          1.49679
+        ]
+      ],
+      "左轴环侧隔套": [
+        [
+          "Left 4 mm wheel shaft",
+          0.04568
+        ],
+        [
+          "Left 624 bearing 2",
+          0
+        ],
+        [
+          "Left 4 mm shaft collar",
+          0
+        ],
+        [
+          "Left bearing keeper",
+          1.49679
+        ]
+      ],
+      "右带轮侧隔套": [
+        [
+          "Right 20T pulley flanges",
+          0
+        ],
+        [
+          "Right 4 mm wheel shaft",
+          0.04568
+        ],
+        [
+          "Right 624 bearing 1",
+          0
+        ],
+        [
+          "Right motor side plate",
+          1.49679
+        ]
+      ],
+      "右内圈隔套": [
+        [
+          "Right 4 mm wheel shaft",
+          0.04568
+        ],
+        [
+          "Right 624 bearing 1",
+          0
+        ],
+        [
+          "Right 624 bearing 2",
+          0
+        ],
+        [
+          "Right bearing holder",
+          1.49679
+        ]
+      ],
+      "右轴环侧隔套": [
+        [
+          "Right 4 mm wheel shaft",
+          0.04568
+        ],
+        [
+          "Right 624 bearing 2",
+          0
+        ],
+        [
+          "Right 4 mm shaft collar",
+          0
+        ],
+        [
+          "Right bearing keeper",
+          1.49679
+        ]
+      ]
+    },
+    "sweeps": [
+      {
+        "title": "左后电机螺钉全程",
+        "close": [
+          [
+            "Left 16T pulley flanges",
+            0.7
+          ],
+          [
+            "Left 6 mm belt span -1",
+            1.95
+          ],
+          [
+            "Left motor side plate",
+            0
+          ]
+        ]
+      },
+      {
+        "title": "左前电机螺钉全程",
+        "close": [
+          [
+            "Left 16T pulley flanges",
+            0.7
+          ],
+          [
+            "Left 6 mm belt span +1",
+            1.95
+          ],
+          [
+            "Left motor side plate",
+            0
+          ]
+        ]
+      },
+      {
+        "title": "右后电机螺钉全程",
+        "close": [
+          [
+            "Right 16T pulley flanges",
+            0.7
+          ],
+          [
+            "Right 6 mm belt span +1",
+            1.95
+          ],
+          [
+            "Right motor side plate",
+            0
+          ]
+        ]
+      },
+      {
+        "title": "右前电机螺钉全程",
+        "close": [
+          [
+            "Right 16T pulley flanges",
+            0.7
+          ],
+          [
+            "Right 6 mm belt span -1",
+            1.95
+          ],
+          [
+            "Right motor side plate",
+            0
+          ]
+        ]
+      }
+    ],
+    "collision": 9.03569,
+    "roll": [
+      [
+        "后滚珠 A螺钉头",
+        1.25511
+      ],
+      [
+        "后滚珠 B螺钉头",
+        1.25511
+      ],
+      [
+        "后滚珠杯口示意",
+        1.34392
+      ],
+      [
+        "后滚珠 A套管",
+        3.27897
+      ],
+      [
+        "后滚珠 B套管",
+        3.27897
+      ],
+      [
+        "后滚珠 A螺杆",
+        3.31385
+      ],
+      [
+        "后滚珠 B螺杆",
+        3.31385
+      ],
+      [
+        "Left bearing keeper",
+        3.9584
+      ],
+      [
+        "Right bearing keeper",
+        3.9584
+      ],
+      [
+        "Left bearing holder",
+        4.6402
+      ],
+      [
+        "Right bearing holder",
+        4.6402
+      ],
+      [
+        "Left motor side plate",
+        5.75922
+      ],
+      [
+        "Right motor side plate",
+        5.75922
+      ],
+      [
+        "Left encoder lead bend allowance",
+        6.95948
+      ],
+      [
+        "Right encoder lead bend allowance",
+        6.95948
+      ],
+      [
+        "后滚珠法兰孔示意",
+        7.99669
+      ],
+      [
+        "Left wheel hub",
+        9.95527
+      ],
+      [
+        "Right wheel hub",
+        9.95527
+      ],
+      [
+        "左前轴承螺母",
+        10.10873
+      ],
+      [
+        "右前轴承螺母",
+        10.10873
+      ],
+      [
+        "Left 4 mm shaft collar",
+        10.58988
+      ],
+      [
+        "Right 4 mm shaft collar",
+        10.58988
+      ],
+      [
+        "Left 624 bearing 2",
+        11.03709
+      ],
+      [
+        "Right 624 bearing 2",
+        11.03709
+      ],
+      [
+        "左前轴承 M3×20",
+        11.09242
+      ],
+      [
+        "右前轴承 M3×20",
+        11.09242
+      ],
+      [
+        "PCB3 J405 to right motor",
+        11.31559
+      ],
+      [
+        "PCB3 J404 to left motor",
+        11.40175
+      ],
+      [
+        "Left 20T pulley flanges",
+        12.07189
+      ],
+      [
+        "Right 20T pulley flanges",
+        12.07189
+      ],
+      [
+        "Left NFP encoder motor envelope",
+        12.49371
+      ],
+      [
+        "Right NFP encoder motor envelope",
+        12.49371
+      ],
+      [
+        "Left encoder to J501",
+        12.6205
+      ],
+      [
+        "Right encoder to J502",
+        12.6205
+      ],
+      [
+        "Left 4 mm wheel shaft",
+        12.6644
+      ],
+      [
+        "Right 4 mm wheel shaft",
+        12.6644
+      ],
+      [
+        "Left 624 bearing 1",
+        12.86861
+      ],
+      [
+        "Right 624 bearing 1",
+        12.86861
+      ],
+      [
+        "后滚珠 A螺母",
+        13.2276
+      ],
+      [
+        "后滚珠 B螺母",
+        13.2276
+      ],
+      [
+        "左轴环侧隔套",
+        13.36862
+      ],
+      [
+        "右轴环侧隔套",
+        13.36862
+      ],
+      [
+        "左后轴承螺母",
+        14.49638
+      ],
+      [
+        "右后轴承螺母",
+        14.49638
+      ],
+      [
+        "左后轴承 M3×20",
+        15.59093
+      ],
+      [
+        "右后轴承 M3×20",
+        15.59093
+      ],
+      [
+        "左内圈隔套",
+        15.76918
+      ],
+      [
+        "右内圈隔套",
+        15.76918
+      ],
+      [
+        "左带轮侧隔套",
+        17.33628
+      ],
+      [
+        "右带轮侧隔套",
+        17.33628
+      ],
+      [
+        "Left 6 mm belt span +1",
+        19.2587
+      ],
+      [
+        "Right 6 mm belt span -1",
+        19.2587
+      ],
+      [
+        "Left 6 mm belt span -1",
+        22.3459
+      ],
+      [
+        "Right 6 mm belt span +1",
+        22.3459
+      ],
+      [
+        "后配重槽捕获螺母",
+        32.76042
+      ],
+      [
+        "后配重槽 M3×10",
+        32.99383
+      ],
+      [
+        "Left drive yoke",
+        38.38655
+      ],
+      [
+        "Right drive yoke",
+        38.38655
+      ],
+      [
+        "左耳1低头 M3×6",
+        38.94523
+      ],
+      [
+        "右耳1低头 M3×6",
+        38.94523
+      ],
+      [
+        "前配重槽 M3×10",
+        39.97174
+      ],
+      [
+        "前配重槽捕获螺母",
+        40.09849
+      ],
+      [
+        "左耳1嵌件",
+        40.76664
+      ],
+      [
+        "右耳1嵌件",
+        40.76664
+      ],
+      [
+        "左底2嵌件",
+        42.3441
+      ],
+      [
+        "右底2嵌件",
+        42.3441
+      ],
+      [
+        "左底2沉头 M3×6",
+        43.29497
+      ],
+      [
+        "右底2沉头 M3×6",
+        43.29497
+      ],
+      [
+        "左底1嵌件",
+        43.71743
+      ],
+      [
+        "右底1嵌件",
+        43.71743
+      ],
+      [
+        "左底1沉头 M3×6",
+        44.64722
+      ],
+      [
+        "右底1沉头 M3×6",
+        44.64722
+      ],
+      [
+        "左耳2低头 M3×6",
+        47.53197
+      ],
+      [
+        "右耳2低头 M3×6",
+        47.53197
+      ],
+      [
+        "左耳2嵌件",
+        49.46952
+      ],
+      [
+        "右耳2嵌件",
+        49.46952
+      ],
+      [
+        "Left 16T pulley flanges",
+        52.39148
+      ],
+      [
+        "Right 16T pulley flanges",
+        52.39148
+      ],
+      [
+        "左前电机沉头 M3×5",
+        52.64292
+      ],
+      [
+        "右前电机沉头 M3×5",
+        52.64292
+      ],
+      [
+        "Left 4 mm gearbox shaft",
+        56.92658
+      ],
+      [
+        "Right 4 mm gearbox shaft",
+        56.92658
+      ],
+      [
+        "左后电机沉头 M3×5",
+        59.15859
+      ],
+      [
+        "右后电机沉头 M3×5",
+        59.15859
+      ]
+    ],
+    "fit": {},
+    "variants": {
+      "rear": {
+        "shift": -7,
+        "moves": [
+          24.2,
+          0
+        ],
+        "limiting": [
+          "后配重槽捕获螺母",
+          0.8
+        ],
+        "allowFull": true
+      },
+      "center": {
+        "shift": 0,
+        "moves": [
+          0,
+          0
+        ],
+        "limiting": [
+          "Right drive yoke",
+          3
+        ],
+        "allowFull": true
+      },
+      "front": {
+        "shift": 7,
+        "moves": [
+          0,
+          -24.2
+        ],
+        "limiting": [
+          "Left drive yoke",
+          0
+        ],
+        "allowFull": false
+      }
+    },
+    "spacers": [
+      {
+        "k": 1,
+        "name": "带轮侧隔套",
+        "from": 16.25,
+        "to": 19.025,
+        "id": 275
+      },
+      {
+        "k": 1,
+        "name": "内圈隔套",
+        "from": 24.025,
+        "to": 26.075,
+        "id": 276
+      },
+      {
+        "k": 1,
+        "name": "轴环侧隔套",
+        "from": 31.075,
+        "to": 34.3,
+        "id": 277
+      },
+      {
+        "k": -1,
+        "name": "带轮侧隔套",
+        "from": 16.25,
+        "to": 19.025,
+        "id": 278
+      },
+      {
+        "k": -1,
+        "name": "内圈隔套",
+        "from": 24.025,
+        "to": 26.075,
+        "id": 279
+      },
+      {
+        "k": -1,
+        "name": "轴环侧隔套",
+        "from": 31.075,
+        "to": 34.3,
+        "id": 280
+      }
+    ],
+    "rear": {
+      "casterReach": 1.2551059960222517,
+      "protrusion": 2.376000000000001,
+      "source": "859916355cb72f3a018573e6979bdb4892d103816774da0d846ffe501fe42fd8",
+      "socketClearances": [
+        0.01,
+        0.01
+      ],
+      "radialStack": [
+        {
+          "shim": 0,
+          "gap": 2.14945
+        },
+        {
+          "shim": 0.5,
+          "gap": 1.70249
+        },
+        {
+          "shim": 1,
+          "gap": 1.25511
+        },
+        {
+          "shim": 1.5,
+          "gap": 0.80729
+        }
+      ]
+    }
+  },
+  "sha256": {
+    "左连接座14.stl": "cae9e879fa1ea8e797e2df9afb12b8fb758f3eb1397e156a8fbf7007b27c4581",
+    "右连接座14.stl": "31e2726bade635b4149aebee7fbe1ae562c5cb53a0c748338340a2c48313c528",
+    "沉头长槽侧板.stl": "fb0bca5cc1fbbae5909d53769a4aa4778e304c032709bb6f612ab6207d26af6e",
+    "侧板通孔-另铣沉头.dxf": "9f9061e47f6be876bc413ab95a9b4ae15d8860402c7112022d8c4f003bf2bc13",
+    "后移网格.json": "3b714f77da21bd6aacc759e45f11c9ecef3a25b13e057d2231d40967257a730b"
+  }
+}

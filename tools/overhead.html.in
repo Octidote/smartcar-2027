@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>俯拍转向 · 硅基彼岸</title>
+<style>
+@@STYLE@@
+.axis{font-size:13px;color:#afdbcf}.controls,.visual,.split>*{min-width:0}.visual svg{max-height:none}
+.controls{display:grid;gap:12px;align-content:center}.legend{display:flex;gap:7px 17px;flex-wrap:wrap;font-size:14px}.legend i{display:inline-block;width:10px;height:10px;border-radius:9px;margin-right:6px}
+.meterline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.meterline div{background:#f0f6f4;padding:9px 12px;border-radius:7px}
+.meterline b{display:block;font-weight:660;font-size:21px}.meterline span{font-size:13px;color:var(--dim)}
+#stage{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation;max-height:none}
+#loupe{width:128px;height:128px;background:#143745;border-radius:10px}.aimrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.pad{display:grid;grid-template-columns:repeat(3,42px);gap:4px}.pad button{padding:0}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1}.pad button:nth-child(5){grid-column:2}.aimrow .buttons{flex:1 1 230px}.aimrow .buttons button{margin:3px 0}
+.stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.stepper label{flex:1 1 130px}.stepper output{min-width:70px}
+#paint{background:#0d3037;border-radius:10px;overflow:hidden;margin-top:14px}.stage-note{color:#b6dfd8;font-size:14px;padding:7px 14px 11px}#message,#report,#tagline,#status{overflow-wrap:anywhere}
+#log{max-height:480px;overflow-y:auto}.graph{background:#f0f6f4;border-radius:10px;overflow:hidden}.graph svg{width:100%;display:block}
+#cal label{margin:0}.stepper select{max-width:180px}.grab{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid+header{margin-top:16px}.strip a{font-size:14px}.intro{margin-top:16px}details>div{margin:8px 0}
+@media(max-width:560px){.meterline b{font-size:17px}#loupe{width:100px;height:100px}.pad{grid-template-columns:repeat(3,38px)}.pad button{min-height:38px}#cal .grid{grid-template-columns:1fr 1fr}.aimrow{gap:8px}.pad button{font-size:15px}.stage-note{font-size:12px;padding:6px 8px}.stepper{gap:6px}.stepper label{flex:1 1 92px}}
+</style>
+</head>
+<body><main>
+<header><div><strong>硅基彼岸</strong><span>转向 · 14° 传动</span></div><div class="strip"><a href="装配透视.html">装配图</a><a href="手推与抓地.html">轮压与起滑</a><a href="过灯侧拍.html">过灯测量</a></div></header>
+<div class="lead"><div><h1>俯拍转向</h1><p>跟踪球心、车架与外头，检查转向时的侧移和朝向差。</p></div><a class="file prime" href="#film">拿录像测一次 ↓</a></div>
+<nav><a href="#why">01 转向对照</a><a href="#setup">02 地面定标</a><a href="#film">03 录像取点</a><a href="#data">04 轨迹与误差</a></nav>
+<section class="screen" id="why">
+<figure class="visual"><div id="pivot"></div>
+<div class="legend"><span><i style="background:#a0e9cf"></i>球心轨迹</span><span><i style="background:#ffcb72"></i>车架朝向</span><span><i style="background:#9db7d0"></i>起点与初始朝向</span></div>
+<p class="axis">从上往下看，初始车头向右。只放大球心轨迹，箭头表示朝向。两轮平均轮程为零，忽略轮胎纵向滑动，左右受力不在此处判断。</p></figure>
+<div class="controls">
+<div><span class="step">01　几何对照 · 固定姿态</span><h2>原地转向，球心会动吗</h2></div>
+<div class="pair">
+<label>车架转角 <output id="turnOut"></output><input type="range" min="-180" max="180" value="90" id="turn"></label>
+<label>车架俯仰 <output id="pitchOut"></output><input type="range" min="-20" max="20" value="0" id="pitch"></label>
+</div>
+<label><span>球壳竖轴自转 / 车架转角　<output id="spinOut"></output></span><input type="range" min="-1" max="1" step=".05" value="0" id="spin"></label>
+<div class="grab"><button id="pivotStill" aria-pressed="false">球心不动</button><button id="pivotRoll" aria-pressed="true">轮胎不侧滑</button></div>
+<div id="pstats" class="meterline"></div>
+<p id="pcomment" class="tip"></p>
+</div></section>
+<section><h2>直行时，车架也会摆</h2>
+<p>平地直行、轮地均无滑动时，车架绕横轴前后摆，驱动轮也会转。保持实测球心位置不变，只改变俯仰，观察单看编码器会多算或少算多少。</p>
+<div class="split gap"><label><span>车头低下为正，俯仰变化 <output id="dpOut"></output></span><input id="dp" type="range" min="-20" max="20" value="10"></label><div class="cold" id="pitchNote"></div></div>
+<p class="tip">估算用 Ø240 × 2 mm 球壳，驱动接触点 X = 20、Y = ±36 mm。实际俯仰需同步侧拍壳内车架。导航冻结记录没有车架俯仰列，不能直接用头部角度替代。</p></section>
+<section id="setup">
+<span class="step">02　固定手机 · 同一块平地</span><h2>定标一次，机位不要动</h2>
+<p>先打开原速视频，然后填实际尺寸。镜头尽量向下，不用超广角，关闭会改变画面范围的防抖。录到两条方向线、整个球和地面标记。运动前后各留一个与车载日志共用的对时事件。</p>
+<div class="actions"><button id="open" class="prime">打开本地视频</button><button id="restore">恢复进度 JSON</button><button id="example">看练习示例</button></div>
+<p class="tip" id="tagline"></p>
+<div class="split gap">
+<div id="diagram" class="graph">
+<svg viewBox="0 0 420 260" role="img" aria-label="地面矩形 A 左下，B 右下，C 右上，D 左上，内部有 E、F 两点和垂足 O">
+<rect x="50" y="36" width="310" height="182" fill="none" stroke="#7eaaa0" stroke-width="2"/>
+<g fill="#124939" font-size="16" font-weight="600">
+<text x="28" y="235">A</text><text x="369" y="235">B</text><text x="369" y="34">C</text><text x="28" y="34">D</text>
+<text x="121" y="163">E</text><text x="317" y="70">F</text><text x="222" y="123">O</text>
+<text x="162" y="244">X 增大 →</text><text x="58" y="61">↑ Y 增大</text>
+<circle cx="50" cy="218" r="4"/><circle cx="360" cy="218" r="4"/><circle cx="360" cy="36" r="4"/><circle cx="50" cy="36" r="4"/>
+<circle cx="108" cy="170" r="5"/><circle cx="308" cy="75" r="5"/><path d="M196 127h18m-9 -9v18" stroke="#993400" stroke-width="3"/>
+</g></svg></div>
+<div><h3>按图摆六个十字</h3><p>从左下角 A 开始，按 A、B、C、D、E、F 顺序取点。E 和 F 分散在矩形内部，用来复核。O 为镜头中心的地面垂足，用垂线量，不默认在画面中心。</p>
+<p>地面、球心和头部的高度不同。车架用右、左两个等高的对称点。头部沿 D5 → D1 取两点，避免压住光窗。透过曲面有折射，先在已知位置复核偏差。</p></div>
+</div>
+<details id="setupDetails"><summary>展开填写定标与测量误差，长度均用 mm</summary>
+<div id="cal"></div>
+<p class="warn">所有余量填正值，按已知位置与角度独立验证后填写。球壳折射、姿态变化、滚动快门、镜头畸变、标记高度和取点误差都要计入。俯拍画面不能证明已经消除了这些影响。</p></details>
+</section>
+<section id="film"><span class="step">03　每个时刻单独保存</span><div class="lead"><h2>先球外缘，再选两条方向线</h2><span class="tag" id="tag">练习</span></div>
+<p>粗点球心再点“找外缘”，检查每个亮点是否贴合外轮廓。也可以手点至少 8 个均匀的外缘点。接着选壳内右、壳内左、头部后、头部前，保存这一帧。</p>
+<div class="help" id="message" role="status"></div>
+<div id="paint"><canvas id="stage" tabindex="0" width="1120" height="760" aria-label="点击画面选点，方向键移动，回车确认"></canvas><div class="stage-note">橙色为地面标尺，绿色为轮廓，蓝色线为车架左右，黄色线为外头前后。红色十字为当前点。</div></div>
+<div class="stepper"><button id="prev">←</button><button id="next">→</button><label>步长 ms<input id="jump" type="number" min="1" max="60000" value="100"></label><label>跳到 ms<input id="when" type="number" min="0" step="1" value="100"></label><button id="go">定位</button><output id="stamp"></output></div>
+<input type="range" id="seek" min="0" max="1800" step="1" aria-label="视频位置">
+<div class="aimrow"><canvas id="loupe" width="180" height="180" aria-label="局部放大细节"></canvas>
+<div class="pad"><button data-dir="0,-1" aria-label="上移">↑</button><button data-dir="-1,0" aria-label="左移">←</button><button id="enter" aria-label="选点">✓</button><button data-dir="1,0" aria-label="右移">→</button><button data-dir="0,1" aria-label="下移">↓</button></div>
+<div class="buttons"><div class="tip" id="coord"></div>
+<button id="put" class="prime">确认点</button> <button id="find">找外缘</button> <button id="done">轮廓已核，选方向</button> <button id="commit">保存这一帧</button></div></div>
+<div class="actions"><button id="undo">撤销上一点</button><button id="clear">清空当前帧取点</button><button id="refreset">重做定标</button></div>
+<p class="tip">时间是浏览器的定位目标，可能仍显示上一帧。确认画面有变化，重复帧请跳过。方向键每次移动 1 个原始像素。视频只在本机解码，进度文件不含视频。</p>
+</section>
+<section id="data"><span class="step">04　轨迹与误差</span><h2>转了多少，移了多远</h2><p id="report" class="tip"></p>
+<div class="split gap"><div class="graph" id="trace"></div><div><div class="meterline" id="stats"></div><p class="tip" id="terms"></p></div></div>
+<div class="data gap" id="log"></div>
+<p class="tip">向左、逆时针为正。每段侧移取球心位移在车架中间朝向左侧的投影。头部偏差按头部原始角减车架角，再减静态安装偏角。CSV 导出原始角，后续工具自行求安装角。</p>
+<div class="grid gap">
+<label>试次编号<input id="run" maxlength="64"></label><label>工况<select id="condition"></select></label><label>视频或实验编号<input id="source" maxlength="160"></label>
+</div>
+<label class="gap">复核条件与异常<input id="notes" maxlength="640"></label>
+<div class="checks"><label><input type="checkbox" id="verified">机位和裁切固定，球在平地，已复核位置、角度、时间误差及所有外缘。未把测不到的量填零。</label></div>
+<div class="actions"><button id="pose">导出轨迹 CSV</button><button id="head">导出头部 CSV</button></div>
+<div class="tip" id="outputNote"></div>
+</section>
+<div class="save"><div class="actions"><button id="save" class="prime">保存进度 JSON</button><a href="#film">返回取点 ↑</a><span id="status" role="status"></span></div></div>
+<input id="videoFile" type="file" accept="video/*" hidden><input type="file" id="jsonFile" accept=".json" hidden>
+</main>
+<script>@@GEOM@@</script><script>@@RIM@@</script><script>@@ENGINE@@</script><script>@@UI@@</script>
+</body></html>

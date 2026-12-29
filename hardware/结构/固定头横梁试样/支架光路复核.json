@@ -1,0 +1,875 @@
+{
+  "ordered": "3546ba2c65a70acb576afc82f7749635e22f9adc5d179a9337652e6c2909b84e",
+  "head": "f7abbef414f53ec24ce5e23f4f6180f59d2c6265ea10d7335bf6c98a78aa3975",
+  "small": "fc180a4f9488d6c7f185b6e0a00234b43d7f4cb51bd260e2bfc70b64142710d9",
+  "radius_mm": 120,
+  "sourceHeightMax_mm": 150,
+  "headTiltMax_deg": 15,
+  "offsetSamples_mm": {
+    "r": [
+      0,
+      -0.15,
+      0.15
+    ],
+    "t": [
+      0,
+      -0.28,
+      0.28
+    ],
+    "z": [
+      0,
+      -0.15,
+      0.15
+    ]
+  },
+  "results": [
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D1",
+      "objects": 75,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 25,
+      "nominal": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "continuous": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "lensPositions": 27,
+      "deepest": 1,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D2",
+      "objects": 75,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D3",
+      "objects": 75,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 14,
+      "nominal": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D4",
+      "objects": 75,
+      "candidateIds": [
+        32,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D5",
+      "objects": 75,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D6",
+      "objects": 75,
+      "candidateIds": [
+        37,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D7",
+      "objects": 75,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 15,
+      "nominal": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "long",
+      "detector": "D8",
+      "objects": 75,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D1",
+      "objects": 75,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 25,
+      "nominal": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "continuous": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "lensPositions": 27,
+      "deepest": 1,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D2",
+      "objects": 75,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D3",
+      "objects": 75,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 14,
+      "nominal": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D4",
+      "objects": 75,
+      "candidateIds": [
+        32,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D5",
+      "objects": 75,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D6",
+      "objects": 75,
+      "candidateIds": [
+        37,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D7",
+      "objects": 75,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 15,
+      "nominal": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "long",
+      "detector": "D8",
+      "objects": 75,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D1",
+      "objects": 79,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 25,
+      "nominal": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "continuous": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "lensPositions": 27,
+      "deepest": 1,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D2",
+      "objects": 79,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D3",
+      "objects": 79,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 14,
+      "nominal": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D4",
+      "objects": 79,
+      "candidateIds": [
+        32,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D5",
+      "objects": 79,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D6",
+      "objects": 79,
+      "candidateIds": [
+        37,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D7",
+      "objects": 79,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 15,
+      "nominal": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "straight",
+      "seat": "small",
+      "detector": "D8",
+      "objects": 79,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D1",
+      "objects": 79,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 25,
+      "nominal": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "continuous": {
+        "back": 2,
+        "sphere": 25,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 1
+      },
+      "lensPositions": 27,
+      "deepest": 1,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D2",
+      "objects": 79,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D3",
+      "objects": 79,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 14,
+      "nominal": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 12,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D4",
+      "objects": 79,
+      "candidateIds": [
+        32,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D5",
+      "objects": 79,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D6",
+      "objects": 79,
+      "candidateIds": [
+        37,
+        67
+      ],
+      "candidateTriangles": 40,
+      "nominal": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 34,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D7",
+      "objects": 79,
+      "candidateIds": [
+        67
+      ],
+      "candidateTriangles": 15,
+      "nominal": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "continuous": {
+        "back": 1,
+        "sphere": 13,
+        "board": 6,
+        "unresolved": 0,
+        "depth": 2
+      },
+      "lensPositions": 27,
+      "deepest": 2,
+      "unresolved": 0
+    },
+    {
+      "key": "half",
+      "seat": "small",
+      "detector": "D8",
+      "objects": 79,
+      "candidateIds": [],
+      "candidateTriangles": 0,
+      "nominal": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "continuous": {
+        "back": 0,
+        "sphere": 0,
+        "board": 0,
+        "unresolved": 0,
+        "depth": 0
+      },
+      "lensPositions": 27,
+      "deepest": 0,
+      "unresolved": 0
+    }
+  ]
+}

@@ -37,7 +37,31 @@ SWITCH_STATES = {
 }
 
 
+C_HARNESS = "C-J101-J402"
+C_ECHO = ("PCB1 J101-10", "PCB3 J402-7")
+
+
+def c_checks():
+    # Loose harness. First prove all 16 leads, including the independent echo
+    # between the two XH housings. Now each far end has a known path to one of
+    # the 20 housing terminals. Probe all unique housing pairs for shorts.
+    contacts = []
+    for cable, extra in (("J101-FRDM", ()), ("J402-FRDM", (None, "FRDM J3-1", "FRDM J3-2"))):
+        connector, count, early = WIRING[cable]
+        contacts.extend(f"{connector}-{p}" for p in range(1, count+1))
+        for pin, far in enumerate(early + extra, 1):
+            if far is not None:
+                yield f"{connector}-{pin}", far, "closed"
+    yield *C_ECHO, "closed"
+    for pair in combinations(contacts, 2):
+        if pair != C_ECHO:
+            yield *pair, "open"
+
+
 def checks(harness):
+    if harness == C_HARNESS:
+        yield from c_checks()
+        return
     if harness in SWITCH_STATES:
         connector, state = SWITCH_STATES[harness]
         yield f"{connector}-1", f"{connector}-2", state
@@ -62,6 +86,8 @@ def checks(harness):
 
 
 def assess(path, harness, closed_max, open_min):
+    if not 0 < closed_max < open_min < float("inf"):
+        raise ValueError("Use finite ordered positive resistance limits")
     needed = {(source, destination): state for source, destination, state in checks(harness)}
     issues = []
     seen = set()
@@ -92,7 +118,7 @@ def assess(path, harness, closed_max, open_min):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("harness", choices=(*WIRING, *FUSE_STATES, *SWITCH_STATES))
+    parser.add_argument("harness", choices=(*WIRING, *FUSE_STATES, *SWITCH_STATES, C_HARNESS))
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--template", type=Path, help="Write a fresh blank sheet")
     action.add_argument("--check", type=Path, help="Verify a filled sheet")

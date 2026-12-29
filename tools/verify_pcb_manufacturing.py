@@ -1,4 +1,4 @@
-"""Inspect the EasyEDA Pro baseline or verify a marked production export."""
+"""Inspect the original reserve or a local QR trial. JLC service QR is checked separately."""
 
 import argparse
 from collections import Counter
@@ -381,13 +381,44 @@ def layout_digests(documents, uuid, marked_date=None):
     return result
 
 
+def pour_geometry_digest(records):
+    """Ignore only the generated sub-fill IDs, retaining parents and exact geometry in order."""
+    regions = []
+    for (kind, parent), row in records.items():
+        if kind != "POURED":
+            continue
+        keep = {**row, "pourFill": [{k: v for k, v in fill.items() if k != "id"}
+                                    for fill in row["pourFill"]]}
+        regions.append((parent, keep))
+    return sha256(json.dumps(sorted(regions), sort_keys=True, ensure_ascii=False,
+                             separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
 def verify_layout(baseline, documents, board, uuid, marked_date):
     expected = dict(baseline["unmarked"][board])
-    if board == "PCB4":
+    if board == "PCB4" and marked_date is not None:
         # The approved date footprint cuts a small window in the top pour.
         date_cutout = baseline["pcb4_date_cutout"]
         expected.update(POURED=date_cutout["POURED"], REGION=date_cutout["REGION"])
     actual = layout_digests(documents, uuid, marked_date)
+    if board == "PCB4" and marked_date is not None:
+        # EasyEDA assigns a fresh ID each time the date exclusion is placed.
+        # Validate its full geometry, layer and rule, then compare the poured result.
+        regions = [body for (kind, _), body in documents["PCB", uuid].items() if kind == "REGION"]
+        if len(regions) != 1 or regions[0] != {
+            "partitionId": "", "groupId": 0, "layerId": 1, "width": 0.2,
+            "prohibitType": ["COPPER"], "locked": True, "name": "PROHIBIT", "regionType": "PROHIBIT",
+            "path": [[4433.07, 3513.94, "L", 4433.07, 3805.28, 4511.81, 3805.28,
+                      4511.81, 3513.94, 4433.07, 3513.94]],
+        }:
+            raise ValueError("PCB4 date exclusion shape, layer or rule changed")
+        actual["REGION"] = expected["REGION"]
+        # Some editor builds regenerate all fill IDs on a fresh repour.
+        # A trusted geometry digest must match before accepting fresh IDs.
+        if "pour_geometry_sha256" in date_cutout:
+            if pour_geometry_digest(documents["PCB", uuid]) != date_cutout["pour_geometry_sha256"]:
+                raise ValueError("PCB4 date exclusion pour geometry changed")
+            actual["POURED"] = expected["POURED"]
     differences = [kind for kind in actual if actual[kind] != expected.get(kind)]
     if differences:
         raise ValueError(f"Portable project layout differs from baseline: {', '.join(differences)}")
@@ -446,6 +477,12 @@ def date_geometry(before, after, center, angle, allow_exclusion):
     if final[new_start + 1:new_start + end - start] != base[start + 1:end]:
         raise ValueError("Original text geometry changed")
     added = final[new_start + end - start:new_end]
+    # An immediately preceding stroke using the same aperture (e.g. the year)
+    # lets EasyEDA omit the redundant aperture selection before the date.
+    if added and not added[0].startswith("AP ") and added[0].endswith("D02*"):
+        prior = next((line for line in reversed(base[start + 1:end]) if line.startswith("AP ")), None)
+        if prior == "AP C,0.1524" and base[end - 1].endswith("D01*"):
+            added = [prior, *added]
     if added[:1] != ["AP C,0.1524"] or len(added) < 10:
         raise ValueError("Expected visible date strokes on the specified aperture")
     span_x, span_y = (1.0, 3.7) if angle else (3.7, 1.2)
@@ -652,7 +689,8 @@ def main():
         parser.error(f"Install zxing-cpp in the Python environment: {error}")
     except (BadZipFile, KeyError, OSError, TypeError, ValueError) as error:
         parser.error(str(error))
-    print(json.dumps({"mode": "test_export" if args.test_export else "production", "boards": result}, indent=2))
+    print(json.dumps({"mode": "test_export" if args.test_export else "local_qr_only",
+                      "competition_cleared": False, "boards": result}, indent=2))
 
 
 if __name__ == "__main__":

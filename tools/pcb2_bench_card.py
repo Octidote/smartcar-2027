@@ -1,6 +1,6 @@
-"""Three A4 bench sheets. Drawing coordinates are in millimetres, y down the page."""
+"""Four A4 bench sheets. Drawing coordinates are in millimetres, y down the page."""
 from io import BytesIO
-from math import hypot
+from math import cos, hypot, radians, sin
 import os
 from pathlib import Path
 from reportlab.lib.colors import HexColor
@@ -59,7 +59,7 @@ def make_card(data):
         c.drawString(start*mm,Y(y),t)
     def head(page,title,subtitle):
         txt(14,14,"温州大学    /    硅基彼岸                             珠走玉盘    ·    原版 PCB2",8.7,TEAL,True)
-        txt(196,14,f"首件卡     {page:02}  /  03",8.7,TEAL,True,"r")
+        txt(196,14,f"首件卡     {page:02}  /  04",8.7,TEAL,True,"r")
         line(14,18,196,18,TEAL,.56)
         txt(14,29,title,20,INK,True)
         txt(14,36.5,subtitle,9.2,MUTED,width=182)
@@ -72,7 +72,7 @@ def make_card(data):
         box(x,y-3.0,3.2,3.2,WHITE,MUTED,.45)
         txt(x+5.3,y,t,size,INK,width=w-5.3)
     def board(x,y,w,h,center,scale,selected,target,back=BG):
-        box(x,y,w,h,back,LINE,2)
+        if back:box(x,y,w,h,back,LINE,2)
         ox=x+w/2-center[0]*scale;oy=y+h/2+center[1]*scale
         def xy(a,b):return ox+a*scale,oy-b*scale
         c.saveState();path=c.beginPath()
@@ -141,7 +141,7 @@ def make_card(data):
         txt(196,y,code,8.3,MUTED,False,"r")
         line(109,y+3.2,196,y+3.2)
     txt(109,96,"另备两根固定绝缘线，或可靠供电夹具。",8.7,width=87)
-    txt(109,102,"焊供电座时另加 J201 和配线，二选一。",8.7,width=87)
+    txt(109,102,"本批全部插座留空，J201 只接线。",8.7,width=87)
     box(108,107,88,16.6,PALE)
     txt(112,113.5,"J201 左地右正，两个孔都是圆的。",9.1,GOLD,True,width=80)
     txt(112,119.2,"先断电确认，不能靠线色或方孔认正极。",8.3,GOLD,width=80)
@@ -170,10 +170,10 @@ def make_card(data):
     box(14,251,182,23,MINT)
     txt(18,258,"只从 J201 接限流稳压 3.3 V，禁止用 5 V 或电池。上电后先查 J1-1 电压。",9.6,TEAL,True)
     txt(18,265,"确认仪器共地安全，10× 直流耦合，地线只接 J1-2。限流、发热、接反或接触不稳，立即关输出。",8.6,INK,width=174)
-    txt(18,271,"打印选 A4、实际大小或 100%，不要缩放。 J1 的孔序见第 2 页，光路和记录见第 3 页。",8.5,MUTED)
+    txt(18,271,"打印选 A4、实际大小或 100%，不要缩放。 第 2 页查孔序，第 3 页记录，第 4 页对准。",8.5,MUTED)
     c.showPage()
     # 2 / Measure points and optional additions
-    head(2,"测点与后补顺序","先测 A。若裸光能分辨，可直接去第 3 页测壳。需要放大或验证单路电路时，才按 B、C 组补焊。")
+    head(2,"测点与后补顺序","先测 A。能分辨裸光时去第 3 页做对照。需要放大或验证单路电路时，才按 B、C 组补焊。")
     section(14,46,"J1 测量孔")
     section(84,46,"先分清测点")
     j=board(14,50,63,67,(16,-7.35),5,[],{"J1_2"})
@@ -218,32 +218,32 @@ def make_card(data):
     for i,names in enumerate(lists):
         for a,name in enumerate(names):tick(14+i*94,209+a*8.3,name,88,8.55)
     box(14,241,182,32,PALE)
-    txt(18,248,"完成 A + B + C 共 21 件。若用 J201 座供电，共 22 件。",9.7,GOLD,True)
+    txt(18,248,"A + B + C 合计 21 件。J201 座会盖到 R201 焊盘，暂不装任何插座。",9.7,GOLD,True)
     txt(18,255,"C4 在板心左 11.23 mm、下 11.68 mm。用离线助手点选位号。补焊时仍留空主控、无线与电池支路。",8.5,INK,width=174)
     txt(18,262,"每次断电补焊后都复查短路。J1-1 记录 ________ V，C42 左端 ________ V，暗态 J1-3 ________ V。",8.55,INK,width=174)
     txt(18,269,"器件方向核对    Vishay VEMD10940F 第 4 页    /    ST TSV771ILT 引脚图    /    首件助手逐脚图",8.2,MUTED)
     c.showPage()
     # 3 / Optical path and write-in log
-    head(3,"光路定位与三轮对照","只比较同一测点、同一测距和同一载频。先固定光源和接收板，确认无壳时开灯有信号。换条件另印一张。")
-    section(14,46,"水平板与完整空壳  /  尺寸示例")
+    head(3,"球外直射与三轮对照","按答疑第 71 条把光电管放在球外。先测同高裸光，按球壳不透光设计。穿壳信号只用于查杂光。")
+    section(14,46,"选做  /  水平板与完整空壳尺寸示例")
     box(14,50,86,74,BG,LINE)
-    s=.224;cx=45;yy=118
+    s=.182;cx=40;yy=118
     def coord(x,z):return cx+x*s,yy-z*s
     dot(*coord(0,120),120*s,"#C1DCCE",TEAL)
     dot(*coord(0,120),118*s,WHITE,"#9ABFAB")
     dot(*coord(0,120),.7,MUTED)
     line(17,yy,96,yy,MUTED,.3)
-    txt(42,93,"球心",7.4,MUTED,False,"r")
+    txt(37,97,"球心",7.4,MUTED,False,"r")
     a=data["window"][1];h=266.9062;light=15
     line(*coord(-38,h-.5),*coord(38,h-.5),INK,.84)
     line(*coord(0,120),*coord(0,0),MUTED,.17)
     dot(*coord(a,h),1,ORANGE)
-    txt(55,56,"D1",7.2,ORANGE,True)
-    for x,col in ((200,TEAL),(150,BLUE)):
+    txt(48,67,"D1",7.2,ORANGE,True)
+    for x,col in ((300,TEAL),(150,BLUE)):
         line(*coord(a,h),*coord(x,light),col,.45)
         dot(*coord(x,light),1,col)
         txt(coord(x,light)[0],122,str(x),7.1,col,True,"c")
-    txt(75,72,"直线示意",7.5,MUTED,True)
+    txt(21,58,"直线示意   /   绿色光路绕过球壳",7.5,MUTED,True)
     txt(105,55,"外径 240 mm，壁厚 2 mm，球心高 120 mm。",8.5,INK,width=91)
     txt(105,61,"光窗高 266.9 mm，发光点高 15 mm。",8.5,INK)
     txt(105,67,"板心对准球心，径向误差余量按 5 mm。",8.5,INK)
@@ -251,8 +251,8 @@ def make_card(data):
     txt(105,77,"水平距离",8.3,MUTED,True)
     txt(138,77,"最近处",8.3,MUTED,True,"c")
     txt(159,77,"初选用途",8.3,MUTED,True)
-    for i,(x,t,col) in enumerate([(150,"穿壳首测",BLUE),(200,"穿壳复测",TEAL),
-                                   (250,"临界，换位置",ORANGE),(300,"绕壳对照",INK)]):
+    for i,(x,t,col) in enumerate([(300,"球外直射",TEAL),(250,"临界，换位置",ORANGE),
+                                   (200,"杂光对照",TEAL),(150,"杂光对照",BLUE)]):
         d=abs(a*(light-120)-x*(h-120))/hypot(x-a,light-h)
         y=85+i*8
         txt(105,y,f"{x} mm",8.7,col,True)
@@ -281,5 +281,50 @@ def make_card(data):
     txt(18,256,"每轮用前后裸光的均值作参考，三轮取相对响应的中位数。",9.6,TEAL,True)
     txt(18,263,"裸光漂移超过 10% 或裸光不超过噪声的 5 倍，先排查。未分辨不能记为零透光。",8.6,INK)
     txt(18,270,"用 850 nm、约 40 kHz 的已知光源。不要直视红外发射器。本表不表示材料绝对透过率或竞赛验收。",8.4,INK,width=174)
+    c.showPage()
+    # 4 / Unaided alignment of the stationary, exposed board at actual size
+    head(4,"固定板，按方位摆灯","A4 实际大小。按顶面俯视，灯从 D1 朝 D2 移动为正。先用直尺量下方刻度，方向线仅供摆位。")
+    ox,oy=105,124
+    def polar(angle,radius):
+        return ox+radius*cos(radians(angle)),oy-radius*sin(radians(angle))
+    def ray(angle,inner,outer,color=INK,weight=.22):
+        line(*polar(angle,inner),*polar(angle,outer),color,weight)
+    for r in (48,66):
+        dot(ox,oy,r,None,LINE)
+    for i in range(144):
+        visible=i%9==0
+        clr=TEAL if i%18==0 else GOLD if visible else GRAY
+        ray(2.5*i,39 if visible else 63 if i%3==0 else 64.5,68 if visible else 66,clr,.42 if visible else .18)
+        if visible:
+            a=2.5*i
+            shown=a if a<=180 else a-360
+            x,y=polar(a,78)
+            text=f"{shown:+g}°" if shown and shown!=180 else f"{shown:g}°"
+            if i%18==0:
+                txt(x,y-1,"D"+str(1+i//18),10.3,clr,True,"c",14)
+                txt(x,y+3.6,text,8.7,MUTED,False,"c",16)
+            else:
+                txt(x,y+1,text,9.4,clr,True,"c",17)
+    loc=board(ox-39,oy-39,78,78,(0,0),1,stages[0],{"J1_1","D1_1","D1_2"},None)
+    for key,(a,b) in {"D1_2":(35.83,1.75),"J1_1":(16,-9.75)}.items():
+        assert hypot(loc(key)[0]-ox-a,loc(key)[1]-oy+b)<.01
+    for _,x,y,d,_ in data["mounts"]:
+        ax=ox+x;ay=oy-y
+        line(ax-2,ay,ax+2,ay,MUTED,.19);line(ax,ay-2,ax,ay+2,MUTED,.19)
+    dot(ox,oy,2,None,TEAL)
+    line(ox-6,oy,ox+6,oy,TEAL,.3);line(ox,oy-6,ox,oy+6,TEAL,.3)
+    dot(ox,oy,.45,TEAL)
+    ray(0,40,67,TEAL,.65)
+    for dy in (-2,2):line(ox+62,oy+dy,ox+67,oy,TEAL,.65)
+    line(ox-50,211,ox+50,211,INK,.35)
+    for k in range(21):
+        x=ox-50+k*5;line(x,211,x,211+(3.3 if k%2==0 else 1.8),INK,.27)
+    txt(105,219,"量两端，应为 100 mm。四孔中心距横向 44 mm，纵向 26 mm。",8.6,MUTED,False,"c")
+    box(14,225,182,28,MINT)
+    txt(18,232,"1   固定纸张，隔着绝缘支架从正上方对齐四孔和板心。D1 朝右，J1 方焊盘在下。",9.1,TEAL,True,width=174)
+    txt(18,240,"2   沿线延长到所需距离，从板心量到发光点的水平投影。先同高、0°，再试 ±22.5°。",9,INK,width=174)
+    txt(18,248,"3   单路只记 D1 响应。八路齐后再比较相邻通道。不要把纸当作绝缘底座或钻孔工装。",9,INK,width=174)
+    txt(14,262,"板号 ___________    水平距 ______ mm    光窗高 ______ mm    出光高 ______ mm    载频 __________ Hz",9,INK,width=182)
+    txt(14,271,"角度 ______ °    光源与姿态 ______________________    记录文件 __________________________________",9,INK,width=182)
     c.showPage();c.save()
     return out.getvalue()

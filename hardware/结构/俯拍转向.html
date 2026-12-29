@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>俯拍转向 · 硅基彼岸</title>
+<style>
+
+:root{color-scheme:light;--page:#eef2ef;--ink:#102e38;--dim:#48646a;--line:#c8d6d2;--teal:#086858;--dark:#103841;--rust:#98380c;--yellow:#ffcb72;--mint:#a0e9cf}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:auto;padding:16px 22px 56px}nav,header,.flow,.lead,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin:10px 0 20px}header strong{background:var(--teal);color:white;padding:6px 12px;font-size:14px;letter-spacing:.09em;border-radius:4px}header span{margin-left:9px;color:var(--dim);font-size:14px}a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.18em}header a{font-size:14px;text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,48px);line-height:1.16;letter-spacing:.02em}h2{font-size:23px;line-height:1.35}h3{font-size:18px}p+*,h2+*,h3+*{margin-top:9px}p{max-width:78ch}section,.paper{padding:21px 24px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:16px}.lead{justify-content:space-between;padding:0 0 2px}.lead p{margin-top:9px;color:var(--dim)}
+button,.file,select,input,textarea{font:inherit;color:inherit;border:1px solid #a2b9b4;background:white;border-radius:7px;min-height:42px;padding:7px 11px;max-width:100%}button,.file{font-weight:620;cursor:pointer;text-decoration:none;color:var(--teal);display:inline-block}button:hover,.file:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #e6a637;outline-offset:2px}button[aria-pressed=true],.prime{background:var(--teal);color:#fff;border-color:var(--teal)}label{font-size:14px;display:grid;gap:4px;font-weight:550;min-width:0}input,select,textarea{width:100%;min-width:0}input[type=range]{padding:0;border:none;accent-color:#16846f;cursor:pointer;min-height:28px}input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 20px;margin:3px 0;accent-color:var(--teal)}output{font-weight:720}
+nav{margin-top:24px;border-bottom:1px solid var(--line);padding-bottom:12px}.tag{background:#e1f2eb;color:var(--teal);font-size:13px;font-weight:bold;padding:4px 10px;border-radius:20px}.tip,small{color:var(--dim);font-size:14px}.tip{margin-top:8px}.warn,.result,.help{background:#fff4df;border-left:4px solid #ca7733;padding:12px 15px;border-radius:5px;color:#653817;margin-top:12px;font-size:15px}.help{background:#e6f3ef;border-color:#459485;color:#174e42}.grid,.pair,.four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.screen{display:grid;grid-template-columns:1.22fr 1fr;padding:0;overflow:hidden}figure{margin:0}.visual{background:var(--dark);color:#e7faf5;padding:16px 18px 10px;display:flex;flex-direction:column;justify-content:center}.visual svg{width:100%;display:block;max-height:415px}.visual figcaption{font-size:13px;color:#c3dcd9;line-height:1.5}.visual text{font-family:inherit}.controls{padding:21px 22px;display:grid;gap:14px;background:#fff}.controls .bar{display:flex;gap:8px;justify-content:space-between}.bar output{color:var(--teal)}.controls label{font-size:15px}.meter{padding-top:8px;border-top:1px solid var(--line)}.meter strong{font-size:24px;display:block;line-height:1.3}.bad{color:var(--rust);font-weight:700}.data{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:9px 10px;border-bottom:1px solid #dce5e3;white-space:nowrap}th{background:#edf4f2;font-weight:600;color:#31595d}tr:last-child td{border-bottom:none}td:first-child,th:first-child{text-align:left}tr.active{background:#f0faf6}table input{padding:5px;min-width:68px;min-height:37px;font-size:15px}table select{min-width:102px}details{margin-top:13px}summary{font-weight:650;cursor:pointer;color:var(--teal);padding:6px 0}ul,ol{padding-left:22px;margin:7px 0}.strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:11px}.actions{margin-top:12px}.actions .tip{margin-top:0}.checks label{display:flex;align-items:flex-start;gap:10px;margin:9px 0;font-weight:500}.step{color:var(--teal);letter-spacing:.1em;font-size:13px;font-weight:bold}.gap{margin-top:14px}.save{position:sticky;bottom:0;box-shadow:0 -1px 7px #34514918;background:#fff;padding:12px 15px;z-index:1;border-radius:8px;border:1px solid var(--line);margin-top:16px}.save .actions{margin-top:0}#status{font-size:14px;color:var(--dim);overflow-wrap:anywhere}.summary{display:flex;gap:8px 22px;flex-wrap:wrap}.summary span{font-size:14px}.summary strong{display:block;font-size:19px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.subtitle{font-weight:550;color:var(--dim);font-size:14px}.quote{font-size:22px;font-weight:670}.mono{font-family:Consolas,monospace;overflow-wrap:anywhere}.chart{width:100%;min-width:0;margin:8px 0 0}.cold{background:#f4f7f6;border-radius:8px;padding:12px 16px}.nudge{color:var(--rust);font-weight:620}.darkline{color:var(--teal);font-weight:670}.logwrap h3{margin-top:16px}.logwrap label+label{margin:0}.file{display:inline-block;font-size:16px}.logwrap .data:first-child{margin-top:8px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+@media(max-width:830px){.screen,.split{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.visual{padding:16px}.screen{overflow:visible}.visual{border-radius:12px 12px 0 0}.controls{border-radius:0 0 12px 12px}.save{position:static}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){body{font-size:15px}main{padding:10px 12px 40px}section,.paper,.controls{padding:14px}section.screen{padding:0}h2{font-size:20px}.visual{padding:9px 10px 14px}.pair,.four,.grid{gap:9px}.four .meter strong{font-size:20px}.controls label,input,textarea,select,table input,table select{font-size:16px}.lead{gap:5px}header{margin:7px 0 15px}header span{margin-left:6px}nav{margin-top:14px;gap:6px}button,.file{padding:7px 9px;font-size:15px}header a{font-size:13px}.controls .bar{gap:2px}.screen .controls .pair{grid-template-columns:repeat(2,minmax(0,1fr))}.data{overflow-x:visible;border:none}table.folds,table.folds tbody,table.folds tr{display:block}table.folds thead{display:none}table.folds tr{border:1px solid var(--line);margin-top:8px;padding:9px;border-radius:8px;background:#fafcfb}table.folds td{display:flex;align-items:center;justify-content:space-between;padding:4px;gap:4px;white-space:normal}table.folds td:before{content:attr(data-k);text-align:left}table.folds td:first-child{font-weight:bold;background:#e3efea;color:#17513f;padding:5px 8px;border-radius:3px}table.folds td input,table.folds td select{width:48%}.gap{margin-top:10px}.checks label{font-size:15px}.save{padding:12px}.quote{font-size:19px}.flow{gap:6px}.strip{gap:5px}}
+@media print{nav,header,.save,.actions,button,.file,.tip.no-print{display:none!important}body,main,section{background:white;padding:0;font-size:11px}section{padding:9px;border:none;break-inside:avoid}#test section{break-inside:auto}table{font-size:10px}tr{break-inside:avoid}table input,table select{min-height:20px;padding:2px;font-size:11px}.visual{print-color-adjust:exact}.warn{break-inside:avoid}}
+
+.axis{font-size:13px;color:#afdbcf}.controls,.visual,.split>*{min-width:0}.visual svg{max-height:none}
+.controls{display:grid;gap:12px;align-content:center}.legend{display:flex;gap:7px 17px;flex-wrap:wrap;font-size:14px}.legend i{display:inline-block;width:10px;height:10px;border-radius:9px;margin-right:6px}
+.meterline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.meterline div{background:#f0f6f4;padding:9px 12px;border-radius:7px}
+.meterline b{display:block;font-weight:660;font-size:21px}.meterline span{font-size:13px;color:var(--dim)}
+#stage{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation;max-height:none}
+#loupe{width:128px;height:128px;background:#143745;border-radius:10px}.aimrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.pad{display:grid;grid-template-columns:repeat(3,42px);gap:4px}.pad button{padding:0}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1}.pad button:nth-child(5){grid-column:2}.aimrow .buttons{flex:1 1 230px}.aimrow .buttons button{margin:3px 0}
+.stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.stepper label{flex:1 1 130px}.stepper output{min-width:70px}
+#paint{background:#0d3037;border-radius:10px;overflow:hidden;margin-top:14px}.stage-note{color:#b6dfd8;font-size:14px;padding:7px 14px 11px}#message,#report,#tagline,#status{overflow-wrap:anywhere}
+#log{max-height:480px;overflow-y:auto}.graph{background:#f0f6f4;border-radius:10px;overflow:hidden}.graph svg{width:100%;display:block}
+#cal label{margin:0}.stepper select{max-width:180px}.grab{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid+header{margin-top:16px}.strip a{font-size:14px}.intro{margin-top:16px}details>div{margin:8px 0}
+@media(max-width:560px){.meterline b{font-size:17px}#loupe{width:100px;height:100px}.pad{grid-template-columns:repeat(3,38px)}.pad button{min-height:38px}#cal .grid{grid-template-columns:1fr 1fr}.aimrow{gap:8px}.pad button{font-size:15px}.stage-note{font-size:12px;padding:6px 8px}.stepper{gap:6px}.stepper label{flex:1 1 92px}}
+</style>
+</head>
+<body><main>
+<header><div><strong>硅基彼岸</strong><span>转向 · 14° 传动</span></div><div class="strip"><a href="装配透视.html">装配图</a><a href="手推与抓地.html">轮压与起滑</a><a href="过灯侧拍.html">过灯测量</a></div></header>
+<div class="lead"><div><h1>俯拍转向</h1><p>跟踪球心、车架与外头，检查转向时的侧移和朝向差。</p></div><a class="file prime" href="#film">拿录像测一次 ↓</a></div>
+<nav><a href="#why">01 转向对照</a><a href="#setup">02 地面定标</a><a href="#film">03 录像取点</a><a href="#data">04 轨迹与误差</a></nav>
+<section class="screen" id="why">
+<figure class="visual"><div id="pivot"></div>
+<div class="legend"><span><i style="background:#a0e9cf"></i>球心轨迹</span><span><i style="background:#ffcb72"></i>车架朝向</span><span><i style="background:#9db7d0"></i>起点与初始朝向</span></div>
+<p class="axis">从上往下看，初始车头向右。只放大球心轨迹，箭头表示朝向。两轮平均轮程为零，忽略轮胎纵向滑动，左右受力不在此处判断。</p></figure>
+<div class="controls">
+<div><span class="step">01　几何对照 · 固定姿态</span><h2>原地转向，球心会动吗</h2></div>
+<div class="pair">
+<label>车架转角 <output id="turnOut"></output><input type="range" min="-180" max="180" value="90" id="turn"></label>
+<label>车架俯仰 <output id="pitchOut"></output><input type="range" min="-20" max="20" value="0" id="pitch"></label>
+</div>
+<label><span>球壳竖轴自转 / 车架转角　<output id="spinOut"></output></span><input type="range" min="-1" max="1" step=".05" value="0" id="spin"></label>
+<div class="grab"><button id="pivotStill" aria-pressed="false">球心不动</button><button id="pivotRoll" aria-pressed="true">轮胎不侧滑</button></div>
+<div id="pstats" class="meterline"></div>
+<p id="pcomment" class="tip"></p>
+</div></section>
+<section><h2>直行时，车架也会摆</h2>
+<p>平地直行、轮地均无滑动时，车架绕横轴前后摆，驱动轮也会转。保持实测球心位置不变，只改变俯仰，观察单看编码器会多算或少算多少。</p>
+<div class="split gap"><label><span>车头低下为正，俯仰变化 <output id="dpOut"></output></span><input id="dp" type="range" min="-20" max="20" value="10"></label><div class="cold" id="pitchNote"></div></div>
+<p class="tip">估算用 Ø240 × 2 mm 球壳，驱动接触点 X = 20、Y = ±36 mm。实际俯仰需同步侧拍壳内车架。导航冻结记录没有车架俯仰列，不能直接用头部角度替代。</p></section>
+<section id="setup">
+<span class="step">02　固定手机 · 同一块平地</span><h2>定标一次，机位不要动</h2>
+<p>先打开原速视频，然后填实际尺寸。镜头尽量向下，不用超广角，关闭会改变画面范围的防抖。录到两条方向线、整个球和地面标记。运动前后各留一个与车载日志共用的对时事件。</p>
+<div class="actions"><button id="open" class="prime">打开本地视频</button><button id="restore">恢复进度 JSON</button><button id="example">看练习示例</button></div>
+<p class="tip" id="tagline"></p>
+<div class="split gap">
+<div id="diagram" class="graph">
+<svg viewBox="0 0 420 260" role="img" aria-label="地面矩形 A 左下，B 右下，C 右上，D 左上，内部有 E、F 两点和垂足 O">
+<rect x="50" y="36" width="310" height="182" fill="none" stroke="#7eaaa0" stroke-width="2"/>
+<g fill="#124939" font-size="16" font-weight="600">
+<text x="28" y="235">A</text><text x="369" y="235">B</text><text x="369" y="34">C</text><text x="28" y="34">D</text>
+<text x="121" y="163">E</text><text x="317" y="70">F</text><text x="222" y="123">O</text>
+<text x="162" y="244">X 增大 →</text><text x="58" y="61">↑ Y 增大</text>
+<circle cx="50" cy="218" r="4"/><circle cx="360" cy="218" r="4"/><circle cx="360" cy="36" r="4"/><circle cx="50" cy="36" r="4"/>
+<circle cx="108" cy="170" r="5"/><circle cx="308" cy="75" r="5"/><path d="M196 127h18m-9 -9v18" stroke="#993400" stroke-width="3"/>
+</g></svg></div>
+<div><h3>按图摆六个十字</h3><p>从左下角 A 开始，按 A、B、C、D、E、F 顺序取点。E 和 F 分散在矩形内部，用来复核。O 为镜头中心的地面垂足，用垂线量，不默认在画面中心。</p>
+<p>地面、球心和头部的高度不同。车架用右、左两个等高的对称点。头部沿 D5 → D1 取两点，避免压住光窗。透过曲面有折射，先在已知位置复核偏差。</p></div>
+</div>
+<details id="setupDetails"><summary>展开填写定标与测量误差，长度均用 mm</summary>
+<div id="cal"></div>
+<p class="warn">所有余量填正值，按已知位置与角度独立验证后填写。球壳折射、姿态变化、滚动快门、镜头畸变、标记高度和取点误差都要计入。俯拍画面不能证明已经消除了这些影响。</p></details>
+</section>
+<section id="film"><span class="step">03　每个时刻单独保存</span><div class="lead"><h2>先球外缘，再选两条方向线</h2><span class="tag" id="tag">练习</span></div>
+<p>粗点球心再点“找外缘”，检查每个亮点是否贴合外轮廓。也可以手点至少 8 个均匀的外缘点。接着选壳内右、壳内左、头部后、头部前，保存这一帧。</p>
+<div class="help" id="message" role="status"></div>
+<div id="paint"><canvas id="stage" tabindex="0" width="1120" height="760" aria-label="点击画面选点，方向键移动，回车确认"></canvas><div class="stage-note">橙色为地面标尺，绿色为轮廓，蓝色线为车架左右，黄色线为外头前后。红色十字为当前点。</div></div>
+<div class="stepper"><button id="prev">←</button><button id="next">→</button><label>步长 ms<input id="jump" type="number" min="1" max="60000" value="100"></label><label>跳到 ms<input id="when" type="number" min="0" step="1" value="100"></label><button id="go">定位</button><output id="stamp"></output></div>
+<input type="range" id="seek" min="0" max="1800" step="1" aria-label="视频位置">
+<div class="aimrow"><canvas id="loupe" width="180" height="180" aria-label="局部放大细节"></canvas>
+<div class="pad"><button data-dir="0,-1" aria-label="上移">↑</button><button data-dir="-1,0" aria-label="左移">←</button><button id="enter" aria-label="选点">✓</button><button data-dir="1,0" aria-label="右移">→</button><button data-dir="0,1" aria-label="下移">↓</button></div>
+<div class="buttons"><div class="tip" id="coord"></div>
+<button id="put" class="prime">确认点</button> <button id="find">找外缘</button> <button id="done">轮廓已核，选方向</button> <button id="commit">保存这一帧</button></div></div>
+<div class="actions"><button id="undo">撤销上一点</button><button id="clear">清空当前帧取点</button><button id="refreset">重做定标</button></div>
+<p class="tip">时间是浏览器的定位目标，可能仍显示上一帧。确认画面有变化，重复帧请跳过。方向键每次移动 1 个原始像素。视频只在本机解码，进度文件不含视频。</p>
+</section>
+<section id="data"><span class="step">04　轨迹与误差</span><h2>转了多少，移了多远</h2><p id="report" class="tip"></p>
+<div class="split gap"><div class="graph" id="trace"></div><div><div class="meterline" id="stats"></div><p class="tip" id="terms"></p></div></div>
+<div class="data gap" id="log"></div>
+<p class="tip">向左、逆时针为正。每段侧移取球心位移在车架中间朝向左侧的投影。头部偏差按头部原始角减车架角，再减静态安装偏角。CSV 导出原始角，后续工具自行求安装角。</p>
+<div class="grid gap">
+<label>试次编号<input id="run" maxlength="64"></label><label>工况<select id="condition"></select></label><label>视频或实验编号<input id="source" maxlength="160"></label>
+</div>
+<label class="gap">复核条件与异常<input id="notes" maxlength="640"></label>
+<div class="checks"><label><input type="checkbox" id="verified">机位和裁切固定，球在平地，已复核位置、角度、时间误差及所有外缘。未把测不到的量填零。</label></div>
+<div class="actions"><button id="pose">导出轨迹 CSV</button><button id="head">导出头部 CSV</button></div>
+<div class="tip" id="outputNote"></div>
+</section>
+<div class="save"><div class="actions"><button id="save" class="prime">保存进度 JSON</button><a href="#film">返回取点 ↑</a><span id="status" role="status"></span></div></div>
+<input id="videoFile" type="file" accept="video/*" hidden><input type="file" id="jsonFile" accept=".json" hidden>
+</main>
+<script>
+"use strict"
+const geom=(()=>{
+  const deg=180/Math.PI
+  const median=x=>{const a=x.slice().sort((u,v)=>u-v),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+  const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+  function rectangle(w,h,x,y,X,Y){
+    check([w,h,x,y,X,Y].every(Number.isFinite)&&w>0&&h>0&&Math.min(x,X)>0&&Math.min(y,Y)>0&&Math.max(x,X)<w&&Math.max(y,Y)<h&&(x!==X||y!==Y),"请检查标尺宽高及 E、F 两个内部点。")
+    return [[0,0],[w,0],[w,h],[0,h],[x,y],[X,Y]]
+  }
+  function fit(ref,dims,plane){
+    check(ref.length===6&&new Set(ref.map(r=>r.join(","))).size===6&&ref.every(p=>p.length===2&&p.every(Number.isFinite)),"请依次选出六个不同的标记中心。")
+    const corners=ref.slice(0,4)
+    const [cu,cv]=[0,1].map(k=>corners.reduce((s,p)=>s+p[k],0)/4)
+    const radius=Math.max(...corners.map(p=>Math.hypot(p[0]-cu,p[1]-cv)))
+    const normal=(u,v)=>[(u-cu)/radius,(v-cv)/radius]
+    const cross=corners.map((a,i)=>{
+      const b=corners[(i+1)%4],c=corners[(i+2)%4]
+      return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])
+    })
+    check(cross.every(z=>z<0)&&ref[0][0]<ref[1][0]&&ref[3][0]<ref[2][0]&&ref[0][1]>ref[3][1]&&ref[1][1]>ref[2][1],"角点方向不符。请从左下角 A 开始，按 A、B、C、D 选点。")
+    const M=[]
+    for(let i=0;i<4;i++){
+      const [u,v]=normal(...ref[i]),[x,y]=dims[i]
+      M.push([u,v,1,0,0,0,-x*u,-x*v,x],[0,0,0,u,v,1,-y*u,-y*v,y])
+    }
+    for(let i=0;i<8;i++){
+      let k=i
+      for(let j=i+1;j<8;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j
+      check(Math.abs(M[k][i])>1e-9,"角点太近或排成一条线，请重新标定。")
+      const row=M[k],pivot=row[i]
+      M[k]=M[i]
+      M[i]=row.map(x=>x/pivot)
+      for(let j=0;j<8;j++)if(j!==i){
+        const factor=M[j][i]
+        M[j]=M[j].map((x,n)=>x-factor*M[i][n])
+      }
+    }
+    const [a,b,c,d,e,f,g,h]=M.map(x=>x[8])
+    function project(i,j){
+      const [u,v]=normal(i,j),den=g*u+h*v+1
+      check(den>1e-8,"标尺透视异常，请检查四角。")
+      return [(a*u+b*v+c)/den,(d*u+e*v+f)/den]
+    }
+    const err=Math.max(...[4,5].map(i=>{
+      const [x,y]=project(...ref[i])
+      return Math.hypot(x-dims[i][0],y-dims[i][1])
+    }))
+    check(err<=plane,"E、F 复核最大误差 "+err.toFixed(3)+" mm，超过设定值。请核对圆心和标尺尺寸。")
+    return {project,err,w:dims[1][0],h:dims[2][1]}
+  }
+  function settings(s){
+    const {pixel,plane,spacing,spanErr,mount,mountErr}=s
+    check([pixel,plane,spacing,spanErr,mount,mountErr].every(Number.isFinite)&&Math.min(pixel,plane,spacing,spanErr,mountErr)>0&&spacing>spanErr&&Math.abs(mount)+mountErr<90,"检查间距、安装角和各项误差。误差应为正数。")
+    return s
+  }
+  function measure(cal,points,s){
+    settings(s)
+    check(cal.err<=s.plane,"标尺复核超出新的误差范围，请重新标定。")
+    function mark([u,v]){
+      const [x,y]=cal.project(u,v)
+      let largest=0
+      for(const dx of [-s.pixel,s.pixel])for(const dy of [-s.pixel,s.pixel]){
+        const [a,b]=cal.project(u+dx,v+dy)
+        check(a>=s.plane&&a<=cal.w-s.plane&&b>=s.plane&&b<=cal.h-s.plane,"前后标记及误差范围都要落在标尺框内。")
+        largest=Math.max(largest,Math.hypot(x-a,y-b))
+      }
+      return [x,y,s.plane+largest]
+    }
+    const [x0,y0,r0]=mark(points[0]),[x1,y1,r1]=mark(points[1])
+    const dx=x1-x0,dy=y1-y0,span=Math.hypot(dx,dy),bound=r0+r1
+    check(dx>bound,"请先选左侧 D5 后点，再选右侧 D1 前点。")
+    check(Math.abs(span-s.spacing)<=s.spanErr+bound,"测得间距 "+span.toFixed(2)+" mm，超出设定。检查标记、转弯和拍摄平面。")
+    const pcb=deg*Math.atan2(dy,dx),base=pcb-s.mount,margin=deg*Math.asin(bound/span)+s.mountErr
+    check(Math.abs(base)+margin<90,"角度方向无法确定。")
+    return {pcb_deg:pcb,base_deg:base,base_margin_deg:margin,observed_span_mm:span}
+  }
+  function validateTime(t,dt,last){
+    check(Number.isFinite(t)&&Number.isFinite(dt)&&t>=0&&dt>0,"时间及其误差应为有效数值，误差应大于 0。")
+    check(!last||t-dt>last.video_ms+last.video_margin_ms,"请往后选择一帧，避免时间误差范围重叠。")
+  }
+  function summary(rows){
+    check(rows.length>=3,"至少需要三帧。")
+    const lo=rows.map(r=>r.base_deg-r.base_margin_deg),hi=rows.map(r=>r.base_deg+r.base_margin_deg)
+    return {median_base_deg:median(rows.map(r=>r.base_deg)),median_range_deg:[median(lo),median(hi)],
+      resolved_up:lo.filter(x=>x>0).length,resolved_down:hi.filter(x=>x<0).length}
+  }
+  function exportCSV(ref,dims,frames){
+    const lines=arr=>arr.map(r=>r.join(",")).join("\r\n")+"\r\n"
+    const calibration="split,u_px,v_px,x_m,y_m\r\n"+lines(ref.map((p,i)=>[i<4?"fit":"check",...p,...dims[i].map(x=>x/1000)]))
+    const points="video_ms,video_margin_ms,rear_u_px,rear_v_px,front_u_px,front_v_px\r\n"+
+      lines(frames.map(r=>[r.video_ms,r.video_margin_ms,...r.points.flat()]))
+    return {calibration,points}
+  }
+  const demoRef=[[100,550],[900,550],[900,50],[100,50],[300,400],[700,200]]
+  const angles=[6,0,-6]
+  function demo(i){
+    const a=angles[i]/deg
+    return [[390,302],[390+220*Math.cos(a),302-220*Math.sin(a)]]
+  }
+  return {fit,settings,measure,validateTime,summary,check,rectangle,exportCSV,demoRef,demo,angles}
+})()
+</script><script>/* Suggest the apparent centre of a visible silhouette. Never commits a point.
+ * Coordinates of image pixels are at half-integer centres. The ellipse-centre
+ * to true projection bias must be measured separately, including the lens. */
+const LampOutline=(()=>{
+  'use strict';
+  const check=(yes,msg)=>{if(!yes)throw Error(msg)};
+  const tau=2*Math.PI, N=96, dirs=Array.from({length:N},(_,i)=>{
+    const a=tau*(i+.5)/N;return [Math.cos(a),Math.sin(a)];
+  });
+  const med=xs=>xs.slice().sort((a,b)=>a-b)[Math.floor(xs.length/2)];
+  function radius(cal,[u,v],diameter){
+    check(Number.isFinite(diameter)&&diameter>=60&&diameter<=400,'先填实测外径，单位 mm');
+    const [x1,z1]=cal.project(u-1,v),[x2,z2]=cal.project(u+1,v);
+    const [x3,z3]=cal.project(u,v-1),[x4,z4]=cal.project(u,v+1);
+    const a=(x2-x1)/2,b=(x4-x3)/2,c=(z2-z1)/2,d=(z4-z3)/2;
+    const det=Math.abs(a*d-b*c),s=(a*a+b*b+c*c+d*d)/(2*det);
+    check(Number.isFinite(s)&&det>0&&s<1.008,'拍摄倾斜过大，改成正侧拍或手动取点');
+    return diameter/(2*Math.sqrt(det));
+  }
+  function sample({data,width:w,height:h}){
+    check(data.length===w*h*4,'画面格式不符');
+    const mono=i=>(data[i]*3+data[i+1]*6+data[i+2])*.1;
+    return (x,y)=>{
+      x-=.5;y-=.5;
+      if(x<0||y<0||x>=w-1||y>=h-1)return NaN;
+      const a=Math.floor(x),b=Math.floor(y);
+      x-=a;y-=b;
+      const i=(a+w*b)*4,j=i+4*w;
+      return ((1-x)*mono(i)+x*mono(i+4))*(1-y)+((1-x)*mono(j)+x*mono(j+4))*y;
+    };
+  }
+  function scan(gray,x,y,r,band){
+    const half=Math.min(3,Math.max(.9,r*.009));
+    const near=Math.max(6,r-band),far=r+band;
+    return dirs.map(([u,v],i)=>{
+      const at=t=>gray(x+u*t,y+v*t);
+      const diff=t=>Math.abs(at(t+half)-at(t-half));
+      // Rank local gradient maxima. A clipped high-contrast edge often has
+      // several equally strong responses within one sampling interval.
+      let peak=0,t=null,strength=0,left=diff(near-1),mid=diff(near);
+      for(let k=near;k<=far;k++){
+        const a=left,b=mid,c=diff(k+1);
+        left=b;mid=c;
+        if(!(b>=10&&b>=a&&b>=c))continue;
+        const q=k+(2*b>a+c?(c-a)/(2*(2*b-a-c)):0);
+        const score=b/(1+2*((q-r)/band)**2);
+        if(score>peak){peak=score;t=q;strength=b}
+      }
+      if(t===null)return null;
+      // Centre a broad plateau on the corresponding edge rather than on
+      // whichever end of the plateau happens to be closer to the seed.
+      let weight=0,moment=0;
+      for(let step=-Math.ceil(half*2)-2;step<=Math.ceil(half*2)+2;step++){
+        const offset=step*.5,at0=t+offset;
+        const w=Math.abs(at(at0+.48)-at(at0-.48));
+        if(w>strength*.08){weight+=w;moment+=offset*w}
+      }
+      if(weight>0)t+=moment/weight;
+      return {x:x+t*u,y:y+t*v,i,g:strength};
+    }).filter(Boolean);
+  }
+  function solve(a){
+    // Solve the 3x3 normal equations with row pivoting.
+    for(let k=0;k<3;k++){
+      let p=k;
+      for(let j=k+1;j<3;j++)if(Math.abs(a[j][k])>Math.abs(a[p][k]))p=j;
+      check(Math.abs(a[p][k])>1e-6,'可见轮廓集中在一侧');
+      [a[k],a[p]]=[a[p],a[k]];
+      const d=a[k][k];a[k]=a[k].map(n=>n/d);
+      for(let j=0;j<3;j++)if(k!==j){
+        const f=a[j][k];a[j]=a[j].map((n,i)=>n-f*a[k][i]);
+      }
+    }
+    return a.map(line=>line[3]);
+  }
+  function refine(arcs,x,y,r){
+    check(arcs.length>=N*.52,'外缘不足一半，请靠近球心点一下或手动定位');
+    for(let k=0;k<5;k++){
+      const rows=arcs.map(p=>{
+        const u=p.x-x,v=p.y-y,t=Math.hypot(u,v);
+        check(t>1,'轮廓破碎');
+        return {a:[u/t,v/t,1,t-r],strength:Math.min(1,p.g/36)};
+      });
+      const spread=Math.max(1,med(rows.map(p=>Math.abs(p.a[3])))*2.5);
+      const M=Array.from({length:3},()=>Array(4).fill(0));
+      for(const {a,strength} of rows){
+        const w=strength/(1+(a[3]/spread)**2);
+        for(let i=0;i<3;i++)for(let j=0;j<4;j++)M[i][j]+=a[i]*w*a[j];
+      }
+      const [dx,dy,dr]=solve(M);
+      x+=dx;y+=dy;r+=dr;
+      if(Math.abs(dx)+Math.abs(dy)+Math.abs(dr)<.03)break;
+    }
+    return {x,y,r};
+  }
+
+  function suggest(image,[u,v],r0){
+    check(Number.isFinite(r0)&&r0>=22&&r0<=Math.min(2200,.57*image.height,.57*image.width),
+      '拍到的球太小或边缘被裁，手动取点并复核外径');
+    const gray=sample(image);
+    let x=u,y=v,r=r0,arcs;
+    for(const [f,min] of [[.26,8],[.093,5],[.043,4]]){
+      arcs=scan(gray,x,y,r,Math.max(min,r*f));
+      ({x,y,r}=refine(arcs,x,y,r));
+      check(Math.hypot(x-u,y-v)<=r0*.25&&Math.abs(r-r0)<Math.max(3,r0*.075),
+        '拟合轮廓与球径或起点不符，重新粗点或改为手动');
+    }
+    const tolerance=Math.max(1.85,r0*.018);
+    const residual=p=>Math.abs(Math.hypot(p.x-x,p.y-y)-r);
+    const inliers=arcs.filter(p=>residual(p)<=tolerance);
+    const sectors=Array(4).fill(0);
+    for(const p of inliers)sectors[Math.floor(p.i/(N/4))]++;
+    check(inliers.length>=N*.66&&sectors.every(n=>n>=8),'轮廓不完整或反光太强，改用手动定位');
+    ({x,y,r}=refine(inliers,x,y,r));
+    const q=med(inliers.map(residual));
+    check(q<=Math.max(.9,r*.009)&&Math.abs(r-r0)<Math.max(2,r0*.055)&&
+      x>=0&&x<image.width&&y>=0&&y<image.height,'轮廓拟合偏差较大，改用手动定位');
+    return {x,y,r,med:q,count:inliers.length,total:N,inliers};
+  }
+  return {suggest,radius};
+})();
+if(typeof module==='object')module.exports=LampOutline;
+</script><script>/* Flat floor only. All calibrated positions are in mm, angles in radians. */
+function Overhead(geom) {
+  'use strict';
+  const tau=2*Math.PI,rad=Math.PI/180;
+  const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+  const ok=(v,s)=>{if(!v)throw Error(s)};
+  const dec=(s,key,lo,hi)=>{
+    ok(typeof s==='string'&&s.length<=32&&/^-?(?:\d+\.?\d*|\.\d+)$/.test(s.trim())&&+s>=lo&&+s<=hi,
+      key+' 请填 '+lo+' 到 '+hi+' 的十进制数');
+    return +s;
+  };
+  const dims=[
+    ['ax','A 的 X',-20000,20000],['ay','A 的 Y',-20000,20000],
+    ['w','A 到 B 宽',300,20000],['h','A 到 D 高',300,20000],
+    ['ex','E 相对 A 的 X',1,20000],['ey','E 相对 A 的 Y',1,20000],
+    ['fx','F 相对 A 的 X',1,20000],['fy','F 相对 A 的 Y',1,20000],
+    ['cx','镜头垂足 X',-20000,20000],['cy','镜头垂足 Y',-20000,20000],
+    ['H','镜头离地高度',500,10000],['D','实测球外径',180,290],
+    ['plane','地面复核误差',.01,30],['rim','轮廓最大残差',.01,15],
+    ['bodyH','车架标志离地',1,290],['bodyL','车架标志间距',24,280],
+    ['headH','头部标志离地',110,380],['headL','头部标志间距',20,220],
+    ['span','间距允许偏差',.01,20],['posErr','球心总余量',.01,80],
+    ['bodyErr','车架总余量 °',.01,20],['headErr','头部总余量 °',.01,20],
+    ['timeErr','单帧时间余量 ms',.01,300],['zero','静态安装偏角 °',-180,180]];
+  const keys=dims.map(q=>q[0]),conditions=['static','straight','left','right','reverse','stop','crossing'];
+  const names=['静止','前进','左转','右转','倒退','停止','过灯'];
+  const blank=()=>({schema:'wzu-overhead-1',practice:false,file:'',width:0,height:0,duration:0,
+    run:'',condition:'static',source:'',notes:'',verified:false,cal:Object.fromEntries(keys.map(k=>[k,''])),
+    ref:[],refTime:null,frames:[]});
+  const safe=(q,n)=>typeof q==='string'&&q.length<=n&&!/[\x00-\x1f]/u.test(q);
+  const fields=(q,ks)=>!!q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).length===ks.length&&ks.every(k=>Object.hasOwn(q,k));
+  const pixel=(p,d)=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&
+    p[0]>=0&&p[0]<d.width&&p[1]>=0&&p[1]<d.height;
+  const timing=(d,t)=>Number.isSafeInteger(t)&&t>=0&&t<=d.duration;
+  function validate(d) {
+    const issue='视频记录格式或范围错误';
+    ok(fields(d,Object.keys(blank()))&&d.schema==='wzu-overhead-1'&&typeof d.practice==='boolean'&&typeof d.verified==='boolean'&&
+      safe(d.file,260)&&safe(d.run,64)&&safe(d.source,160)&&safe(d.notes,640)&&conditions.includes(d.condition)&&
+      [d.width,d.height,d.duration].every(x=>Number.isSafeInteger(x)&&x>0)&&d.width<=9000&&d.height<=9000&&d.width*d.height<=36000000&&
+      d.duration<=86400000&&fields(d.cal,keys)&&keys.every(k=>safe(d.cal[k],32)),issue);
+    ok(Array.isArray(d.ref)&&d.ref.length<=6&&d.ref.every(p=>pixel(p,d))&&
+      (d.ref.length?timing(d,d.refTime):d.refTime===null)&&Array.isArray(d.frames)&&d.frames.length<=1200&&
+      (d.ref.length===6||d.frames.length===0),issue);
+    let prev=-1;
+    for(const q of d.frames) {
+      ok(fields(q,['ms','rim','marks'])&&timing(d,q.ms)&&q.ms>prev&&Array.isArray(q.rim)&&q.rim.length>=8&&
+        q.rim.length<=96&&Array.isArray(q.marks)&&q.marks.length===4&&q.rim.concat(q.marks).every(p=>pixel(p,d)),issue);
+      prev=q.ms;
+    }
+  }
+  function fit(d){
+    const t=Object.fromEntries(dims.map(([key,title,a,b])=>[key,dec(d.cal[key],title,a,b)]));
+    const {ax,ay,w,h,ex,ey,fx,fy,H,D,plane,headH,bodyH,span,bodyL,headL}=t;
+    ok(bodyH<D&&headH>D/2&&headH<H*.8&&span<Math.min(bodyL,headL)*.25,'检查标记高度、间距及偏差');
+    ok(t.bodyErr+t.headErr<=30,'两个总角度余量之和应不超过 30°');
+    const dims0=geom.rectangle(w,h,ex,ey,fx,fy).map(([x,y])=>[x+ax,y+ay]);
+    const base=geom.fit(d.ref,dims0,plane);
+    const at=(p,z)=>{
+      const [x,y]=base.project(...p);
+      return [x+(t.cx-x)*z/H,y+(t.cy-y)*z/H];
+    };
+    return {...t,R:D/2,at,project:base.project,err:base.err};
+  }
+  // Each observed contour point defines a ray. A tangent ray is exactly R
+  // away from the sphere centre. Fix Z = R. Fit X,Y by Gauss-Newton.
+  function centre(c,rim){
+    ok(Array.isArray(rim)&&rim.length>=8&&rim.length<=96,'至少 8 个轮廓点');
+    const {R,cx,cy,H}=c,z=R-H;
+    const rays=rim.map(p=>{
+      const [u,v]=c.project(...p),K=Math.hypot(u-cx,v-cy,H);
+      return [(u-cx)/K,(v-cy)/K,-H/K];
+    });
+    let x=0,y=0;
+    for(const [u,v,w] of rays){x+=u*z/w;y+=v*z/w}
+    x/=rays.length;y/=rays.length;
+    for(let i=0;i<22;i++){
+      let A=0,B=0,C=0,U=0,V=0,peak=0,total=0;
+      const angles=[];
+      for(const [u,v,w] of rays){
+        const k=u*x+v*y+w*z,dx=x-u*k,dy=y-v*k,dz=z-w*k;
+        const l=Math.hypot(dx,dy,dz),a=dx/l,b=dy/l,e=l-R;
+        ok(k>0&&l>1e-6&&Number.isFinite(e),'所选边缘无法定位');
+        angles.push(Math.atan2(dy,dx));
+        A+=a*a;B+=a*b;C+=b*b;U+=a*e;V+=b*e;
+        peak=Math.max(peak,Math.abs(e));total+=e*e;
+      }
+      const den=A*C-B*B;
+      ok(den>.014*(A+C)**2,'轮廓分布过窄');
+      const sx=(B*V-C*U)/den,sy=(B*U-A*V)/den;
+      if(Math.hypot(sx,sy)<1e-7){
+        angles.sort((a,b)=>a-b);
+        const gap=Math.max(...angles.map((v,i)=>(angles[i+1]??angles[0]+tau)-v));
+        ok(gap<=100*rad,'轮廓缺口超过 100°，请沿四周重新选点');
+        ok(peak<=c.rim,'外缘最大残差 '+peak.toFixed(2)+' mm，检查反光、球径、机位或是否离开平地');
+        ok(x+cx>=c.ax&&x+cx<=c.ax+c.w&&y+cy>=c.ay&&y+cy<=c.ay+c.h,'球心在定标矩形外');
+        return {x:x+cx,y:y+cy,z:R,peak,rms:Math.sqrt(total/rays.length),gap:gap/rad};
+      }
+      x+=sx;y+=sy;
+    }
+    throw Error('球心没收敛，重选外轮廓');
+  }
+  function angle(c,p,q,height,span,name){
+    const [x,y]=c.at(p,height),[u,v]=c.at(q,height);
+    const length=Math.hypot(u-x,v-y);
+    ok(Math.abs(length-span)<=c.span,name+' 标志间距 '+length.toFixed(2)+' mm 超差，检查高度、姿态和遮挡');
+    return {length,angle:Math.atan2(v-y,u-x),mid:[(x+u)/2,(y+v)/2]};
+  }
+  function frame(c,q){
+    const pos=centre(c,q.rim);
+    const [r,l,rear,front]=q.marks;
+    const carrier=angle(c,r,l,c.bodyH,c.bodyL,'车架'),outside=angle(c,rear,front,c.headH,c.headL,'头部');
+    for(const t of [carrier,outside])ok(Math.hypot(t.mid[0]-pos.x,t.mid[1]-pos.y)<c.R,'方向标志疑似选错球体');
+    const body=wrap(carrier.angle-Math.PI/2),head=outside.angle;
+    return {...pos,ms:q.ms,body,head,error:wrap(head-body-c.zero*rad),carrier,outside};
+  }
+  function between(p,q,c){
+    const yaw=wrap(q.body-p.body),t=(q.ms-p.ms)*.001;
+    ok(t>0&&Math.abs(yaw)<Math.PI/2,'相邻帧不递增或转向达 90°，加密取点并查左右');
+    ok(Math.abs(wrap(q.head-p.head))<Math.PI/2,'相邻头部转角达 90°，加密取点并查前后');
+    const h=p.body+yaw/2,dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
+    const err=2*c.posErr+2*dist*Math.sin(c.bodyErr*rad/2);
+    return {t,yaw,dx,dy,dist,forward:dx*Math.cos(h)+dy*Math.sin(h),left:dy*Math.cos(h)-dx*Math.sin(h),err};
+  }
+  function review(d){
+    validate(d);
+    const c=fit(d),rows=d.frames.map(q=>frame(c,q));
+    ok(rows.length>=3,'至少记录三个时刻');
+    const steps=rows.slice(1).map((q,i)=>between(rows[i],q,c));
+    const yaw=steps.reduce((v,q)=>v+q.yaw,0),left=steps.reduce((v,q)=>v+q.left,0);
+    const turn=steps.reduce((v,q)=>v+Math.abs(q.yaw),0);
+    const first=rows[0],last=rows.at(-1);
+    const tracking=Math.max(...rows.map(q=>Math.abs(q.error)))/rad;
+    return {c,rows,steps,yaw,left,turn,tracking,leftErr:steps.reduce((v,q)=>v+q.err,0),
+      separation:Math.hypot(last.x-first.x,last.y-first.y),peak:Math.max(...rows.map(q=>q.peak)),
+      maxGap:Math.max(...steps.map(z=>z.t)),timeOverlap:steps.some(z=>z.t*1000<=2*c.timeErr)};
+  }
+  // Constant pitch about +Y (nose down). +X is forward, +Y is left.
+  // theta = carrier yaw, k = shell spin / carrier yaw. No ground slip.
+  // alpha=0 constrains lateral travel to zero. alpha=1 imposes zero axial
+  // scrub under the stated assumptions. Neither is a steering command.
+  function pivot(theta,pitch,k,alpha,deltaPitch=0){
+    ok([theta,pitch,k,alpha,deltaPitch].every(Number.isFinite)&&Math.abs(theta)<=tau&&Math.abs(pitch)<=30*rad&&
+      Math.abs(deltaPitch)<=60*rad&&Math.abs(k)<=2&&alpha>=0&&alpha<=1,'检查转向对照条件');
+    const R=120,r=118,Y=36,X=20,A=Math.sqrt(r*r-Y*Y),beta=Math.asin(X/A)-pitch;
+    const c=Math.cos(beta),s=Math.sin(beta),relative=(1-k)*theta;
+    const arm=-R*Math.tan(beta)*(1-k)*alpha;
+    const left=arm*theta,drag=r*(c*left/R+s*relative);
+    const halfDiff=Y*(c*relative-s*left/R);
+    return {theta,pitch,k,alpha,arm,left,drag,halfDiff,dx:arm*(Math.cos(theta)-1),dy:arm*Math.sin(theta),
+      forwardScale:A/R,apparentArm:Y*(c*(1-k)-s*arm/R),pitchError:-R*deltaPitch};
+  }
+  const videoFields=['video_ms','video_margin_ms','x_m','y_m','heading_rad','position_margin_m','heading_margin_rad'];
+  const headFields=['run','condition','time_ms','head_deg','body_deg','margin_deg','source'];
+  function exportsCSV(d){
+    const a=review(d),c=a.c;
+    ok(!d.practice,'练习记录不能输出实测 CSV');
+    ok(d.verified&&d.condition!=='crossing','需要确认平地和误差条件。过灯时不能使用平地球心算法');
+    ok(!a.timeOverlap,'相邻帧的时间区间重叠，核对时间误差与取点间隔');
+    ok(c.posErr>=Math.max(a.peak,c.err),'球心余量小于现有复核偏差');
+    for(const v of [d.run,d.source])ok(v.trim()&&!/^[=+\-@]/.test(v.trim()),'填写编号与视频来源，避免以公式符号开头');
+    const clean=v=>typeof v==='string'?'"'+v.trim().replaceAll('"','""')+'"':String(+v.toFixed(10));
+    const csv=(header,rows)=>header.join(',')+'\r\n'+rows.map(r=>r.map(clean).join(',')).join('\r\n')+'\r\n';
+    return {video:csv(videoFields,a.rows.map(p=>[p.ms,c.timeErr,p.x/1000,p.y/1000,p.body,c.posErr/1000,c.bodyErr*rad])),
+      head:csv(headFields,a.rows.map(p=>[d.run,d.condition,p.ms,Math.max(-180,Math.min(180,p.head/rad)),
+        Math.max(-180,Math.min(180,p.body/rad)),c.headErr+c.bodyErr,d.source]))};
+  }
+  function example(){
+    const d={...blank(),practice:true,width:1120,height:760,duration:1800,file:'合成几何练习',
+      source:'只练习',run:'演示',condition:'left',refTime:0};
+    const raw=[0,0,1000,640,180,155,810,510,500,320,1550,240,1,.8,100,134,267,72,3,2,1,1,8,0];
+    d.cal=Object.fromEntries(keys.map((k,i)=>[k,String(raw[i])]));
+    const screen=(x,y)=>[60+x,700-y];
+    d.ref=geom.rectangle(...raw.slice(2,8)).map(p=>screen(...p));
+    const c=fit(d),uv=(x,y,z)=>screen(c.cx+(x-c.cx)*c.H/(c.H-z),c.cy+(y-c.cy)*c.H/(c.H-z));
+    for(let i=0;i<=15;i++){
+      const t=i/15,a=t*Math.PI/2,ideal=pivot(a,0,0,1);
+      const X=405+ideal.dx,Y=350+ideal.dy;
+      const marks=[...[1,-1].map(sign=>uv(X+sign*67*Math.sin(a),Y-sign*67*Math.cos(a),c.bodyH)),
+        ...[-1,1].map(sign=>{
+          const b=a-7*rad*Math.sin(a*2);
+          return uv(X+sign*36*Math.cos(b),Y+sign*36*Math.sin(b),c.headH);
+        })];
+      // Tangency plane is perpendicular to the line joining camera and centre.
+      const n=[X-c.cx,Y-c.cy,c.R-c.H],dist=Math.hypot(...n),z=Math.hypot(n[0],n[2]);
+      const u=[-n[2]/z,0,n[0]/z],v=[n[1]*u[2]/dist,(n[2]*u[0]-n[0]*u[2])/dist,-n[1]*u[0]/dist];
+      const r=c.R*Math.sqrt(1-(c.R/dist)**2);
+      const rim=Array.from({length:48},(_,j)=>{
+        const b=j*tau/48;
+        return uv(...[X,Y,c.R].map((x,k)=>x-n[k]*(c.R/dist)**2+r*(u[k]*Math.cos(b)+v[k]*Math.sin(b))));
+      });
+      d.frames.push({ms:100+i*100,rim,marks});
+    }
+    return d;
+  }
+  return {rad,wrap,blank,validate,dims,keys,conditions,names,fit,centre,frame,between,review,pivot,example,exportsCSV};
+}
+if(typeof module!=='undefined')module.exports=Overhead;
+</script><script>(()=>{
+  'use strict';
+  const O=Overhead(geom),$=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+  const set=(id,s)=>{$(id).textContent=s},html=(id,s)=>{$(id).innerHTML=s};
+  const fmt=(v,n=2)=>Math.abs(v)<.5*10**-n?'0':v.toFixed(n);
+  const deg=v=>fmt(v/O.rad,1)+'°';
+  const meters=data=>data.map(([s,v])=>`<div><span>${s}</span><b>${v}</b></div>`).join('');
+  let slip=1;
+  function geometry(){
+    const theta=+$('turn').value*O.rad,angle=+$('pitch').value*O.rad,k=+$('spin').value,dp=+$('dp').value*O.rad;
+    const o=O.pivot(theta,angle,k,slip,dp);
+    set('turnOut',deg(theta));set('pitchOut',deg(angle));set('spinOut',fmt(k));set('dpOut',deg(dp));
+    $('pivotStill').setAttribute('aria-pressed',String(!slip));$('pivotRoll').setAttribute('aria-pressed',String(!!slip));
+    const path=Array.from({length:41},(_,i)=>O.pivot(theta*i/40,angle,k,slip));
+    const scale=Math.min(4,126/Math.max(.1,...path.map(q=>Math.hypot(q.dx,q.dy))));
+    const x=230+o.dx*scale,y=184-o.dy*scale;
+    html('pivot',`<svg viewBox="0 0 460 368" role="img" aria-label="车架转角 ${deg(theta)}，球心直线位移 ${fmt(Math.hypot(o.dx,o.dy))} 毫米" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="dot" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="4" r="1.3" fill="#42737b"/></pattern></defs>
+      <rect x="15" y="35" width="430" height="292" fill="url(#dot)"/>
+      <path d="M16 184H444M230 38V327" stroke="#648e93" stroke-dasharray="5 6"/>
+      <text x="18" y="23" fill="#c9e2da" font-size="16">俯视 · X 向右，Y 向上</text>
+      <text x="440" y="23" fill="#ffcb72" font-size="19" text-anchor="end">${deg(theta)}</text>
+      <path d="M230 184h51l-9 -5m9 5l-9 5" stroke="#9db7d0" stroke-width="3.5" fill="none"/>
+      <polyline points="${path.map(q=>[230+q.dx*scale,184-q.dy*scale].join(',')).join(' ')}" fill="none" stroke="#a0e9cf" stroke-width="5"/>
+      <circle cx="230" cy="184" r="6" stroke="#9db7d0" fill="#133745" stroke-width="3"/>
+      <g transform="translate(${x} ${y})rotate(${-theta/O.rad})">
+        <path d="M0 -26V26 M0 0H46l-9 -6m9 6l-9 6" fill="none" stroke="#ffcb72" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-8 -27h16M-8 27h16" stroke="#ffcb72" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="5" fill="#a0e9cf" stroke="#103841" stroke-width="1.5"/>
+      </g>
+      <path d="M22 345v6m0 -3h${scale*20}v-3" stroke="#bbdbdf" stroke-width="3"/>
+      <text x="${33+scale*20}" y="354" fill="#cce7dc" font-size="16">20 mm</text>
+      <text x="440" y="354" fill="#a0e9cf" font-size="16" text-anchor="end">${slip?'轮胎不侧滑':'球心不动'}</text>
+    </svg>`);
+    html('pstats',meters([['球心路径',fmt(Math.abs(o.left))+' mm'],['首尾直线距离',fmt(Math.hypot(o.dx,o.dy))+' mm'],
+      ['单轮轴向相对位移',fmt(Math.abs(o.drag))+' mm'],['右轮减左轮的一半',fmt(o.halfDiff)+' mm']]));
+    set('pcomment',`假设壳与地面不滑。球壳绕竖轴自转 ${deg(theta*k)}，相对转角 ${deg(theta*(1-k))}。两个按钮只改变轮胎与壳的约束。实际姿态、侧滑和地面阻力都需另测。`);
+    set('pitchNote',`单看编码器的球心位移误差约 ${fmt(o.pitchError)} mm。正数为多算向前。`);
+  }
+  $('pivotStill').onclick=()=>{slip=0;geometry()};$('pivotRoll').onclick=()=>{slip=1;geometry()};
+  for(const k of ['turn','pitch','spin','dp'])$(k).oninput=geometry;
+  geometry();
+
+  const C=$('stage'),ctx=C.getContext('2d'),L=$('loupe'),zoom=L.getContext('2d');
+  const buffer=document.createElement('canvas'),reader=buffer.getContext('2d',{willReadFrequently:true});
+  let d=O.example(),play=null,url=null,pending=null,loading=false,time=100,dirty=false;
+  let aim=null,rim=[],marks=[],done=false,cal=null,calError='',draft=null;
+  const msg=(s,good=false)=>{set('message',s);$('message').className=good?'help':'warn'};
+  const problem=s=>{msg(s);set('status',s)};
+  const safe=fn=>(...args)=>{try{fn(...args)}catch(e){problem(e.message)}};
+  const live=()=>!d.practice&&play&&!loading;
+  const incomplete=()=>!!(rim.length||marks.length||aim);
+  const leave=()=>!dirty&&!incomplete()||confirm('未保存的取点会丢失。继续吗？');
+  const change=(review=true)=>{
+    dirty=true;if(review){d.verified=false;$('verified').checked=false}
+    set('status','已修改。切换录像或关闭前先保存进度。');
+  };
+  const clean=()=>{aim=null;rim=[];marks=[];done=false;draft=null};
+  function stop(){
+    if(pending){pending.video.removeAttribute('src');URL.revokeObjectURL(pending.url);pending=null}
+    if(play){play.onseeked=play.onerror=null;play.removeAttribute('src');play.load();play=null}
+    if(url)URL.revokeObjectURL(url);
+    url=null;loading=false;
+  }
+  const stageNames=['车架右','车架左','头部后','头部前'],letters='ABCDEF';
+  const inputs=['condition','run','source','notes'];
+  const intro=[[0,'矩形与复核点 · A 用场地坐标，E、F 从 A 量'],[8,'镜头、球径与误差 · 垂足用场地坐标'],
+    [14,'标志 · 按实测的离地高度与两点距离'],[19,'总余量与静态偏角 · 包含透视偏差']];
+  html('cal',intro.map(([j,title],i)=>`<h3 class="headroom">${title}</h3><div class="grid">${O.dims.slice(j,intro[i+1]?.[0]).map(([k,t])=>`<label>${t}<input id="i-${k}" type="text" inputmode="decimal" maxlength="32"></label>`).join('')}</div>`).join(''));
+  html('condition',O.conditions.map((q,i)=>`<option value="${q}">${O.names[i]}</option>`).join(''));
+  function sync(){
+    for(const k of O.keys){$('i-'+k).value=d.cal[k];$('i-'+k).disabled=d.practice}
+    for(const k of inputs){$(k).value=d[k];$(k).disabled=d.practice}
+    $('verified').checked=d.verified;$('verified').disabled=d.practice;
+    $('seek').max=d.duration;$('when').max=d.duration;
+    $('save').disabled=d.practice;
+    set('tagline',d.practice?'练习页使用合成点。打开自己的录像后，所有测量栏清空。':
+      d.file+' · '+d.width+' × '+d.height+' · '+d.duration+' ms'+(play?'':' · 已恢复进度，请重新打开原视频'));
+  }
+  function fit(){
+    cal=null;calError='';
+    if(d.ref.length===6)try{cal=O.fit(d)}catch(e){calError=e.message}
+  }
+  function controls(){
+    const calibrated=!!cal,on=!!live(),editing=!!draft;
+    for(const id of ['next','prev','go','when','seek'])$(id).disabled=!d.practice&&!on||
+      !d.practice&&(d.ref.length>0&&d.ref.length<6||editing);
+    if(editing||incomplete())$('pose').disabled=$('head').disabled=true;
+    $('put').disabled=$('enter').disabled=!on||!aim||d.ref.length===6&&(!cal||marks.length===4||!done&&rim.length>=96);
+    $('undo').disabled=!on||(!incomplete()&&(!d.ref.length||d.frames.length>0||time!==d.refTime)&&!done);
+    $('clear').disabled=!on||!incomplete()&&!done&&!editing;
+    $('refreset').disabled=!on||!d.ref.length;
+    $('find').disabled=!on||!calibrated||!aim||rim.length>0||done;
+    $('done').disabled=!on||!calibrated||done||rim.length<8;
+    $('commit').disabled=!on||!calibrated||marks.length!==4;
+    for(const b of all('[data-dir]'))b.disabled=!on||!aim;
+    set('tag',d.practice?'合成练习':editing?'编辑中':loading?'正在定位':'实测 · '+d.frames.length+' 帧');
+    set('put',d.ref.length<6?'确认 '+letters[d.ref.length]:!done?'添加外缘点':marks.length<4?'确认'+stageNames[marks.length]:'方向已选');
+    set('coord',aim?'u '+fmt(aim[0],1)+' · v '+fmt(aim[1],1):'点画面粗选，十字键微调');
+    set('stamp',time+' ms');$('when').value=$('seek').value=time;
+  }
+  function paint(){
+    if(C.width!==d.width||C.height!==d.height){C.width=d.width;C.height=d.height}
+    const s=C.width/900;
+    ctx.fillStyle='#163940';ctx.fillRect(0,0,d.width,d.height);
+    const disk=([x,y],r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r*s,0,Math.PI*2);ctx.fill()};
+    const line=(a,b,c,w=2)=>{
+      ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineWidth=w*s;ctx.strokeStyle=c;ctx.stroke();
+    };
+    const label=(p,t,c)=>{ctx.font='bold '+15*s+'px system-ui';ctx.fillStyle=c;ctx.fillText(t,p[0]+7*s,p[1]-6*s)};
+    if(d.practice){
+      for(let i=0;i<=10;i++)line([60+i*100,60],[60+i*100,700],'#35585f',1);
+      for(let i=0;i<=6;i++)line([60,700-i*100],[1060,700-i*100],'#35585f',1);
+      label([113,130],'合成练习 · 俯视','#f8d286');
+      for(let i=0;i<4;i++)line(d.ref[i],d.ref[(i+1)%4],'#819b9b');
+    }else if(play&&!loading)ctx.drawImage(play,0,0,C.width,C.height);
+    else label([C.width*.31,C.height*.5],loading?'视频定位中':'选取同一个原视频继续','#faebd5');
+    let saved=d.frames.find(p=>p.ms===time);
+    if(d.practice&&!saved)saved=d.frames.reduce((a,b)=>Math.abs(b.ms-time)<Math.abs(a.ms-time)?b:a);
+    if(d.practice&&saved){
+      const points=saved.rim;ctx.fillStyle='#234c55';ctx.beginPath();
+      for(const p of points)ctx.lineTo(...p);ctx.closePath();ctx.fill();
+      for(let i=0;i<points.length;i++)line(points[i],points[(i+1)%points.length],'#a3d7da',1);
+      const xs=saved.marks.slice(0,2);
+      for(const p of xs){disk(p,17,'#0e2835');disk(p,11,'#377388')}
+      const [a,b]=saved.marks.slice(2);
+      disk([(a[0]+b[0])/2,(a[1]+b[1])/2],36,'#166e63');
+      const x=692;
+      label([x,240],'1   左右标志线','#85daff');label([x,275],'2   头部 D5 → D1','#ffcf78');
+      label([x,310],'3   球壳外缘','#93ebc6');
+      label([x,396],'拖动时间条看转动','#f2faf7');
+    }
+    if(d.practice||time===d.refTime)for(const [i,p] of d.ref.entries()){
+      disk(p,4,'#ffc767');label(p,letters[i],'#ffcf78');
+    }
+    const points=saved&&!draft&&!rim.length?saved:{rim,marks};
+    for(const p of points.rim)disk(p,2.7,'#64f4bb');
+    for(let i=0;i<points.marks.length;i++){
+      const p=points.marks[i],color=i<2?'#8be6ff':'#ffc463';
+      if(i%2===1)line(points.marks[i-1],p,color,3);
+      disk(p,5,color);label(p,['右','左','后','前'][i],color);
+    }
+    zoom.fillStyle='#0d3037';zoom.fillRect(0,0,L.width,L.height);
+    if(aim&&live()){
+      const [x,y]=aim;
+      zoom.imageSmoothingEnabled=false;
+      zoom.drawImage(play,x-15,y-15,30,30,0,0,L.width,L.height);
+      zoom.strokeStyle='#ff5e52';zoom.lineWidth=2;zoom.beginPath();zoom.moveTo(90,32);zoom.lineTo(90,148);
+      zoom.moveTo(32,90);zoom.lineTo(148,90);zoom.stroke();
+      line([x-s*15,y],[x+s*15,y],'#ff4d4d');line([x,y-s*15],[x,y+s*15],'#ff4d4d');
+    }
+    controls();
+  }
+  function track(rows){
+    const x=rows.map(q=>q.x),y=rows.map(q=>q.y),min=Math.min,max=Math.max;
+    const xc=(max(...x)+min(...x))/2,yc=(max(...y)+min(...y))/2;
+    const s=Math.min(9,335/Math.max(1,max(...x)-min(...x)),166/Math.max(1,max(...y)-min(...y)));
+    const point=q=>[235+(q.x-xc)*s,143-(q.y-yc)*s],scale=([1,2,5,10,20,50,100,200,500,1000,2000].filter(n=>n*s<=100)).at(-1)||1;
+    return `<svg viewBox="0 0 470 295" role="img" aria-label="按地面坐标显示球心轨迹和朝向">
+      <text x="15" y="24" font-size="15" fill="#22576a">车架</text><text x="65" y="24" font-size="15" fill="#ac470d">外头</text>
+      <text x="450" y="24" font-size="15" fill="#176e58" text-anchor="end">起点 ○　终点 ●</text>
+      <polyline points="${rows.map(q=>point(q).join(',')).join(' ')}" stroke="#117461" fill="none" stroke-width="2.5"/>
+      ${rows.map((q,i)=>{
+        const [u,v]=point(q);
+        return (i%Math.ceil(rows.length/10)===0||i===rows.length-1?[[q.body,'#22576a',34],[q.head,'#d9691b',23]].map(([a,c,l])=>
+          `<path d="M${u} ${v}l${l*Math.cos(a)} ${-l*Math.sin(a)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join(''):'')+
+          `<circle cx="${u}" cy="${v}" r="${!i||i===rows.length-1?5:1.8}" fill="${i?'#12775d':'white'}" stroke="#12775d" stroke-width="1.5"/>`;
+      }).join('')}
+      <path d="M22 268v7m0 -3h${scale*s}v-4" stroke="#405c5b" stroke-width="2.5"/>
+      <text x="${32+scale*s}" y="277" font-size="15" fill="#103841">${scale} mm</text>
+    </svg>`;
+  }
+  function refresh(){
+    fit();paint();
+    html('stats','');html('trace','');set('terms','');
+    let result=null,rows=[],reason='';
+    try{result=O.review(d);rows=result.rows}catch(e){reason=e.message}
+    if(result){
+      const r=result;
+      html('trace',track(r.rows));
+      html('stats',meters([['首尾距离',fmt(r.separation)+' mm'],['车架净转角',deg(r.yaw)],
+        ['累计左移',fmt(r.left)+' mm'],['最大头偏',fmt(r.tracking,1)+'°']]));
+      set('terms','侧移分段余量合计 '+fmt(r.leftErr)+' mm。最大采样间隔 '+fmt(r.maxGap*1000,0)+' ms。仅含采样帧，不估算帧间峰值。左右来回可能抵消，另看分段记录。');
+      set('report','共 '+rows.length+' 帧。E、F 复核最大 '+fmt(cal.err)+' mm，外缘最大残差 '+fmt(r.peak)+' mm。'+
+        (r.timeOverlap?'相邻帧时间区间有重叠。':'')+(d.practice?'合成练习，不能导出实测。':''));
+    }else set('report',d.ref.length<6?'请先完成地面六点定标。':reason);
+    let error='';
+    try{O.exportsCSV(d)}catch(e){error=e.message}
+    $('pose').disabled=$('head').disabled=!!error||d.practice||!!draft||incomplete();
+    set('outputNote',d.practice?'练习只演示数学关系，不生成实测文件。':error||'轨迹表给 align_odometry_video.py。头部表按试次合并，含静态和另测的过灯记录后再做全项验收。');
+    const labels=['时间 ms','X mm','Y mm','车架 °','头部 °','偏差 °','左移 mm','操作'];
+    html('log',d.frames.length?`<table class="folds"><thead><tr>${labels.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${d.frames.map((q,i)=>{
+      let p=rows[i];
+      if(!p&&cal)try{p=O.frame(cal,q)}catch{}
+      const ops=d.practice?`<button data-goto="${i}">看</button>`:`<button data-goto="${i}">看</button> <button data-edit="${i}">改</button> <button data-del="${i}">删</button>`;
+      const items=[q.ms,...(p?[fmt(p.x),fmt(p.y),deg(p.body),deg(p.head),deg(p.error)]:['待查','—','—','—','—']),
+        result&&i?fmt(result.steps[i-1].left):'—',ops];
+      return '<tr>'+items.map((v,j)=>`<td data-k="${labels[j]}">${v}</td>`).join('')+'</tr>';
+    }).join('')}</tbody></table>`:'');
+  }
+  function hint(){
+    if(d.practice){msg('练习示例。车架左转 90°，球心偏右，外头中途落后约 7°。可拖时间条，或打开真实视频重新取点。',true);return}
+    if(!play){msg('已恢复数据。需要继续取点请打开同名原录像。');return}
+    if(d.ref.length<6){msg('定标中。请在同一帧依次选择 '+letters.slice(d.ref.length).split('').join('、')+'，点画面后按确认或回车。',true);return}
+    if(!cal){msg('定标未完成。'+calError+'。请检查上面的尺寸和误差。');return}
+    if(!draft&&d.frames.some(q=>q.ms===time)){msg('此时刻已有记录。如需修改，请在下面记录表里点“改”。',true);return}
+    if(!done)msg(rim.length?'已取 '+rim.length+' 个轮廓点。确认贴合后点“轮廓已核，选方向”。':'点画面中的大致球心，再找外缘。或逐点确认手选的轮廓。',true);
+    else msg(marks.length<4?'请选 '+stageNames[marks.length]+' 标志，确认后继续。':'核对两条方向线，点击“保存这一帧”。',true);
+  }
+  function aimAt(p){
+    if(!live()||!draft&&d.frames.some(q=>q.ms===time)||marks.length===4)return;
+    aim=[Math.max(0,Math.min(d.width-.001,p[0])),Math.max(0,Math.min(d.height-.001,p[1]))];
+    paint();
+  }
+  C.onclick=safe(e=>{
+    const box=C.getBoundingClientRect();
+    aimAt([(e.clientX-box.left)*C.width/box.width,(e.clientY-box.top)*C.height/box.height]);
+  });
+  function adjust(v){if(aim)aimAt([aim[0]+v[0],aim[1]+v[1]])}
+  all('[data-dir]').forEach(b=>b.onclick=()=>adjust(b.dataset.dir.split(',').map(Number)));
+  function put(){
+    if(!aim||!live()||$('put').disabled)return;
+    if(d.ref.length<6){
+      if(!d.ref.length)d.refTime=time;
+      d.ref.push(aim);change();aim=null;refresh();hint();return;
+    }
+    if(!cal)return;
+    if(done)marks.push(aim);else rim.push(aim);
+    aim=null;paint();hint();
+  }
+  $('put').onclick=$('enter').onclick=safe(put);
+  C.onkeydown=safe(e=>{
+    const map={ArrowUp:[0,-1],ArrowRight:[1,0],ArrowDown:[0,1],ArrowLeft:[-1,0]};
+    if(map[e.key]){adjust(map[e.key]);e.preventDefault()}
+    if(e.key==='Enter'){e.preventDefault();put()}
+  });
+  $('find').onclick=safe(()=>{
+    if(!live()||!aim||!cal||done||rim.length)return;
+    const r0=LampOutline.radius({project:(u,v)=>cal.at([u,v],cal.R)},aim,cal.D);
+    const pad=Math.ceil(1.55*r0)+8,x=Math.max(0,Math.floor(aim[0]-pad)),y=Math.max(0,Math.floor(aim[1]-pad));
+    const w=Math.min(C.width-x,2*pad),h=Math.min(C.height-y,2*pad);
+    if(w*h>18000000||r0>2200)throw Error('球体在画面中过大，请手选外缘');
+    buffer.width=w;buffer.height=h;reader.drawImage(play,x,y,w,h,0,0,w,h);
+    const q=LampOutline.suggest(reader.getImageData(0,0,w,h),[aim[0]-x,aim[1]-y],r0);
+    const pts=q.inliers.map(p=>[p.x+x,p.y+y]);
+    const candidate=O.centre(cal,pts);
+    rim=pts;aim=null;paint();
+    msg('找到 '+rim.length+' 点，球面最大残差 '+fmt(candidate.peak)+' mm。逐段看绿点是否贴合外缘，确认后才取方向。',true);
+  });
+  $('done').onclick=safe(()=>{
+    const pos=O.centre(cal,rim);
+    done=true;aim=null;paint();
+    msg('球心 ('+fmt(pos.x)+', '+fmt(pos.y)+') mm。请选车架右侧标记。',true);
+  });
+  $('undo').onclick=safe(()=>{
+    if(!live())return;
+    if(aim)aim=null;
+    else if(marks.length)marks.pop();
+    else if(done)done=false;
+    else if(rim.length)rim.pop();
+    else if(!d.frames.length&&d.ref.length){d.ref.pop();if(!d.ref.length)d.refTime=null;change();refresh()}
+    paint();hint();
+  });
+  $('clear').onclick=safe(()=>{clean();refresh();hint()});
+  $('refreset').onclick=safe(()=>{
+    if(!confirm('将清掉六个定标点及已有的全部帧，保留尺寸栏。继续吗？'))return;
+    d.ref=[];d.refTime=null;d.frames=[];clean();change();refresh();hint();
+  });
+  $('commit').onclick=safe(()=>{
+    if(!live()||!cal||marks.length!==4||!done)return;
+    const q={ms:time,rim,marks},result=O.frame(cal,q);
+    if(!draft&&d.frames.some(p=>p.ms===time))throw Error('该时刻已存在，返回记录表修改');
+    const frames=d.frames.filter(p=>p!==draft).concat(q).sort((a,b)=>a.ms-b.ms);
+    O.validate({...d,frames});
+    const i=frames.indexOf(q);
+    if(i>0)O.between(O.frame(cal,frames[i-1]),result,cal);
+    if(i+1<frames.length)O.between(result,O.frame(cal,frames[i+1]),cal);
+    d.frames=frames;clean();change();refresh();
+    msg('已记录 '+time+' ms。车架 '+deg(result.body)+'，头部 '+deg(result.head)+'。换下一个时刻。',true);
+  });
+  function move(t,edit=null){
+    if(!Number.isFinite(t)||!Number.isSafeInteger(t))throw Error('填写整数毫秒');
+    if(!d.practice&&(!live()||d.ref.length>0&&d.ref.length<6))throw Error('先在同一帧完成定标');
+    if((incomplete()||draft)&&!confirm('离开这一帧会丢弃尚未保存的取点。继续吗？')){controls();return}
+    clean();time=Math.max(0,Math.min(t,d.duration-1));
+    if(edit){draft=edit;done=true;marks=edit.marks.slice();rim=edit.rim.slice()}
+    if(d.practice){
+      time=d.frames.reduce((v,q)=>Math.abs(q.ms-time)<Math.abs(v-time)?q.ms:v,d.frames[0].ms);
+      paint();hint();return;
+    }
+    if(Math.abs(play.currentTime*1000-time)<.01&&play.readyState>=2){paint();hint();return}
+    loading=true;play.currentTime=time/1000;paint();msg('正在定位，等待画面更新。',true);
+  }
+  for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=safe(()=>{
+    const step=+$('jump').value;
+    if(!Number.isSafeInteger(step)||step<1||step>60000)throw Error('步长填 1 到 60000 的整数');
+    move(time+n*step);
+  });
+  $('go').onclick=safe(()=>move($('when').valueAsNumber));
+  $('seek').oninput=()=>set('stamp',$('seek').value+' ms');
+  $('seek').onchange=safe(()=>move(+$('seek').value));
+  $('log').onclick=safe(e=>{
+    const t=e.target.dataset;
+    if(t.del!==undefined){
+      if(d.practice||loading||draft||incomplete())throw Error('先处理当前帧再删除');
+      if(!confirm('删除此帧吗？'))return;
+      d.frames.splice(+t.del,1);change();refresh();hint();return;
+    }
+    const i=t.goto??t.edit;
+    if(i===undefined)return;
+    const q=d.frames[+i];move(q.ms,t.edit!==undefined?q:null);$('film').scrollIntoView();
+  });
+  for(const k of O.keys)$('i-'+k).oninput=()=>{
+    d.cal[k]=$('i-'+k).value;change();refresh();hint();
+  };
+  for(const k of inputs)$(k).oninput=()=>{d[k]=$(k).value;change(k==='condition');refresh()};
+  $('verified').onchange=()=>{d.verified=$('verified').checked;change(false);refresh()};
+  function init(o){
+    d=o;dirty=false;clean();time=d.practice?100:(d.frames[0]?.ms??d.refTime??0);
+    sync();refresh();hint();set('status',d.practice?'练习不会混入实测。':'进度不含视频，请保留原件。');
+  }
+  $('example').onclick=safe(()=>{if(leave()){stop();init(O.example())}});
+  $('open').onclick=()=>$('videoFile').click();
+  $('videoFile').onchange=safe(e=>{
+    const file=e.target.files[0];e.target.value='';if(!file)return;
+    const attach=!d.practice&&!play;
+    if(attach&&file.name!==d.file)throw Error('请选择对应原录像。另开新录像可先切换至练习。');
+    if(!attach&&!leave())return;
+    if(pending)URL.revokeObjectURL(pending.url);
+    const src=URL.createObjectURL(file),v=document.createElement('video'),origin=d;
+    pending={url:src,video:v};v.muted=true;v.playsInline=true;v.preload='auto';
+    const fail=s=>{if(pending?.url===src){URL.revokeObjectURL(src);pending=null;problem(s)}};
+    v.onerror=()=>fail('浏览器不能读取这份视频。请用可解码的原速本地文件。');
+    v.onloadeddata=()=>{
+      if(pending?.url!==src)return;
+      try{
+        if(origin!==d)throw Error('记录已改变，请重新选视频');
+        const meta={file:file.name,width:v.videoWidth,height:v.videoHeight,duration:Math.round(v.duration*1000)};
+        if(attach&&Object.keys(meta).some(k=>meta[k]!==d[k]))throw Error('视频尺寸、文件名或时长不同');
+        const next=attach?d:{...O.blank(),...meta};
+        O.validate(next);
+        pending=null;stop();url=src;play=v;v.onloadeddata=null;
+        v.onseeked=()=>{if(play===v){loading=false;paint();hint()}};
+        v.onerror=()=>{if(play===v){stop();refresh();problem('解码失败，保存进度后重新载入原视频')}};
+        init(next);
+        if(time>0){
+          loading=true;v.currentTime=time/1000;paint();
+        }
+        $('setupDetails').open=!attach;set('status','已打开 '+file.name+'。仅在本页读取。');
+      }catch(error){fail(error.message)}
+    };
+    v.src=src;
+  });
+  $('restore').onclick=()=>$('jsonFile').click();
+  $('jsonFile').onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';if(!file)return;
+    try{
+      if(file.size>9000000)throw Error('文件大于 9 MB');
+      const q=JSON.parse(await file.text());O.validate(q);
+      if(q.practice)throw Error('不能把练习恢复为实测');
+      if(!leave())return;
+      stop();init(q);
+    }catch(err){problem('未恢复。'+err.message)}
+  };
+  function save(filename,body,type){
+    const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');
+    a.href=url;a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    set('status','已请求下载 '+filename+'，请核对文件。');
+  }
+  $('save').onclick=safe(()=>{
+    if(d.practice)return;
+    if((draft||incomplete())&&!confirm('未按保存这一帧的取点不会写入文件。只保存已确认的帧吗？'))return;
+    O.validate(d);save('俯拍转向进度.json',JSON.stringify(d),'application/json');dirty=false;
+  });
+  for(const [key,id,name] of [['video','pose','俯拍轨迹.csv'],['head','head','头部跟随单次.csv']])$(id).onclick=safe(()=>{
+    if(draft||incomplete())throw Error('先处理未保存的帧');
+    save(name,'\uFEFF'+O.exportsCSV(d)[key],'text/csv;charset=utf-8');
+  });
+  window.addEventListener('beforeunload',e=>{if(dirty||draft||incomplete()){e.returnValue='';e.preventDefault()}});
+  init(d);
+})();
+</script>
+</body></html>
